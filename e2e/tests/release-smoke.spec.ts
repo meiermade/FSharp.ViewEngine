@@ -101,7 +101,7 @@ test('essential rendered assets and critical read-only navigation work @cross-br
       await expect.poll(async () => delivered.has((await app.getAttribute('src'))!) && delivered.has((await css.getAttribute('href'))!)).toBe(true)
       if (path === '/examples/application') {
         await expect(page.locator('#home-balance-chart')).toHaveAttribute('data-ready', 'true')
-        expect([...delivered]).toContainEqual(expect.stringMatching(/^\/examples\/js\/chart-[A-Z0-9]{8}\.js$/))
+        expect([...delivered]).toContainEqual(expect.stringMatching(/^\/examples\/js\/echarts-renderer-[A-Z0-9]{8}\.js$/))
       }
     }
     if (path === '/') {

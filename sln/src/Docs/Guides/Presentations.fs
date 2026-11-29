@@ -98,7 +98,7 @@ dotnet new globaljson --sdk-version 11.0.100 --roll-forward latestFeature
 dotnet new tool-manifest
 dotnet tool install FSharp.ViewEngine.Cli
 dotnet fve init deck.fsx
-dotnet fve add presentation""")
+dotnet fve add presentation link""")
             Heading {id="composition"; title="Compose slides with ordinary F#"; level=2}
             Paragraph [Text "The CLI manages the header between the highlighted lines. Write your code below it."]
             ScriptFile("deck.fsx", deckScript)
