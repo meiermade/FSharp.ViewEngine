@@ -161,6 +161,7 @@ module View =
                         "Use _announcement to choose Static, Polite or Assertive announcements. See "
                         fveLink {
                             _href "/components/notice#components-notice-announcement"
+                            _underline LinkUnderline.Always
                             "Notice's announcement example"
                         }
                         " for a live status update."

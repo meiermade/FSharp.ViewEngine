@@ -44,7 +44,7 @@ module internal Link =
             | "plain" -> "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
             | _ ->
                 let decoration = if underline = "on-interaction" then "hover:underline focus-visible:underline" else "underline"
-                "font-medium text-[var(--fve-internal-color-text)] underline-offset-4 hover:decoration-2 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 " + decoration
+                "font-medium text-[var(--fve-internal-color-text)] underline-offset-4 decoration-1 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 " + decoration
         let classes = ComponentHtml.classes [
             if variant = "plain" then ()
             elif variant = "text" then

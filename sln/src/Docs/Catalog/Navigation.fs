@@ -56,7 +56,7 @@ module Catalog =
         |> DocumentationPage.withDescriptionContent (fragment {
             overviewDescription
             " Inspired by "
-            fveLink { _href "https://ui.shadcn.com/"; "shadcn/ui" }
+            fveLink { _href "https://ui.shadcn.com/"; _underline LinkUnderline.Always; "shadcn/ui" }
             "’s source-first approach, components are installed into your project as editable F# and JavaScript source. Use the defaults, or customize the code when needed."
         })
         |> DocumentationPage.withSections
@@ -71,9 +71,9 @@ module Catalog =
                     p {
                         "Styles use "
 
-                        fveLink { _href "https://tailwindcss.com/"; "Tailwind CSS" }
+                        fveLink { _href "https://tailwindcss.com/"; _underline LinkUnderline.Always; "Tailwind CSS" }
                         "; interactivity uses "
-                        fveLink { _href "https://data-star.dev/"; "Datastar" }
+                        fveLink { _href "https://data-star.dev/"; _underline LinkUnderline.Always; "Datastar" }
 
                         ". The CLI copies the source and runtime assets you need; your application owns the CSS and JavaScript builds."
                     }

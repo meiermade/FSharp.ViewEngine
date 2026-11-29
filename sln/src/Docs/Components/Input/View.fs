@@ -384,7 +384,7 @@ module View =
               prose "The nativeValidationAttributes helper is example-owned presentation, not an Input API or a second value model. Always validate submissions on the server. For server-only rules, recheck on the server and render _ariaInvalid with an associated Field error; a syntactically valid email does not prove that a server-only error is resolved. Read-only values remain submitted; disabled values do not."
               p {
                   "Use "
-                  fveLink { _href "/components/input-group"; "Input Group" }
+                  fveLink { _href "/components/input-group"; _underline LinkUnderline.Always; "Input Group" }
                   " for icons, prefixes, suffixes and actions inside the control frame."
               }
           ]

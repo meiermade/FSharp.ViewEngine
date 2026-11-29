@@ -354,7 +354,7 @@ module internal ComponentColors =
     let softInteraction = "enabled:hover:bg-[var(--fve-internal-color-soft-hover)] enabled:active:bg-[var(--fve-internal-color-soft-active)]"
     // Stronger tinted fills need a darker light-mode foreground, while dark-mode text stays bright.
     let quietTextInteraction = "not-disabled:not-aria-disabled:not-aria-busy:hover:text-[light-dark(var(--fve-internal-color-hover),var(--fve-internal-color-text))] not-disabled:not-aria-disabled:not-aria-busy:active:text-[light-dark(var(--fve-internal-color-active),var(--fve-internal-color-text))]"
-    let textInteraction = "hover:text-[var(--fve-internal-color-hover)] active:text-[var(--fve-internal-color-active)] hover:decoration-2 active:decoration-2"
+    let textInteraction = "hover:text-[var(--fve-internal-color-hover)] active:text-[var(--fve-internal-color-active)]"
     // An image wash composites over the existing surface without fading content or replacing selection colors.
     let neutralInteraction = "[&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))]"
     let focus = "focus-visible:ring-[var(--fve-internal-color-focus)] focus-visible:ring-offset-[var(--fve-surface)]"

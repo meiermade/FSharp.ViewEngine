@@ -86,7 +86,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "f8990e3c161ad189f53fec5725158b0e2c88310d533d004e78b18d6f7e7b29b6"
+      "registryChecksum": "ff168ae84e5b9f602c1b27ac421a437771ece3e1eafc56cb8ec581371998b981"
     },
     {
       "component": "card",
@@ -218,7 +218,7 @@
       "component": "link",
       "path": "Components/Link.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "6c14440b81a9f45ddabf999c62c103a8551f8ccd81bb1eec155daa05273a15ce"
+      "registryChecksum": "aa6899d9c8b9f760ead9c5cb84ea92065185382622de7b6cebca1b3b03b4891a"
     },
     {
       "component": "badge",

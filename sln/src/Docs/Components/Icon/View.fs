@@ -38,7 +38,7 @@ module View =
             p {
                 _class "text-sm text-[var(--fve-muted-text)]"
                 "Brand artwork from "
-                fveLink { _href "https://icons.getbootstrap.com/"; "Bootstrap Icons" }
+                fveLink { _href "https://icons.getbootstrap.com/"; _underline LinkUnderline.Always; "Bootstrap Icons" }
                 "."
             }
         }
@@ -86,7 +86,7 @@ module View =
         { page with
             descriptionContent = Some(span {
                 "Typed inline SVG with "
-                fveLink { _href "https://heroicons.com/"; "Heroicons" }
+                fveLink { _href "https://heroicons.com/"; _underline LinkUnderline.Always; "Heroicons" }
                 " artwork families, brand logos and inherited color."
             })
             lead = IconBrowser.render count search :: page.lead }

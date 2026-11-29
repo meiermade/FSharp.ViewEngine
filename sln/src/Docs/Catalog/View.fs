@@ -27,6 +27,7 @@ module View =
         | InlineContent.Download(label, href) ->
             fveLink {
                 _href href
+                _underline LinkUnderline.Always
                 if href.StartsWith("/examples/", StringComparison.Ordinal) then _native true
                 match content with
                 | InlineContent.Download _ -> _download ""

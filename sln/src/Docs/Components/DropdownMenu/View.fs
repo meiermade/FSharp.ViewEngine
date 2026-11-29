@@ -507,7 +507,7 @@ module View =
           usage = [
               p {
                   "Use Dropdown menu for commands and compact choices, with arrow-key navigation and typeahead. For rich content, fields or mixed controls, use "
-                  fveLink { _href "/components/popover"; "Popover" }
+                  fveLink { _href "/components/popover"; _underline LinkUnderline.Always; "Popover" }
                   "."
               }
           ]

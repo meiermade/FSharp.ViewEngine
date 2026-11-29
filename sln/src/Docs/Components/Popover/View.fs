@@ -131,7 +131,7 @@ module View =
           usage = [
               p {
                   "Use Popover for contextual content and forms with normal Tab navigation. It does not block the rest of the page. For a list of commands or compact choices, use "
-                  fveLink { _href "/components/dropdown-menu"; "Dropdown menu" }
+                  fveLink { _href "/components/dropdown-menu"; _underline LinkUnderline.Always; "Dropdown menu" }
                   "."
               }
           ]

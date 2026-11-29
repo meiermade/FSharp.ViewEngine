@@ -153,7 +153,7 @@ module View =
     let examples () =
             [ sample "link-basic" "Default" [ "basicLink" ] (connectedCentered basicLink)
               sample "link-underline" "Text underline" [ "textUnderlineExamples" ] (connectedCentered textUnderlineExamples)
-              |> note "Text links default to LinkUnderline.OnInteraction: no underline at rest, with an underline on hover or keyboard focus. Use _underline LinkUnderline.Always for a resting underline. Both retain the same keyboard focus ring. In prose, keep a visible resting cue: use Always where the link color does not contrast sufficiently with surrounding text."
+              |> note "Text links default to LinkUnderline.OnInteraction: no underline at rest, with an underline on hover or keyboard focus. Use _underline LinkUnderline.Always for a resting underline. Both use the same 1px underline and keyboard focus ring. Use Always for links inside prose."
               sample "link-plain" "Inherited presentation" [ "plainLink" ] (connectedCentered plainLink)
               |> note "Plain keeps the same navigation behavior and a current-color keyboard outline without imposing typography, color or control geometry. Use it for branded/card links and links inside an already colored surface; the consumer owns that composition."
               sample "link-sizes" "Sizes" [ "linkSizeExamples" ] (connectedCentered linkSizeExamples)
@@ -178,7 +178,7 @@ module View =
               titledSection "page-navigation" "Server responses"
                   [ p {
                         "Link doesn’t change the URL itself. The server decides what to patch and whether to update history. See "
-                        fveLink { _href "/guides/giraffe#history"; "Server-owned navigation in Giraffe" }
+                        fveLink { _href "/guides/giraffe#history"; _underline LinkUnderline.Always; "Server-owned navigation in Giraffe" }
                         " for pushUrl and Back/Forward."
                     } ]
           ]

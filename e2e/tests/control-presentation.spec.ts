@@ -549,7 +549,7 @@ test('Link variants retain native keyboard and new-tab navigation @cross-browser
   await expect(page.getByRole('heading', { level: 1, name: 'Components', exact: true })).toBeVisible()
 })
 
-test('Text links default to interaction underlines and retain explicit Always @cross-browser', async ({ page }) => {
+test('Text links use the same thin underline for Always and OnInteraction @cross-browser', async ({ page, browserName }) => {
   await page.goto('/components/link')
   const preview = page.locator('#components-link-underline-panel-preview')
   const always = preview.getByRole('link', { name: 'Always underlined', exact: true })
@@ -559,6 +559,10 @@ test('Text links default to interaction underlines and retain explicit Always @c
     await page.mouse.move(0, 0)
     await interactive.blur()
     await expect(always).toHaveCSS('text-decoration-line', 'underline')
+    await expect(always).toHaveCSS('text-decoration-thickness', '1px')
+    await always.hover()
+    await expect(always).toHaveCSS('text-decoration-thickness', '1px')
+    await page.mouse.move(0, 0)
     await expect(interactive).toHaveCSS('text-decoration-line', 'none')
     for (const id of ['colors', 'variants', 'color-variants']) {
       const text = page.locator(`#components-link-${id}-panel-preview`).getByRole('link', { name: id === 'colors' ? 'Primary' : id === 'variants' ? 'Text' : 'Text Primary', exact: true })
@@ -566,13 +570,15 @@ test('Text links default to interaction underlines and retain explicit Always @c
     }
     await interactive.hover()
     await expect(interactive).toHaveCSS('text-decoration-line', 'underline')
+    await expect(interactive).toHaveCSS('text-decoration-thickness', '1px')
     await page.mouse.move(0, 0)
     await expect(interactive).toHaveCSS('text-decoration-line', 'none')
     const restingShadow = await interactive.evaluate(el => getComputedStyle(el).boxShadow)
     await always.focus()
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
     await expect(interactive).toBeFocused()
     await expect(interactive).toHaveCSS('text-decoration-line', 'underline')
+    await expect(interactive).toHaveCSS('text-decoration-thickness', '1px')
     await expect(interactive).not.toHaveCSS('box-shadow', restingShadow)
   }
 
@@ -595,10 +601,12 @@ test('Docs prose links retain local resting cues in both themes', async ({ page 
     await expect.poll(() => contrast(link)).toBeGreaterThanOrEqual(4.5)
   }
   await page.goto('/components')
-  const prose = page.getByRole('paragraph').filter({ hasText: 'Complete examples' })
+  const prose = page.getByRole('paragraph').filter({ hasText: 'Styles use' })
+  const standalone = page.getByRole('link', { name: 'Complete examples', exact: true })
   for (const dark of [false, true]) {
     await page.evaluate(dark => document.documentElement.classList.toggle('dark', dark), dark)
-    for (const name of ['Installation', 'Theming', 'Complete examples']) {
+    await expect(standalone).toHaveCSS('text-decoration-line', 'none')
+    for (const name of ['Tailwind CSS', 'Datastar']) {
       const link = prose.getByRole('link', { name, exact: true })
       await expect(link).toHaveCSS('text-decoration-line', 'underline')
       await expect.poll(() => contrast(link)).toBeGreaterThanOrEqual(4.5)

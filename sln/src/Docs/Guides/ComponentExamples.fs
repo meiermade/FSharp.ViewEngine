@@ -142,6 +142,7 @@ module ComponentGuideExamples =
     let private link href (text: string) =
         fveLink {
             _href href
+            _underline LinkUnderline.Always
             text
         }
 

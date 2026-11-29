@@ -31,7 +31,7 @@ module View =
                   "Install the CLI"
                   [ p {
                         "For NuGet setup and supported .NET versions, see "
-                        fveLink { _href "/installation"; "Core installation" }
+                        fveLink { _href "/installation"; _underline LinkUnderline.Always; "Core installation" }
                         "."
                     }
                     prose
@@ -50,9 +50,9 @@ module View =
                   [ prose "Your app.js imports the FVE-generated imports file once. Installing a component updates that file. Add your own browser code to app.js and put Tailwind sources, themes, and plugins in input.css. The installed runtime includes Datastar; don't load another copy."
                     p {
                         "FVE compiles styles with "
-                        fveLink { _href "https://tailwindcss.com/"; "Tailwind CSS" }
+                        fveLink { _href "https://tailwindcss.com/"; _underline LinkUnderline.Always; "Tailwind CSS" }
                         " and uses "
-                        fveLink { _href "https://data-star.dev/"; "Datastar" }
+                        fveLink { _href "https://data-star.dev/"; _underline LinkUnderline.Always; "Datastar" }
                         " for browser interactions."
                     }
                     prose "Run npm install in the directory containing package.json, then commit the manifest and lock file. Use npm ci for subsequent installs." ]
@@ -89,7 +89,7 @@ let page =
                     }
                     p {
                         "See the "
-                        fveLink { _href "/examples/application"; _native true; "full Application example" }
+                        fveLink { _href "/examples/application"; _native true; _underline LinkUnderline.Always; "full Application example" }
                         " to try the components in a running app and browse its source."
                     } ]
               DocumentationSection.create

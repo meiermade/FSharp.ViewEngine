@@ -197,6 +197,7 @@ module View =
                   " follows the "
                   fveLink {
                       _href "https://echarts.apache.org/en/option.html"
+                      _underline LinkUnderline.Always
                       "ECharts options API"
                   }
                   "."
@@ -211,6 +212,7 @@ module View =
                   fveLink {
                       _href "/examples/application"
                       _native true
+                      _underline LinkUnderline.Always
                       "Application template"
                   }
 

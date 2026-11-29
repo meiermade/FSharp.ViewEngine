@@ -459,7 +459,7 @@ module View =
               titledSection "server-actions" "Server actions"
                   [ p {
                         "Buttons run actions. Return a patch without changing the URL for an in-page update. If the action commits a shareable state, see "
-                        fveLink { _href "/guides/giraffe#history"; "Server-owned navigation in Giraffe" }
+                        fveLink { _href "/guides/giraffe#history"; _underline LinkUnderline.Always; "Server-owned navigation in Giraffe" }
                         "."
                     } ]
               titledSection "accessibility" "Labels and focus"
