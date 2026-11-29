@@ -592,6 +592,9 @@ test('Text links use the same thin underline for Always and OnInteraction @cross
 })
 
 test('Docs prose links retain local resting cues in both themes', async ({ page }) => {
+  await page.goto('/')
+  const introductionLink = page.getByRole('main').getByRole('link', { name: 'Installation', exact: true })
+  await expect(introductionLink).toHaveCSS('text-decoration-line', 'underline')
   await page.goto('/components/link')
   const iconNote = page.getByRole('paragraph').filter({ hasText: 'This example also uses Icon.' }).first()
   for (const dark of [false, true]) {

@@ -58,6 +58,31 @@ test('stateless financial form accepts the public HTTPS origin without retaining
   await expect(form).toHaveCount(0)
 })
 
+test('Specification iframe validation preserves both URLs and focuses the draft @cross-browser', async ({ page }) => {
+  await page.goto('/examples/specification/settings?specState=edit')
+  const product = page.frameLocator('#spec-product-frame')
+  const dialog = product.getByRole('dialog', { name: 'Edit organization', exact: true })
+  const name = dialog.getByRole('textbox', { name: /^Name/ })
+  const frameUrl = () => product.locator('html').evaluate(() => location.href)
+  await expect(dialog).toBeVisible()
+  const parentBefore = page.url()
+  const frameBefore = await frameUrl()
+
+  await name.fill('   ')
+  await dialog.getByRole('button', { name: 'Update', exact: true }).click()
+  await expect(dialog.getByText('Enter a name between 1 and 80 characters.', { exact: true })).toBeVisible()
+  await expect(name).toHaveValue('   ')
+  await expect(name).toBeFocused()
+  expect(await frameUrl()).toBe(frameBefore)
+  await expect(page).toHaveURL(parentBefore)
+
+  await name.fill('Checked organization')
+  await dialog.getByRole('button', { name: 'Update', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page).toHaveURL(url => url.searchParams.get('specState') === 'general')
+  expect(new URL(await frameUrl()).searchParams.get('specState')).toBe('general')
+})
+
 test('workspace selector releases modal interaction after environment and organization changes @cross-browser', async ({ page }) => {
   await page.goto('/examples/application')
   await page.evaluate(() => document.documentElement.dataset.workspaceSession = 'same-document')

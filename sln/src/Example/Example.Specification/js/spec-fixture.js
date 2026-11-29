@@ -14,7 +14,6 @@ if (fixtureDocument && parent !== window) {
     const product = document.getElementById('spec-product-document');
     if (!product) return;
     const href = product.dataset.fixtureHref;
-    // Validation drafts stay in this document; only the public resulting state is mirrored.
     const url = new URL(href, location.href);
     url.searchParams.set('fveFixture', 'product');
     if (location.href !== url.href) history.replaceState(history.state, '', url.href);
@@ -28,7 +27,9 @@ if (fixtureDocument && parent !== window) {
     // The review host mirrors the frame's native history, not component page patches.
     link.removeAttribute('data-fve-link-navigation');
   }, true);
-  window.addEventListener('fve-interaction-complete', report);
+  window.addEventListener('fve-interaction-complete', event => {
+    if (event.detail.intent !== 'submit') report();
+  });
   window.addEventListener('pageshow', report);
   window.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open], :popover-open')) {

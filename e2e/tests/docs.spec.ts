@@ -1702,12 +1702,7 @@ test('code and preview examples support pointer and keyboard tabs', crossBrowser
   await expect(code).toHaveAttribute('aria-selected', 'true')
 })
 
-test('inline prose links are visually identifiable and article pagers continue the learning path', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'domcontentloaded' })
-  const installation = page.getByRole('main').getByRole('link', { name: 'Installation', exact: true })
-  await expect(installation).toHaveCSS('text-decoration-line', 'none')
-  await installation.focus()
-  await expect(installation).toHaveCSS('text-decoration-line', 'underline')
+test('article pagers continue the learning path', async ({ page }) => {
   await page.goto('/getting-started/first-view', { waitUntil: 'domcontentloaded' })
   const next = page.getByRole('navigation', { name: 'Page navigation' }).getByRole('link', { name: /Next/ })
   await next.click()

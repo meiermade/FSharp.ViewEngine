@@ -30,11 +30,11 @@ let private product services workflow requested =
     let productQuery =
         { View.productContext workflow requested with
             appMode = false; fixture = true; previewId = ""; topBarActions = [] }
-    let content = Workflow.render services.config.docsUrl (View.productPage workflow requested) productQuery
-    View.renderProduct workflow requested content
+    Workflow.render services.config.docsUrl (View.productPage workflow requested) productQuery
 
-let private renderProduct services context workflow _ requested =
-    Common.View.render context (View.title workflow) (product services workflow requested)
+let private renderProduct services context workflow location response =
+    let content = product services workflow response |> View.renderProduct workflow location
+    Common.View.render context (View.title workflow) content
 
 let get services catalogDemo : HttpHandler =
     fun next context ->
@@ -53,7 +53,7 @@ let get services catalogDemo : HttpHandler =
                     if not (Workflow.available requested.records productPage) then System.Threading.Tasks.Task.FromResult None
                     else
                         let requested = Workflow.collectionNotification services context productPage requested
-                        renderProduct services context page productPage requested next context
+                        renderProduct services context page requested requested next context
                 else (setStatusCode 404 >=> text "Choose a product workflow fixture.") next context
             else Common.View.render context (View.title page) (View.render catalogDemo page requested) next context
         | None -> System.Threading.Tasks.Task.FromResult None
@@ -71,7 +71,9 @@ let private finish services catalogDemo (destination: string) (submitted: Query)
                 let requested =
                     { requested with records = submitted.records; notification = submitted.notification
                                      topBarActions = Common.View.actions services.config (requested.embedded || requested.fixture) }
-                let content = if requested.fixture then product services workflow requested else View.render catalogDemo workflow requested
+                let content =
+                    if requested.fixture then product services workflow requested |> View.renderProduct workflow requested
+                    else View.render catalogDemo workflow requested
                 Common.View.renderDestination context destination (View.title workflow) content next context
             | None -> skipPipeline
 
@@ -80,6 +82,7 @@ let post services catalogDemo form : HttpHandler =
         match tryPage (string context.Request.Path) with
         | Some workflow when List.contains workflow View.workflowPages ->
             let requested = { query services context workflow with specification = true }
-            Workflow.submit services (fun context -> renderProduct services context workflow) (finish services catalogDemo)
+            // Keep the public fixture address separate from in-place form outcomes.
+            Workflow.submit services (fun context -> renderProduct services context workflow requested) (finish services catalogDemo)
                 (View.productPage workflow requested) requested form next context
         | _ -> System.Threading.Tasks.Task.FromResult None

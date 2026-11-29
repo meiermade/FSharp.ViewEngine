@@ -86,7 +86,7 @@ let submit services renderPage finish page (requested: Query) (form: IFormCollec
                                && List.contains result.state ["delete-confirm"; "delete-blocked"; "selected"]
                                && (page = ApplicationPage.Accounts || page = ApplicationPage.Transactions) ->
                 let response = { submitted with state = result.state; selection = result.selection; topBarActions = topBarActions }
-                return! renderPage context page response next context
+                return! renderPage context response next context
             | Some ({ draft = Some draft } as result) ->
                 context.Response.Headers.CacheControl <- "private, no-store"
                 // SSE initializes no-cache headers; keep private drafts no-store at flush too.
@@ -97,7 +97,7 @@ let submit services renderPage finish page (requested: Query) (form: IFormCollec
                 let response =
                     { submitted with state = result.state; specState = variant; resource = resource
                                      editorDraft = Some draft; topBarActions = topBarActions }
-                return! renderPage context page response next context
+                return! renderPage context response next context
             | Some result when result.state = "validated" && isEditor page ->
                 let destination =
                     collectionHref
