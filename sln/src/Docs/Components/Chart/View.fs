@@ -195,9 +195,9 @@ module View =
                   "The value passed to "
                   Html.code { "_options" }
                   " follows the "
-                  a {
+                  fveLink {
                       _href "https://echarts.apache.org/en/option.html"
-                      _class "text-[var(--fve-brand-text)] underline"
+                      _underline LinkUnderline.Always
                       "ECharts options API"
                   }
                   "."
@@ -209,9 +209,10 @@ module View =
               p {
                   "See the "
 
-                  a {
+                  fveLink {
                       _href "/examples/application"
-                      _class "text-[var(--fve-brand-text)] underline"
+                      _native true
+                      _underline LinkUnderline.Always
                       "Application template"
                   }
 

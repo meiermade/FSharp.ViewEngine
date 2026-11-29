@@ -29,6 +29,11 @@ test('stateless financial form accepts the public HTTPS origin without retaining
     await held
     await route.continue()
   }, { times: 1 })
+  const saved = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === action.pathname)
+  const destinationGets: string[] = []
+  page.on('request', request => {
+    if (request.method() === 'GET' && new URL(request.url()).pathname === '/examples/application/settings/general') destinationGets.push(request.url())
+  })
   await name.fill('Production smoke workspace')
   try {
     await update.click()
@@ -40,13 +45,42 @@ test('stateless financial form accepts the public HTTPS origin without retaining
   } finally {
     release()
   }
+  const response = await saved
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toContain('text/event-stream')
   await expect(form).toHaveCount(0)
   await expect(page).toHaveURL(url => url.pathname === '/examples/application/settings/general')
+  expect(destinationGets).toEqual([])
   expect([...new URL(page.url()).searchParams.values()].join(' ')).not.toContain('Production smoke workspace')
   await page.getByRole('link', { name: 'Edit', exact: true }).click()
   await expect(name).toHaveValue(seededName)
   await form.getByRole('link', { name: 'Cancel', exact: true }).click()
   await expect(form).toHaveCount(0)
+})
+
+test('Specification iframe validation preserves both URLs and focuses the draft @cross-browser', async ({ page }) => {
+  await page.goto('/examples/specification/settings?specState=edit')
+  const product = page.frameLocator('#spec-product-frame')
+  const dialog = product.getByRole('dialog', { name: 'Edit organization', exact: true })
+  const name = dialog.getByRole('textbox', { name: /^Name/ })
+  const frameUrl = () => product.locator('html').evaluate(() => location.href)
+  await expect(dialog).toBeVisible()
+  const parentBefore = page.url()
+  const frameBefore = await frameUrl()
+
+  await name.fill('   ')
+  await dialog.getByRole('button', { name: 'Update', exact: true }).click()
+  await expect(dialog.getByText('Enter a name between 1 and 80 characters.', { exact: true })).toBeVisible()
+  await expect(name).toHaveValue('   ')
+  await expect(name).toBeFocused()
+  expect(await frameUrl()).toBe(frameBefore)
+  await expect(page).toHaveURL(parentBefore)
+
+  await name.fill('Checked organization')
+  await dialog.getByRole('button', { name: 'Update', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page).toHaveURL(url => url.searchParams.get('specState') === 'general')
+  expect(new URL(await frameUrl()).searchParams.get('specState')).toBe('general')
 })
 
 test('workspace selector releases modal interaction after environment and organization changes @cross-browser', async ({ page }) => {
@@ -70,7 +104,7 @@ test('workspace selector releases modal interaction after environment and organi
   await expect(page.locator('dialog:modal')).toHaveCount(0)
   await page.locator('#template-desktop-navigation').getByRole('link', { name: 'Accounts', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Accounts', level: 1, exact: true })).toBeVisible()
-  await expect(page.locator('html')).not.toHaveAttribute('data-workspace-session', 'same-document')
+  await expect(page.locator('html')).toHaveAttribute('data-workspace-session', 'same-document')
 })
 
 for (const surface of ['application', 'specification'] as const) {
@@ -151,8 +185,7 @@ for (const surface of ['application', 'specification'] as const) {
     await expect(crumbs.getByRole('link', { name: 'Profile', exact: true })).toBeVisible()
     await expect(crumbs.locator('[aria-current=page]')).toHaveText('General')
     await expect(product.getByRole('textbox', { name: /^Name/ })).toHaveCount(0)
-    if (surface === 'application') await expect(page.locator('html')).not.toHaveAttribute('data-profile-session', 'same-document')
-    else await expect(page.locator('html')).toHaveAttribute('data-profile-session', 'same-document')
+    await expect(page.locator('html')).toHaveAttribute('data-profile-session', 'same-document')
     await product.getByRole('radiogroup', { name: 'Appearance', exact: true }).getByText('Dark', { exact: true }).click()
     await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark')
     await expect(product.getByRole('link', { name: 'Edit', exact: true }).locator('svg')).toHaveCount(1)

@@ -25,14 +25,13 @@ module View =
             }
         | InlineContent.Link(label, href)
         | InlineContent.Download(label, href) ->
-            a {
+            fveLink {
                 _href href
+                _underline LinkUnderline.Always
+                if href.StartsWith("/examples/", StringComparison.Ordinal) then _native true
                 match content with
                 | InlineContent.Download _ -> _download ""
                 | _ -> ()
-
-                _class
-                    "font-semibold text-[var(--fve-brand-text)] underline decoration-[var(--fve-brand-ring)] underline-offset-[0.18em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)]"
 
                 label
             }
@@ -93,15 +92,23 @@ module View =
         match node with
         | DocNode.Paragraph children ->
             p {
-                _class "m-0 text-base leading-relaxed text-[var(--fve-muted-text)] [overflow-wrap:anywhere]"
+                _class "m-0 text-base leading-relaxed [overflow-wrap:anywhere]"
 
                 for child in children do
                     renderInline child
             }
+        | DocNode.Callout(title, children) ->
+            fveNotice {
+                _label title
+                p {
+                    for child in children do
+                        renderInline child
+                }
+            }
         | DocNode.UnorderedList items ->
             ul {
                 _class
-                    "m-0 list-disc pl-5 text-base leading-relaxed text-[var(--fve-muted-text)] marker:text-[var(--fve-brand-ring)]"
+                    "m-0 list-disc pl-5 text-base leading-relaxed marker:text-[var(--fve-brand-ring)]"
 
                 for item in items do
                     li {
@@ -114,7 +121,7 @@ module View =
         | DocNode.OrderedList items ->
             ol {
                 _class
-                    "m-0 list-decimal pl-5 text-base leading-relaxed text-[var(--fve-muted-text)] marker:text-[var(--fve-brand-ring)]"
+                    "m-0 list-decimal pl-5 text-base leading-relaxed marker:text-[var(--fve-brand-ring)]"
 
                 for item in items do
                     li {
@@ -159,6 +166,29 @@ module View =
         | DocNode.CodeBlock(language, source) ->
             fveCodeBlock {
                 _language language
+                source
+            }
+        | DocNode.HighlightedCodeBlock(language, fileName, source, lines) ->
+            fveCodeBlock {
+                _language language
+                for name in Option.toList fileName do _fileName name
+                _highlightLines lines
+                source
+            }
+        | DocNode.ScriptFile(fileName, source) ->
+            let markers =
+                source.Split('\n')
+                |> Array.indexed
+                |> Array.choose (fun (index, line) ->
+                    match line.TrimEnd('\r') with
+                    | "// fve:components:start" | "// fve:components:end" -> Some (index + 1)
+                    | _ -> None)
+                |> Array.toList
+            fveCodeBlock {
+                _language "fsharp"
+                _fileName fileName
+                _download true
+                _highlightLines markers
                 source
             }
         | DocNode.Example(id, label, language, source, preview) ->
@@ -232,12 +262,6 @@ module View =
         { DocsAssets.defaults with
             productStylesheets = [ BrowserAssets.stylesheet ]
             datastarScript = Some BrowserAssets.script
-            prismScripts =
-                DocsAssets.defaults.prismScripts
-                @ [ "/js/prism-bash.1.30.0.min.js"
-                    "/js/prism-json.1.30.0.min.js"
-                    "/js/prism-python.1.30.0.min.js"
-                    "/js/prism-typescript.1.30.0.min.js" ]
             additionalHead =
                 [ link {
                       _rel "icon"
@@ -247,10 +271,6 @@ module View =
                   link {
                       _rel "manifest"
                       _href "/site.webmanifest"
-                  }
-                  script {
-                      _src "/js/tailwind-elements-loader.1.0.22.js"
-                      _type "module"
                   } ] }
 
     let private site (sections: NavSection list) search : DocsSite<string> =
@@ -413,6 +433,14 @@ module View =
         let breadcrumbs = Navigation.breadcrumbs sideNavItems site.homeId docsPage.activeId
         let renderMode = appMode |> Option.map Fullscreen |> Option.defaultValue Embedded
         site, sideNavItems, breadcrumbs, renderMode, docsPage
+
+    let pagePatch appMode sections registration docsPage =
+        let site, nav, crumbs, mode, page =
+            prepareResolvedPage appMode sections registration (docsPage |> Option.defaultWith (fun () -> resolvePage registration))
+        fragment {
+            DocsView.navigationRootWithNavigation site crumbs nav mode page
+            DocsView.documentMetadata site page
+        }
 
     let private renderResolvedPage nonce appMode sections registration docsPage =
         let site, sideNavItems, breadcrumbs, renderMode, docsPage =

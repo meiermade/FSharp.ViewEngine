@@ -135,14 +135,14 @@ module ComponentGuideExamples =
 
     let private prose (text: string) =
         p {
-            _class "m-0 text-base leading-relaxed text-[var(--fve-muted-text)] [overflow-wrap:anywhere]"
+            _class "m-0 text-base leading-relaxed [overflow-wrap:anywhere]"
             text
         }
 
     let private link href (text: string) =
-        a {
+        fveLink {
             _href href
-            _class "font-semibold text-[var(--fve-brand-text)] underline"
+            _underline LinkUnderline.Always
             text
         }
 

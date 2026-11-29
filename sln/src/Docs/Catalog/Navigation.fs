@@ -56,11 +56,7 @@ module Catalog =
         |> DocumentationPage.withDescriptionContent (fragment {
             overviewDescription
             " Inspired by "
-            a {
-                _href "https://ui.shadcn.com/"
-                _class "font-semibold text-[var(--fve-brand-text)] underline underline-offset-2"
-                "shadcn/ui"
-            }
+            fveLink { _href "https://ui.shadcn.com/"; _underline LinkUnderline.Always; "shadcn/ui" }
             "’s source-first approach, components are installed into your project as editable F# and JavaScript source. Use the defaults, or customize the code when needed."
         })
         |> DocumentationPage.withSections
@@ -70,33 +66,23 @@ module Catalog =
                   [ fveCodeBlock {
                         _language "shell"
 
-                        "dotnet fve init src/Acme.Components/Acme.Components.fsproj --namespace Acme.Components\ndotnet fve add button input --config src/Acme.Components/fve.json"
+                        "dotnet fve init src/Acme.Components/Acme.Components.fsproj --frontend-root ../Acme.Web\ndotnet fve add button input --config src/Acme.Components/fve.json"
                     }
                     p {
                         "Styles use "
 
-                        a {
-                            _href "https://tailwindcss.com/"
-                            _class "text-[var(--fve-brand-text)] underline underline-offset-2"
-                            "Tailwind CSS"
-                        }
-
+                        fveLink { _href "https://tailwindcss.com/"; _underline LinkUnderline.Always; "Tailwind CSS" }
                         "; interactivity uses "
-
-                        a {
-                            _href "https://data-star.dev/"
-                            _class "text-[var(--fve-brand-text)] underline underline-offset-2"
-                            "Datastar"
-                        }
+                        fveLink { _href "https://data-star.dev/"; _underline LinkUnderline.Always; "Datastar" }
 
                         ". The CLI copies the source and runtime assets you need; your application owns the CSS and JavaScript builds."
                     }
                     p {
-                        fveLink { _href "/components/installation"; _underline LinkUnderline.Always; "Installation" }
+                        fveLink { _href "/components/installation"; "Installation" }
                         " · "
-                        fveLink { _href "/guides/theming"; _underline LinkUnderline.Always; "Theming" }
+                        fveLink { _href "/guides/theming"; "Theming" }
                         " · "
-                        fveLink { _href "/examples"; _underline LinkUnderline.Always; "Complete examples" }
+                        fveLink { _href "/examples"; "Complete examples" }
                     } ]
               for section in navigation do
                   DocumentationSection.create
@@ -106,7 +92,8 @@ module Catalog =
                             _class "docs-catalog-grid"
 
                             for item in section.pages do
-                                a {
+                                fveLink {
+                                    _variant LinkVariant.Plain
                                     _href item.path
                                     _class "docs-catalog-card"
                                     strong { item.title }

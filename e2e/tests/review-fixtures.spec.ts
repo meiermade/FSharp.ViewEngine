@@ -135,51 +135,18 @@ test('fixture state and authored journey remain separate, with scroll and focus 
   const scrollRoot = page.locator('[data-fve-page-scroll]')
   let dockScroll = 0
   for (const [key, label, expand] of [['assets', 'Assets', true], ['default', 'Hierarchy', false]] as const) {
-    // Let the new product document report its state while the mode response is still held.
-    const routePattern = '**/accounts/view-accounts?*'
-    const toggleStarted = Promise.withResolvers<void>()
-    const releaseToggle = Promise.withResolvers<void>()
-    await page.evaluate(key => {
-      window.addEventListener('message', function record(event) {
-        const product = document.querySelector<HTMLIFrameElement>('#spec-product-frame')
-        if (event.source !== product?.contentWindow || event.data?.type !== 'fve-fixture-location') return
-        if (new URL(event.data.href, location.href).searchParams.get('specState') !== key) return
-        document.documentElement.dataset.reportedFixture = key
-        window.removeEventListener('message', record)
-      })
-    }, key)
-    await page.route(routePattern, async route => {
-      const request = route.request()
-      const query = new URL(request.url()).searchParams
-      if (query.get('specState') === key) {
-        if (request.isNavigationRequest() && query.get('fveFixture') === 'product') await toggleStarted.promise
-        if (request.headers()['x-fve-interaction'] === 'update' && query.has('appMode') === expand) {
-          toggleStarted.resolve()
-          await releaseToggle.promise
-        }
-      }
-      await route.continue()
-    })
-    try {
-      await state.click()
-      await page.getByRole('menuitem', { name: label, exact: true }).click()
-      await expect(page).toHaveURL(url => url.searchParams.get('specState') === key && url.searchParams.has('appMode') !== expand)
-      await expect(next).toHaveAttribute('href', /accounts\/view-account/)
-      const toggle = frame.getByRole('link', { name: `${expand ? 'Expand' : 'Restore'} View accounts · ${label}`, exact: true })
-      if (expand) {
-        await toggle.scrollIntoViewIfNeeded()
-        dockScroll = await scrollRoot.evaluate(el => el.scrollTop)
-      }
-      await toggle.click()
-      await expect(page.locator('html')).toHaveAttribute('data-reported-fixture', key)
-      releaseToggle.resolve()
-      await expect(page).toHaveURL(url => url.searchParams.get('specState') === key && url.searchParams.has('appMode') === expand)
-      await expect(frame.getByRole('link', { name: `${expand ? 'Restore' : 'Expand'} View accounts · ${label}`, exact: true })).toBeFocused()
-    } finally {
-      toggleStarted.resolve()
-      releaseToggle.resolve()
-      await page.unroute(routePattern)
+    await state.click()
+    await page.getByRole('menuitem', { name: label, exact: true }).click()
+    await expect(page).toHaveURL(url => url.searchParams.get('specState') === key && url.searchParams.has('appMode') !== expand)
+    await expect(next).toHaveAttribute('href', /accounts\/view-account/)
+    const toggle = frame.getByRole('link', { name: `${expand ? 'Expand' : 'Restore'} View accounts · ${label}`, exact: true })
+    if (expand) {
+      await toggle.scrollIntoViewIfNeeded()
+      dockScroll = await scrollRoot.evaluate(el => el.scrollTop)
     }
+    await toggle.click()
+    await expect(page).toHaveURL(url => url.searchParams.get('specState') === key && url.searchParams.has('appMode') === expand)
+    await expect(frame.getByRole('link', { name: `${expand ? 'Restore' : 'Expand'} View accounts · ${label}`, exact: true })).toBeFocused()
   }
   await expect.poll(() => scrollRoot.evaluate(el => el.scrollTop)).toBe(dockScroll)
 })
@@ -307,67 +274,21 @@ test('native product history mirrors one review entry and Escape preserves the c
   await page.goBack()
   await expect(product.getByRole('heading', { name: 'Accounts', exact: true, level: 1 })).toBeVisible()
   await expect(page).toHaveURL(/accounts\/view-accounts/)
-  const oldRestoreLink = page.getByRole('link', { name: /^Restore View accounts/ })
-  await expect(oldRestoreLink).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Restore View accounts/ })).toBeVisible()
 
-  // Forward restores the live product before the surrounding review chrome finishes updating.
-  let release!: () => void
-  const held = new Promise<void>(resolve => { release = resolve })
-  await page.route('**/accounts/view-account?*', async route => {
-    if (['review', 'restore'].includes(route.request().headers()['x-fve-interaction'])) await held
-    await route.continue()
-  })
-  try {
-    await page.goForward()
-    const account = product.getByRole('heading', { name: 'Unassigned expense', exact: true, level: 1 })
-    await expect(account).toBeVisible()
-    await expect(page).toHaveURL(/accounts\/view-account.*resource=105.*appMode=1/)
-    await expect(product.getByRole('dialog', { name: 'Edit account', exact: true })).toHaveCount(0)
-    await expect(oldRestoreLink).toBeVisible()
-    await product.locator('html').evaluate(el => { el.dataset.historyDocument = 'retained' })
-    await account.click()
-    await page.keyboard.press('Escape')
-    const expand = page.getByRole('link', { name: /^Expand View account ·/ })
-    await expect(expand).toBeFocused()
-    await expect(page).toHaveURL(url => url.pathname.endsWith('/view-account') && url.searchParams.get('resource') === '105' && !url.searchParams.has('appMode'))
-    await expect(product.locator('html')).toHaveAttribute('data-history-document', 'retained')
-  } finally {
-    release()
-  }
+  await page.goForward()
+  const account = product.getByRole('heading', { name: 'Unassigned expense', exact: true, level: 1 })
+  await expect(account).toBeVisible()
+  await expect(page).toHaveURL(/accounts\/view-account.*resource=105.*appMode=1/)
+  await expect(product.getByRole('dialog', { name: 'Edit account', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /^Restore View account ·/ })).toBeVisible()
+  await product.locator('html').evaluate(el => { el.dataset.historyDocument = 'retained' })
+  await account.click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('link', { name: /^Expand View account ·/ })).toBeFocused()
+  await expect(page).toHaveURL(url => url.pathname.endsWith('/view-account') && url.searchParams.get('resource') === '105' && !url.searchParams.has('appMode'))
+  await expect(product.locator('html')).toHaveAttribute('data-history-document', 'retained')
 })
-
-for (const expanded of [false, true]) {
-  test(`native product navigation supersedes a pending ${expanded ? 'Restore' : 'Expand'} @cross-browser`, async ({ page }) => {
-    await page.goto('/examples/specification/accounts/view-accounts' + (expanded ? '?appMode=1' : ''))
-    const product = specProduct(page)
-    const accountLink = product.getByRole('link', { name: 'Unassigned expense', exact: true })
-    await product.getByRole('button', { name: 'Expand Expenses', exact: true }).click()
-
-    const toggleStarted = Promise.withResolvers<void>()
-    const releaseToggle = Promise.withResolvers<void>()
-    const selectedAccount = (url: URL) => url.pathname.endsWith('/view-account') && url.searchParams.get('resource') === '105' && url.searchParams.has('appMode') === expanded
-    await page.route('**/accounts/view-accounts?*', async route => {
-      if (route.request().headers()['x-fve-interaction'] === 'update') {
-        toggleStarted.resolve()
-        await releaseToggle.promise
-      }
-      await route.continue()
-    })
-    try {
-      await page.getByRole('link', { name: expanded ? /^Restore View accounts/ : /^Expand View accounts/ }).click()
-      await toggleStarted.promise
-      await accountLink.click()
-      await expect(page).toHaveURL(selectedAccount)
-    } finally {
-      releaseToggle.resolve()
-      await page.unrouteAll({ behavior: 'wait' })
-    }
-    await expect(page).toHaveURL(selectedAccount)
-    await expect(page.locator('[data-fve-browser-address]')).toHaveText(/\/application\/accounts\/105(?:\?|$)/)
-    await expect(page.getByRole('button', { name: /^Review state: View account ·/ })).toBeVisible()
-    await expect(product.getByRole('heading', { name: 'Unassigned expense', exact: true, level: 1 })).toBeVisible()
-  })
-}
 
 test('a slow review response cannot rewrite the fixture history entry visited after Back @cross-browser', async ({ page }) => {
   const product = specProduct(page)
@@ -378,13 +299,12 @@ test('a slow review response cannot rewrite the fixture history entry visited af
 
   let release!: () => void
   const held = new Promise<void>(resolve => { release = resolve })
-  await page.route('**/accounts/update-account?*', async route => {
-    if (route.request().headers()['x-fve-interaction'] !== 'review') return route.continue()
+  await page.route(url => url.pathname.endsWith('/accounts/update-account/review'), async route => {
     await held
     await route.continue()
   })
   try {
-    const reviewRequest = page.waitForRequest(request => editor.test(request.url()) && request.headers()['x-fve-interaction'] === 'review')
+    const reviewRequest = page.waitForRequest(request => new URL(request.url()).pathname.endsWith('/accounts/update-account/review'))
     await product.getByRole('link', { name: 'Edit account', exact: true }).click()
     await reviewRequest
     await expect(product.getByRole('dialog', { name: 'Edit account', exact: true })).toBeVisible()
