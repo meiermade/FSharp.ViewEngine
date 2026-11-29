@@ -24,7 +24,9 @@ rocket('fve-code-block', {
         const result = highlight(source, language);
         if (result != null) code.innerHTML = result;
         rendered = { code, markup: code.innerHTML, language, source };
-      }).catch(error => { if (!disposed && host.isConnected) throw error; }).finally(() => { if (ticket === generation) rendering = undefined; });
+      }, () => {
+        // The renderer is optional; a failed or cancelled import leaves the literal source intact.
+      }).finally(() => { if (ticket === generation) rendering = undefined; });
     };
     host.addEventListener('click', async event => {
       const download = event.target.closest('[data-fve-code-download]');
