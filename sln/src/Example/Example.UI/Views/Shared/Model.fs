@@ -318,6 +318,9 @@ module Model =
             + querySuffix (returnWorkspacePairs query)
             + (if query.embedded then "&embedded=1" else "")
 
+    // GET form fields carry the query string for both native submits and Datastar.
+    let getFormPath query page = (applicationHref query page).Split('?')[0]
+
     /// Public collection/detail context, not submitted editor values or selected record keys.
     let collectionQueryPairs (query: Query) =
         [ "search", query.search

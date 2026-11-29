@@ -36,19 +36,9 @@ let render (context: HttpContext) (title: string) content =
         context.Request.Scheme + "://" + context.Request.Host.Value
         + string context.Request.PathBase + string context.Request.Path
 
-    let metadata () =
-        Html.fragment {
-            Layout.documentTitle title
-            Layout.canonicalLink canonical
-        }
-    context.Response.Headers.Append("Vary", "Datastar-Request, X-FVE-Interaction")
-    match Navigation.tryIntent context with
-    | Some intent ->
-        Navigation.respond intent
-            (Layout.navigationRoot embedded content |> Render.toString)
-            (metadata () |> Render.toString)
-    | None ->
+    let document () =
         content
-        |> Layout.documentWithNonce BrowserAssets.stylesheet BrowserAssets.script Navigation.initialScript Navigation.bodyAttributes (nonce context) canonical embedded title
+        |> Layout.documentWithNonce BrowserAssets.stylesheet BrowserAssets.script [] (nonce context) canonical embedded title
         |> Render.toHtmlDocString
         |> htmlString
+    document ()

@@ -642,14 +642,13 @@ module DocsView =
 
                     if not (String.IsNullOrWhiteSpace page.description) then
                         p {
-                            _class "mt-4 max-w-3xl leading-7 text-[var(--fve-muted-text)]"
+                            _class "mt-4 max-w-3xl leading-7 text-[var(--fve-text)]"
                             page.descriptionContent |> Option.defaultWith (fun () -> text page.description)
                         }
 
                     if page.metadata.lastUpdated.IsSome || page.metadata.editUrl.IsSome then
                         div {
-                            _class
-                                "mt-3 flex flex-wrap gap-4 text-sm text-[var(--fve-muted-text)] [&_a]:font-semibold [&_a]:text-[var(--fve-brand-text)] [&_a]:underline [&_a]:underline-offset-2"
+                            _class "mt-3 flex flex-wrap gap-4 text-sm text-[var(--fve-muted-text)]"
 
                             match page.metadata.lastUpdated with
                             | Some lastUpdated ->
@@ -664,11 +663,7 @@ module DocsView =
                             | None -> ()
 
                             match page.metadata.editUrl with
-                            | Some editUrl ->
-                                a {
-                                    _href editUrl
-                                    "Edit this page"
-                                }
+                            | Some editUrl -> fveLink { _href editUrl; "Edit this page" }
                             | None -> ()
                         }
                 }
@@ -1177,12 +1172,8 @@ module DocsView =
             _id "docs-navigation-root"
             _dataInit initialize
             _dataOn ("popstate", [ "window" ], """
-const pending = window.fvePageRequest;
-pending?.abort();
-if (pending || window.fveRenderedPage !== location.pathname + location.search) {
-  const request = window.fvePageRequest = new AbortController();
-  @get(location.href, { filterSignals: { exclude: /.*/ }, requestCancellation: request, retry: 'never' })
-    .finally(() => { if (window.fvePageRequest === request) delete window.fvePageRequest; });
+if (window.fveRenderedPage !== location.pathname + location.search) {
+  @get(location.href, { filterSignals: { exclude: /.*/ }, retry: 'never' });
 }
             """)
 

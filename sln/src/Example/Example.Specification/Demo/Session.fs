@@ -7,6 +7,7 @@ open System.Text.Json
 open Microsoft.AspNetCore.DataProtection
 open Microsoft.AspNetCore.Http
 open Example.Specification.Web
+open Example.Specification.Web.Common
 open Example.UI.Views.ViewData
 open Fixtures
 open Example.UI.Views.Model
@@ -76,11 +77,16 @@ module internal Session =
             { query with notification = Some item }
         | _ -> query
 
+    let private finish services context workspace resource state count records =
+        let item = notification resource state count
+        write services context workspace records (if View.isDatastar context then None else Some item)
+        Fixtures.withActivity records, item
+
     let notify services context (query: Query) resource state =
-        write services context query.workspace query.records (Some(notification resource state 0))
+        finish services context query.workspace resource state 0 query.records
 
     let save services context workspace resource records count =
-        write services context workspace records (Some(notification resource "selection-deleted" count))
+        finish services context workspace resource "selection-deleted" count records
 
     let reset services context workspace resource =
-        write services context workspace initialRecords (Some(notification resource "selection-reset" 0))
+        finish services context workspace resource "selection-reset" 0 initialRecords

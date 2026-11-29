@@ -1704,9 +1704,10 @@ test('code and preview examples support pointer and keyboard tabs', crossBrowser
 
 test('inline prose links are visually identifiable and article pagers continue the learning path', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' })
-  const installation = page.getByRole('link', { name: 'Installation', exact: true }).last()
+  const installation = page.getByRole('main').getByRole('link', { name: 'Installation', exact: true })
+  await expect(installation).toHaveCSS('text-decoration-line', 'none')
+  await installation.focus()
   await expect(installation).toHaveCSS('text-decoration-line', 'underline')
-  await expect(installation).toHaveCSS('font-weight', '600')
   await page.goto('/getting-started/first-view', { waitUntil: 'domcontentloaded' })
   const next = page.getByRole('navigation', { name: 'Page navigation' }).getByRole('link', { name: /Next/ })
   await next.click()

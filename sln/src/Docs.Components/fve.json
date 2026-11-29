@@ -218,7 +218,7 @@
       "component": "link",
       "path": "Components/Link.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "32100de41fb1aa4194c4f1037960c9e873430cc590785293c24de1a8fe188c7d"
+      "registryChecksum": "6c14440b81a9f45ddabf999c62c103a8551f8ccd81bb1eec155daa05273a15ce"
     },
     {
       "component": "badge",

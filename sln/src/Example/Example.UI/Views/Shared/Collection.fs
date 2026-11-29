@@ -261,9 +261,9 @@ if (control?.getClientRects().length) {
                     noscript { deletionConfirmation query kind page true }
                 form {
                     _id (elementId query ("template-" + kind + "-filters-form"))
-                    Navigation.getForm
+                    _dataOn ("submit", "@get(el.getAttribute('action'), { contentType: 'form', retry: 'never' })")
                     _method "get"
-                    _action (applicationHref query page)
+                    _action (getFormPath query page)
 
                     _ariaLabel (
                         if kind = "accounts" then
@@ -343,7 +343,6 @@ if (control?.getClientRects().length) {
                     else
                         fveDropdownMenu {
                             _id (elementId query ("template-" + kind + "-add-filter"))
-                            Navigation.menuLinks
                             _ariaLabel "Add filter"
 
                             fveDropdownMenuTrigger {
@@ -365,15 +364,11 @@ if (control?.getClientRects().length) {
                             }
 
                             for filter in available do
+                                let href =
+                                    collectionHref { query with filters = query.filters @ [filter.name]; state = "" } page
+                                    |> System.Text.Json.JsonSerializer.Serialize
                                 fveDropdownMenuItem {
-                                    _href (
-                                        collectionHref
-                                            { query with
-                                                filters = query.filters @ [ filter.name ]
-                                                state = "" }
-                                            page
-                                    )
-
+                                    _dataOn ("click", $"@get({href}, {{ filterSignals: {{ exclude: /.*/ }}, retry: 'never' }})")
                                     filter.label
                                 }
                         }
@@ -438,9 +433,9 @@ if (control?.getClientRects().length) {
 
                             form {
                                 _id removeId
-                                Navigation.getForm
+                                _dataOn ("submit", "@get(el.getAttribute('action'), { contentType: 'form', retry: 'never' })")
                                 _method "get"
-                                _action (applicationHref query page)
+                                _action (getFormPath query page)
                                 _class "hidden"
 
                                 contextFields
@@ -502,9 +497,9 @@ form.requestSubmit();
 
                                 form {
                                     _id filterFormId
-                                    Navigation.getForm
+                                    _dataOn ("submit", "@get(el.getAttribute('action'), { contentType: 'form', retry: 'never' })")
                                     _method "get"
-                                    _action (applicationHref query page)
+                                    _action (getFormPath query page)
                                     _class "hidden"
 
                                     contextFields
@@ -595,9 +590,9 @@ form.requestSubmit();
                                 _dataShow "false"
 
                                 form {
-                                    Navigation.getForm
+                                    _dataOn ("submit", "@get(el.getAttribute('action'), { contentType: 'form', retry: 'never' })")
                                     _method "get"
-                                    _action (applicationHref query page)
+                                    _action (getFormPath query page)
                                     _class "flex flex-wrap items-center gap-3"
 
                                     contextFields

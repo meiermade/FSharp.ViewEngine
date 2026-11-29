@@ -37,7 +37,7 @@ module Gallery =
 
     let prose content =
         p {
-            _class "m-0 text-base leading-relaxed text-[var(--fve-muted-text)] [overflow-wrap:anywhere]"
+            _class "m-0 text-base leading-relaxed [overflow-wrap:anywhere]"
             text content
         }
 
@@ -50,7 +50,7 @@ module Gallery =
     let private bullets items =
         ul {
             _class
-                "m-0 list-disc pl-5 text-base leading-relaxed text-[var(--fve-muted-text)] marker:text-[var(--fve-brand-ring)]"
+                "m-0 list-disc pl-5 text-base leading-relaxed marker:text-[var(--fve-brand-ring)]"
 
             for item in items do
                 li {

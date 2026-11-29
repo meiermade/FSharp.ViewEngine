@@ -2,6 +2,7 @@ module Example.Specification.Specification.Handler
 
 open System
 open Microsoft.AspNetCore.Http
+open Microsoft.AspNetCore.WebUtilities
 open Giraffe
 open Example.Specification.Web
 open Example.Specification.Web.Demo
@@ -25,16 +26,25 @@ let private query services context page =
                      topBarActions = Common.View.actions services.config (requested.embedded || requested.fixture) }
     |> Session.apply services context
 
-let private renderProduct services context workflow _ requested =
+let private product services workflow requested =
     let productQuery =
         { View.productContext workflow requested with
             appMode = false; fixture = true; previewId = ""; topBarActions = [] }
     let content = Workflow.render services.config.docsUrl (View.productPage workflow requested) productQuery
-    Common.View.render context (View.title workflow) (View.renderProduct workflow requested content)
+    View.renderProduct workflow requested content
+
+let private renderProduct services context workflow _ requested =
+    Common.View.render context (View.title workflow) (product services workflow requested)
 
 let get services catalogDemo : HttpHandler =
     fun next context ->
-        match tryPage (string context.Request.Path) with
+        let path = context.Request.Path.Value
+        let review = path.EndsWith("/review", StringComparison.Ordinal)
+        let page =
+            if not review then tryPage path
+            elif context.Request.Headers["Datastar-Request"].ToString() = "true" then tryPage (path.Substring(0, path.Length - "/review".Length))
+            else None
+        match page with
         | Some page ->
             let requested = query services context page
             if requested.fixture then
@@ -48,11 +58,28 @@ let get services catalogDemo : HttpHandler =
             else Common.View.render context (View.title page) (View.render catalogDemo page requested) next context
         | None -> System.Threading.Tasks.Task.FromResult None
 
-let post services form : HttpHandler =
+let private finish services catalogDemo (destination: string) (submitted: Query) : HttpHandler =
+    fun next context ->
+        if not (Common.View.isDatastar context) then
+            (setStatusCode 303 >=> setHttpHeader "Location" destination >=> text "") next context
+        else
+            let parts = destination.Split('?', 2)
+            let values = QueryHelpers.ParseQuery(parts |> Array.tryItem 1 |> Option.defaultValue "")
+            match tryPage parts[0] with
+            | Some workflow ->
+                let requested = Common.Request.queryFromValues (fun name -> match values.TryGetValue name with true, value -> string value | _ -> "")
+                let requested =
+                    { requested with records = submitted.records; notification = submitted.notification
+                                     topBarActions = Common.View.actions services.config (requested.embedded || requested.fixture) }
+                let content = if requested.fixture then product services workflow requested else View.render catalogDemo workflow requested
+                Common.View.renderDestination context destination (View.title workflow) content next context
+            | None -> skipPipeline
+
+let post services catalogDemo form : HttpHandler =
     fun next context ->
         match tryPage (string context.Request.Path) with
         | Some workflow when List.contains workflow View.workflowPages ->
             let requested = { query services context workflow with specification = true }
-            Workflow.submit services (fun context -> renderProduct services context workflow)
+            Workflow.submit services (fun context -> renderProduct services context workflow) (finish services catalogDemo)
                 (View.productPage workflow requested) requested form next context
         | _ -> System.Threading.Tasks.Task.FromResult None

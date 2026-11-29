@@ -21,7 +21,6 @@ module AppMode =
             _size Size.Small
             _id ("fve-fixture-" + id + (if expanded then "-restorer" else "-launcher"))
             _href href
-            _native true
             _ariaLabel action
             _title action
             _data ("review-expand", if expanded then "false" else "true")
@@ -67,8 +66,18 @@ module AppMode =
                     fveIcon { _name name; _size Size.Medium }
                 }
 
+        // Handle state links after the menu has dismissed itself.
+        let chooseState = """
+const link = evt.target.closest('a[role=menuitem]');
+if (link && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey && !evt.altKey) {
+    evt.preventDefault();
+    @get(link.href, { filterSignals: { exclude: /.*/ }, retry: 'never' });
+}
+"""
+
         nav {
             _ariaLabel "App mode controls"
+            _dataOn ("click", chooseState)
             _data ("example-app-controls", "true")
             _class "flex min-w-0 max-w-full items-center gap-1 text-sm"
             direction "Previous" IconName.ArrowLeft previous

@@ -10,7 +10,12 @@ test('HTML presentations retain their frame, numbering and accessible canvas acr
   ])
   await expect(slides.getByRole('link', { name: 'Try the scenarios' })).toHaveAttribute('href', '/examples/application?account=101&comparison=optimistic')
   await expect(slides.getByRole('link', { name: 'Application demo' })).toHaveAttribute('href', '/examples/application?account=101')
-  await expect(slides.getByRole('link', { name: 'API reference' })).toHaveAttribute('href', '/examples/documentation')
+  const apiReference = slides.getByRole('link', { name: 'API reference' })
+  await expect(apiReference).toHaveAttribute('href', '/examples/documentation')
+  for (const link of [apiReference, page.getByRole('link', { name: 'Application', exact: true })]) {
+    await expect(link).toHaveCSS('text-decoration-line', 'none')
+    await expect(link).not.toHaveAttribute('data-fve-link-navigation', /.*/)
+  }
   await expect(page.locator('[data-fve-slide-number]')).toHaveText(['01', '02', '03', '04', '05'])
   for (const mode of ['light', 'dark']) {
     await page.evaluate(mode => (window as any).fveColorMode.set(mode), mode)

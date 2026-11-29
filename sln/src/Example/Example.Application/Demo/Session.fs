@@ -7,6 +7,7 @@ open System.Text.Json
 open Microsoft.AspNetCore.DataProtection
 open Microsoft.AspNetCore.Http
 open Example.Application.Web
+open Example.Application.Web.Common
 open Ledger.Domain
 open Ledger.Operations
 open Example.UI.Views.Model
@@ -76,11 +77,16 @@ module internal Session =
             { query with notification = Some item }
         | _ -> query
 
+    let private finish services context workspace resource state count records =
+        let item = notification resource state count
+        write services context workspace records (if View.isDatastar context then None else Some item)
+        Projection.records records, item
+
     let notify services context (query: Query) resource state =
-        write services context query.workspace (records services context query.workspace) (Some(notification resource state 0))
+        finish services context query.workspace resource state 0 (records services context query.workspace)
 
     let save services context workspace resource (result: DeleteSelectionResponse) =
-        write services context workspace result.records (Some(notification resource "selection-deleted" result.count))
+        finish services context workspace resource "selection-deleted" result.count result.records
 
     let reset services context workspace resource =
-        write services context workspace initialRecords (Some(notification resource "selection-reset" 0))
+        finish services context workspace resource "selection-reset" 0 initialRecords

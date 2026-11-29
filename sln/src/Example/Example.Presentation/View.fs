@@ -103,9 +103,9 @@ module View =
                             yield div {
                                 _class "flex flex-wrap items-center gap-x-[1.5cqw] gap-y-[0.75cqw]"
                                 primaryLink (destinations.application + "?account=101") "Application demo"
-                                a {
+                                fveLink {
                                     _href destinations.docs
-                                    _class "text-[var(--fve-brand-text)] underline decoration-1 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+                                    _native true
                                     "API reference"
                                 }
                             }
@@ -130,7 +130,12 @@ module View =
                     logo (asset "presentation/geldos.svg") "size-6 shrink-0"
                     text title
                 }
-                nav { _ariaLabel "Presentation navigation"; _class "flex items-center gap-4"; a { _href links.application; _class "text-sm underline underline-offset-4"; "Application" }; yield! actions }
+                nav {
+                    _ariaLabel "Presentation navigation"
+                    _class "flex items-center gap-4"
+                    fveLink { _href links.application; _native true; "Application" }
+                    yield! actions
+                }
             }
             main { _id "main-content"; _class "min-w-0"; deck (Some links) asset }
         }

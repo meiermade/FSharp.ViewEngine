@@ -40,7 +40,8 @@ let render (services: ServerServices) context page (query: Query) =
         | _ -> None
     let query =
         { query with
-            submitAction = Navigation.formSubmitAction
+            submitAction = fun pending ->
+                $"if (!${pending}) {{ @post(el.getAttribute('action'), {{ contentType: 'form', retry: 'never' }}) }}"
             home = home
             profileValidation =
                 if page = ApplicationPage.EditProfile && query.state = "invalid" then
@@ -64,9 +65,8 @@ let private selectionResource = function
     | ApplicationPage.Accounts | ApplicationPage.DeleteAccount _ -> SelectionResource.Accounts
     | _ -> SelectionResource.Transactions
 
-/// Native pages and Specification fixtures share the same form execution and outcome policy.
-/// Only the resulting page renderer differs; no feature depends on Specification markup.
-let submit services renderPage page (requested: Query) (form: IFormCollection) : HttpHandler =
+/// Run the use case before choosing an in-place response or a destination.
+let submit services renderPage finish page (requested: Query) (form: IFormCollection) : HttpHandler =
     fun next context ->
         task {
             // Example-only latency keeps the actual request indicator observable.
@@ -108,10 +108,15 @@ let submit services renderPage page (requested: Query) (form: IFormCollection) :
                     collectionHref
                         { submitted with state = ""; editorDraft = None; overlayFrom = "" }
                         (backgroundPage submitted page)
-                return! Navigation.redirect destination next context
+                return! finish destination submitted next context
             | Some result ->
-                if result.state = "selection-invalid" then
-                    Session.notify services context submitted (selectionResource page) result.state
+                let updated =
+                    if result.state = "selection-invalid" then Some (Session.notify services context submitted (selectionResource page) result.state)
+                    else result.updated
+                let response =
+                    match updated with
+                    | Some (records, notification) -> { submitted with records = records; notification = Some notification }
+                    | None -> submitted
                 context.Response.Headers.CacheControl <- "private, no-store"
                 let collectionContext =
                     match page with
@@ -138,6 +143,6 @@ let submit services renderPage page (requested: Query) (form: IFormCollection) :
                               if submitted.embedded then yield "embedded", "1"
                               yield! returnWorkspacePairs submitted ]
                         + collectionContext
-                return! Navigation.redirect destination next context
+                return! finish destination response next context
             | None -> return! (setStatusCode 404 >=> text "Example action not found.") next context
         }

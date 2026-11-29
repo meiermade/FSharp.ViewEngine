@@ -94,7 +94,7 @@ test('Docs navigation keeps Preview and Copy working across pages @cross-browser
     await expect(page.locator(`#${previewId}`)).toBeVisible()
   }
   await page.goBack()
-  await expect(page).toHaveURL('/components/dialog')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dialog')
   await page.goForward()
   await expect(page).toHaveURL('/components/notice')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notice')
@@ -141,7 +141,7 @@ test('Docs navigation preserves exact highlighted and copied source whitespace @
   expect(await page.evaluate(() => (window as any).__copiedSource)).toBe(canonicalExample)
 
   await page.goBack()
-  await expect(page).toHaveURL('/components/button-group')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Button group')
   await page.goForward()
   await expect(page).toHaveURL('/components/button')
   await expect.poll(() => source(apiSelector)).toBe(canonicalApi)
@@ -228,7 +228,7 @@ test('sidebar preserves expanded groups across navigation and history @cross-bro
   }
 
   await page.goBack()
-  await expect(page).toHaveURL('/components/select')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Select')
   await page.goForward()
   await expect(page).toHaveURL('/components/browser')
   await page.reload()

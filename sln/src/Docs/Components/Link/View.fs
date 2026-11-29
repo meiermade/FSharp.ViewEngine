@@ -178,7 +178,7 @@ module View =
               titledSection "page-navigation" "Server responses"
                   [ p {
                         "Link doesn’t change the URL itself. The server decides what to patch and whether to update history. See "
-                        fveLink { _href "/guides/giraffe#history"; _underline LinkUnderline.Always; "Server-owned navigation in Giraffe" }
+                        fveLink { _href "/guides/giraffe#history"; "Server-owned navigation in Giraffe" }
                         " for pushUrl and Back/Forward."
                     } ]
           ]

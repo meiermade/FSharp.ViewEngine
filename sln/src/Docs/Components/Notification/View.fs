@@ -159,9 +159,8 @@ module View =
               titledSection "accessibility" "Announcements"
                   [ p {
                         "Use _announcement to choose Static, Polite or Assertive announcements. See "
-                        a {
+                        fveLink {
                             _href "/components/notice#components-notice-announcement"
-                            _class "font-semibold text-[var(--fve-brand-text)] underline"
                             "Notice's announcement example"
                         }
                         " for a live status update."

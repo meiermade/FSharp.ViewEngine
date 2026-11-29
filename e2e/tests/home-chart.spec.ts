@@ -11,7 +11,8 @@ test('Rocket chart selects inclusive dates through the server and survives theme
   const filters: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('request', request => {
-    if (request.headers()['x-fve-interaction'] === 'filter') filters.push(request.url())
+    const url = new URL(request.url())
+    if (request.headers()['datastar-request'] === 'true' && url.pathname === '/examples/application' && url.searchParams.has('endDate')) filters.push(request.url())
   })
   await page.goto('/examples/application?account=101&range=90&comparison=optimistic')
   const chart = page.locator('#home-balance-chart')

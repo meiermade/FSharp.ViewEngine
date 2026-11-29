@@ -113,7 +113,7 @@ module Showcase =
             id
             label
             [ p {
-                  _class "m-0 text-base leading-relaxed text-[var(--fve-muted-text)]"
+                  _class "m-0 text-base leading-relaxed"
                   description
               }
               fveExample {
@@ -160,7 +160,7 @@ module Showcase =
                   "installation"
                   "Installation"
                   [ p {
-                        _class "m-0 text-base leading-relaxed text-[var(--fve-muted-text)]"
+                        _class "m-0 text-base leading-relaxed"
                         "Copy the component and its dependencies into your consumer-owned Components project."
                     }
                     fveCodeBlock {
@@ -565,7 +565,7 @@ module Showcase =
                   "purpose"
                   "Built with canonical source"
                   [ p {
-                        _class "m-0 text-base leading-relaxed text-[var(--fve-muted-text)] [overflow-wrap:anywhere]"
+                        _class "m-0 text-base leading-relaxed [overflow-wrap:anywhere]"
                         "This documentation site compiles the same FSharp.ViewEngine.Components.Templates source distributed by fve. The shell, navigation, themes, examples, API components, browser frames, and diagrams shown here use those public APIs."
                     }
                     p {
@@ -727,12 +727,12 @@ module Showcase =
                       "install"
                       "Install the package"
                       [ p {
-                            _class "m-0 text-base leading-relaxed text-[var(--fve-muted-text)] [overflow-wrap:anywhere]"
+                            _class "m-0 text-base leading-relaxed [overflow-wrap:anywhere]"
                             "Compose readable documentation from typed HTML."
                         }
                         ol {
                             _class
-                                "m-0 list-decimal pl-5 text-base leading-relaxed text-[var(--fve-muted-text)] marker:text-[var(--fve-brand-ring)]"
+                                "m-0 list-decimal pl-5 text-base leading-relaxed marker:text-[var(--fve-brand-ring)]"
 
                             li {
                                 _class "mt-2 first:mt-0"
@@ -993,7 +993,7 @@ module Showcase =
                   "progressive-examples"
                   "Progressive examples"
                   [ p {
-                        _class "m-0 text-base leading-relaxed text-[var(--fve-muted-text)]"
+                        _class "m-0 text-base leading-relaxed"
                         "Start with a simple example, then introduce one feature at a time. Each example has its own preview and complete copyable code."
                     }
                     fveExample {

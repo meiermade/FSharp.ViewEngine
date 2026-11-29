@@ -29,6 +29,7 @@ type ComparisonChart =
 type DocNode =
     | Heading of DocHeading
     | Paragraph of InlineContent list
+    | Callout of title:string * content:InlineContent list
     | UnorderedList of InlineContent list list
     | OrderedList of InlineContent list list
     | BarChart of ComparisonChart

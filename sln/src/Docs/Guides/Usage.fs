@@ -71,9 +71,14 @@ let main args =
             ];
             Paragraph [ Text "That's it — no special adapter or middleware needed." ];
             Heading { id = "history"; title = "Datastar navigation and history"; level = 2 };
-            Paragraph [ Text "A "; Link("Link", "/components/link"); Text " uses Datastar’s GET action. For a native request, return a full document. For a Datastar request, patch the page and then decide whether to change the URL. Register services.AddDatastar() to use these Giraffe handlers:" ];
+            Callout("Why enhance navigation?", [
+                Link("Datastar recommends native links and redirects", "https://data-star.dev/guide/the_tao_of_datastar#page-navigation");
+                Text " so the browser manages history. These examples use Datastar requests instead to preserve UI state: users keep their sidebar scroll position and expanded groups as the content changes. The tradeoff is a shared ";
+                InlineContent.Code "popstate"; Text " handler to restore the selected page on Back or Forward." ]);
+            Paragraph [ Text "A "; Link("Link", "/components/link"); Text " uses Datastar’s GET action. Return a full document for a native GET, or patch the page and update the URL for a Datastar GET. Register "; InlineContent.Code "services.AddDatastar()"; Text " to use these handlers:" ];
             CodeBlock("fsharp", """open System.Text.Json
 open Giraffe
+open Microsoft.AspNetCore.Http
 open Microsoft.Extensions.DependencyInjection
 open StarFederation.Datastar
 open StarFederation.Datastar.DependencyInjection
@@ -90,18 +95,25 @@ let pushUrl (path: string) : HttpHandler =
     fun _ ctx -> task {
         let ds = ctx.RequestServices.GetRequiredService<IDatastarService>()
         let url = JsonSerializer.Serialize path
-        let script = $"if (location.pathname + location.search !== {url}) history.pushState(history.state, '', {url}); window.renderedPageUrl = location.pathname + location.search;"
+        // Back and Forward already set the URL. Only push a new destination.
+        let script =
+            $"if (location.pathname + location.search !== {url}) {{ history.pushState(history.state, '', {url}); }} "
+            + $"window.renderedPageUrl = {url};"
         do! ds.ExecuteScriptAsync(script, ExecuteScriptOptions(AutoRemove = true), ctx.RequestAborted)
         return Some ctx
     }
 
 let accounts : HttpHandler =
     fun next ctx ->
+        let search = ctx.Request.Query["search"].ToString()
+        let url =
+            if search = "" then "/accounts"
+            else "/accounts" + string (QueryString.Create("search", search))
         let response =
             if ctx.Request.Headers["Datastar-Request"].ToString() = "true" then
-                patchElements (accountsPanel ()) >=> pushUrl "/accounts"
+                patchElements (accountsPanel search) >=> pushUrl url
             else
-                htmlString (Render.toHtmlDocString (accountsPage ()))
+                htmlString (Render.toHtmlDocString (accountsPage search))
         response next ctx""");
             Paragraph [ Text "Add these lines once to the shared layout so Back and Forward restore the selected page without reloading. Return a fragment rooted at "; InlineContent.Code "main#page-content"; Text " from the Datastar handler so it can update the content without replacing the layout." ];
             HighlightedCodeBlock("fsharp", Some "Layout.fs", """open FSharp.ViewEngine
@@ -122,7 +134,7 @@ let layout (pageTitle: string) (content: HtmlElement) =
             // ??= sets the URL of the page on screen only if it hasn't been set yet.
             _dataInit "window.renderedPageUrl ??= location.pathname + location.search"
 
-            // If Back or Forward selects a different page, fetch it.
+            // Restore the selected page; ignore changes to the #fragment.
             _dataOn ("popstate", ["window"], @"
                 const selected = location.pathname + location.search;
                 if (window.renderedPageUrl !== selected) {
@@ -136,7 +148,18 @@ let layout (pageTitle: string) (content: HtmlElement) =
             }
         }
     }""", [ 16; 17; 19; 20; 21; 22; 23; 24; 25 ]);
-            Paragraph [ Text "The comparison ignores the fragment, so jumping to a section doesn’t fetch the page. After a patch, "; InlineContent.Code "pushUrl"; Text " records the page now on screen. On Back or Forward the browser has already selected that URL, so the handler doesn’t add another entry." ];
-            Paragraph [ Text "A button can patch in-page state without changing the URL. An applied filter can call its own patch endpoint and push the resulting shareable page URL, such as /accounts?type=asset. Restore that state with a GET of the shareable URL, not by replaying the filter request. Use replaceState instead of pushState when you want to update the current entry rather than add one." ];
-            Paragraph [ Text "After a successful create POST, return a 303 redirect to the resource detail GET. Native browsers navigate normally; Datastar follows the redirect and the detail handler patches the view before pushing the new URL. On validation errors, return the form patch and leave history alone." ];
+            Paragraph [ Text "Use "; InlineContent.Code "contentType: 'form'"; Text " to send the form fields as query parameters. Without JavaScript, the same form submits a native GET." ];
+            CodeBlock("fsharp", """form {
+    _method "get"
+    _action "/accounts"
+    _dataOn ("submit", "@get('/accounts', { contentType: 'form' })")
+    label { _for "account-search"; "Search accounts" }
+    input { _id "account-search"; _type "search"; _name "search" }
+    button { _type "submit"; "Search" }
+}""");
+            UnorderedList [
+                [ Strong [ Text "Applied filters: " ]; Text "Patch the results and push the shareable URL." ];
+                [ Strong [ Text "Successful create: " ]; Text "For a Datastar POST, patch the detail page and push its URL in one response. For a native POST, return "; InlineContent.Code "303 See Other"; Text " to the detail page." ];
+                [ Strong [ Text "Validation errors: " ]; Text "Patch the Datastar form, or render the form with errors for a native POST. Leave the URL unchanged." ]
+            ];
           ] }

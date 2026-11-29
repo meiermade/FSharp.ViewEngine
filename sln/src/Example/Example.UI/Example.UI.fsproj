@@ -107,7 +107,6 @@
     <PackageReference Include="FSharp.ViewEngine" Version="2026.8.2" />
     <Compile Include="Views/Shared/ViewData.fs" />
     <Compile Include="Views/Shared/Model.fs" />
-    <Compile Include="Views/Shared/Navigation.fs" />
     <Compile Include="Views/Shared/Layout.fs" />
     <Compile Include="Views/Shared/RecordTable.fs" />
     <Compile Include="Views/Shared/Controls.fs" />

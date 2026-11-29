@@ -28,17 +28,17 @@ let patchElements html = patch "" html
 let patchPage html = patch "document.querySelectorAll('dialog[open][data-fve-navigation-dialog]').forEach(dialog => dialog.close('fve-navigation'));" html
 
 let private commit method url effect : HttpHandler =
-    let script = $"""
-(() => {{
+    fun _ context -> task {
+        let datastar = context.RequestServices.GetRequiredService<IDatastarService>()
+        let script = $"""
+{{
   const previous = window.fveRenderedPage ?? location.pathname + location.search;
   const url = {JsonSerializer.Serialize(url: string)};
   if (location.pathname + location.search !== url) history.{method}(history.state, '', url);
   window.fveRenderedPage = url;
   {effect}
-}})();
+}}
 """
-    fun _ context -> task {
-        let datastar = context.RequestServices.GetRequiredService<IDatastarService>()
         do! execute datastar context script
         return Some context
     }

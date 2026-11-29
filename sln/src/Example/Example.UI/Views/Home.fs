@@ -166,11 +166,11 @@ if (preset) el.closest('form').elements.namedItem('range').value = String(Math.r
 
             form {
                 _id rangeFormId
-                Navigation.filterForm
+                _dataOn ("submit", "@get(el.getAttribute('action'), { contentType: 'form', retry: 'never' })")
                 // Datastar can parse noscript children while morphing. Only submit the active controls.
                 _dataOn ("formdata", "for (const name of ['nativeRange', 'nativeStartDate', 'nativeEndDate']) evt.formData.delete(name)")
                 _method "get"
-                _action (applicationHref query page)
+                _action (getFormPath query page)
                 _ariaLabel (if showAccountSelector then "Home balance controls" else "Account balance controls")
                 _class "flex min-w-0 flex-wrap items-end gap-3"
                 contextFields query
@@ -246,7 +246,6 @@ if (preset) el.closest('form').elements.namedItem('range').value = String(Math.r
                     fveLink {
                         _id resetId
                         _href resetHref
-                        Navigation.filterLink
                         _variant LinkVariant.Outline
                         "Reset zoom"
                     }

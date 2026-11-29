@@ -115,15 +115,12 @@ if (fixtureDocument && parent !== window) {
     const reported = identity(url.href);
     if (hostIntent && reported !== hostIntent) return;
     hostIntent = null;
-    const owner = document.getElementById('example-navigation-root');
-    // A report for the pending fixture adds no new state, even if the request also changes App mode.
-    if (owner.updateTarget && identity(owner.updateTarget) === reported) return;
     if (new URL(location.href).searchParams.has('appMode')) url.searchParams.set('appMode', '1');
     const href = url.pathname + url.search;
     // Mirror the active joint-history entry now; a later SSE response must not rewrite another entry.
     if (identity(location.href) !== reported) history.replaceState(history.state, '', href);
     const current = location.pathname + location.search;
-    if (!owner.updateTarget && owner.renderedHref === current) return;
+    if (window.renderedPageUrl === current) return;
     window.dispatchEvent(new CustomEvent('fve-fixture-location', { detail: { href: current } }));
   });
   window.addEventListener('fve-interaction-complete', initialize);

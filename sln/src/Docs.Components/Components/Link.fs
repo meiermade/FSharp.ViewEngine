@@ -82,10 +82,7 @@ const url = new URL(el.href);
 const target = el.target || document.querySelector('base[target]')?.target;
 if (el.hasAttribute('data-fve-link-navigation') && !evt.defaultPrevented && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey && !evt.altKey && !el.hasAttribute('download') && (!target || target.toLowerCase() === '_self') && ['http:', 'https:'].includes(url.protocol) && url.origin === location.origin && !url.hash && !el.getAttribute('href').startsWith('#')) {
     evt.preventDefault();
-    window.fvePageRequest?.abort();
-    const request = window.fvePageRequest = new AbortController();
-    @get(el.href, { filterSignals: { exclude: /.*/ }, requestCancellation: request, retry: 'never' })
-        .finally(() => { if (window.fvePageRequest === request) delete window.fvePageRequest; });
+    @get(el.href, { filterSignals: { exclude: /.*/ }, retry: 'never' });
 }
                   """)
               _data ("fve-group-control", if variant = "outline" then "outline" else "plain")

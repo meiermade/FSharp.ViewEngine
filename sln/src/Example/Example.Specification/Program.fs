@@ -71,7 +71,7 @@ let private specRoutes config catalogDemo =
         route (home + "/sitemap.xml") >=> sitemap (Specification.View.navigation |> List.map fst)
     ]
     let postFixture = POST >=> Common.Handler.form (fun form ->
-        choose [ Specification.Handler.post services form; setStatusCode 404 >=> text "Example action not found." ])
+        choose [ Specification.Handler.post services catalogDemo form; setStatusCode 404 >=> text "Example action not found." ])
     fun (next: HttpFunc) (context: HttpContext) ->
         if context.Request.Method = HttpMethods.Post && context.Request.Path.StartsWithSegments(PathString home) then
             postFixture next context

@@ -57,9 +57,8 @@ module View =
 
     let scriptGuideLink =
         p {
-            a {
+            fveLink {
                 _href "/guides/presentations"
-                _class "text-[var(--fve-brand-text)] underline underline-offset-4"
                 "Build a presentation and print or save it as PDF."
             }
         }

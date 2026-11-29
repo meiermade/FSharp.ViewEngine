@@ -7,8 +7,8 @@ open Ledger.Operations
 let delete services context (query: Query) resource keys =
     match deleteSelection { records = Session.records services context query.workspace; resource = resource; keys = keys } with
     | Ok result ->
-        Session.save services context query.workspace resource result
-        Submission.result "selection-deleted"
+        let updated = Session.save services context query.workspace resource result
+        { Submission.result "selection-deleted" with updated = Some updated }
     | Error DeleteSelectionError.HasActivity ->
         { Submission.result "delete-blocked" with selection = keys |> List.distinct }
     | Error _ -> Submission.result "selection-invalid"
@@ -27,6 +27,6 @@ let submit services context (query: Query) resource field (form: IFormCollection
             Some { Submission.result state with selection = prepared.ids |> List.map string }
     | "delete-selected" -> Some(delete services context query resource keys)
     | "reset-records" ->
-        Session.reset services context query.workspace resource
-        Some(Submission.result "selection-reset")
+        let updated = Session.reset services context query.workspace resource
+        Some { Submission.result "selection-reset" with updated = Some updated }
     | _ -> None

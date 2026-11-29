@@ -286,7 +286,6 @@ module View =
             }
 
             fveBrowserWindowControls {
-                Example.UI.Views.Navigation.menuLinks
                 _class "min-w-0 max-w-full"
 
                 div {

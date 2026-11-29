@@ -29,6 +29,11 @@ test('stateless financial form accepts the public HTTPS origin without retaining
     await held
     await route.continue()
   }, { times: 1 })
+  const saved = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === action.pathname)
+  const destinationGets: string[] = []
+  page.on('request', request => {
+    if (request.method() === 'GET' && new URL(request.url()).pathname === '/examples/application/settings/general') destinationGets.push(request.url())
+  })
   await name.fill('Production smoke workspace')
   try {
     await update.click()
@@ -40,8 +45,12 @@ test('stateless financial form accepts the public HTTPS origin without retaining
   } finally {
     release()
   }
+  const response = await saved
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toContain('text/event-stream')
   await expect(form).toHaveCount(0)
   await expect(page).toHaveURL(url => url.pathname === '/examples/application/settings/general')
+  expect(destinationGets).toEqual([])
   expect([...new URL(page.url()).searchParams.values()].join(' ')).not.toContain('Production smoke workspace')
   await page.getByRole('link', { name: 'Edit', exact: true }).click()
   await expect(name).toHaveValue(seededName)

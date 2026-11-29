@@ -73,7 +73,6 @@ module ComponentInstallation =
     let private link href (label: string) =
         fveLink {
             _href href
-            _underline LinkUnderline.Always
             label
         }
 
@@ -111,7 +110,7 @@ module ComponentInstallation =
               if dependencies.Contains "chart" then
                   p { "The CLI adds ECharts to package.json. Run npm install after adding the component. The renderer loads when a nonempty chart connects." }
               p {
-                  _class "m-0 text-base leading-relaxed text-[var(--fve-muted-text)]"
+                  _class "m-0 text-base leading-relaxed"
                   "The CLI resolves dependencies and preserves consumer-authored files. See "
                   link "/components/installation" "Installation"
                   " for project initialization, Tailwind, the shared runtime, and building/loading your app entry."

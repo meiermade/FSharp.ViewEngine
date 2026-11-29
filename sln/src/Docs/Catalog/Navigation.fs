@@ -56,11 +56,7 @@ module Catalog =
         |> DocumentationPage.withDescriptionContent (fragment {
             overviewDescription
             " Inspired by "
-            a {
-                _href "https://ui.shadcn.com/"
-                _class "font-semibold text-[var(--fve-brand-text)] underline underline-offset-2"
-                "shadcn/ui"
-            }
+            fveLink { _href "https://ui.shadcn.com/"; "shadcn/ui" }
             "’s source-first approach, components are installed into your project as editable F# and JavaScript source. Use the defaults, or customize the code when needed."
         })
         |> DocumentationPage.withSections
@@ -75,28 +71,18 @@ module Catalog =
                     p {
                         "Styles use "
 
-                        a {
-                            _href "https://tailwindcss.com/"
-                            _class "text-[var(--fve-brand-text)] underline underline-offset-2"
-                            "Tailwind CSS"
-                        }
-
+                        fveLink { _href "https://tailwindcss.com/"; "Tailwind CSS" }
                         "; interactivity uses "
-
-                        a {
-                            _href "https://data-star.dev/"
-                            _class "text-[var(--fve-brand-text)] underline underline-offset-2"
-                            "Datastar"
-                        }
+                        fveLink { _href "https://data-star.dev/"; "Datastar" }
 
                         ". The CLI copies the source and runtime assets you need; your application owns the CSS and JavaScript builds."
                     }
                     p {
-                        fveLink { _href "/components/installation"; _underline LinkUnderline.Always; "Installation" }
+                        fveLink { _href "/components/installation"; "Installation" }
                         " · "
-                        fveLink { _href "/guides/theming"; _underline LinkUnderline.Always; "Theming" }
+                        fveLink { _href "/guides/theming"; "Theming" }
                         " · "
-                        fveLink { _href "/examples"; _underline LinkUnderline.Always; "Complete examples" }
+                        fveLink { _href "/examples"; "Complete examples" }
                     } ]
               for section in navigation do
                   DocumentationSection.create

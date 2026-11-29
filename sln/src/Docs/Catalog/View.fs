@@ -26,15 +26,11 @@ module View =
         | InlineContent.Link(label, href)
         | InlineContent.Download(label, href) ->
             fveLink {
-                _variant LinkVariant.Plain
                 _href href
                 if href.StartsWith("/examples/", StringComparison.Ordinal) then _native true
                 match content with
                 | InlineContent.Download _ -> _download ""
                 | _ -> ()
-
-                _class
-                    "font-semibold text-[var(--fve-brand-text)] underline decoration-[var(--fve-brand-ring)] underline-offset-[0.18em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)]"
 
                 label
             }
@@ -95,15 +91,23 @@ module View =
         match node with
         | DocNode.Paragraph children ->
             p {
-                _class "m-0 text-base leading-relaxed text-[var(--fve-muted-text)] [overflow-wrap:anywhere]"
+                _class "m-0 text-base leading-relaxed [overflow-wrap:anywhere]"
 
                 for child in children do
                     renderInline child
             }
+        | DocNode.Callout(title, children) ->
+            fveNotice {
+                _label title
+                p {
+                    for child in children do
+                        renderInline child
+                }
+            }
         | DocNode.UnorderedList items ->
             ul {
                 _class
-                    "m-0 list-disc pl-5 text-base leading-relaxed text-[var(--fve-muted-text)] marker:text-[var(--fve-brand-ring)]"
+                    "m-0 list-disc pl-5 text-base leading-relaxed marker:text-[var(--fve-brand-ring)]"
 
                 for item in items do
                     li {
@@ -116,7 +120,7 @@ module View =
         | DocNode.OrderedList items ->
             ol {
                 _class
-                    "m-0 list-decimal pl-5 text-base leading-relaxed text-[var(--fve-muted-text)] marker:text-[var(--fve-brand-ring)]"
+                    "m-0 list-decimal pl-5 text-base leading-relaxed marker:text-[var(--fve-brand-ring)]"
 
                 for item in items do
                     li {

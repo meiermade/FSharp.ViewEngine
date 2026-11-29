@@ -7,8 +7,9 @@ type Submission =
     { state: string
       selection: string list
       draft: EditorDraft option
-      destination: ApplicationPage option }
+      destination: ApplicationPage option
+      updated: (Example.UI.Views.ViewData.Records * CollectionNotification) option }
 
 module Submission =
     let result state =
-        { state = state; selection = []; draft = None; destination = None }
+        { state = state; selection = []; draft = None; destination = None; updated = None }

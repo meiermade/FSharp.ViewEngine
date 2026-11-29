@@ -1153,7 +1153,7 @@ module Layout =
         }
 
     /// Complete standalone host document; no catalog-only viewer chrome is required.
-    let documentWithNonce stylesheet applicationScript initialScript (bodyAttributes: HtmlAttribute list) (nonce: string option) canonical embedded (title: string) (content: HtmlElement) =
+    let documentWithNonce stylesheet applicationScript (bodyAttributes: HtmlAttribute list) (nonce: string option) canonical embedded (title: string) (content: HtmlElement) =
         html {
             _lang "en"
 
@@ -1181,14 +1181,6 @@ module Layout =
                 }
 
                 script {
-                    match nonce with
-                    | Some value -> _attr ("nonce", value)
-                    | None -> ()
-
-                    raw initialScript
-                }
-
-                script {
                     _type "module"
                     _src applicationScript
                 }
@@ -1200,20 +1192,9 @@ module Layout =
                 for attribute in bodyAttributes do
                     attribute
 
-                div {
-                    _id "docs-navigation-status"
-                    _role "status"
-                    _hidden true
-
-                    _class (
-                        ComponentsTheme.className theme
-                        + " fixed right-4 bottom-4 z-[120] max-w-sm rounded-lg border border-[var(--fve-critical-ring)] bg-[var(--fve-surface)] px-4 py-3 text-sm font-semibold text-[var(--fve-critical-text)] shadow-lg"
-                    )
-                }
-
                 navigationRoot embedded content
             }
         }
 
     let document title content =
-        documentWithNonce "/examples/assets/css/output.css" "/examples/js/app.js" "" [] None "/examples/application" false title content
+        documentWithNonce "/examples/assets/css/output.css" "/examples/js/app.js" [] None "/examples/application" false title content

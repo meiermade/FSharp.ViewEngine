@@ -1,6 +1,6 @@
 // fve:components:start
 #r "nuget: FSharp.ViewEngine, 2026.8.2"
-#load "Components/ComponentBuilder.fs" "Components/Foundation.fs" "Components/Slide.fs" "Components/Button.fs" "Components/IconNames.fs" "Components/IconData.fs" "Components/Icon.fs" "Components/Presentation.fs"
+#load "Components/ComponentBuilder.fs" "Components/Foundation.fs" "Components/Slide.fs" "Components/Button.fs" "Components/IconNames.fs" "Components/IconData.fs" "Components/Icon.fs" "Components/Presentation.fs" "Components/Link.fs"
 open Example.Components
 // fve:components:end
 #load "View.fs"

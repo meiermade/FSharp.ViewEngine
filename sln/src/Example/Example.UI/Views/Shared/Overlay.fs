@@ -84,6 +84,10 @@ module internal Overlay =
                 )
 
                 _dataOn ("cancel", $"evt.preventDefault(); document.getElementById('{id}-cancel')?.click()")
+                _dataOn (
+                    "fve-interaction-complete", ["window"],
+                    "if (evt.detail.intent === 'submit' && el.open) el.querySelector('[aria-invalid=true] input, input[aria-invalid=true]')?.focus({ preventScroll: true })"
+                )
                 body
                 fveDrawerFooter { actions }
             }

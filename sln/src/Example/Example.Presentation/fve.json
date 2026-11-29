@@ -4,7 +4,8 @@
   "project": "deck.fsx",
   "namespace": "Example.Components",
   "components": [
-    "presentation"
+    "presentation",
+    "link"
   ],
   "files": [
     {
@@ -102,11 +103,24 @@
       "path": "Components/Presentation.fs",
       "registryVersion": "0.0.0-local",
       "registryChecksum": "c49036f419b51ff4d57bd30f546b9bfb10d44e7b3e2ad1f05d3cacb65cb60065"
+    },
+    {
+      "component": "link",
+      "path": "Components/Assets/link.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "134dcde415232aa49bcf355f549f6946d03bafefe4b4c1bd7323fff344c4bb8e"
+    },
+    {
+      "component": "link",
+      "path": "Components/Link.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "5e55f8dc4ca6ed0179dee4a62b2009537e1341c109f88d9fda471e7b5143c919"
     }
   ],
   "modules": [
     "Components/Assets/button.js",
-    "Components/Assets/presentation.js"
+    "Components/Assets/presentation.js",
+    "Components/Assets/link.js"
   ],
   "frontend": null
 }
