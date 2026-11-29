@@ -1551,8 +1551,10 @@ test('Docs navigation loads Prism dependencies before highlighting a code page',
   expect(pageErrors.filter(error => error.includes('Prism is not defined'))).toEqual([])
 })
 
-test('failed bundled highlighting leaves literal source available to copy', async ({ page }) => {
-  await page.route('**/js/prism-highlight-*.js', route => route.abort('failed'))
+test('cancelled highlighting leaves literal source available to copy without a page error', crossBrowser, async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/js/prism-highlight-*.js', route => route.abort('aborted'))
   const failure = page.waitForEvent('requestfailed', request => request.url().includes('prism-highlight-'))
   await page.goto('/getting-started/first-view')
   await failure
@@ -1563,6 +1565,7 @@ test('failed bundled highlighting leaves literal source available to copy', asyn
   await expect(block.locator('.token')).toHaveCount(0)
   await block.getByRole('button', { name: 'Copy code' }).click()
   expect(await page.evaluate(() => (window as any).__copiedSource)).toContain('let greeting')
+  expect(errors).toEqual([])
 })
 
 test('Code block guide renders plain output and highlights every documented language', async ({ page }) => {
