@@ -61,7 +61,7 @@ jobs:
           scope: user:meiermade
       - name: Setup Pulumi CLI
         timeout-minutes: 5
-        uses: pulumi/actions@96c7761824268174e0d2a4e8c7d75671eebd24a7 # v7.1.0
+        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
         with:
           pulumi-version: 3.276.0
       - name: Select isolated staging stack
@@ -77,7 +77,7 @@ jobs:
       - name: Deploy immutable staging candidate
         id: deploy
         timeout-minutes: 20
-        uses: pulumi/actions@96c7761824268174e0d2a4e8c7d75671eebd24a7 # v7.1.0
+        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
         env:
           RELEASE_COMMIT: ${{ steps.source.outputs.commit }}
         with:
