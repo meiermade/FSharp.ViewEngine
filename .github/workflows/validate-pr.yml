@@ -290,7 +290,7 @@ jobs:
           requested-token-type: urn:pulumi:token-type:access_token:personal
           scope: user:meiermade
       - name: Preview isolated staging stack
-        uses: pulumi/actions@96c7761824268174e0d2a4e8c7d75671eebd24a7 # v7.1.0
+        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
         env:
           RELEASE_COMMIT: ${{ github.event.pull_request.head.sha }}
         with:
