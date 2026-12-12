@@ -156,6 +156,7 @@
     <Compile Include="Catalog/ComponentRegistry.fs" />
     <Compile Include="Catalog/ComponentPages.fs" />
     <Compile Include="Catalog/Blocks.fs" />
+    <Compile Include="Catalog/Showcase.fs" />
     <Compile Include="Catalog/Navigation.fs" />
     <Compile Include="Catalog/Home.fs" />
     <Compile Include="Catalog/Registry.fs" />
@@ -284,6 +285,7 @@
   <ItemGroup>
     <ProjectReference Include="..\FSharp.ViewEngine\FSharp.ViewEngine.fsproj" />
     <ProjectReference Include="..\Docs.Components\Docs.Components.fsproj" />
+    <ProjectReference Include="..\Example\Example.Domain\Example.Domain.fsproj" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>

@@ -47,8 +47,7 @@ module Catalog =
 
     let componentRegistrations = navigation |> List.collect _.pages
 
-    let private overviewDescription =
-        "Opinionated, Tailwind-styled components for F#, with Datastar-powered interactivity."
+    let private overviewDescription = "Opinionated, Tailwind-styled components for F#."
 
     let overviewPage =
         DocumentationPage.create Docs.Catalog.ComponentRegistry.overviewRegistration.id "Components"
@@ -57,8 +56,9 @@ module Catalog =
             overviewDescription
             " Inspired by "
             fveLink { _href "https://ui.shadcn.com/"; _underline LinkUnderline.Always; "shadcn/ui" }
-            "’s source-first approach, components are installed into your project as editable F# and JavaScript source. Use the defaults, or customize the code when needed."
+            ", they ship as editable F# and JavaScript source. Use the defaults or customize them."
         })
+        |> DocumentationPage.withLead [ ComponentShowcase.render ]
         |> DocumentationPage.withSections
             [ DocumentationSection.create
                   "start"
