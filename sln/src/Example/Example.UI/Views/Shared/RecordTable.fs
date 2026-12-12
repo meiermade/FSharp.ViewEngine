@@ -14,8 +14,7 @@ type internal RecordSelectionView =
       heading: HtmlElement
       status: HtmlElement
       rowAttributes: string -> HtmlAttribute list
-      cell: string -> string -> HtmlElement
-      groupCell: string -> string -> string list -> HtmlElement }
+      cell: string -> string -> HtmlElement }
 
 module internal RecordSelection =
     let token (value: string) =
@@ -118,24 +117,6 @@ module internal RecordSelection =
                         false
                         $"el.checked = {selected}.includes({json key})"
                         $"{selected} = el.checked ? [...{selected}.filter(key => key !== {json key}), {json key}] : {selected}.filter(key => key !== {json key})"
-                }
-          groupCell =
-            fun key label members ->
-                let subset = json members
-                let disabled = if members.IsEmpty then "true" else "false"
-                let any = $"{selected}.some(key => {subset}.includes(key))"
-                let all = $"({members.Length} > 0 && {subset}.every(key => {selected}.includes(key)))"
-                fveTableCell {
-                    _class "fve-table-selection w-px"
-                    checkbox
-                        (id + "-select-" + token key)
-                        ("Select " + label)
-                        ""
-                        key
-                        false
-                        true
-                        $"el.disabled = {disabled}; el.checked = {all}; el.indeterminate = {any} && !{all}"
-                        $"{selected} = el.checked ? [...new Set([...{selected}, ...{subset}])] : {selected}.filter(key => !{subset}.includes(key))"
                 } }
 
 /// The application owns its no-JavaScript view; the installed Table stays a thin presentation host.
@@ -146,6 +127,7 @@ module internal RecordTable =
         fragment {
             fveTable {
                 _ariaLabel title
+                _density Density.Comfortable
                 yield! (attributes: HtmlAttribute list)
                 yield! extras
                 fveTableHeader { headings }

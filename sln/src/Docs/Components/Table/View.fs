@@ -234,20 +234,6 @@ module View =
             fveTableBody { teamTableRows teamMembers }
         }
 
-    let emptyTeamTable =
-        fveTable {
-            _ariaLabel "Empty team members"
-            teamTableHeader
-            fveTableBody { () }
-
-            fveTableEmpty {
-                fveEmptyState {
-                    _label "No team members"
-                    _description "Team members will appear here when added."
-                }
-            }
-        }
-
     let infiniteTeamMembers =
         [ for number in 1..24 ->
               { id = number
@@ -460,7 +446,6 @@ module View =
               [ "RowActionAccount"; "rowActionAccounts"; "moreActionsIcon"; "rowActionMenu"; "rowActionsTable" ]
               (connectedGallerySurface (div { _class "p-3 sm:p-6"; rowActionsTable }))
           |> note "Compose Button and Dropdown menu in an actions column; Table does not own record operations. The optional installation links below lead to their focused component recipes."
-          sample "table-empty" "Empty state" [ "teamTableHeader"; "emptyTeamTable" ] (detailsSurface emptyTeamTable)
           serverSample
               "table-infinite"
               "Infinite scroll"

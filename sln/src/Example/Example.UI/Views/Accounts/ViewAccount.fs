@@ -25,13 +25,6 @@ module internal ViewAccount =
         fveSectionStack {
             fveSection {
                 _label "Details"
-                if not (isRoot account) then
-                    fveSectionActions { fveLink {
-                        _href (collectionHref { query with overlayFrom="" } (ApplicationPage.EditAccount id))
-                        _ariaLabel "Edit account"; _variant LinkVariant.Outline
-                        Layout.icon IconName.PencilSquare
-                        "Edit"
-                    } }
                 fveDescriptionList {
                     _columns DescriptionListColumns.Three
                     fveDescriptionListItem { _label "Type"; string account.accountType }
@@ -58,6 +51,7 @@ module internal ViewAccount =
                     _label "Child accounts"
                     fveTable {
                         _ariaLabel "Child accounts"
+                        _density Density.Comfortable
                         _mobileLayout MobileLayout.Records
                         fveTableHeader { fveTableRow { fveTableHead { "Account" }; fveTableHead { _class "text-right"; "Total balance (USD)" } } }
                         fveTableBody {

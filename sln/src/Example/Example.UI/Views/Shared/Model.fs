@@ -36,6 +36,7 @@ module Model =
         | DeleteAccount of int
         | Transactions
         | Transaction of int
+        | EditTransaction of int
         | DeleteTransaction of int
         | Settings
         | SettingsSection of string
@@ -56,6 +57,7 @@ module Model =
         | ApplicationPage.DeleteAccount id -> $"/examples/application/accounts/{id}/delete"
         | ApplicationPage.Transactions -> "/examples/application/transactions"
         | ApplicationPage.Transaction id -> $"/examples/application/transactions/{id}"
+        | ApplicationPage.EditTransaction id -> $"/examples/application/transactions/{id}/edit"
         | ApplicationPage.DeleteTransaction id -> $"/examples/application/transactions/{id}/delete"
         | ApplicationPage.Settings -> "/examples/application/settings"
         | ApplicationPage.SettingsSection key -> "/examples/application/settings/" + key
@@ -69,6 +71,7 @@ module Model =
     [<RequireQualifiedAccess>]
     type EditorDraft =
         | Account of AccountDraft
+        | Transaction of TransactionDraft
         | Profile of ProfileDraft
         | Organization of OrganizationDraft
         | Environment of EnvironmentDraft
@@ -198,6 +201,7 @@ module Model =
         | ApplicationPage.EditAccount id
         | ApplicationPage.DeleteAccount id -> ApplicationPage.Account id
         | ApplicationPage.DeleteTransaction _ when query.overlayFrom = "transactions" -> ApplicationPage.Transactions
+        | ApplicationPage.EditTransaction id
         | ApplicationPage.DeleteTransaction id -> ApplicationPage.Transaction id
         | page -> page
 
@@ -245,7 +249,8 @@ module Model =
              else
                  "default"),
             ""
-        | ApplicationPage.Transaction id -> "transactions/view-transaction", "default", string id
+        | ApplicationPage.Transaction id
+        | ApplicationPage.EditTransaction id -> "transactions/view-transaction", "default", string id
         | ApplicationPage.DeleteTransaction id ->
             "transactions/delete-transaction", "default", string id
         | ApplicationPage.Settings -> "settings", "general", ""

@@ -282,7 +282,7 @@ module internal DropdownMenu =
                   match content.description with
                   | Some description ->
                       span {
-                          _class "block truncate text-xs text-[var(--fve-muted-text)]"
+                          _class "block truncate text-xs text-[var(--fve-muted-text)] group-focus:text-inherit group-data-[active=true]:text-inherit"
                           description
                       }
                   | None -> ()

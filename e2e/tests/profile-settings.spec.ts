@@ -83,7 +83,8 @@ test('Specification iframe validation preserves both URLs and focuses the draft 
   expect(new URL(await frameUrl()).searchParams.get('specState')).toBe('general')
 })
 
-test('workspace selector releases modal interaction after environment and organization changes @cross-browser', async ({ page }) => {
+test('workspace selector keeps active descriptions readable and releases modal interaction @cross-browser', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/examples/application')
   await page.evaluate(() => document.documentElement.dataset.workspaceSession = 'same-document')
   for (const environment of ['Staging', 'Production']) {
@@ -98,6 +99,10 @@ test('workspace selector releases modal interaction after environment and organi
   await page.getByRole('button', { name: 'Open workspace menu: Alex', exact: true }).click()
   const organizationItem = page.getByRole('menuitem', { name: /^Organization/ })
   await expect(organizationItem.locator('svg[aria-hidden=true]')).toHaveCount(2)
+  await organizationItem.hover()
+  await expect(organizationItem).toBeFocused()
+  const activeText = await organizationItem.evaluate(el => getComputedStyle(el).color)
+  await expect(organizationItem.getByText('Example Household', { exact: true })).toHaveCSS('color', activeText)
   await organizationItem.click()
   await page.getByRole('dialog', { name: 'Change organization', exact: true }).getByRole('link', { name: /^Client Organization/ }).click()
   await expect(page).toHaveURL(url => url.searchParams.get('organization') === 'client-organization')

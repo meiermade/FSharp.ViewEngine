@@ -125,19 +125,26 @@ module NavNode =
 
 /// <category>navigation</category>
 module Navigation =
-    let breadcrumbs nodes homeId activeId =
-        let homeHref =
-            nodes
-            |> NavNode.collectPages
-            |> List.tryFind (NavNode.id >> (=) homeId)
-            |> Option.bind NavNode.href
-            |> Option.defaultValue "/"
+    let internal homeHref nodes homeId =
+        nodes
+        |> NavNode.collectPages
+        |> List.tryFind (NavNode.id >> (=) homeId)
+        |> Option.bind NavNode.href
+        |> Option.defaultValue "/"
 
-        let home = { label = "Home"; href = Some homeHref }
+    let breadcrumbs nodes homeId activeId =
+        let home = { label = "Home"; href = Some (homeHref nodes homeId) }
 
         match NavNode.tryFindPath activeId nodes with
         | Some [ Page page ] when page.id = homeId -> [ home ]
         | Some path ->
+            // The group is the current location when its overview page is active.
+            let path =
+                match List.rev path with
+                | Page page :: Group group :: rest when group.breadcrumbHref = Some page.href ->
+                    List.rev (Group group :: rest)
+                | _ -> path
+
             home
             :: (path
                 |> List.filter (NavNode.id >> (<>) homeId)

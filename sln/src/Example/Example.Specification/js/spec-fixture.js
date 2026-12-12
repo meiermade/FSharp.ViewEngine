@@ -20,6 +20,8 @@ if (fixtureDocument && parent !== window) {
     parent.postMessage({ type: 'fve-fixture-location', href }, location.origin);
   };
   document.addEventListener('click', event => {
+    // Native popover light-dismiss does not see clicks in another document.
+    if (event.isTrusted) parent.postMessage({ type: 'fve-fixture-click' }, location.origin);
     const link = event.target.closest?.('a[href]');
     if (!link || (link.target && link.target !== '_self')) return;
     const target = new URL(link.href, location.href);
@@ -47,6 +49,13 @@ if (fixtureDocument && parent !== window) {
   const frame = () => document.getElementById('spec-product-frame');
   const scrollRoot = () => document.querySelector('[data-fve-page-scroll]');
   const review = () => document.querySelector('[data-review-fixture]');
+  const dismissStateMenu = restoreFocus => {
+    const menu = review()?.querySelector('[data-example-app-controls] [role=menu]:popover-open');
+    if (!menu) return false;
+    menu.hidePopover();
+    if (restoreFocus) document.getElementById(menu.getAttribute('aria-labelledby'))?.focus({ preventScroll: true });
+    return true;
+  };
 
   const initialize = event => {
     const product = frame();
@@ -103,8 +112,12 @@ if (fixtureDocument && parent !== window) {
   window.addEventListener('message', event => {
     const product = frame();
     if (event.origin !== location.origin || !product || event.source !== product.contentWindow) return;
+    if (event.data?.type === 'fve-fixture-click') {
+      dismissStateMenu(false);
+      return;
+    }
     if (event.data?.type === 'fve-fixture-restore') {
-      if (review()?.dataset.reviewExpanded === 'true') review().querySelector('[data-review-expand]')?.click();
+      if (!dismissStateMenu(true) && review()?.dataset.reviewExpanded === 'true') review().querySelector('[data-review-expand]')?.click();
       return;
     }
     if (event.data?.type !== 'fve-fixture-location' || typeof event.data.href !== 'string') return;
@@ -126,7 +139,9 @@ if (fixtureDocument && parent !== window) {
   });
   window.addEventListener('fve-interaction-complete', initialize);
   window.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open], :popover-open') || review()?.dataset.reviewExpanded !== 'true') return;
+    if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
+    if (dismissStateMenu(true)) { event.preventDefault(); return; }
+    if (document.querySelector(':popover-open') || review()?.dataset.reviewExpanded !== 'true') return;
     const child = frame()?.contentDocument;
     if (!child?.querySelector('dialog[open], :popover-open')) review().querySelector('[data-review-expand]')?.click();
   });

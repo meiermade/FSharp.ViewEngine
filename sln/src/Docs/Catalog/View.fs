@@ -249,12 +249,18 @@ module View =
 
                 let links =
                     if section.label = "Project" then
-                        [ Nav.externalLink "changelog" "Changelog" Registry.releasesUrl
+                        [ Nav.externalLink "changelog" "Changelog" Registry.changelogUrl
                           Nav.externalLink "packages" "Packages" Registry.packagesUrl ]
                     else
                         []
 
-                Nav.group id section.label (section.label = "Getting started") (pages @ groups @ links)
+                let children = pages @ groups @ links
+                let defaultOpen = section.label = "Getting started"
+                let overviewId = Docs.Catalog.ComponentRegistry.overviewRegistration.id
+
+                match section.pages |> List.tryFind (fun page -> page.id = overviewId) with
+                | Some overview -> Nav.groupWithBreadcrumb id section.label overview.path defaultOpen children
+                | None -> Nav.group id section.label defaultOpen children
 
         sections |> List.map (group "")
 

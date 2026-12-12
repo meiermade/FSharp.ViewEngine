@@ -99,6 +99,73 @@ test('financial table preserves native selection while recomposing into accessib
   expect((await new AxeBuilder({ page }).include('[data-fve-table]').analyze()).violations).toEqual([])
 })
 
+test('active search keeps focus, filters and one history entry on both collections @cross-browser', async ({ page }) => {
+  const cases = [
+    { kind: 'accounts', context: 'accountType=Asset&filters=accountType&sort=balance-asc', query: 'checking', match: 'Operating checking', other: 'Savings' },
+    { kind: 'transactions', context: 'status=verified&filters=status&sort=date-asc', query: 'hosting', match: 'Cloud hosting', other: 'Client payment' },
+  ]
+  for (const { kind, context, query, match, other } of cases) {
+    const path = `/examples/application/${kind}`
+    await page.goto(`${path}?${context}`)
+    const historyLength = await page.evaluate(() => history.length)
+    const search = page.getByRole('searchbox', { name: `Search ${kind}`, exact: true })
+    const result = page.getByRole('link', { name: match, exact: true })
+    const excluded = page.getByRole('link', { name: other, exact: true })
+    await expect(excluded).toBeVisible()
+
+    // Insert a letter in the middle so a caret jump to the end is detectable.
+    await search.fill(query.slice(0, 2) + query.slice(3))
+    await search.evaluate(el => (el as HTMLInputElement).setSelectionRange(2, 2))
+    await page.keyboard.insertText(query[2])
+    await expect(page).toHaveURL(url => url.searchParams.get('search') === query)
+    await expect(result).toBeVisible()
+    await expect(excluded).toHaveCount(0)
+    await expect(search).toBeFocused()
+    expect(await search.evaluate(el => (el as HTMLInputElement).selectionStart)).toBe(3)
+    for (const [key, value] of new URLSearchParams(context)) {
+      expect(new URL(page.url()).searchParams.get(key)).toBe(value)
+    }
+
+    await search.fill('xyzzy')
+    await search.press('Enter')
+    await expect(page.getByText(`No matching ${kind}`, { exact: true })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: `Matching ${kind}: 0` })).toBeAttached()
+    await page.getByRole('button', { name: `Clear Search ${kind}`, exact: true }).click()
+    await expect(excluded).toBeVisible()
+    await expect(search).toBeFocused()
+    await expect(page).toHaveURL(url => url.searchParams.get('search') === '')
+    expect(await page.evaluate(() => history.length)).toBe(historyLength)
+  }
+})
+
+test('active search cancels an older response as soon as typing resumes @cross-browser', async ({ page }) => {
+  await page.goto('/examples/application/transactions')
+  const search = page.getByRole('searchbox', { name: 'Search transactions', exact: true })
+  const isOlder = (url: URL) => url.pathname.endsWith('/transactions') && url.searchParams.get('search') === 'Client'
+  let ready!: () => void, release!: () => void, done!: () => void
+  const olderReady = new Promise<void>(resolve => ready = resolve)
+  const holdOlder = new Promise<void>(resolve => release = resolve)
+  const olderDone = new Promise<void>(resolve => done = resolve)
+  await page.route(isOlder, async route => {
+    const response = await route.fetch()
+    ready()
+    await holdOlder
+    try { await route.fulfill({ response }) } catch { /* The client has aborted the held request. */ }
+    finally { done() }
+  })
+  await search.fill('Client')
+  await olderReady
+  const cancelled = page.waitForEvent('requestfailed', request => isOlder(new URL(request.url())))
+  await search.fill('Cloud')
+  release()
+  await cancelled
+  await olderDone
+  await expect(page).toHaveURL(url => url.searchParams.get('search') === 'Cloud')
+  await expect(page.getByRole('link', { name: 'Cloud hosting', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Client payment', exact: true })).toHaveCount(0)
+  await expect(search).toHaveValue('Cloud')
+})
+
 test('financial collection filters and selection commands preserve public URL context', async ({ page }) => {
   await page.goto('/examples/application/accounts?search=checking')
   const search = page.getByRole('searchbox', { name: 'Search accounts', exact: true })

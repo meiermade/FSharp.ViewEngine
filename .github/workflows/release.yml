@@ -65,7 +65,7 @@ jobs:
           requested-token-type: urn:pulumi:token-type:access_token:personal
           scope: user:meiermade
       - name: Setup Pulumi CLI
-        uses: pulumi/actions@96c7761824268174e0d2a4e8c7d75671eebd24a7 # v7.1.0
+        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
         with:
           pulumi-version: 3.276.0
       - name: Resolve or reuse the release transaction
@@ -111,7 +111,7 @@ jobs:
         with:
           ref: ${{ needs.candidate.outputs.commit }}
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -140,7 +140,7 @@ jobs:
         with:
           ref: ${{ needs.candidate.outputs.commit }}
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -155,7 +155,7 @@ jobs:
           requested-token-type: urn:pulumi:token-type:access_token:personal
           scope: user:meiermade
       - name: Setup Pulumi CLI
-        uses: pulumi/actions@96c7761824268174e0d2a4e8c7d75671eebd24a7 # v7.1.0
+        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
         with:
           pulumi-version: 3.276.0
       - name: Run protected staging smoke without retries

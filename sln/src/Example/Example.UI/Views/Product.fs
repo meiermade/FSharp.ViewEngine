@@ -36,23 +36,21 @@ module Product =
         | "billing" -> SettingsBilling.render query
         | _ -> SettingsGeneral.render query
 
-    let private recordActions query deletePage =
-        fveDropdownMenu {
-            _id (elementId query "record-actions")
-            _ariaLabel "More actions"
-            fveDropdownMenuTrigger {
-                yield! Controls.rowActionAttributes
-                _variant ButtonVariant.Outline
-                fun (attributes:HtmlAttribute list) -> fveButton {
-                    for attribute in attributes do attribute
-                    fveIcon { _name IconName.EllipsisHorizontal; _variant IconVariant.Micro }
-                }
-            }
-            fveDropdownMenuItem {
-                _href (collectionHref query deletePage)
-                _color Color.Error
-                "Delete"
-            }
+    let private editLink query page label =
+        fveLink {
+            _href (collectionHref { query with overlayFrom = "" } page)
+            _ariaLabel label
+            _variant LinkVariant.Outline
+            Layout.icon IconName.PencilSquare
+            "Edit"
+        }
+
+    let private deleteLink query page =
+        fveLink {
+            _href (collectionHref { query with overlayFrom = "" } page)
+            _variant LinkVariant.Outline
+            _color Color.Error
+            "Delete"
         }
 
     let render (docsUrl: string) page (query: Query) =
@@ -95,9 +93,16 @@ module Product =
                     (collectionHref { query with parent = string id; overlayFrom = "" } ApplicationPage.CreateAccount)
                     "Create child"
             | ApplicationPage.Account id ->
-                recordActions { query with overlayFrom = "" } (ApplicationPage.DeleteAccount id)
+                fragment {
+                    editLink { query with account = string id } (ApplicationPage.EditAccount id) "Edit account"
+                    deleteLink query (ApplicationPage.DeleteAccount id)
+                }
             | ApplicationPage.Transaction id ->
-                recordActions { query with overlayFrom = "" } (ApplicationPage.DeleteTransaction id)
+                fragment {
+                    if not query.specification then
+                        editLink query (ApplicationPage.EditTransaction id) "Edit transaction"
+                    deleteLink query (ApplicationPage.DeleteTransaction id)
+                }
             | ApplicationPage.SettingsSection "api-clients" ->
                 fveLink {
                     _variant LinkVariant.Outline
@@ -119,6 +124,7 @@ module Product =
             | ApplicationPage.EditProfile -> EditProfile.render query
             | ApplicationPage.EditOrganization -> EditOrganization.render query
             | ApplicationPage.EditEnvironment id -> EditEnvironment.render query id
+            | ApplicationPage.EditTransaction id -> EditTransaction.render query id
             | ApplicationPage.DeleteAccount id -> DeleteAccount.render query id
             | ApplicationPage.DeleteTransaction id -> DeleteTransaction.render query id
             | _ -> text ""
@@ -169,6 +175,8 @@ module Product =
                                 EditOrganization.render { query with previewId = "native" }
                             | ApplicationPage.EditEnvironment id ->
                                 EditEnvironment.render { query with previewId = "native" } id
+                            | ApplicationPage.EditTransaction id ->
+                                EditTransaction.render { query with previewId = "native" } id
                             | _ ->
                                 Overlay.deletionConfirmation
                                     { query with previewId = "native" }

@@ -336,8 +336,11 @@ module private NavigationView =
             fveSideNavHeader {
                 _label site.name
 
-                div {
-                    _class "flex min-w-0 items-center gap-2.5"
+                fveLink {
+                    _href (Navigation.homeHref items site.homeId)
+                    _variant LinkVariant.Plain
+                    _tabindex 0
+                    _class "flex min-h-[calc(var(--fve-shell-bar-min-height)-1px)] min-w-0 cursor-pointer items-center gap-2.5 rounded-[var(--fve-radius-control)] hover:text-[var(--fve-brand-text)] focus-visible:-outline-offset-2! focus-visible:outline-[var(--fve-brand-ring)]"
 
                     div {
                         _class
@@ -384,6 +387,8 @@ module private NavigationView =
                     _ariaControls mobileDrawerId
                     _ariaLabel "Close navigation"
                     _variant ButtonVariant.Ghost
+                    // Keep both header controls in Safari's default Tab order.
+                    _tabindex 0
                     _autofocus true
                     yield! ViewStyles.iconControl
                     Icons.close

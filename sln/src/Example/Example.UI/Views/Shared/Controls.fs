@@ -21,6 +21,7 @@ module internal Controls =
         | ApplicationPage.DeleteAccount id -> "Delete " + (findAccount query.records id).name
         | ApplicationPage.Transactions -> "Transactions"
         | ApplicationPage.Transaction id -> (findTransaction query.records id).description
+        | ApplicationPage.EditTransaction _ -> "Edit transaction"
         | ApplicationPage.DeleteTransaction id -> "Delete " + (findTransaction query.records id).description
         | ApplicationPage.Settings -> "General"
         | ApplicationPage.SettingsSection key -> settingsSections |> List.find (fst >> (=) key) |> snd

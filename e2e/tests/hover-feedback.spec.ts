@@ -67,8 +67,8 @@ test('native selection controls and disclosures add feedback without obscuring s
   await expect(summary.locator('..')).toHaveAttribute('open', '')
 })
 
-test('independent controls retain their base and selected surfaces while adding hover feedback @cross-browser', async ({ page }) => {
-  for (const mode of ['light', 'dark'] as const) {
+for (const mode of ['light', 'dark'] as const) {
+  test(`independent controls retain their ${mode} surfaces while adding hover feedback @cross-browser`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: mode })
     for (const [route, selector] of [
       ['select', '#components-select-default-panel-preview [data-fve-select-trigger-control]'],
@@ -90,5 +90,5 @@ test('independent controls retain their base and selected surfaces while adding 
       await control.evaluate(el => el.setAttribute('disabled', ''))
       await expect(control).toHaveCSS('background-image', 'none')
     }
-  }
-})
+  })
+}

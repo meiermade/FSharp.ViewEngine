@@ -58,7 +58,6 @@
     "input",
     "textarea",
     "error-summary",
-    "copy-reveal",
     "input-group",
     "select",
     "button-group",
@@ -86,7 +85,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "ff168ae84e5b9f602c1b27ac421a437771ece3e1eafc56cb8ec581371998b981"
+      "registryChecksum": "f5e44034fcb1b5d02fcff466185f21250ba7272ebf82a1e9c1dbd5762cc51d0c"
     },
     {
       "component": "card",
@@ -218,7 +217,7 @@
       "component": "link",
       "path": "Components/Link.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "aa6899d9c8b9f760ead9c5cb84ea92065185382622de7b6cebca1b3b03b4891a"
+      "registryChecksum": "5f51e4846e5e8b66e4b67ac54874d41bed885f0a9bef33be6984b9e9977259a6"
     },
     {
       "component": "badge",
@@ -242,13 +241,13 @@
       "component": "table",
       "path": "Components/Assets/table.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "64d67bc724fe924baf5adb549d5d64b78033ca218a07b35e52add84987d3929d"
+      "registryChecksum": "0c22df7bbffa5ad492a7235d3a9d80c516e5095e557a15fcceca9ee55996d649"
     },
     {
       "component": "table",
       "path": "Components/Table.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "bf2112598a680d811bc23814d7a494fe132a998b06d8da5f0598a35a6f7ce487"
+      "registryChecksum": "0bdef142d65a1c93a1f6c8506a9ae3075bc75c5a6ac86222994ac249c0568894"
     },
     {
       "component": "chart",
@@ -281,10 +280,22 @@
       "registryChecksum": "5da2f0ac83210c3c412b5ecd3a7e9de14376ca9ff0328fb06f99e7a0d1f02dca"
     },
     {
+      "component": "masked-value",
+      "path": "Components/Assets/masked-value.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "4d95fbfd8c0285a9013614e4f4ca3a7d297c4547b31281fdb0d106dedade86ad"
+    },
+    {
+      "component": "masked-value",
+      "path": "Components/MaskedValue.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "49c309318f09e41152114218d0038ba4f530181bc39789f3e0a0925fe15aac49"
+    },
+    {
       "component": "description-list",
       "path": "Components/DescriptionList.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "139eea3a414d59bef3e62185c9e3c538585dbb13e4afc7dcdaacb0e0a7c24863"
+      "registryChecksum": "8b0ad9c8febc4238e3ea04a1b456a7ac56ee80cf3828a5741d9f40c64a195f73"
     },
     {
       "component": "metric",
@@ -500,13 +511,13 @@
       "component": "dropdown-menu",
       "path": "Components/Assets/dropdown-menu.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "48d2c56c184248d1e79c56e44c418947e32a65419f5d8fcb9ad623827e5918a1"
+      "registryChecksum": "78dc890551002fd5f212b9f807bc3f559c0af8e7f745c6fd2b9f9c06d9657366"
     },
     {
       "component": "dropdown-menu",
       "path": "Components/DropdownMenu.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "0701b81371e91468bf31eb4f2954c09cde308a9f964efe682247cdfa6f1c4469"
+      "registryChecksum": "effd223e1ccac1ddc36f86a344037159cb1fe3a4abdbd0081bca1ea75b61022b"
     },
     {
       "component": "side-nav",
@@ -590,13 +601,13 @@
       "component": "input",
       "path": "Components/Input.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "feffe0bb7adfe7fd1065fa18661932cc542ec0d932068507e8f87e2a5bfad5a1"
+      "registryChecksum": "bf93bc013c7e3de883003d8eb5f1f5c9e4969643f0a72604eb4d7850bafce4b9"
     },
     {
       "component": "input-group",
       "path": "Components/InputGroup.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "a915c464a76b5cf691d25b101c5f227a2ef0425397225c165db540ef2c861b32"
+      "registryChecksum": "00d324065cadae21ef522b84b8ce0347d5706cbc5a273467e474338d0dca05db"
     },
     {
       "component": "time-picker",
@@ -671,18 +682,6 @@
       "registryChecksum": "4a0cc23539791b32c557e35172931f141490fb766f1f65722c50432301b974c1"
     },
     {
-      "component": "copy-reveal",
-      "path": "Components/Assets/copy-reveal.js",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "263d67c16a43cfebb036415414207e2998aa304c1fadb998e9d39db06868094c"
-    },
-    {
-      "component": "copy-reveal",
-      "path": "Components/CopyReveal.fs",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "0cb5d35392161d64d166ff07a0c88b044d8b7434b112b562c4401b6508495924"
-    },
-    {
       "component": "button-group",
       "path": "Components/ButtonGroup.fs",
       "registryVersion": "0.0.0-local",
@@ -716,13 +715,13 @@
       "component": "breadcrumbs",
       "path": "Components/Breadcrumbs.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "8b39a855cbb753f45a3489f2a4f44355b110e2b736b4c8efbe6d2b7f47c9acde"
+      "registryChecksum": "2341a73f5e3f4a3cff4f0741aaf2f5765eff9218b167aa97be3a7c3dc742c95e"
     },
     {
       "component": "native-overlay",
       "path": "Components/Assets/native-overlay.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "ade996dc8396c002824ab593f8f97d450524e15ca1237a93bd53dd5308bcdcb2"
+      "registryChecksum": "65f8330a14d5a2930cd6d0b6608e0edd12b4ee4858b4c6fb28b552fea00b2e62"
     },
     {
       "component": "native-overlay",
@@ -847,6 +846,7 @@
     "Components/Assets/link.js",
     "Components/Assets/table.js",
     "Components/Assets/chart.js",
+    "Components/Assets/masked-value.js",
     "Components/Assets/tag-input.js",
     "Components/Assets/checkbox.js",
     "Components/Assets/switch.js",
@@ -869,7 +869,6 @@
     "Components/Assets/calendar-range.js",
     "Components/Assets/calendar-selection.js",
     "Components/Assets/error-summary.js",
-    "Components/Assets/copy-reveal.js",
     "Components/Assets/date-picker.js",
     "Components/Assets/breadcrumbs.js",
     "Components/Assets/dialog.js",

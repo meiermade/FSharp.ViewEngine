@@ -8,7 +8,7 @@ type Submission =
       selection: string list
       draft: EditorDraft option
       destination: ApplicationPage option
-      updated: (Example.UI.Views.ViewData.Records * CollectionNotification) option }
+      updated: (Example.UI.Views.ViewData.Records * CollectionNotification option) option }
 
 module Submission =
     let result state =

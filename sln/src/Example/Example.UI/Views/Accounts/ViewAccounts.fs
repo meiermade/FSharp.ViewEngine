@@ -33,11 +33,10 @@ module internal ViewAccounts =
             else []
 
         let values = records.accounts |> List.filter isRoot |> List.collect (branch 0 [])
-        let selectable = matches |> List.filter (isRoot >> not)
         let selected = selectedKeys query "accounts"
         let selection =
             RecordSelection.view (elementId query "template-accounts-selection") "accountIds" selected
-                (selectable |> List.map (fun account -> string account.id, account.name))
+                (matches |> List.map (fun account -> string account.id, account.name))
         let hierarchyId = elementId query "template-account-hierarchy"
         let signal = "_table_" + RecordSelection.token hierarchyId + "_open_"
         let filtered = query.search <> "" || not (filterValues query.accountType).IsEmpty || not (filterValues query.account).IsEmpty
@@ -92,13 +91,7 @@ module internal ViewAccounts =
                       yield! selection.rowAttributes key
                       if not ancestors.IsEmpty then
                           _dataShow (ancestors |> List.map (fun id -> "$" + signal + string id) |> String.concat " && ")
-                      if isRoot account then
-                          let keys =
-                              subtree records account |> List.filter (fun row -> not (isRoot row) && matchingIds.Contains row.id)
-                              |> List.map (fun row -> string row.id)
-                          if keys.IsEmpty then fveTableCell { () }
-                          else selection.groupCell key account.name keys
-                      elif matchingIds.Contains account.id then
+                      if matchingIds.Contains account.id then
                           selection.cell key account.name
                       else
                           fveTableCell { () }
@@ -107,7 +100,7 @@ module internal ViewAccounts =
                           _scope "row"
                           _mobile Mobile.Primary
                           span {
-                              _class "inline-flex items-center gap-2"
+                              _class "flex items-center gap-2"
                               _style ($"padding-inline-start:{depth}rem")
                               if hasChildren account.id then
                                   fveButton {
@@ -181,4 +174,4 @@ module internal ViewAccounts =
             if rows.IsEmpty then
                 fveEmptyState { _label "No matching accounts"; _description "Try a different search or filter." }
             else accountTable query rows
-        collection query "accounts" filters content
+        collection query "accounts" filters rows.Length content

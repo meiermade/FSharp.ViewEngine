@@ -12,6 +12,27 @@ module LinkAttributes =
         static member _native(value:bool) = Html._attr("native", if value then "true" else "false")
 
 module internal Link =
+    let navigationAttributes attributes =
+        let hasClick =
+            attributes |> List.exists (fun (attribute: HtmlAttribute) ->
+                attribute.Name.Equals("onclick", StringComparison.OrdinalIgnoreCase)
+                || attribute.Name.Equals("data-on:click", StringComparison.OrdinalIgnoreCase)
+                || attribute.Name.StartsWith("data-on:click__", StringComparison.OrdinalIgnoreCase))
+        let target = ComponentElement.value "target" attributes |> Option.defaultValue ""
+        let downloads = attributes |> List.exists (fun attribute -> attribute.Name.Equals("download", StringComparison.OrdinalIgnoreCase))
+        [ if ComponentElement.value "native" attributes <> Some "true"
+             && not hasClick && not downloads
+             && (target = "" || target.Equals("_self", StringComparison.OrdinalIgnoreCase)) then
+              _data ("fve-link-navigation", "")
+              Datastar._dataOn ("click", """
+const url = new URL(el.href);
+const target = el.target || document.querySelector('base[target]')?.target;
+if (el.hasAttribute('data-fve-link-navigation') && !evt.defaultPrevented && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey && !evt.altKey && !el.hasAttribute('download') && (!target || target.toLowerCase() === '_self') && ['http:', 'https:'].includes(url.protocol) && url.origin === location.origin && !url.hash && !el.getAttribute('href').startsWith('#')) {
+    evt.preventDefault();
+    @get(el.href, { filterSignals: { exclude: /.*/ }, retry: 'never' });
+}
+              """) ]
+
     let render attributes children =
         let destinations = attributes |> List.filter (fun (attribute:HtmlAttribute) -> String.Equals(attribute.Name, "href", StringComparison.OrdinalIgnoreCase))
         if destinations.Length <> 1 then invalidArg "attributes" "Link requires exactly one href."
@@ -62,29 +83,9 @@ module internal Link =
                 if variant = "text" then ComponentColors.textInteraction
                 elif variant <> "solid" then ComponentColors.quietTextInteraction
             if variant <> "plain" then ComponentColors.focus ]
-        let hasClick =
-            attributes |> List.exists (fun attribute ->
-                attribute.Name.Equals("onclick", StringComparison.OrdinalIgnoreCase)
-                || attribute.Name.Equals("data-on:click", StringComparison.OrdinalIgnoreCase)
-                || attribute.Name.StartsWith("data-on:click__", StringComparison.OrdinalIgnoreCase))
-        let target = ComponentElement.value "target" attributes |> Option.defaultValue ""
-        let downloads = attributes |> List.exists (fun attribute -> attribute.Name.Equals("download", StringComparison.OrdinalIgnoreCase))
-        let navigate =
-            ComponentElement.value "native" attributes <> Some "true"
-            && not hasClick && not downloads
-            && (target = "" || target.Equals("_self", StringComparison.OrdinalIgnoreCase))
         ComponentElement.render "a"
             [ _href href
-              if navigate then
-                  _data ("fve-link-navigation", "")
-                  Datastar._dataOn ("click", """
-const url = new URL(el.href);
-const target = el.target || document.querySelector('base[target]')?.target;
-if (el.hasAttribute('data-fve-link-navigation') && !evt.defaultPrevented && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey && !evt.altKey && !el.hasAttribute('download') && (!target || target.toLowerCase() === '_self') && ['http:', 'https:'].includes(url.protocol) && url.origin === location.origin && !url.hash && !el.getAttribute('href').startsWith('#')) {
-    evt.preventDefault();
-    @get(el.href, { filterSignals: { exclude: /.*/ }, retry: 'never' });
-}
-                  """)
+              yield! navigationAttributes attributes
               _data ("fve-group-control", if variant = "outline" then "outline" else "plain")
               _class classes
               if variant <> "plain" then _style style ]

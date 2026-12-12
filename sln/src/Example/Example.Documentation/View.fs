@@ -560,11 +560,17 @@ module View =
                     })
 
         let current = if page = "" then home else href page
+        let belongsTo = List.exists (fst >> (=) current)
+        let resource =
+            if belongsTo accountsNav then Some (href "accounts", "Accounts")
+            elif belongsTo transactionsNav then Some (href "transactions", "Transactions")
+            else None
 
         Layout.shell
             "Geldos Docs"
             current
             groups
+            resource
             (title page)
             (fragment {
                 Layout.documentationSearch "Search documentation" groups
