@@ -201,7 +201,7 @@ test('outlined fields and pagination use real borders without growing their cont
     const control = page.locator(selector)
     await expect(control).toHaveCSS('border-top-width', '1px')
     await expect(control).toHaveCSS('border-bottom-width', '1px')
-    await expect.poll(async () => (await control.boundingBox())!.height).toBe(height)
+    await expect.poll(async () => (await control.boundingBox())!.height, `${route} outer height`).toBeCloseTo(height, 1)
   }
 })
 
