@@ -81,7 +81,7 @@ module internal Breadcrumbs =
                                         fveDropdownMenuItem {
                                             yield! ComponentHtml.safeAttributes [ "id"; "role"; "tabindex"; "aria-current"; "class"; "style" ] ancestor.Attributes
                                             match ancestor.Href with
-                                            | Some _ -> ()
+                                            | Some _ -> _class "cursor-pointer"
                                             | None -> _disabled true
                                             ancestor.Label
                                         }
@@ -97,10 +97,18 @@ module internal Breadcrumbs =
                                       _class "block min-w-0 truncate px-1 py-1 font-semibold text-[var(--fve-text)]" ]
                                     (ComponentHtml.safeAttributes [ "href"; "aria-current" ] item.Attributes)
                                     item.Children
+                            elif item.Href.IsSome then
+                                fveLink {
+                                    _tabindex 0
+                                    _title item.Label
+                                    yield! item.Attributes
+                                    _variant LinkVariant.Plain
+                                    _class "block cursor-pointer rounded-[var(--fve-radius-control)] px-1 py-1 hover:text-[var(--fve-text)] focus-visible:outline-[var(--fve-brand-ring)]"
+                                    yield! item.Children
+                                }
                             else
-                                ComponentElement.render (if item.Href.IsSome then "a" else "span")
-                                    [ _title item.Label; _tabindex (if item.Href.IsSome then 0 else -1)
-                                      _class "block rounded-[var(--fve-radius-control)] px-1 py-1 outline-none hover:text-[var(--fve-text)] focus-visible:ring-2 focus-visible:ring-[var(--fve-brand-ring)]" ]
+                                ComponentElement.render "span"
+                                    [ _title item.Label; _tabindex -1; _class "block px-1 py-1" ]
                                     item.Attributes item.Children
                         }
                 } ]

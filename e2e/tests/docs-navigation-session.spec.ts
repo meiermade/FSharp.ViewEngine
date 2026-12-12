@@ -30,7 +30,7 @@ async function openGallery(page: Page, slug: string) {
 
 test('mobile Docs navigation scrolls external project links into view @cross-browser', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 640 })
-  for (const url of ['https://github.com/meiermade/FSharp.ViewEngine/releases', 'https://www.nuget.org/packages?q=FSharp.ViewEngine']) {
+  for (const url of ['https://github.com/meiermade/FSharp.ViewEngine/blob/main/CHANGELOG.md', 'https://www.nuget.org/packages?q=FSharp.ViewEngine']) {
     await context.route(url, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<main>External destination</main>' }))
   }
   await page.goto('/components/button')
@@ -55,6 +55,54 @@ test('mobile Docs navigation scrolls external project links into view @cross-bro
     await expect(page).toHaveURL(/\/components\/button$/)
     await expect(page.locator('html')).toHaveAttribute('data-external-navigation', 'retained')
   }
+})
+
+test('Docs sidebar brand and linked breadcrumbs navigate home in place @cross-browser', async ({ page }) => {
+  await page.goto('/installation')
+  await page.evaluate(() => { document.documentElement.dataset.homeNavigation = 'same-document' })
+  const breadcrumbs = page.getByRole('navigation', { name: 'Breadcrumb', exact: true })
+  const home = breadcrumbs.getByRole('link', { name: 'Home', exact: true })
+  await expect(home).toHaveCSS('cursor', 'pointer')
+  const group = breadcrumbs.getByText('Getting started', { exact: true }).filter({ visible: true })
+  await expect(group).toBeVisible()
+  await expect(group).not.toHaveCSS('cursor', 'pointer')
+  await expect(breadcrumbs.getByText('Installation', { exact: true })).toHaveAttribute('aria-current', 'page')
+  await home.press('Enter')
+  await expect(page).toHaveURL('/')
+  await expect(page.locator('html')).toHaveAttribute('data-home-navigation', 'same-document')
+
+  await page.goBack()
+  await expect(breadcrumbs.getByText('Installation', { exact: true })).toBeVisible()
+  await page.locator('[data-docs-side-nav]').getByRole('link', { name: 'FSharp.ViewEngine', exact: true }).click()
+  await expect(page).toHaveURL('/')
+  await expect(page.locator('html')).toHaveAttribute('data-home-navigation', 'same-document')
+
+  await page.goBack()
+  await expect(breadcrumbs.getByText('Installation', { exact: true })).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: 'Open navigation', exact: true }).click()
+  const drawer = page.getByRole('dialog', { name: 'Documentation navigation' })
+  await drawer.getByRole('link', { name: 'FSharp.ViewEngine', exact: true }).click()
+  await expect(page).toHaveURL('/')
+  await expect(drawer).toBeHidden()
+  await expect(page.locator('html')).toHaveAttribute('data-home-navigation', 'same-document')
+})
+
+test('Introduction Quick Example shows core F# code and a working native preview', async ({ page }) => {
+  await page.goto('/')
+  const tabs = page.getByRole('tablist', { name: 'Quick Example' })
+  await expect(tabs.getByRole('tab', { name: 'Code' })).toHaveAttribute('aria-selected', 'true')
+  const code = page.getByRole('tabpanel', { name: 'Code', exact: true })
+  await expect(code).toContainText('open FSharp.ViewEngine')
+  await expect(code).not.toContainText(/Tailwind|Datastar/)
+  await expect(code.getByRole('button', { name: 'Copy Quick Example code' })).toBeVisible()
+
+  await tabs.getByRole('tab', { name: 'Preview' }).click()
+  const preview = page.getByRole('tabpanel', { name: 'Preview', exact: true })
+  const description = preview.getByText('Write HTML with F# computation expressions.')
+  await expect(description).toBeHidden()
+  await preview.getByText('About FSharp.ViewEngine', { exact: true }).press('Enter')
+  await expect(description).toBeVisible()
 })
 
 test('Docs navigation keeps Preview and Copy working across pages @cross-browser', async ({ page }) => {
