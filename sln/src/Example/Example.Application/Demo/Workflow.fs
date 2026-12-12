@@ -12,7 +12,7 @@ let available (records: Records) = function
     | ApplicationPage.Account id -> records.accounts |> List.exists (fun row -> row.id = id)
     | ApplicationPage.EditAccount id | ApplicationPage.DeleteAccount id ->
         records.accounts |> List.exists (fun row -> row.id = id && not (isRoot row))
-    | ApplicationPage.Transaction id | ApplicationPage.DeleteTransaction id ->
+    | ApplicationPage.Transaction id | ApplicationPage.EditTransaction id | ApplicationPage.DeleteTransaction id ->
         records.transactions |> List.exists (fun row -> row.id = id)
     | _ -> true
 
@@ -58,8 +58,12 @@ let render (services: ServerServices) context page (query: Query) =
 
 let private isEditor = function
     | ApplicationPage.CreateAccount | ApplicationPage.EditAccount _ | ApplicationPage.EditProfile
-    | ApplicationPage.EditOrganization | ApplicationPage.EditEnvironment _ -> true
+    | ApplicationPage.EditOrganization | ApplicationPage.EditEnvironment _ | ApplicationPage.EditTransaction _ -> true
     | _ -> false
+
+let private withUpdate query = function
+    | Some (records, notification) -> { query with records = records; notification = notification }
+    | None -> query
 
 let private selectionResource = function
     | ApplicationPage.Accounts | ApplicationPage.DeleteAccount _ -> SelectionResource.Accounts
@@ -81,7 +85,8 @@ let submit services renderPage finish page (requested: Query) (form: IFormCollec
                     | ApplicationPage.Accounts | ApplicationPage.Account _ | ApplicationPage.CreateAccount
                     | ApplicationPage.EditAccount _ | ApplicationPage.DeleteAccount _ ->
                         Actions.Accounts.submit services context submitted page form
-                    | ApplicationPage.Transactions | ApplicationPage.Transaction _ | ApplicationPage.DeleteTransaction _ ->
+                    | ApplicationPage.Transactions | ApplicationPage.Transaction _
+                    | ApplicationPage.EditTransaction _ | ApplicationPage.DeleteTransaction _ ->
                         Actions.Transactions.submit services context submitted page form
                     | ApplicationPage.EditOrganization | ApplicationPage.EditEnvironment _ -> Actions.Settings.submit page form
                     | ApplicationPage.EditProfile -> Actions.Profile.submit page form
@@ -104,19 +109,19 @@ let submit services renderPage finish page (requested: Query) (form: IFormCollec
                                      editorDraft = Some draft; topBarActions = topBarActions }
                 return! renderPage context page response next context
             | Some result when result.state = "validated" && isEditor page ->
+                let response = withUpdate submitted result.updated
                 let destination =
                     collectionHref
-                        { submitted with state = ""; editorDraft = None; overlayFrom = "" }
-                        (backgroundPage submitted page)
-                return! finish destination submitted next context
+                        { response with state = ""; editorDraft = None; overlayFrom = "" }
+                        (backgroundPage response page)
+                if result.updated.IsSome then
+                    context.Response.Headers.CacheControl <- "private, no-store"
+                return! finish destination response next context
             | Some result ->
                 let updated =
                     if result.state = "selection-invalid" then Some (Session.notify services context submitted (selectionResource page) result.state)
                     else result.updated
-                let response =
-                    match updated with
-                    | Some (records, notification) -> { submitted with records = records; notification = Some notification }
-                    | None -> submitted
+                let response = withUpdate submitted updated
                 context.Response.Headers.CacheControl <- "private, no-store"
                 let collectionContext =
                     match page with

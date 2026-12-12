@@ -7,16 +7,14 @@ open type Html
 
 /// Product copy, branding, prices and destinations belong to this consumer.
 module View =
-    let private home = "/examples/marketing"
+    let home = "/examples/marketing"
     let private signup = home + "/signup"
     let private login = home + "/login"
     let private source = "https://github.com/meiermade/geldos"
-    let paths = [ home; home + "/features"; home + "/pricing"; login; signup ]
+    let paths = [ home; login; signup ]
 
     let title (path:string) =
         match path.TrimEnd('/').Split('/') |> Array.last with
-        | "features" -> "Features"
-        | "pricing" -> "Pricing"
         | "login" -> "Log in"
         | "signup" -> "Sign up"
         | _ -> "Geldos"
@@ -40,18 +38,14 @@ module View =
             "Geldos"
         }
 
-    let private navigation docsUrl path =
+    let private navigation docsUrl =
         fragment {
-            for href, label in [home + "/features", "Features"; home + "/pricing", "Pricing"; docsUrl, "Docs"] do
-                fveLink {
-                    _href href; _variant LinkVariant.Ghost; _size Size.Medium
-                    if href = docsUrl then _native true
-                    if path = href then _ariaCurrent "page"
-                    label
-                }
+            link (home + "#features") "Features"
+            link (home + "#pricing") "Pricing"
+            fveLink { _href docsUrl; _native true; _variant LinkVariant.Ghost; _size Size.Medium; "Docs" }
         }
 
-    let private header docsUrl path (actions:HtmlElement list) =
+    let private header docsUrl (actions:HtmlElement list) =
         header {
             _class "bg-[var(--fve-background)]"
             div {
@@ -59,7 +53,7 @@ module View =
                 brand
                 nav {
                     _ariaLabel "Product"; _class "hidden items-center gap-1 md:flex"
-                    navigation docsUrl path
+                    navigation docsUrl
                     for action in actions do action
                 }
                 nav {
@@ -72,7 +66,7 @@ module View =
                     summary { _class "min-h-9 cursor-pointer py-2 text-sm font-semibold"; "Menu" }
                     nav {
                         _ariaLabel "Mobile product"; _class "flex flex-wrap items-center gap-2 py-3"
-                        navigation docsUrl path
+                        navigation docsUrl
                         for action in actions do action
                     }
                 }
@@ -90,9 +84,7 @@ module View =
                 }
                 nav {
                     _ariaLabel "Footer"; _class "flex flex-wrap content-start gap-2 md:max-w-md"
-                    link (home + "/features") "Features"
-                    link (home + "/pricing") "Pricing"
-                    fveLink { _href docsUrl; _native true; _variant LinkVariant.Ghost; _size Size.Medium; "Docs" }
+                    navigation docsUrl
                     link source "GitHub"
                     link (source + "/blob/main/LICENSE") "Apache-2.0 license"
                 }
@@ -124,7 +116,7 @@ module View =
 
     let private featureStory =
         section {
-            _ariaLabel "Your financial past, present and future"
+            _id "features"; _ariaLabel "Your financial past, present and future"
             _class "mx-auto grid max-w-5xl gap-10 px-4 py-14 sm:px-6 sm:py-20 md:grid-cols-3 md:gap-8"
             for heading, description, items in
                 [ "Past", "Keep your financial data in one place and understand how you got here.", ["Explore historical balances, income and spending"; "Trace account balances to their transactions"; "Keep personal and business books separate"]
@@ -168,7 +160,7 @@ module View =
 
     let private pricing =
         section {
-            _ariaLabel "Hosting options"
+            _id "pricing"; _ariaLabel "Hosting options"
             _class "bg-[var(--fve-brand-subtle)]"
             div {
                 _class "mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20"
@@ -201,7 +193,7 @@ module View =
             _data("example-marketing", "geldos")
             _class (ComponentsTheme.className Layout.theme + " min-h-dvh bg-[var(--fve-background)] text-[var(--fve-text)] [overflow-wrap:anywhere]")
             a { _href "#main-content"; _class "fixed left-4 top-4 z-50 -translate-y-[200%] rounded-md bg-[var(--fve-surface)] p-3 focus:translate-y-0"; "Skip to content" }
-            header docsUrl path actions
+            header docsUrl actions
             main {
                 _id "main-content"; _tabindex -1; _class "min-w-0"
                 if placeholder then
@@ -214,16 +206,11 @@ module View =
                 else
                     section {
                         _class "mx-auto max-w-5xl px-4 pb-10 pt-14 sm:px-6 sm:pb-14 sm:pt-20"
-                        if path.EndsWith("/pricing") then
-                            intro "Hosted for you, or hosted by you." "The same financial operating system, with a deployment that fits how you work."
-                        elif path.EndsWith("/features") then
-                            intro "One record. A clearer picture." "Understand your financial past, see where you stand today and plan what comes next."
-                        else
-                            intro "Your financial operating system" "Banking, investing, accounting, planning and reporting. All integrated. All in one place."
-                            div { _class "mt-7"; cta signup "Sign up" }
-                            div { _class "mt-12 rounded-xl bg-[var(--fve-brand-subtle)] p-3 sm:p-5"; productVisual }
+                        intro "Your financial operating system" "Banking, investing, accounting, planning and reporting. All integrated. All in one place."
+                        div { _class "mt-7"; cta signup "Sign up" }
+                        div { _class "mt-12 rounded-xl bg-[var(--fve-brand-subtle)] p-3 sm:p-5"; productVisual }
                     }
-                    if not (path.EndsWith("/pricing")) then featureStory
+                    featureStory
                     pricing
                     questions
                     finalCta

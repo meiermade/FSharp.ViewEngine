@@ -80,7 +80,7 @@ module internal Overlay =
                 _dataOn (
                     "click",
                     [ "capture" ],
-                    $"if (evt.target === el || evt.target.closest('#{id}-close')) {{ evt.preventDefault(); evt.stopImmediatePropagation(); document.getElementById('{id}-cancel')?.click() }}"
+                    $"if (evt.target.closest('#{id}-close')) {{ evt.preventDefault(); evt.stopImmediatePropagation(); document.getElementById('{id}-cancel')?.click() }}"
                 )
 
                 _dataOn ("cancel", $"evt.preventDefault(); document.getElementById('{id}-cancel')?.click()")

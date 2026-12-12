@@ -28,6 +28,41 @@ module Operations =
                 Ok {existingAccountId=request.existingAccountId}
             else Error ValidateAccountError.InvalidDetails
 
+    type UpdateTransactionRequest =
+        { records:Records; id:int; date:string; description:string; fromAccountId:string; toAccountId:string
+          amount:string; verification:string }
+    type UpdateTransactionResponse = { records:Records }
+    [<RequireQualifiedAccess>]
+    type UpdateTransactionError = NotFound | InvalidDescription | InvalidDate | InvalidFromAccount | InvalidToAccount | SameAccount | InvalidAmount | InvalidVerification
+    let updateTransaction (request:UpdateTransactionRequest) : Result<UpdateTransactionResponse,UpdateTransactionError> =
+        let culture = Globalization.CultureInfo.InvariantCulture
+        let findAccount value = request.records.accounts |> List.tryFind (fun account -> string account.id = value)
+        let description = request.description.Trim()
+        let date = DateOnly.TryParseExact(request.date, "yyyy-MM-dd", culture, Globalization.DateTimeStyles.None)
+        let amount = Decimal.TryParse(request.amount, Globalization.NumberStyles.AllowDecimalPoint, culture)
+        let verification =
+            match request.verification with
+            | "verified" -> Some TransactionStatus.Verified
+            | "unverified" -> Some TransactionStatus.NeedsReview
+            | _ -> None
+        match request.records.transactions |> List.tryFind (fun row -> row.id = request.id) with
+        | None -> Error UpdateTransactionError.NotFound
+        | Some _ when description.Length < 1 || description.Length > 80 -> Error UpdateTransactionError.InvalidDescription
+        | Some row ->
+            match date, findAccount request.fromAccountId, findAccount request.toAccountId, amount, verification with
+            | (false, _), _, _, _, _ -> Error UpdateTransactionError.InvalidDate
+            | _, None, _, _, _ -> Error UpdateTransactionError.InvalidFromAccount
+            | _, _, None, _, _ -> Error UpdateTransactionError.InvalidToAccount
+            | _, Some source, Some destination, _, _ when source.id = destination.id -> Error UpdateTransactionError.SameAccount
+            | _, _, _, (false, _), _ -> Error UpdateTransactionError.InvalidAmount
+            | _, _, _, (_, amount), _ when amount <= 0M || amount > 999_999_999.99M || Decimal.Round(amount, 2) <> amount ->
+                Error UpdateTransactionError.InvalidAmount
+            | _, _, _, _, None -> Error UpdateTransactionError.InvalidVerification
+            | (_, date), Some source, Some destination, (_, amount), Some status ->
+                let edited = { row with date = date; description = description; fromAccountId = source.id
+                                        toAccountId = destination.id; amount = amount; status = status }
+                Ok { records = { request.records with transactions = request.records.transactions |> List.map (fun item -> if item.id = row.id then edited else item) } }
+
     [<RequireQualifiedAccess>]
     type SelectionResource = Accounts | Transactions
     type PrepareDeletionRequest = { records:Records; resource:SelectionResource; keys:string list }

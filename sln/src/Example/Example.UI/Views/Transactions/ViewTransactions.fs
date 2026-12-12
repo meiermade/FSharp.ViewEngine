@@ -69,4 +69,4 @@ module internal ViewTransactions =
             else
                 transactionTable query "Transactions" rows None
 
-        collection query "transactions" filters content
+        collection query "transactions" filters rows.Length content

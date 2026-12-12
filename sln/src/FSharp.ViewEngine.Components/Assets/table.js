@@ -98,22 +98,15 @@ rocket('fve-table', {
       let headingsChanged = false;
       for (const source of host.querySelectorAll(':scope > template[data-fve-table-part]')) {
         const part = source.getAttribute('data-fve-table-part');
-        const tag = { head: 'thead', body: 'tbody', foot: 'tfoot', caption: 'caption', empty: 'div' }[part];
+        const tag = { head: 'thead', body: 'tbody', foot: 'tfoot', caption: 'caption' }[part];
         if (!tag) continue;
         const section = document.createElement(tag);
         for (const { name, value } of source.attributes) if (name !== 'data-fve-table-part') section.setAttribute(name, value);
         section.append(source.content);
-        if (part === 'empty') {
-          section.dataset.fveTableEmpty = '';
-          section.classList.add('p-6', 'text-center', 'text-sm', 'text-[var(--fve-muted-text)]');
-          const old = scroll.querySelector(':scope > [data-fve-table-empty]');
-          if (old) old.replaceWith(section); else scroll.append(section);
-        } else {
-          if (part === 'head') headingsChanged = true;
-          if (['head', 'body', 'foot'].includes(part)) section.setAttribute('role', 'rowgroup');
-          const old = table.querySelector(`:scope > ${tag}`);
-          if (old) old.replaceWith(section); else table.append(section);
-        }
+        if (part === 'head') headingsChanged = true;
+        if (['head', 'body', 'foot'].includes(part)) section.setAttribute('role', 'rowgroup');
+        const old = table.querySelector(`:scope > ${tag}`);
+        if (old) old.replaceWith(section); else table.append(section);
         source.remove();
       }
       if (!table.caption) {
@@ -149,10 +142,6 @@ rocket('fve-table', {
           scroll.prepend(mobileSort);
         }
       }
-      const empty = !table.tBodies.length || [...table.tBodies].every(body => body.rows.length === 0);
-      table.hidden = empty;
-      const emptyState = scroll.querySelector(':scope > [data-fve-table-empty]');
-      if (emptyState) emptyState.hidden = !empty;
       if (focusId && document.activeElement === document.body && document.hasFocus()) {
         const target = document.getElementById(focusId);
         if (target && host.contains(target)) target.focus({ preventScroll: true });

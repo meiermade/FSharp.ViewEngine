@@ -12,7 +12,6 @@ const examples = [
   ['components-table-mobile-panel-preview', 'Stacked on mobile'],
   ['components-table-sorting-panel-preview', 'Sortable records'],
   ['components-table-hierarchy-panel-preview', 'Hierarchical items'],
-  ['components-table-empty-panel-preview', 'Empty state'],
   ['components-table-infinite-panel-preview', 'Infinite scroll'],
 ] as const
 
@@ -23,7 +22,7 @@ test('table examples render focused native semantics', async ({ page }) => {
     const preview = page.locator(`#${id}`)
     const example = preview.locator('..')
     await expect(example.getByRole('heading', { name: title, exact: true })).toBeVisible()
-    await expect(preview.getByRole('table')).toHaveCount(id === 'components-table-empty-panel-preview' ? 0 : 1)
+    await expect(preview.getByRole('table')).toHaveCount(1)
     await expect(preview.getByRole('link')).toHaveCount(id === 'components-table-sorting-panel-preview' ? 2 : id === 'components-table-hierarchy-panel-preview' ? 7 : 0)
     await expect(preview.getByRole('button')).toHaveCount(id === 'components-table-hierarchy-panel-preview' || id === 'components-table-row-actions-panel-preview' ? 3 : 0)
     await expect(preview.getByRole('checkbox')).toHaveCount(id === 'components-table-selection-panel-preview' ? 5 : 0)
@@ -37,8 +36,15 @@ test('table examples render focused native semantics', async ({ page }) => {
   expect(comfortableRow!.height).toBeGreaterThan(simpleRow!.height)
   await expect(page.locator('#components-table-status .docs-components-preview').getByText('Active', { exact: true })).toHaveCount(3)
   await expect(page.locator('#components-table-status .docs-components-preview').getByText('Invited', { exact: true })).toBeVisible()
-  await expect(page.locator('#components-table-empty .docs-components-preview').getByText('No team members', { exact: true })).toBeVisible()
-  await expect(page.locator('#components-table-empty .docs-components-preview').getByRole('region', { name: 'Empty team members', exact: true })).toBeVisible()
+
+  const hierarchy = page.locator('#components-table-hierarchy-panel-preview')
+  const collapse = hierarchy.getByRole('button', { name: 'Collapse Projects', exact: true })
+  const icon = hierarchy.locator('#hierarchy-projects [data-fve-icon="chevron-down"]')
+  await expect(icon).toHaveAttribute('data-fve-icon-variant', 'mini')
+  await collapse.press('Enter')
+  await expect(hierarchy.getByRole('button', { name: 'Expand Projects', exact: true })).toHaveAttribute('aria-expanded', 'false')
+  await expect(icon).toHaveCSS('rotate', '-90deg')
+  await expect(hierarchy.getByRole('rowheader', { name: 'Project notes', exact: true })).toBeHidden()
 })
 
 test('table row hover is opt-in, scoped and independent of selection @cross-browser', async ({ page }) => {

@@ -18,7 +18,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "9dfc461e8a11b24a0b8d42cc0af4a2f7dbcab6d9215f338100b32e6eee2f0f5f"
+      "registryChecksum": "5c294c8b2cd7f0ee78709631a0fe954ea915e2fc7b52f7df810e4a6592706422"
     },
     {
       "component": "slide",
@@ -114,7 +114,7 @@
       "component": "link",
       "path": "Components/Link.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "32131752cdd519127f839cd8b1a1fe6f2630e8f99eca2616b8696c1a2b43d163"
+      "registryChecksum": "42a5a7a3b8fbc2982b64b4592b83e282f7b37c1e2c507617b60cc4640d658661"
     }
   ],
   "modules": [

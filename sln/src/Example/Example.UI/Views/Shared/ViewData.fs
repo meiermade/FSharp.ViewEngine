@@ -31,6 +31,8 @@ module ViewData =
     type AccountDraft =
         { existingAccountId: int option; name: string; accountType: string; parentId: string
           currency: string; subtype: string; observedBalance: string }
+    type TransactionDraft =
+        { date: string; description: string; fromAccountId: string; toAccountId: string; amount: string; verification: string }
     type ProfileDraft = { name: string; email: string; timeZone: string; dailySummaryTime: string }
     type OrganizationDraft = { name: string; currency: string }
     type EnvironmentDraft = { environmentId: string; name: string }

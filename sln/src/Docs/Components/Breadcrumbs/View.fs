@@ -36,10 +36,7 @@ module View =
               _href "/components"
               "Components"
           }
-          fveBreadcrumbItem {
-              _href "/components/side-nav"
-              "Navigation"
-          }
+          fveBreadcrumbItem { "Navigation" }
           fveBreadcrumbItem {
               _href "/components/breadcrumbs"
               "Breadcrumbs"

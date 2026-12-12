@@ -367,6 +367,8 @@ module View =
                     _name "password"
                     _masked true
                     _autocomplete "current-password"
+                    _dataSignals ("_masked_demo_password", "'demo-password'")
+                    _dataBind ("_masked_demo_password", ["root"])
                 }
             }
             fveField {
@@ -377,7 +379,7 @@ module View =
                         _name "routingNumber"
                         _masked true
                         _inputmode "numeric"
-                        _dataSignals "{_masked_routing_number: '001234567'}"
+                        _dataSignals ("_masked_routing_number", ["ifmissing"], "'001234567'")
                         _dataBind ("_masked_routing_number", ["root"])
                         _required true
                     }

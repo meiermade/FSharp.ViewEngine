@@ -114,5 +114,5 @@ dotnet fve add presentation link""")
             Paragraph [Text "The command writes "; InlineContent.Code "deck.pdf"; Text " with one slide per page. It doesn’t open a browser window or require a server."]
             Paragraph [Text "You can also use your browser’s "; Strong [Text "Print → Save as PDF"]; Text ". Turn off browser headers and footers and enable background graphics."]
             Heading {id="example"; title="Explore the complete example"; level=2}
-            Paragraph [Text "See the "; Link("Geldos product overview", "/examples/presentation"); Text " for a complete deck."]
+            Paragraph [Text "Open the "; Link("example product presentation", "/examples/presentation"); Text " to see a complete deck."]
           ] }

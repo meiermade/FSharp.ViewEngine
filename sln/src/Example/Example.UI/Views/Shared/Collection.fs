@@ -164,7 +164,7 @@ module internal Collection =
         | "account" -> { query with account = value }
         | _ -> query
 
-    let collection (query: Query) kind (filters: CollectionFilter list) (rows: HtmlElement) =
+    let collection (query: Query) kind (filters: CollectionFilter list) matchCount (rows: HtmlElement) =
         let page =
             if kind = "accounts" then
                 ApplicationPage.Accounts
@@ -261,7 +261,38 @@ if (control?.getClientRects().length) {
                     noscript { deletionConfirmation query kind page true }
                 form {
                     _id (elementId query ("template-" + kind + "-filters-form"))
-                    _dataOn ("submit", "@get(el.getAttribute('action'), { contentType: 'form', retry: 'never' })")
+                    _dataOn (
+                        "input",
+                        """
+if (evt.target.name === 'search') {
+    el.searchRequest?.abort();
+    el.searchPending = !evt.isComposing;
+}
+                        """
+                    )
+                    _dataOn ("input", ["debounce.200ms"], "if (evt.target.name === 'search' && el.searchPending) el.requestSubmit()")
+                    _dataOn ("compositionend", "if (evt.target.name === 'search') evt.target.dispatchEvent(new Event('input', { bubbles: true }))")
+                    _dataOn (
+                        "datastar-fetch",
+                        """
+if (evt.detail.type === 'started' && evt.detail.el !== el) {
+    el.searchPending = false;
+    el.searchRequest?.abort();
+}
+                        """
+                    )
+                    _dataOn (
+                        "submit",
+                        """
+el.searchPending = false;
+el.searchRequest?.abort();
+const field = el.elements.namedItem('search');
+if (field.value !== field.defaultValue) {
+    el.searchRequest = new AbortController();
+    @get(el.getAttribute('action'), { contentType: 'form', headers: { 'X-FVE-Search': '1' }, requestCancellation: el.searchRequest, retry: 'never' });
+}
+                        """
+                    )
                     _method "get"
                     _action (getFormPath query page)
 
@@ -634,6 +665,13 @@ form.requestSubmit();
 
                         Layout.link (collectionHref clearFilters page) "Clear all"
                     }
+            }
+
+            p {
+                _id (elementId query ("template-" + kind + "-result-count"))
+                _class "sr-only"
+                _role "status"
+                Html.text ($"Matching {kind}: {matchCount}")
             }
 
             form {

@@ -164,8 +164,7 @@ test('spec App mode follows an exact account through validation cancel and curre
   await dialog.getByRole('button', { name: 'Update', exact: true }).click()
   await expect(dialog).toHaveCount(0)
   await expect(page).toHaveURL(/accounts\/view-account.*resource=105.*appMode=1/)
-  await product.locator('[data-fve-page-header="true"]').getByRole('button', { name: 'More actions', exact: true }).click()
-  await product.getByRole('menuitem', { name: 'Delete', exact: true }).click()
+  await product.locator('[data-fve-page-header="true"]').getByRole('link', { name: 'Delete', exact: true }).click()
   const deletion = product.getByRole('dialog', { name: 'Delete Unassigned expense?', exact: true })
   await expect(deletion).toBeVisible()
   await expect(deletion.getByRole('link', { name: /^Restore / })).toHaveCount(0)
@@ -178,6 +177,20 @@ test('spec App mode follows an exact account through validation cancel and curre
   expect(pageErrors).toEqual([])
 })
 
+test('spec App mode keeps active search in the current fixture and history entry @cross-browser', async ({ page }) => {
+  await page.goto('/examples/specification/transactions/view-transactions?appMode=1')
+  const product = specProduct(page)
+  const search = product.getByRole('searchbox', { name: 'Search transactions', exact: true })
+  await expect(search).toBeVisible()
+  const historyLength = await page.evaluate(() => history.length)
+  await search.fill('Cloud')
+  await expect(page).toHaveURL(url => url.searchParams.get('search') === 'Cloud' && url.searchParams.get('appMode') === '1')
+  await expect(product.getByRole('link', { name: 'Cloud hosting', exact: true })).toBeVisible()
+  await expect(product.getByRole('link', { name: 'Client payment', exact: true })).toHaveCount(0)
+  await expect(search).toBeFocused()
+  expect(await page.evaluate(() => history.length)).toBe(historyLength)
+})
+
 for (const scenario of [
   { path: 'accounts/101', title: 'Operating checking', blocked: true },
   { path: 'transactions/201', title: 'Client payment', blocked: false },
@@ -186,15 +199,12 @@ for (const scenario of [
     const workspace = 'organization=example-household&environment=production&ledger=alex'
     await page.goto(`/examples/application/${scenario.path}?${workspace}`)
     const header = page.locator('[data-fve-page-header="true"]')
-    const more = header.getByRole('button', { name: 'More actions', exact: true })
-    await expect(more).toBeVisible()
-    await expect(header.getByRole('link', { name: 'Edit account', exact: true })).toHaveCount(0)
-    await expect(page.getByRole('region', { name: 'Details', exact: true }).getByRole('link', { name: 'Edit account', exact: true })).toHaveCount(scenario.blocked ? 1 : 0)
-    await more.click()
-    const remove = page.getByRole('menuitem', { name: 'Delete', exact: true })
+    await expect(header.getByRole('button', { name: 'More actions', exact: true })).toHaveCount(0)
+    await expect(header.getByRole('link', { name: 'Edit account', exact: true })).toHaveCount(scenario.path.startsWith('accounts/') ? 1 : 0)
+    await expect(page.getByRole('region', { name: 'Details', exact: true }).getByRole('link', { name: 'Edit account', exact: true })).toHaveCount(0)
+    const remove = header.getByRole('link', { name: 'Delete', exact: true })
     await expect(remove).toBeVisible()
-    await remove.focus()
-    await page.keyboard.press('Enter')
+    await remove.press('Enter')
     const dialog = page.getByRole('dialog', { name: `Delete ${scenario.title}?`, exact: true })
     await expect(dialog).toBeVisible()
     await expect(page).toHaveURL(url => url.searchParams.get('organization') === 'example-household' && url.searchParams.get('environment') === 'production' && url.searchParams.get('ledger') === 'alex')
@@ -205,7 +215,7 @@ for (const scenario of [
       await expect(dialog).toHaveCount(0)
       await expect(page).toHaveURL(url => url.pathname === `/examples/application/${scenario.path}`)
       await expect(page.getByRole('heading', { name: scenario.title, level: 1, exact: true })).toBeVisible()
-      await expect(more).toBeVisible()
+      await expect(remove).toBeVisible()
     } else {
       await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
       await expect(dialog).toHaveCount(0)

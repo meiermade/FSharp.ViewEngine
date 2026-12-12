@@ -966,21 +966,23 @@ module Layout =
             }
         }
 
-    let shellWithNavigation (name: string) current sections overview (title: string) actions content =
+    let private shellWithNavigation (name: string) current sections overview (resource: (string * string) option) (title: string) actions content =
         let crumbs =
             [ fveBreadcrumbItem {
                   _href overview
                   "Overview"
               }
               if current <> overview then
-                  fveBreadcrumbItem {
-                      _href current
-                      title
-                  } ]
+                  match resource with
+                  | Some (href, label) when current = href -> fveBreadcrumbItem { label }
+                  | _ ->
+                      for href, label in Option.toList resource do
+                          fveBreadcrumbItem { _href href; label }
+                      fveBreadcrumbItem { title } ]
 
         documentationShell name current sections crumbs None actions [] true content
 
-    let shell (name: string) (current: string) (groups: (string * (string * string) list) list) title actions content =
+    let shell (name: string) (current: string) (groups: (string * (string * string) list) list) resource title actions content =
         let sections =
             groups
             |> List.collect (fun (label, items) ->
@@ -1000,7 +1002,7 @@ module Layout =
                           yield! items
                       } ])
 
-        shellWithNavigation name current sections (groups.Head |> snd |> List.head |> fst) title actions content
+        shellWithNavigation name current sections (groups.Head |> snd |> List.head |> fst) resource title actions content
 
     let applicationShell page current (query: Query) (title: string) (actions: HtmlElement) (content: HtmlElement) =
         let url = applicationHref query

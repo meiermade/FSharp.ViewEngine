@@ -12,7 +12,7 @@ open Ledger.Domain
 open Ledger.Operations
 open Example.UI.Views.Model
 
-/// Protected workspace session state contains fixture deletions and one consumable action result.
+/// Protected workspace session state contains changes to fixture records and one consumable action result.
 module internal Session =
     let private protector (services: ServerServices) workspace = services.sessionProtection.CreateProtector("fve-ledger-demo-v1:" + workspaceQuery workspace)
     let private cookieName (services: ServerServices) workspace =
@@ -34,9 +34,28 @@ module internal Session =
                 let root = document.RootElement
                 let ids name = root.GetProperty(name: string).EnumerateArray() |> Seq.map (fun item -> item.GetInt32()) |> Set.ofSeq
                 let removedAccounts, removedTransactions = ids "accountIds", ids "transactionIds"
+                let edits =
+                    match root.TryGetProperty "edits" with
+                    | true, edits ->
+                        edits.EnumerateArray()
+                        |> Seq.map (fun item ->
+                            let row: Transaction =
+                                { id = item.GetProperty("id").GetInt32()
+                                  description = item.GetProperty("description").GetString()
+                                  date = item.GetProperty("date").Deserialize<DateOnly>()
+                                  fromAccountId = item.GetProperty("from").GetInt32()
+                                  toAccountId = item.GetProperty("to").GetInt32()
+                                  amount = item.GetProperty("amount").GetDecimal()
+                                  status = if item.GetProperty("verified").GetBoolean() then TransactionStatus.Verified else TransactionStatus.NeedsReview }
+                            row.id, row)
+                        |> Map.ofSeq
+                    | _ -> Map.empty
                 let records =
                     { accounts = accounts |> List.filter (fun row -> not (removedAccounts.Contains row.id))
-                      transactions = transactions |> List.filter (fun row -> not (removedTransactions.Contains row.id)) }
+                      transactions =
+                        transactions
+                        |> List.filter (fun row -> not (removedTransactions.Contains row.id))
+                        |> List.map (fun row -> Map.tryFind row.id edits |> Option.defaultValue row) }
                 let id = root.GetProperty("eventId").GetString()
                 let pending =
                     if String.IsNullOrEmpty id then None
@@ -50,18 +69,40 @@ module internal Session =
             | :? InvalidOperationException
             | :? Collections.Generic.KeyNotFoundException -> initialRecords, None
 
-    let private write services (context: HttpContext) workspace (records: Records) (pending: CollectionNotification option) =
+    let private encode services workspace (records: Records) (pending: CollectionNotification option) =
+        let stored =
+            {| accountIds = accounts |> List.filter (fun row -> not (records.accounts |> List.exists (fun item -> item.id = row.id))) |> List.map _.id |> List.toArray
+               transactionIds = transactions |> List.filter (fun row -> not (records.transactions |> List.exists (fun item -> item.id = row.id))) |> List.map _.id |> List.toArray
+               edits =
+                   [| for row in records.transactions do
+                          if not (List.contains row transactions) then
+                              yield
+                                  {| id = row.id; date = row.date; description = row.description
+                                     ``from`` = row.fromAccountId; ``to`` = row.toAccountId
+                                     amount = row.amount; verified = (row.status = TransactionStatus.Verified) |} |]
+               eventId = pending |> Option.map _.id |> Option.defaultValue ""
+               resource = pending |> Option.map _.resource |> Option.defaultValue ""
+               state = pending |> Option.map _.state |> Option.defaultValue ""
+               count = pending |> Option.map _.count |> Option.defaultValue 0 |}
+        (protector services workspace).Protect(JsonSerializer.Serialize stored)
+
+    let private append services (context: HttpContext) workspace value =
+        context.Response.Cookies.Append(cookieName services workspace, value, options services context)
+
+    let private write services (context: HttpContext) workspace records (pending: CollectionNotification option) =
         if records = initialRecords && pending.IsNone then
             context.Response.Cookies.Delete(cookieName services workspace, options services context)
         else
-            let stored =
-                {| accountIds = accounts |> List.filter (fun row -> not (records.accounts |> List.exists (fun item -> item.id = row.id))) |> List.map _.id |> List.toArray
-                   transactionIds = transactions |> List.filter (fun row -> not (records.transactions |> List.exists (fun item -> item.id = row.id))) |> List.map _.id |> List.toArray
-                   eventId = pending |> Option.map _.id |> Option.defaultValue ""
-                   resource = pending |> Option.map _.resource |> Option.defaultValue ""
-                   state = pending |> Option.map _.state |> Option.defaultValue ""
-                   count = pending |> Option.map _.count |> Option.defaultValue 0 |}
-            context.Response.Cookies.Append(cookieName services workspace, (protector services workspace).Protect(JsonSerializer.Serialize stored), options services context)
+            append services context workspace (encode services workspace records pending)
+
+    let trySaveEdit services context workspace records =
+        let _, pending = read services context workspace
+        let value = encode services workspace records pending
+        // Leave room for cookie attributes and any later deletion IDs or notification.
+        if value.Length > 3500 then false
+        else
+            append services context workspace value
+            true
 
     let records services context workspace = read services context workspace |> fst
 
@@ -80,7 +121,7 @@ module internal Session =
     let private finish services context workspace resource state count records =
         let item = notification resource state count
         write services context workspace records (if View.isDatastar context then None else Some item)
-        Projection.records records, item
+        Projection.records records, Some item
 
     let notify services context (query: Query) resource state =
         finish services context query.workspace resource state 0 (records services context query.workspace)

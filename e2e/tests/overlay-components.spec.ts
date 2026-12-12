@@ -93,6 +93,30 @@ test('Navigation Drawer owns modality, dismissal and opener focus @cross-browser
   }
 })
 
+test('Create account drawer ignores drags that cross the backdrop @cross-browser', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/examples/application/accounts/new')
+  const drawer = page.getByRole('dialog', { name: 'Create account', exact: true })
+  const name = drawer.getByRole('textbox', { name: 'Name', exact: true })
+  await name.fill('Account draft')
+  const field = (await name.boundingBox())!
+  const panel = (await drawer.boundingBox())!
+  const outside = panel.x - 30
+  const inside = field.x + 65
+  const y = field.y + field.height / 2
+  for (const [start, end] of [[inside, outside], [outside, inside]]) {
+    await page.mouse.move(start, y)
+    await page.mouse.down()
+    await page.mouse.move(end, y, { steps: 8 })
+    await page.mouse.up()
+    await expect(drawer).toHaveJSProperty('open', true)
+    await expect(name).toHaveValue('Account draft')
+  }
+  await page.mouse.click(outside, y)
+  await expect(drawer).toBeHidden()
+  await expect(page).toHaveURL(/\/examples\/application\/accounts(?:\?|$)/)
+})
+
 for (const [key, fromClose] of [['Shift+Tab', true], ['Tab', false]] as const) {
   test(`Drawer wraps ${key} past disabled fieldset controls @cross-browser`, async ({ page }) => {
     await page.goto('/components/drawer')

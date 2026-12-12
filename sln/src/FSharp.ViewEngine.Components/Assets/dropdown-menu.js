@@ -50,7 +50,10 @@ rocket('fve-dropdown-menu', {
       if (item?.getAttribute('aria-disabled') === 'true') { event.preventDefault(); event.stopPropagation(); }
     }, { ...options, capture: true });
     host.addEventListener('click', event => {
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented) {
+        if (event.target.closest('[data-fve-menu-label][data-fve-link-navigation]')) hide(true);
+        return;
+      }
       if (trigger()?.contains(event.target)) {
         event.preventDefault(); $$.typeahead = '';
         menu().matches(':popover-open') ? hide() : show(event.detail === 0 ? 'first' : 'panel');

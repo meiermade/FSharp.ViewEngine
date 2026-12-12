@@ -308,7 +308,7 @@ module LedgerExamples =
                             _mobile Mobile.Primary
 
                             span {
-                                _class "inline-flex items-center gap-2"
+                                _class "flex items-center gap-2"
                                 _style $"padding-inline-start:{row.level}rem"
 
                                 if row.hasChildren then
@@ -318,7 +318,7 @@ module LedgerExamples =
                                         _class
                                             "inline-flex size-8 items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)]"
 
-                                        _dataAttr ("aria-expanded", expanded)
+                                        _dataAttr ("aria-expanded", $"{expanded} ? 'true' : 'false'")
 
                                         _dataAttr (
                                             "aria-label",
@@ -330,9 +330,11 @@ module LedgerExamples =
                                             $"$itemHierarchyExpanded = {expanded} ? $itemHierarchyExpanded.filter(key => key !== {key}) : [...$itemHierarchyExpanded, {key}]"
                                         )
 
-                                        span {
-                                            _ariaHidden true
-                                            _dataText $"{expanded} ? '▾' : '▸'"
+                                        fveIcon {
+                                            _name IconName.ChevronDown
+                                            _variant IconVariant.Mini
+                                            _size Size.Small
+                                            _dataClass ("-rotate-90", $"!({expanded})")
                                         }
                                     }
                                 else

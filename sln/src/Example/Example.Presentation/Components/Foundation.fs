@@ -415,7 +415,11 @@ module internal ComponentHtml =
     // Structural Rocket hosts enhance caller HTML; declarations remain in the outer page scope.
     let outerSignals (attributes: HtmlAttribute list) =
         attributes |> List.map (fun attribute ->
-            if attribute.Name = "data-signals" then { attribute with Name = "data-signals__root" }
+            let name = attribute.Name
+            if name = "data-signals" || name.StartsWith("data-signals:", StringComparison.Ordinal) || name.StartsWith("data-signals__", StringComparison.Ordinal) then
+                let modifiers = name.Split("__", StringSplitOptions.None) |> Array.skip 1
+                if Array.contains "root" modifiers then attribute
+                else { attribute with Name = name + "__root" }
             else attribute)
 
     let javascriptString value = System.Text.Json.JsonSerializer.Serialize(value)

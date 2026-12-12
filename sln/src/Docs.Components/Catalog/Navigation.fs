@@ -138,6 +138,13 @@ module Navigation =
         match NavNode.tryFindPath activeId nodes with
         | Some [ Page page ] when page.id = homeId -> [ home ]
         | Some path ->
+            // The group is the current location when its overview page is active.
+            let path =
+                match List.rev path with
+                | Page page :: Group group :: rest when group.breadcrumbHref = Some page.href ->
+                    List.rev (Group group :: rest)
+                | _ -> path
+
             home
             :: (path
                 |> List.filter (NavNode.id >> (<>) homeId)

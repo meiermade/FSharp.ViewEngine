@@ -6230,8 +6230,6 @@ after"""
 
               Expect.stringContains sortedHtml "mobile-layout=\"records\"" "record presentation is explicitly requested"
               Expect.stringContains sortedHtml "data-mobile-cell=\"primary\"" "the caller selects its primary cell"
-              let empty = Docs.ComponentPages.Table.View.emptyTeamTable |> Render.toString
-              Expect.stringContains empty "No team members" "empty content remains caller-owned"
 
               let sectionHtml =
                   Section.withoutHeader "Details" (p { "Content" })

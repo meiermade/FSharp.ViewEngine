@@ -92,7 +92,6 @@ module TableDsl =
     let fveTableBody = TableSectionBuilder("body")
     let fveTableFooter = TableSectionBuilder("foot")
     let fveTableCaption = TableSectionBuilder("caption")
-    let fveTableEmpty = TableSectionBuilder("empty")
     let fveTableRow = TablePartBuilder("tr", "fve-table-row")
     let fveTableHead = TablePartBuilder("th", "fve-table-cell")
     let fveTableCell = TablePartBuilder("td", "fve-table-cell")

@@ -257,6 +257,35 @@ test('native modal drawers and backdrops stay in the product document while revi
   expect(errors).toEqual([])
 })
 
+test('Review state dismisses from inside the product iframe before Escape collapses the preview @cross-browser', async ({ page }) => {
+  await page.goto('/examples/specification/accounts/view-accounts?appMode=1')
+  const frame = page.locator('#spec-product-frame')
+  const heading = specProduct(page).getByRole('heading', { name: 'Accounts', level: 1, exact: true })
+  const picker = page.getByRole('button', { name: /^Review state:/ })
+  const menu = page.getByRole('menuitem', { name: 'Assets', exact: true })
+  const isExpanded = (url: URL) => url.searchParams.get('appMode') === '1'
+
+  await picker.click()
+  await expect(menu).toBeVisible()
+  await heading.click()
+  await expect(menu).toBeHidden()
+  await expect(frame).toBeFocused()
+  await expect(page).toHaveURL(isExpanded)
+
+  await picker.click()
+  await expect(menu).toBeVisible()
+  await frame.focus()
+  await heading.evaluate(el => el.setAttribute('tabindex', '-1'))
+  await heading.focus()
+  await expect(heading).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(picker).toBeFocused()
+  await expect(page).toHaveURL(isExpanded)
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(url => !url.searchParams.has('appMode'))
+})
+
 test('native product history mirrors one review entry and Escape preserves the current fixture @cross-browser', async ({ page }) => {
   const product = specProduct(page)
   await page.goto('/examples/specification/accounts/view-accounts?appMode=1')

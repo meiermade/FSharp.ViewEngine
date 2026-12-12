@@ -251,6 +251,16 @@ test('Masked Input initializes its root binding and preserves the edited value t
   await expect(field).toHaveAttribute('type', 'password')
   await expect(field).toHaveAttribute('inputmode', 'numeric')
   await expect(field).toHaveValue('001234567')
+  await expect(example.getByLabel('Password', { exact: true })).toHaveValue('demo-password')
+  const eyeInset = (inputId: string) => example.locator(`#${inputId}`).evaluate(input => {
+    const frame = input.closest('.fve-input-group') ?? input
+    const eye = input.closest('fve-masked-value')!.querySelector('button')!
+    return frame.getBoundingClientRect().right - eye.getBoundingClientRect().right
+  })
+  await expect(example.getByRole('button', { name: 'Show Password', exact: true })).toBeVisible()
+  await expect(toggle).toBeVisible()
+  expect(await eyeInset('masked-routing-number')).toBeCloseTo(await eyeInset('masked-password'), 1)
+
   const native = await field.elementHandle()
   await field.evaluate(input => {
     const form = document.createElement('form')

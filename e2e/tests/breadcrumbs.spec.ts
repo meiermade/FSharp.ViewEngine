@@ -1,5 +1,18 @@
 import { test, expect } from '@playwright/test'
 
+test('Catalog breadcrumbs link to the Components overview, not to category stand-ins', async ({ page }) => {
+  await page.goto('/components/table')
+  const nav = page.getByRole('navigation', { name: 'Breadcrumb', exact: true })
+  const overview = nav.getByRole('link', { name: 'Components', exact: true })
+  await expect(overview).toHaveAttribute('href', '/components')
+  await expect(nav.getByText('Data display', { exact: true }).filter({ visible: true })).toBeVisible()
+  await expect(nav.getByRole('link', { name: 'Data display', exact: true })).toHaveCount(0)
+  await overview.click()
+  await expect(page).toHaveURL('/components')
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('Components')
+  await expect(nav.getByRole('link')).toHaveText(['Home'])
+})
+
 test('Breadcrumbs fit their actual container and restore hidden ancestors with focus @cross-browser', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
@@ -9,7 +22,8 @@ test('Breadcrumbs fit their actual container and restore hidden ancestors with f
   const more = nav.getByRole('button', { name: 'Show hidden breadcrumbs', exact: true })
   await expect(nav.getByRole('link', { name: 'Home', exact: true })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Components', exact: true })).toBeVisible()
-  await expect(nav.getByRole('link', { name: 'Navigation', exact: true })).toBeVisible()
+  await expect(nav.getByTitle('Navigation', { exact: true })).toBeVisible()
+  await expect(nav.getByRole('link', { name: 'Navigation', exact: true })).toHaveCount(0)
   await expect(more).toBeHidden()
   await nav.evaluate(el => { el.style.width = '240px' })
   await expect(more).toBeVisible()
@@ -43,8 +57,9 @@ test('Breadcrumbs fit their actual container and restore hidden ancestors with f
   await expect(menu.getByRole('menuitem', { name: 'Home', exact: true })).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await expect(menu.getByRole('menuitem', { name: 'Components', exact: true })).toBeFocused()
-  const destination = menu.getByRole('menuitem', { name: 'Navigation', exact: true })
-  await expect(destination).toHaveAttribute('href', '/components/side-nav')
+  await expect(menu.getByRole('menuitem', { name: 'Navigation', exact: true })).toBeDisabled()
+  const destination = menu.getByRole('menuitem', { name: 'Components', exact: true })
+  await expect(destination).toHaveAttribute('href', '/components')
   await destination.click()
   // The catalog contains preview navigation; the copied/native link retains its real destination.
   await expect(page).toHaveURL(/\/components\/breadcrumbs$/)
@@ -79,7 +94,7 @@ test('Breadcrumbs remeasure server morphs and reconnect without replacing destin
   await expect(nav.getByRole('button', { name: 'Show hidden breadcrumbs', exact: true })).toBeVisible()
   await host.evaluate(el => { const next = el.nextSibling, parent = el.parentNode!; el.remove(); parent.insertBefore(el, next) })
   await nav.evaluate(el => { el.style.width = '1000px' })
-  await expect(nav.getByRole('link', { name: 'Navigation', exact: true })).toBeVisible()
+  await expect(nav.getByRole('link', { name: 'Components', exact: true })).toBeVisible()
   await expect(nav.getByRole('button', { name: 'Show hidden breadcrumbs', exact: true })).toBeHidden()
 })
 
@@ -89,10 +104,11 @@ test('Native Breadcrumbs retain all real ancestors without JavaScript @cross-bro
     const page = await context.newPage()
     await page.goto('/components/breadcrumbs')
     const nav = page.locator('#visible-breadcrumbs')
-    for (const name of ['Home', 'Components', 'Navigation']) await expect(nav.getByRole('link', { name, exact: true })).toBeVisible()
+    for (const name of ['Home', 'Components']) await expect(nav.getByRole('link', { name, exact: true })).toBeVisible()
+    await expect(nav.getByTitle('Navigation', { exact: true })).toBeVisible()
     await expect(nav.getByRole('button', { name: 'Show hidden breadcrumbs', exact: true })).toHaveCount(0)
-    await nav.getByRole('link', { name: 'Navigation', exact: true }).click()
-    await expect(page).toHaveURL(/\/components\/side-nav$/)
+    await nav.getByRole('link', { name: 'Components', exact: true }).click()
+    await expect(page).toHaveURL(/\/components$/)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   } finally { await context.close() }
 })

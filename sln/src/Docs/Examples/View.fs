@@ -28,13 +28,13 @@ module Examples =
         [ { template = Template.Marketing
             name = "Marketing"
             path = "/examples/marketing"
-            description = "A complete Geldos product site with responsive navigation, product visuals, hosting options, pricing and FAQs."
+            description = "A product site with responsive navigation, product visuals, hosting options, pricing, and FAQs."
             screenshot = "/images/examples/marketing.png"
             darkScreenshot = "/images/examples/marketing-dark.png" }
           { template = Template.Presentation
             name = "Presentation"
             path = "/examples/presentation"
-            description = "A five-slide Geldos product overview with an expandable viewer, standalone F# authoring and Print/Save as PDF."
+            description = "A five-slide product overview with an expandable viewer, standalone F# authoring, and PDF export."
             screenshot = "/images/examples/presentation.png"
             darkScreenshot = "/images/examples/presentation-dark.png" }
           { template = Template.Specification
@@ -72,7 +72,7 @@ module Examples =
     let gallery =
         DocumentationPage.create registration.id registration.title
         |> DocumentationPage.withDescription
-            "Complete source-authored examples, built around Geldos. Copy the pages and make the structure your own."
+            "Explore a sample financial application, along with its marketing site, presentation, specification, and API docs. Copy the source and adapt it to your project."
         |> DocumentationPage.withRightRail NoRail
         |> DocumentationPage.withSections
             [ DocumentationSection.create

@@ -20,12 +20,20 @@ test('Marketing is a standalone Geldos example with connected product navigation
   await expect(site.getByRole('heading', { name: 'Sign up for Geldos', exact: true })).toBeVisible()
   await expect(site.getByRole('main').locator('form')).toHaveCount(0)
   await site.getByRole('main').getByRole('link', { name: 'Back to Geldos', exact: true }).click()
+  await site.evaluate(() => { document.documentElement.dataset.marketingNavigation = 'same-document' })
   await site.getByRole('banner').getByRole('link', { name: 'Features', exact: true }).click()
-  await expect(site).toHaveURL(/\/examples\/marketing\/features$/)
-  await expect(site.getByRole('heading', { name: 'One record. A clearer picture.', exact: true })).toBeVisible()
-  await site.getByRole('banner').getByRole('link', { name: 'Pricing', exact: true }).click()
-  await expect(site.getByRole('heading', { name: 'Hosted for you, or hosted by you.', exact: true })).toBeVisible()
+  await expect(site).toHaveURL('/examples/marketing#features')
+  await expect(site.getByRole('heading', { name: 'Past', exact: true })).toBeInViewport()
+  await site.getByRole('contentinfo').getByRole('link', { name: 'Pricing', exact: true }).click()
+  await expect(site).toHaveURL('/examples/marketing#pricing')
+  await expect(site.getByRole('heading', { name: 'Run Geldos your way.', exact: true })).toBeInViewport()
   await expect(site.getByRole('heading', { name: 'Self-hosted', exact: true })).toBeVisible()
+  await expect(site.locator('html')).toHaveAttribute('data-marketing-navigation', 'same-document')
+  for (const section of ['features', 'pricing']) {
+    const redirect = await site.request.get(`/examples/marketing/${section}`, { maxRedirects: 0 })
+    expect(redirect.status()).toBe(301)
+    expect(redirect.headers().location).toBe(`/examples/marketing#${section}`)
+  }
   await site.getByText('Can I run it on my own infrastructure?', { exact: true }).click()
   await expect(site.getByText(/Self-hosting gives you control/)).toBeVisible()
   await expect(site.locator('a[href^="/examples/application"]')).toHaveCount(0)
@@ -40,6 +48,7 @@ test('Marketing is a standalone Geldos example with connected product navigation
   await docsLink.click()
   expect((await docsRequest).isNavigationRequest()).toBe(true)
   await expect(site).toHaveURL(/\/examples\/documentation$/)
+  await expect(site.getByRole('heading', { name: 'Geldos Docs', level: 1, exact: true })).toBeVisible()
   expect(errors).toEqual([])
   await site.close()
 })
@@ -68,7 +77,7 @@ test('Account detail uses shared section rhythm, paginated records and chart dat
   const sections = page.locator('main [data-fve-section-stack] > section')
   await expect.poll(() => sections.evaluateAll(elements => elements.map(el => el.getAttribute('aria-label'))))
     .toEqual(['Details', 'Balance history', 'Transactions'])
-  await expect(page.getByRole('region', { name: 'Details', exact: true }).getByRole('link', { name: 'Edit account', exact: true })).toBeVisible()
+  await expect(page.locator('[data-fve-page-header="true"]').getByRole('link', { name: 'Edit account', exact: true })).toBeVisible()
   await expect(page.locator('#home-balance-chart')).toHaveAttribute('data-ready', 'true')
   const metrics = await sections.evaluateAll(elements => elements.map((el, index) => {
     const header = el.querySelector('header')!, content = header.nextElementSibling!
@@ -79,6 +88,7 @@ test('Account detail uses shared section rhythm, paginated records and chart dat
   for (const metric of metrics.slice(1)) expect(metric.previous).toBeCloseTo(64, 0)
   const transactions = page.getByRole('table', { name: 'Operating checking transactions', exact: true })
   await expect(transactions.locator('tbody tr')).toHaveCount(10)
+  await expect(transactions.locator('tbody td').first()).toHaveCSS('padding-block-start', '12px')
   await page.getByRole('navigation', { name: 'Account transactions', exact: true }).getByRole('link', { name: 'Next', exact: true }).click()
   await expect(page).toHaveURL(url => url.searchParams.get('transactionPage') === '2')
   await expect(transactions.locator('tbody tr')).toHaveCount(5)
@@ -88,9 +98,6 @@ test('Account detail uses shared section rhythm, paginated records and chart dat
   await expect(page).toHaveURL(url => url.pathname === '/examples/application/accounts/101' && url.searchParams.get('startDate') === '2026-09-14')
   await expect(transactions.locator('tbody tr')).toHaveCount(3)
   await expect(transactions).toContainText('Cloud hosting')
-  await page.getByRole('button', { name: 'More actions', exact: true }).click()
-  await expect(page.getByRole('menuitem', { name: 'Delete', exact: true })).toBeVisible()
-  await page.keyboard.press('Escape')
   expect((await new AxeBuilder({ page }).include('main').analyze()).violations).toEqual([])
 })
 
@@ -117,8 +124,7 @@ test('Account overlays preserve the selected chart, scenario and transaction pag
   await page.getByRole('dialog', { name: 'Edit account', exact: true }).getByLabel('Name', { exact: true }).focus()
   await page.keyboard.press('Escape')
   await assertContext(detail)
-  await page.getByRole('button', { name: 'More actions', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Delete', exact: true }).click()
+  await page.locator('[data-fve-page-header="true"]').getByRole('link', { name: 'Delete', exact: true }).click()
   await assertContext(detail + '/delete')
   await page.getByRole('dialog').getByRole('link', { name: 'Cancel', exact: true }).click()
   await assertContext(detail)
@@ -126,6 +132,15 @@ test('Account overlays preserve the selected chart, scenario and transaction pag
   await page.getByRole('dialog', { name: 'Edit account', exact: true }).getByRole('button', { name: 'Update', exact: true }).click()
   await assertContext(detail)
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('Equity shows the empty transactions state without a table', async ({ page }) => {
+  await page.goto('/examples/application/accounts/3#account-transactions')
+  const transactions = page.locator('#account-transactions')
+  await expect(transactions.getByRole('heading', { name: 'Transactions', exact: true })).toBeVisible()
+  await expect(transactions.getByRole('link', { name: 'View all', exact: true })).toBeVisible()
+  await expect(transactions.getByText('No transactions in this date range', { exact: true })).toBeVisible()
+  await expect(transactions.getByRole('table')).toHaveCount(0)
 })
 
 test('Geldos Documentation connects resources and endpoints without legacy routes', async ({ page, request }) => {
@@ -150,6 +165,11 @@ test('Geldos Documentation connects resources and endpoints without legacy route
     await page.getByRole('main').getByRole('link', { name: action, exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`/examples/documentation/${endpoint}$`))
     await expect(page.getByRole('complementary', { name: 'Request and response examples' })).toContainText('$API_ORIGIN')
+    const crumbs = page.getByRole('navigation', { name: 'Documentation breadcrumb', exact: true })
+    await crumbs.getByRole('link', { name: resource, exact: true }).click()
+    await expect(page).toHaveURL(`/examples/documentation/${resource.toLowerCase()}`)
+    await expect(crumbs.locator('[aria-current="page"]')).toHaveText(resource)
+    await expect(crumbs.getByRole('link', { name: resource, exact: true })).toHaveCount(0)
   }
 })
 

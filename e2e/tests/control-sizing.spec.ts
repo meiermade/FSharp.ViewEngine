@@ -88,15 +88,14 @@ test('application page and section headers keep a clear hierarchy without crowdi
     const header = page.locator('[data-fve-page-header="true"]')
     const title = header.getByRole('heading', { level: 1, name: 'Operating checking', exact: true })
     const section = page.getByRole('heading', { level: 2, name: 'Transactions', exact: true })
-    const edit = page.getByRole('region', { name: 'Details', exact: true }).getByRole('link', { name: 'Edit account', exact: true })
     await expect(title).toHaveCSS('font-size', '30px')
     await expect(section).toHaveCSS('font-size', '24px')
-    await expect(edit).toBeInViewport()
-    await expect(edit).toHaveCSS('font-size', '14px')
-    const titleBounds = (await title.boundingBox())!
-    const actionBounds = (await edit.boundingBox())!
-    expect(actionBounds.height).toBe(32)
-    expect(titleBounds.y + titleBounds.height <= actionBounds.y).toBe(true)
+    for (const name of ['Edit account', 'Delete']) {
+      const action = header.getByRole('link', { name, exact: true })
+      await expect(action).toBeInViewport()
+      await expect(action).toHaveCSS('font-size', '14px')
+      await expect(action).toHaveCSS('height', '32px')
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
 })

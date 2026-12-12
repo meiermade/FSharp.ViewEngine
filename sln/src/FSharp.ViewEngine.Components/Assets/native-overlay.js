@@ -4,7 +4,7 @@ export function enhanceOverlay({ host, cleanup }) {
   const options = { signal: events.signal };
   const dialog = () => host.querySelector('dialog');
   const background = () => host.querySelector('[data-fve-overlay-background]')?.dataset.fveOverlayBackground;
-  let opener;
+  let opener, backdropPressed = false;
   const synchronize = () => {
     const id = background();
     if (!id) return;
@@ -47,12 +47,29 @@ export function enhanceOverlay({ host, cleanup }) {
   }, options);
   host.addEventListener('close', event => {
     if (event.target !== dialog()) return;
+    backdropPressed = false;
     synchronize(); restore(event.target);
   }, { ...options, capture: true });
-  host.addEventListener('click', event => {
+  const onBackdrop = event => {
     const current = dialog();
-    if (event.defaultPrevented || !current?.open || !host.hasAttribute('dismiss-on-backdrop') || event.target.closest('fve-dialog,fve-drawer') !== host) return;
-    if (event.target === current || event.target.closest('[data-fve-overlay-backdrop]')) cancel();
+    if (!current?.open || !host.hasAttribute('dismiss-on-backdrop') || event.target.closest('fve-dialog,fve-drawer') !== host) return false;
+    const { clientX: x, clientY: y } = event;
+    if (current.hasAttribute('data-fve-contained')) {
+      const hit = current.ownerDocument.elementFromPoint(x, y);
+      return hit?.closest('[data-fve-overlay-backdrop]')?.closest('fve-dialog,fve-drawer') === host;
+    }
+    // The native backdrop targets the dialog, as can a click after dragging out of its contents.
+    const box = current.getBoundingClientRect();
+    return event.target === current && (x < box.left || x >= box.right || y < box.top || y >= box.bottom);
+  };
+  host.addEventListener('pointerdown', event => {
+    backdropPressed = event.isPrimary && event.button === 0 && onBackdrop(event);
+  }, options);
+  host.addEventListener('pointercancel', () => { backdropPressed = false; }, options);
+  host.addEventListener('click', event => {
+    const dismiss = backdropPressed && event.detail > 0 && !event.defaultPrevented && onBackdrop(event);
+    backdropPressed = false;
+    if (dismiss) cancel();
   }, options);
   window.addEventListener('keydown', event => {
     const current = dialog();

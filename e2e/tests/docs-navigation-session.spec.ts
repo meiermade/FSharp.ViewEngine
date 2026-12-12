@@ -77,14 +77,40 @@ test('Docs sidebar brand and linked breadcrumbs navigate home in place @cross-br
   await expect(page).toHaveURL('/')
   await expect(page.locator('html')).toHaveAttribute('data-home-navigation', 'same-document')
 
-  await page.goBack()
-  await expect(breadcrumbs.getByText('Installation', { exact: true })).toBeVisible()
+})
+
+test('Docs mobile drawer brand returns home without replacing the document @cross-browser', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/installation')
+  await page.evaluate(() => { document.documentElement.dataset.homeNavigation = 'same-document' })
   await page.getByRole('button', { name: 'Open navigation', exact: true }).click()
   const drawer = page.getByRole('dialog', { name: 'Documentation navigation' })
   await drawer.getByRole('link', { name: 'FSharp.ViewEngine', exact: true }).click()
   await expect(page).toHaveURL('/')
   await expect(drawer).toBeHidden()
+  await expect(page.locator('html')).toHaveAttribute('data-home-navigation', 'same-document')
+})
+
+test('Overflow breadcrumb destinations retain native modified clicks and enhance ordinary activation @cross-browser', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/components/description-list')
+  await page.evaluate(() => { document.documentElement.dataset.homeNavigation = 'same-document' })
+  const breadcrumbs = page.getByRole('navigation', { name: 'Breadcrumb', exact: true })
+  const overflow = breadcrumbs.getByRole('button', { name: 'Show hidden breadcrumbs' })
+  await expect(breadcrumbs.getByRole('link', { name: 'Home', exact: true })).toBeHidden()
+  await overflow.press('ArrowDown')
+  const home = breadcrumbs.getByRole('menuitem', { name: 'Home', exact: true })
+  await expect(home).toBeFocused()
+  const [newTab] = await Promise.all([context.waitForEvent('page'), home.click({ modifiers: ['ControlOrMeta'] })])
+  await expect(newTab).toHaveURL('/')
+  await newTab.close()
+  await expect(page).toHaveURL('/components/description-list')
+
+  await overflow.press('ArrowDown')
+  await expect(home).toBeFocused()
+  await home.press('Enter')
+  await expect(page).toHaveURL('/')
+  await expect(breadcrumbs.getByRole('menu')).toBeHidden()
   await expect(page.locator('html')).toHaveAttribute('data-home-navigation', 'same-document')
 })
 

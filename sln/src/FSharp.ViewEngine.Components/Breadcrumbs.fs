@@ -79,9 +79,11 @@ module internal Breadcrumbs =
                                     }
                                     for ancestor in ancestors do
                                         fveDropdownMenuItem {
-                                            yield! ComponentHtml.safeAttributes [ "id"; "role"; "tabindex"; "aria-current"; "class"; "style" ] ancestor.Attributes
+                                            yield! ComponentHtml.safeAttributes [ "id"; "role"; "tabindex"; "aria-current"; "class"; "style"; "native" ] ancestor.Attributes
                                             match ancestor.Href with
-                                            | Some _ -> _class "cursor-pointer"
+                                            | Some _ ->
+                                                yield! Link.navigationAttributes ancestor.Attributes
+                                                _class "cursor-pointer"
                                             | None -> _disabled true
                                             ancestor.Label
                                         }

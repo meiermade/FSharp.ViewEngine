@@ -124,6 +124,7 @@
     <Compile Include="Views/Accounts/DeleteAccount.fs" />
     <Compile Include="Views/Transactions/ViewTransactions.fs" />
     <Compile Include="Views/Transactions/ViewTransaction.fs" />
+    <Compile Include="Views/Transactions/EditTransaction.fs" />
     <Compile Include="Views/Transactions/DeleteTransaction.fs" />
     <Compile Include="Views/Settings/ViewEnvironment.fs" />
     <Compile Include="Views/Settings/Environments.fs" />
