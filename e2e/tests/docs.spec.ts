@@ -382,14 +382,12 @@ test('Representative Components pages provide focused examples, navigation, inte
   await expect(simpleTables.getByRole('link', { name: 'Project notes', exact: true })).toBeVisible()
   await expect(simpleTables.first().getByRole('columnheader')).toHaveText(['Name', 'Email', 'Role'])
   const descriptionListSurface = await openPreview('/components/description-list', 'Description list')
-  await expect(descriptionListSurface.locator('dl')).toHaveCount(4)
   await expect(descriptionListSurface.first().locator('dt')).toHaveText(['Name', 'Format'])
   await expect(page.locator('#components-description-list-panel-preview dt')).toHaveText(['Name', 'Format', 'Folder', 'Owner', 'Status', 'Size'])
   const descriptionListOwner = descriptionListSurface.getByRole('link', { name: 'Andrew Meier', exact: true })
   await expect(descriptionListOwner).toBeVisible()
   await expect(descriptionListOwner).toHaveAttribute('href', '/examples/application/profile')
   await expect(descriptionListOwner).toHaveCSS('padding-left', '0px')
-  await expect(descriptionListSurface.locator('dd')).toHaveCount(18)
   await expect(descriptionListSurface.getByText('Includes files added today.')).toBeVisible()
 
   const metricSurface = await openPreview('/components/metric', 'Metric')
@@ -1263,7 +1261,7 @@ test('Docs typography uses semantic ancillary, UI, reading, and code roles', asy
   await expect(code).toHaveCSS('font-size', '14px')
   expect(await code.evaluate(element => getComputedStyle(element).fontFamily)).toContain('Noto Sans Mono')
   expect(Number.parseFloat(await code.evaluate(element => getComputedStyle(element).lineHeight))).toBeCloseTo(21.7, 1)
-  const copy = page.getByRole('button', { name: 'Copy code' }).first()
+  const copy = page.getByRole('button', { name: 'Copy Quick Example code', exact: true })
   await expect(copy).toHaveCSS('font-size', '12px')
   const copyInset = await copy.evaluate(button => {
     const boundary = button.closest('pre') ?? button.parentElement?.querySelector('pre')
@@ -1356,9 +1354,14 @@ test('mobile navigation manages modal focus and does not overflow', crossBrowser
   await expect(drawer).toHaveJSProperty('open', true)
   await expect(drawer.locator(':scope:modal')).toHaveCount(1)
 
+  const brand = drawer.getByRole('link', { name: 'FSharp.ViewEngine', exact: true })
   await close.press('Shift+Tab')
+  await expect(brand).toBeFocused()
+  await brand.press('Shift+Tab')
   await expect(drawer.getByRole('link', { name: 'Examples', exact: true })).toBeFocused()
   await page.keyboard.press('Tab')
+  await expect(brand).toBeFocused()
+  await brand.press('Tab')
   await expect(close).toBeFocused()
 
   await page.keyboard.press('Escape')

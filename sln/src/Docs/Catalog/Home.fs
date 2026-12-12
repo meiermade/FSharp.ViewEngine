@@ -3,63 +3,25 @@ namespace Docs.Pages
 open Docs.Common
 open FSharp.ViewEngine
 open type Html
-open type FSharp.ViewEngine.Datastar
 
 module Home =
     let private quickExampleSource = """open FSharp.ViewEngine
 open type Html
-open type Datastar
-open type TailwindElements
 
-let myPage =
-    html {
-        _lang "en"
-        head {
-            title { "My App" }
-            meta { _charset "utf-8" }
-            link { _href "/css/tailwind.css"; _rel "stylesheet" }
-        }
-        body {
-            _attr ("data-signals__root__ifmissing", "{showContent: false}")
-            _class "bg-gray-100"
-            div {
-                _class [ "container"; "mx-auto"; "p-4" ]
-                h1 {
-                    _class [ "text-3xl"; "font-bold"; "text-blue-600"; "mb-4" ]
-                    "Welcome!"
-                }
-                button {
-                    _class [ "bg-blue-500"; "text-white"; "px-4"; "py-2"; "rounded" ]
-                    _dataOn ("click", "$showContent = !$showContent")
-                    "Toggle Content"
-                }
-                div {
-                    _dataShow "$showContent"
-                    _style "display: none"
-                    _class [ "mt-4" ]
-                    "Content loaded with Datastar."
-                }
-            }
-        }
+let view =
+    details {
+        _id "about-fve"
+        summary { "About FSharp.ViewEngine" }
+        p { "Write HTML with F# computation expressions." }
     }
-    |> Render.toHtmlDocString"""
+
+let markup = Render.toString view"""
 
     let private quickExamplePreview =
-        div {
-            _attr ("data-signals__root__ifmissing", "{showContent: false}")
-            _style "min-height:12rem;border-radius:.65rem;background:#f3f4f6;padding:1.5rem;color:#111827"
-            h3 { _style "margin:0 0 1rem;color:#2563eb;font-size:1.5rem"; "Welcome!" }
-            button {
-                _type "button"
-                _dataOn ("click", "$showContent = !$showContent")
-                _style "border:0;border-radius:.4rem;background:#3b82f6;padding:.6rem .9rem;color:white;font-weight:650;cursor:pointer"
-                "Toggle Content"
-            }
-            div {
-                _dataShow "$showContent"
-                _style "display:none;margin-top:1rem"
-                "Content loaded with Datastar."
-            }
+        details {
+            _id "about-fve"
+            summary { "About FSharp.ViewEngine" }
+            p { "Write HTML with F# computation expressions." }
         }
 
     let page =
@@ -83,7 +45,7 @@ let myPage =
                 [ Strong [ Text "No runtime dependencies" ] ]
             ];
             Heading { id = "quick-example"; title = "Quick Example"; level = 2 };
-            CodeBlock("fsharp", quickExampleSource);
+            Example("intro-quick-example", "Quick Example", "fsharp", quickExampleSource, quickExamplePreview);
             Heading { id = "getting-started"; title = "Getting Started"; level = 2 };
             Paragraph [ Text "To get started with FSharp.ViewEngine, check out the "; Link("Installation", "/installation"); Text " guide and then "; Link("build your first view", "/getting-started/first-view"); Text "." ];
           ] }

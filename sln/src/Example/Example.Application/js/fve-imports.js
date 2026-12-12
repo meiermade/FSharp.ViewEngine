@@ -5,6 +5,7 @@ import "../../Example.UI/Components/Assets/button.js";
 import "../../Example.UI/Components/Assets/link.js";
 import "../../Example.UI/Components/Assets/table.js";
 import "../../Example.UI/Components/Assets/chart.js";
+import "../../Example.UI/Components/Assets/masked-value.js";
 import "../../Example.UI/Components/Assets/checkbox.js";
 import "../../Example.UI/Components/Assets/tabs.js";
 import "../../Example.UI/Components/Assets/resizable.js";

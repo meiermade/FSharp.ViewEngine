@@ -125,15 +125,15 @@ module NavNode =
 
 /// <category>navigation</category>
 module Navigation =
-    let breadcrumbs nodes homeId activeId =
-        let homeHref =
-            nodes
-            |> NavNode.collectPages
-            |> List.tryFind (NavNode.id >> (=) homeId)
-            |> Option.bind NavNode.href
-            |> Option.defaultValue "/"
+    let internal homeHref nodes homeId =
+        nodes
+        |> NavNode.collectPages
+        |> List.tryFind (NavNode.id >> (=) homeId)
+        |> Option.bind NavNode.href
+        |> Option.defaultValue "/"
 
-        let home = { label = "Home"; href = Some homeHref }
+    let breadcrumbs nodes homeId activeId =
+        let home = { label = "Home"; href = Some (homeHref nodes homeId) }
 
         match NavNode.tryFindPath activeId nodes with
         | Some [ Page page ] when page.id = homeId -> [ home ]

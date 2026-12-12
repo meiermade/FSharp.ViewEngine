@@ -64,7 +64,8 @@ test('Breadcrumbs remeasure server morphs and reconnect without replacing destin
     source.querySelector('[aria-current="page"]')!.textContent = 'A much longer current breadcrumb identity for a patched page'
     return source.outerHTML
   })
-  await page.route('**/components/breadcrumbs?morph=1*', route => route.fulfill({ status: 200, contentType: 'text/event-stream', body: `event: datastar-patch-elements\ndata: elements ${markup}\n\n` }))
+  const elements = markup.split(/\r?\n/).map(line => `data: elements ${line}`).join('\n')
+  await page.route('**/components/breadcrumbs?morph=1*', route => route.fulfill({ status: 200, contentType: 'text/event-stream', body: `event: datastar-patch-elements\n${elements}\n\n` }))
   await host.evaluate(el => {
     const button = document.createElement('button')
     button.type = 'button'
