@@ -10,8 +10,6 @@ const pulumiDir = path.resolve(__dirname, '../..')
 const workflow = (name: string) => parse(readFileSync(path.join(pulumiDir, `../.github/workflows/${name}.yml`), 'utf8'))
 const release = workflow('release')
 const docs = workflow('deploy-production-docs')
-const preview = docs.jobs.preview
-const previewStep = preview.steps.find((step: any) => step.with?.command === 'preview')
 const production = docs.jobs.deploy
 const deploy = production.steps.find((step: any) => step.id === 'deploy')
 const repository = 'meiermade/FSharp.ViewEngine'
@@ -25,63 +23,56 @@ const evaluate = (value: unknown, context: Record<string, unknown>): any => type
 const resolve = (values: Record<string, unknown>, context: Record<string, unknown>) => Object.fromEntries(
     Object.entries(values).map(([key, value]) => [key, typeof value === 'string' && !value.startsWith('${{') ? value : evaluate(value, context)]),
 )
-const emptyInputs = { 'preview-only': false, commit: '', image: '', 'core-version': '', 'cli-version': '', 'promote-docs': false }
-const skipped = { candidate: { result: 'skipped', outputs: {} }, preview: { result: 'skipped' }, acceptance: { result: 'skipped' } }
+const emptyInputs = { commit: '', image: '', 'example-image': '', 'core-version': '', 'cli-version': '', 'promote-docs': false }
+const skipped = { candidate: { result: 'skipped', outputs: {} }, acceptance: { result: 'skipped' } }
 
-test('four named entry points separate PR validation, staging, release and production Docs', () => {
+test('manual entry points retain PR previews without a release-time preview phase', () => {
     const validation = workflow('validate-pr')
     const staging = workflow('deploy-staging-docs')
-    assert.equal(validation.name, 'Validate PR')
     assert.ok(validation.on.pull_request)
-    assert.equal(staging.name, 'Deploy staging Docs')
     assert.deepEqual(staging.on.push.branches, ['main'])
-    assert.equal(release.name, 'Release')
-    assert.equal(docs.name, 'Deploy production Docs')
+    assert.ok(Object.hasOwn(release.on, 'workflow_dispatch'))
     assert.ok(Object.hasOwn(docs.on, 'workflow_dispatch'))
     assert.ok(Object.hasOwn(docs.on, 'workflow_call'))
-    assert.equal(release.jobs['production-preview'].uses, './.github/workflows/deploy-production-docs.yml')
-    assert.equal(release.jobs.production.uses, release.jobs['production-preview'].uses)
-    assert.equal(release.jobs['production-preview'].with['preview-only'], true)
-    assert.equal(release.jobs.production.with['preview-only'], false)
+    assert.equal(release.jobs.production.uses, './.github/workflows/deploy-production-docs.yml')
+    assert.equal(release.jobs['production-preview'], undefined)
+    assert.equal(docs.jobs.preview, undefined)
+    assert.equal(docs.on.workflow_call.inputs['preview-only'], undefined)
     assert.equal(release.on.release, undefined, 'separate Core/CLI GitHub Releases must not trigger duplicate deployments')
     const prSteps = validation.jobs.preview.steps
     assert.ok(prSteps.some((step: any) => step.with?.['stack-name'] === 'meiermade/fsharp-view-engine/dev'))
-    assert.ok(!prSteps.some((step: any) => step.with?.['stack-name'] === 'meiermade/fsharp-view-engine/prod'))
     const transaction = docs.jobs.candidate.steps.find((step: any) => step.id === 'transaction')
     assert.equal(transaction.env.PACKAGE_SELECTION, 'docs', 'manual production cannot allocate or publish package versions')
     assert.ok(!Object.values(docs.jobs).some((job: any) => job.steps.some((step: any) => step.uses?.startsWith('NuGet/login@'))))
 })
 
-test('the shared preview reports production changes before an ordinary production update', () => {
-    assert.equal(preview.environment, undefined, 'the diff must be available before requesting approval')
-    assert.equal(previewStep.with['stack-name'], 'meiermade/fsharp-view-engine/prod')
-    assert.equal(previewStep.with['comment-on-summary'], true)
-    assert.equal(preview.steps[0].with.ref, production.steps[0].with.ref, 'infrastructure source is pinned identically')
-    assert.ok(!preview.steps.some((step: any) => step.with?.command === 'up'))
-    assert.equal(previewStep.with.plan, undefined, 'preview is for review, not a saved execution contract')
+test('production updates preserve delivery serialization without locking out their caller', () => {
     assert.equal(deploy.with.command, 'up')
-    assert.equal(deploy.with.plan, undefined, 'deployment must not depend on the preview job\'s provider inputs')
+    assert.equal(deploy.with.plan, undefined)
     assert.equal(workflow('deploy-staging-docs').concurrency.group, release.concurrency.group)
     assert.equal(evaluate(docs.concurrency.group, { github: github('deploy-production-docs'), inputs: emptyInputs }), release.concurrency.group)
-    for (const previewOnly of [true, false]) {
-        assert.notEqual(evaluate(docs.concurrency.group, { github: github('release'), inputs: { 'preview-only': previewOnly } }), release.concurrency.group, 'a called phase must not deadlock on its caller\'s delivery lock')
-    }
+    assert.notEqual(evaluate(docs.concurrency.group, { github: github('release'), inputs: emptyInputs }), release.concurrency.group, 'a called deployment must not deadlock on its caller\'s delivery lock')
+    assert.equal(release.concurrency['cancel-in-progress'], false)
+    assert.equal(docs.concurrency['cancel-in-progress'], false)
 })
 
-test('publication requires preview success even for bundle retries; rejected approval cannot promote', () => {
+test('publication requires a verified bundle and successful selection; only successful publication can promote Docs', () => {
     const publish = release.jobs.publish
-    assert.ok(publish.needs.includes('production-preview'))
-    assert.equal(publish.environment, 'release')
+    assert.equal(publish.environment, 'release', 'retain the NuGet OIDC environment identity')
+    assert.equal(publish.permissions['id-token'], 'write')
     for (const bundle of ['true', 'false']) {
-        for (const result of ['success', 'failure', 'skipped', 'cancelled']) {
-            const needs = {
-                candidate: { result: 'success', outputs: { bundle } },
-                selection: { result: 'success' },
-                package: { result: bundle === 'true' ? 'skipped' : 'success' },
-                'production-preview': { result },
+        for (const dependency of ['candidate', 'selection', 'package']) {
+            for (const result of ['success', 'failure', 'skipped', 'cancelled']) {
+                const needs: Record<string, any> = {
+                    candidate: { result: 'success', outputs: { bundle } },
+                    selection: { result: 'success' },
+                    package: { result: bundle === 'true' ? 'skipped' : 'success' },
+                }
+                needs[dependency].result = result
+                const expected = dependency === 'package' && bundle === 'true' || result === 'success'
+                assert.equal(evaluate(publish.if, { needs, cancelled: () => false }), expected, `${bundle}/${dependency}/${result}`)
+                assert.equal(evaluate(publish.if, { needs, cancelled: () => true }), false, 'cancellation never publishes')
             }
-            assert.equal(evaluate(publish.if, { needs, cancelled: () => false }), result === 'success', `${bundle}/${result}`)
-            assert.equal(evaluate(publish.if, { needs, cancelled: () => true }), false, 'cancellation never publishes')
         }
     }
     for (const promoteDocs of ['true', 'false']) {
@@ -93,35 +84,30 @@ test('publication requires preview success even for bundle retries; rejected app
     }
 })
 
-test('manual Docs require accepted source, preview, smoke and release approval; release calls add no second gate', () => {
+test('manual Docs require accepted staging smoke; only Release can reuse caller acceptance', () => {
     const manual = { github: github('deploy-production-docs'), inputs: emptyInputs, cancelled: () => false }
     assert.equal(evaluate(docs.jobs.candidate.if, manual), true)
     assert.equal(evaluate(production.environment.name, manual), 'release')
-    for (const dependency of ['candidate', 'preview', 'acceptance']) {
+    for (const dependency of ['candidate', 'acceptance']) {
         for (const result of ['success', 'failure', 'skipped', 'cancelled']) {
-            const needs: Record<string, unknown> = { candidate: { result: 'success' }, preview: { result: 'success' }, acceptance: { result: 'success' } }
+            const needs: Record<string, unknown> = { candidate: { result: 'success' }, acceptance: { result: 'success' } }
             needs[dependency] = { result }
             assert.equal(evaluate(production.if, { ...manual, needs }), result === 'success', `${dependency}/${result}`)
         }
     }
-    const accepted = { candidate: { result: 'success' }, preview: { result: 'success' }, acceptance: { result: 'success' } }
-    assert.equal(evaluate(production.if, { ...manual, needs: accepted, cancelled: () => true }), false, 'cancellation stops deployment rather than entering recovery')
-    assert.equal(evaluate(preview.if, { ...manual, needs: { candidate: { result: 'success' } } }), true)
-    assert.equal(evaluate(preview.if, { ...manual, needs: { candidate: { result: 'success' } }, cancelled: () => true }), false)
-    for (const previewOnly of [true, false]) {
-        const called = { github: github('release'), inputs: { 'preview-only': previewOnly, 'promote-docs': true }, needs: skipped, cancelled: () => false }
-        assert.equal(evaluate(docs.jobs.candidate.if, called), false, 'release calls never repick staging')
-        assert.equal(evaluate(preview.if, called), previewOnly)
-        assert.equal(evaluate(production.if, called), !previewOnly, 'preview-only calls cannot deploy before approval')
-        assert.equal(evaluate(production.environment.name, called), 'production', 'the caller already passed release approval')
-    }
-    const otherCaller = { github: github('validate-pr'), inputs: { 'preview-only': false, 'promote-docs': true }, needs: skipped, cancelled: () => false }
+    const accepted = { candidate: { result: 'success' }, acceptance: { result: 'success' } }
+    assert.equal(evaluate(production.if, { ...manual, needs: accepted, cancelled: () => true }), false)
+    const called = { github: github('release'), inputs: { 'promote-docs': true }, needs: skipped, cancelled: () => false }
+    assert.equal(evaluate(docs.jobs.candidate.if, called), false, 'release calls never repick staging')
+    assert.equal(evaluate(production.if, called), true, 'caller already accepted staging and verified package publication')
+    assert.equal(evaluate(production.environment.name, called), 'production')
+    assert.equal(evaluate(production.if, { ...called, inputs: { 'promote-docs': false } }), false)
+    const otherCaller = { ...called, github: github('validate-pr') }
     assert.equal(evaluate(production.if, otherCaller), false, 'another workflow cannot claim the release deployment path')
-    const foreign = { ...otherCaller, github: { ...github('release'), repository: 'other/FSharp.ViewEngine', workflow_ref: 'other/FSharp.ViewEngine/.github/workflows/release.yml@refs/heads/main' } }
+    const foreign = { ...called, github: { ...github('release'), repository: 'other/FSharp.ViewEngine', workflow_ref: 'other/FSharp.ViewEngine/.github/workflows/release.yml@refs/heads/main' } }
     assert.equal(evaluate(docs.jobs.candidate.if, foreign), false)
-    assert.equal(evaluate(preview.if, { ...foreign, inputs: { 'preview-only': true }, cancelled: () => false }), false, 'foreign callers cannot obtain production preview credentials')
     assert.equal(evaluate(production.if, foreign), false)
-    assert.equal(evaluate(production.if, { ...manual, github: github('deploy-production-docs', 'refs/heads/feature'), needs: { candidate: { result: 'success' }, preview: { result: 'success' }, acceptance: { result: 'success' } } }), false)
+    assert.equal(evaluate(production.if, { ...manual, github: github('deploy-production-docs', 'refs/heads/feature'), needs: accepted }), false)
 })
 
 test('staging and production deploy once, fail normally and retain failure diagnostics', () => {
@@ -152,24 +138,12 @@ for (const [coreVersion, cliVersion] of [
         const commit = 'b'.repeat(40)
         const exampleImage = `registry/example@sha256:${'e'.repeat(64)}`
         const outputs = { image, exampleImage, commit, docsCoreVersion: coreVersion, docsCliVersion: cliVersion, promoteDocs: 'true' }
-        const caller = { needs: { candidate: { outputs } } }
-        const previewInputs = resolve(release.jobs['production-preview'].with, caller)
-        const deployInputs = resolve(release.jobs.production.with, caller)
-        const { 'preview-only': _, ...reviewedIdentity } = previewInputs
-        const { 'preview-only': __, ...deployedIdentity } = deployInputs
-        assert.deepEqual(deployedIdentity, reviewedIdentity)
-        const previewEnv = resolve(preview.env, { inputs: previewInputs, needs: skipped })
+        const deployInputs = resolve(release.jobs.production.with, { needs: { candidate: { outputs } } })
         const deployEnv = resolve(deploy.env, { inputs: deployInputs, needs: skipped })
         const manualContext = { inputs: emptyInputs, needs: { candidate: { outputs } } }
         assert.deepEqual(resolve(deploy.env, manualContext), deployEnv)
-        assert.deepEqual(resolve(preview.env, manualContext), previewEnv)
-        for (const [key, value] of Object.entries(deployEnv)) assert.equal(previewEnv[key], value, `${key} is identical before and after approval`)
-        for (const promoteDocs of [true, false]) {
-            const env = resolve(preview.env, { inputs: { ...previewInputs, 'promote-docs': promoteDocs }, needs: skipped })
-            assert.equal(evaluate(previewStep.if, { env }), promoteDocs, 'package-only releases skip the infrastructure preview')
-        }
         const env = { ...process.env }
-        for (const [key, value] of Object.entries(previewEnv)) env[key] = String(value)
+        for (const [key, value] of Object.entries(deployEnv)) env[key] = String(value)
         env.PULUMI_CONFIG = JSON.stringify({
             'docker:registryUri': 'registry', 'docker:registryAccessToken': 'test-token',
             'cloudflare:accountId': 'test-account', 'cloudflare:apiToken': 'test-token',
