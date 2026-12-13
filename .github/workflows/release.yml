@@ -84,23 +84,6 @@ jobs:
           path: ${{ runner.temp }}/transaction/transaction.json
           if-no-files-found: error
 
-  production-preview:
-    name: Preview production Docs
-    needs: candidate
-    uses: ./.github/workflows/deploy-production-docs.yml
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
-    with:
-      preview-only: true
-      commit: ${{ needs.candidate.outputs.commit }}
-      image: ${{ needs.candidate.outputs.image }}
-      example-image: ${{ needs.candidate.outputs.exampleImage }}
-      core-version: ${{ needs.candidate.outputs.docsCoreVersion }}
-      cli-version: ${{ needs.candidate.outputs.docsCliVersion }}
-      promote-docs: ${{ needs.candidate.outputs.promoteDocs == 'true' }}
-
   selection:
     name: Browser selection
     needs: candidate
@@ -325,8 +308,8 @@ jobs:
 
   publish:
     name: Publish and verify selected packages
-    needs: [candidate, selection, package, production-preview]
-    if: ${{ !cancelled() && needs.candidate.result == 'success' && needs.selection.result == 'success' && needs.production-preview.result == 'success' && (needs.package.result == 'success' || needs.candidate.outputs.bundle == 'true') }}
+    needs: [candidate, selection, package]
+    if: ${{ !cancelled() && needs.candidate.result == 'success' && needs.selection.result == 'success' && (needs.package.result == 'success' || needs.candidate.outputs.bundle == 'true') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     environment: release
@@ -436,7 +419,6 @@ jobs:
       actions: read
       id-token: write
     with:
-      preview-only: false
       commit: ${{ needs.candidate.outputs.commit }}
       image: ${{ needs.candidate.outputs.image }}
       example-image: ${{ needs.candidate.outputs.exampleImage }}
