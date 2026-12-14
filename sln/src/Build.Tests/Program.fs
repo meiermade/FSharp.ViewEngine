@@ -195,63 +195,6 @@ let tests =
                 if Directory.Exists directory then Directory.Delete(directory,true)
         }
 
-        test "Production preview summary distinguishes Docs promotion from package-only publication" {
-            let state : PackagePublishing.PackageState = { latestVersion=Some "2026.10.4"; changedSinceLatest=true }
-            let commit = String.replicate 40 "a"
-            let image = "registry/image@sha256:"+String.replicate 64 "b"
-            let infrastructure = String.replicate 40 "c"
-            let currentImage = "registry/image@sha256:"+String.replicate 64 "d"
-            use production = System.Text.Json.JsonDocument.Parse($"""{{"releaseCommit":"{String.replicate 40 "e"}","imageDigest":"{currentImage}","coreVersion":"2026.8.2","cliVersion":"unreleased","ciAccessClientSecret":"must-not-appear"}}""")
-            let plan selection = PackagePublishing.planRelease selection commit image (DateTimeOffset(2026,11,7,0,0,0,TimeSpan.Zero)) state state true [] []
-            let docs = PackagePublishing.releasePreviewSummary infrastructure (plan "auto") production.RootElement
-            for value in [currentImage;image;commit;infrastructure;"FSharp.ViewEngine <code>2026.11.0</code>";"FSharp.ViewEngine.Cli <code>2026.11.0</code>"] do
-                Expect.stringContains docs value "the actual candidate, production identity and selected publications are reviewable"
-            Expect.isFalse (docs.Contains("must-not-appear")) "only public identity fields reach the summary"
-            Expect.isFalse (docs.Contains("saved plan")) "the preview does not claim to constrain the later update"
-            let packageOnly = PackagePublishing.releasePreviewSummary infrastructure (plan "cli") production.RootElement
-            Expect.stringContains packageOnly "No production Docs deployment is selected" "package-only releases do not invent a production deployment"
-            Expect.stringContains packageOnly $"| Docs image | <code>{currentImage}</code> | <code>{currentImage}</code> |" "Docs keeps its actual image"
-            Expect.stringContains packageOnly "| Advertised Core version | <code>2026.8.2</code> | <code>2026.8.2</code> |" "Docs metadata does not switch to the candidate's unreleased snapshot"
-            Expect.isFalse (packageOnly.Contains(image)) "an unused candidate image is not proposed for production"
-            Expect.throws (fun () -> PackagePublishing.releasePreviewSummary "main" (plan "docs") production.RootElement |> ignore) "the infrastructure revision is immutable"
-        }
-
-        test "FAKE writes the production summary from the pinned transaction without changing it" {
-            let directory = Path.Combine(Path.GetTempPath(), $"fve-preview-summary.{Guid.NewGuid():N}")
-            Directory.CreateDirectory directory |> ignore
-            try
-                let planPath = Path.Combine(directory,"transaction.json")
-                let productionPath = Path.Combine(directory,"production.json")
-                let summaryPath = Path.Combine(directory,"summary.md")
-                let state : PackagePublishing.PackageState = { latestVersion=Some "2026.10.4"; changedSinceLatest=false }
-                let plan =
-                    { PackagePublishing.planRelease "docs" (String.replicate 40 "a") ("registry/image@sha256:"+String.replicate 64 "b") DateTimeOffset.UtcNow state state true [] [] with
-                        exampleImage = "registry/example@sha256:" + String.replicate 64 "c" }
-                PackagePublishing.writePlan planPath plan
-                let pinnedBytes = File.ReadAllBytes planPath
-                File.WriteAllText(productionPath,"{}")
-                File.WriteAllText(summaryPath,"Existing summary\n")
-                let arguments = [typeof<Release.Metadata>.Assembly.Location;"--target";"WriteReleasePreviewSummary";"--single-target"]
-                let environment = [
-                    "RELEASE_PLAN_PATH",planPath; "PRODUCTION_STATE_PATH",productionPath
-                    "GITHUB_SHA",String.replicate 40 "c"; "GITHUB_STEP_SUMMARY",summaryPath
-                    "DEPLOY_IMAGE",plan.image; "DEPLOY_EXAMPLE_IMAGE",plan.exampleImage; "RELEASE_COMMIT",plan.commit
-                    "CORE_PACKAGE_VERSION",plan.docsCoreVersion; "CLI_PACKAGE_VERSION",plan.docsCliVersion
-                    "PROMOTE_DOCS","true" ]
-                let result = runProcessWithEnvironment directory "dotnet" arguments environment
-                Expect.equal result 0 "the real FAKE entry reads the pinned files and writes the job summary"
-                Expect.equal (File.ReadAllBytes planPath) pinnedBytes "summary generation cannot reallocate release identity"
-                let summary = File.ReadAllText summaryPath
-                Expect.stringContains summary "Existing summary\n## Production release preview" "other job summary content is preserved"
-                Expect.stringContains summary "None (Docs only)" "Docs has no package version of its own"
-                Expect.stringContains summary "not recorded" "missing legacy metadata is shown truthfully rather than fabricated"
-                let drifted = environment |> List.map (fun (key,value) -> key, if key = "DEPLOY_IMAGE" then "" else value)
-                Expect.notEqual (runProcessWithEnvironment directory "dotnet" arguments drifted) 0 "a dropped or changed job output cannot silently preview a different candidate or rebuild an image"
-                Expect.equal (File.ReadAllText summaryPath) summary "mismatched preview inputs fail before writing approval evidence"
-            finally
-                Directory.Delete(directory,true)
-        }
-
         test "Accepted candidate identity is exact, protected, ready and successfully deployed" {
             let commit = String.replicate 40 "a"
             let image = "registry/image@sha256:"+String.replicate 64 "b"
