@@ -15,7 +15,7 @@ module internal Profile =
           label = "View profile"
           description = "Review identity and workspace access, validate profile fields and choose local appearance."
           states =
-            [ state "default" "General" ApplicationPage.Profile []
+            [ state "default" "Details" ApplicationPage.Profile []
               state "organizations" "Organizations" ApplicationPage.ProfileOrganizations []
               state "edit" "Edit profile" ApplicationPage.EditProfile []
               state "invalid" "Validation" ApplicationPage.EditProfile [ "state", "invalid" ] ]

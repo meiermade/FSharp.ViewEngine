@@ -28,8 +28,12 @@ test('server-driven page navigation preserves the scrolled sidebar through Back 
     expect(await node.evaluate(el => el === document.querySelector('#side-nav [data-fve-side-nav-content]'))).toBe(true)
     await expect.poll(() => sidebar.evaluate(el => el.scrollTop)).toBe(scroll)
   }
+  const search = await page.locator('#docs-search-dialog').elementHandle()
+  const response = page.waitForResponse(r => new URL(r.url()).pathname === '/components/input')
   await target.click()
   await stable('Input', '/components/input')
+  expect(await (await response).text()).not.toContain('data-fve-command-item=')
+  expect(await search!.evaluate(el => el === document.getElementById('docs-search-dialog'))).toBe(true)
   const historyLength = await page.evaluate(() => history.length)
   await page.evaluate(() => history.back())
   await stable('Button', '/components/button')
@@ -106,6 +110,11 @@ test('Link uses Datastar’s same-URL cancellation and does not retry a failed n
   const modes = page.locator('#components-link-navigation')
   await modes.getByRole('link', { name: 'Navigate in place' }).click()
   await requested
+  const bar = page.locator('[data-docs-top-nav] [data-fve-navigation-indicator]')
+  await expect(bar).toBeVisible()
+  await expect(bar).toHaveCSS('height', '2px')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(bar).toHaveCSS('animation-name', 'none')
   await page.evaluate(() => document.addEventListener('datastar-fetch', event => {
     if ((event as CustomEvent).detail.type === 'error') document.documentElement.dataset.navigationFailed = 'true'
   }))
@@ -114,6 +123,7 @@ test('Link uses Datastar’s same-URL cancellation and does not retry a failed n
   await cancelled
   await expect(page.locator('html')).toHaveAttribute('data-navigation-failed', 'true')
   release()
+  await expect(bar).toBeHidden()
   await expect(page).toHaveURL('/components/link')
   await expect(page.locator('#link-nav-probe')).toHaveText('Initial')
   expect(requests).toBe(2)

@@ -385,12 +385,7 @@ module View =
         |> Option.orElseWith (fun () -> Showcase.tryPage page.path)
         |> Option.defaultWith (fun () -> legacyPage page)
 
-    let private prepareResolvedPage
-        (appMode: AppMode option)
-        (sections: NavSection list)
-        (registration: DocPage)
-        (docsPage: DocumentationPageConfig)
-        =
+    let private searchIndex sections =
         let pageEntries =
             registeredPages sections
             |> List.map (fun (page: DocPage) ->
@@ -415,8 +410,18 @@ module View =
                 DocsSearchEntry.create template.path page [ "example"; "examples"; "Geldos" ]
                 |> DocsSearchEntry.withGroup "Examples"
                 |> DocsSearchEntry.inNewTab)
-        let search = DocsSearch.index (pageEntries @ exampleEntries)
+        DocsSearch.index (pageEntries @ exampleEntries)
 
+    // The registered pages and their search metadata are immutable for the life of the host.
+    let private catalogSearch = lazy (searchIndex Registry.navigation)
+
+    let private prepareResolvedPage
+        (appMode: AppMode option)
+        (sections: NavSection list)
+        (registration: DocPage)
+        (docsPage: DocumentationPageConfig)
+        =
+        let search = if obj.ReferenceEquals(sections, Registry.navigation) then catalogSearch.Value else searchIndex sections
         let site = site sections search
 
         let docsPage =

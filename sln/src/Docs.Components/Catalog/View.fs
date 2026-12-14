@@ -340,11 +340,11 @@ module private NavigationView =
                     _href (Navigation.homeHref items site.homeId)
                     _variant LinkVariant.Plain
                     _tabindex 0
-                    _class "flex min-h-[calc(var(--fve-shell-bar-min-height)-1px)] min-w-0 cursor-pointer items-center gap-2.5 rounded-[var(--fve-radius-control)] hover:text-[var(--fve-brand-text)] focus-visible:-outline-offset-2! focus-visible:outline-[var(--fve-brand-ring)]"
+                    _class "flex min-h-[calc(var(--fve-shell-bar-min-height)-1px)] min-w-0 cursor-pointer items-center gap-3 rounded-[var(--fve-radius-control)] hover:text-[var(--fve-brand-text)] focus-visible:-outline-offset-2! focus-visible:outline-[var(--fve-brand-ring)]"
 
                     div {
                         _class
-                            "flex size-7 shrink-0 items-center justify-center [&>img]:max-h-full [&>img]:max-w-full [&>svg]:max-h-full [&>svg]:max-w-full"
+                            "flex w-5 shrink-0 items-center justify-center [&>img]:size-6 [&>img]:max-w-none [&>img]:shrink-0 [&>svg]:size-6 [&>svg]:shrink-0"
 
                         site.brandMark
                     }
@@ -429,6 +429,7 @@ module private NavigationView =
 
         fvePageTopBar {
             _data ("docs-top-nav", "true")
+            _navigationIndicator true
 
             div {
                 _class "flex min-w-0 items-center gap-3"
@@ -458,7 +459,7 @@ module private NavigationView =
                     _data ("docs-top-actions", "true")
 
                     if not site.search.IsEmpty then
-                        SearchView.render site.search
+                        SearchView.trigger
 
                     ColorModeView.render site.defaultColorMode
 
@@ -1175,6 +1176,7 @@ module DocsView =
 
         div {
             _id "docs-navigation-root"
+            _data ("fve-page-navigation", "")
             _dataInit initialize
             _dataOn ("popstate", [ "window" ], """
 if (window.fveRenderedPage !== location.pathname + location.search) {
@@ -1394,7 +1396,10 @@ window.initializeDocsToc = () => window.fsharpDocsToc.initialize();
 
                 match customRoot with
                 | Some root -> root
-                | None -> navigationRootWithNavigation site breadcrumbs sideNavItems renderMode docPage
+                | None ->
+                    navigationRootWithNavigation site breadcrumbs sideNavItems renderMode docPage
+                    // The index is shared by all pages, outside the navigation morph.
+                    if not site.search.IsEmpty then SearchView.dialog site.search
 
                 script {
                     nonceAttribute ()

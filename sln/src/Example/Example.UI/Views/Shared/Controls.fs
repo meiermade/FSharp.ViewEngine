@@ -28,7 +28,7 @@ module internal Controls =
         | ApplicationPage.EditOrganization -> "Edit organization"
         | ApplicationPage.Environment id -> (findEnvironment query.catalog id).name
         | ApplicationPage.EditEnvironment _ -> "Edit environment"
-        | ApplicationPage.Profile -> "General"
+        | ApplicationPage.Profile -> "Details"
         | ApplicationPage.EditProfile -> "Edit profile"
         | ApplicationPage.ProfileOrganizations -> "Organizations"
 

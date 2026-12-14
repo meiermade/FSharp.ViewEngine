@@ -150,6 +150,24 @@ module View =
 
     let sideNavRowIcon (name: IconName) = fveIcon { _name name; _size Size.Medium }
 
+    let iconSideNav =
+        fveSideNav {
+            _id "icon-side-navigation"
+            _ariaLabel "Navigation with icons"
+            _value "/components/table"
+            fveSideNavContent {
+                for path, label, glyph in
+                    [ "/components", "Overview", IconName.Home
+                      "/components/table", "Table", IconName.TableCells
+                      "/components/month-calendar", "Calendar", IconName.Calendar ] do
+                    fveSideNavItem {
+                        _href path
+                        fveSideNavLeading { sideNavRowIcon glyph }
+                        label
+                    }
+            }
+        }
+
     let sideNavSlotsExample =
         let workspaceMenu =
             fveDropdownMenu {
@@ -186,6 +204,7 @@ module View =
                 a {
                     _href "/components"
                     _class "flex items-center gap-3 text-sm font-semibold"
+                    sideNavRowIcon IconName.BuildingOffice2
                     "Workspace"
                 }
             }
@@ -211,6 +230,7 @@ module View =
             fveSideNavContent {
                 fveSideNavItem {
                     _href "/components"
+                    fveSideNavLeading { sideNavRowIcon IconName.Home }
                     "Home"
                 }
 
@@ -219,30 +239,32 @@ module View =
 
                     fveSideNavItem {
                         _href "/components/table#components-table-hierarchy"
+                        fveSideNavLeading { sideNavRowIcon IconName.Folder }
                         "Items"
                     }
 
                     fveSideNavItem {
                         _href "/components/month-calendar"
+                        fveSideNavLeading { sideNavRowIcon IconName.Calendar }
                         "Calendar"
+                    }
+                    fveSideNavItem {
+                        _href "/examples/application/settings"
+                        fveSideNavLeading { sideNavRowIcon IconName.Cog6Tooth }
+                        "Settings"
                     }
                 }
             }
 
             _value "/components/table#components-table-hierarchy"
+        }
 
-            fveSideNavFooter {
-                fveSideNavRow {
-                    _href "/examples/application/settings"
-                    "Settings"
-
-                    fveSideNavLeading {
-                        sideNavRowIcon IconName.Cog6Tooth
-                    }
-                }
-
-                fveSeparator { () }
-
+    let profileSideNav =
+        fveSideNav {
+            _id "profile-navigation"
+            _ariaLabel "Personal navigation"
+            fveSideNavHeader { _label "Workspace" }
+            fveSideNavContext {
                 fveSideNavRow {
                     _href "/examples/application/profile"
                     "Andrew Meier"
@@ -258,9 +280,14 @@ module View =
                     _description "andrew@meiermade.com"
                 }
             }
+            fveSideNavContent {
+                fveSideNavItem { _href "/components"; "Home" }
+                fveSideNavItem { _href "/components/month-calendar"; "Calendar" }
+                fveSideNavItem { _href "/examples/application/settings"; "Settings" }
+            }
         }
 
-    let sideNavSlotsPreview =
+    let contextPreview (navigation: HtmlElement) =
         div {
             _class (
                 ComponentsTheme.sky
@@ -269,8 +296,8 @@ module View =
             )
 
             div {
-                _class "h-96 overflow-hidden rounded-xl ring-1 ring-[var(--fve-border)]"
-                sideNavSlotsExample
+                _class "overflow-hidden rounded-xl ring-1 ring-[var(--fve-border)]"
+                navigation
             }
         }
 
@@ -329,7 +356,7 @@ module View =
                     }
 
                     strong {
-                        _class "truncate text-base font-semibold"
+                        _class "truncate text-sm font-semibold"
                         "Ledger"
                     }
                 }
@@ -410,29 +437,6 @@ module View =
 
             if showMobileWorkspace then
                 fveSideNavMobileContext { workspace }
-
-            fveSideNavFooter {
-                fveSideNavRow {
-                    _href (shellDestinationUrl LedgerSettings)
-
-                    fveSideNavLeading {
-                        fveAvatar { _ariaHidden true; _size Size.ExtraSmall; "AM" }
-                    }
-
-                    "Andy Meier"
-                }
-            }
-
-            fveSideNavCompactFooter {
-                fveLink {
-                    _href (shellDestinationUrl LedgerSettings)
-                    _ariaLabel "Andy Meier profile"
-                    _variant LinkVariant.Ghost
-                    _size Size.Small
-                    _padding Padding.Uniform
-                    fveAvatar { _ariaHidden true; _size Size.ExtraSmall; "AM" }
-                }
-            }
         }
 
     let groupedLedgerNavigation = ledgerNavigation true LedgerAccounts
@@ -516,6 +520,7 @@ module View =
                   "Default"
                   [ "DefaultSideNavDestination"; "defaultSideNavUrl"; "defaultSideNav" ]
                   defaultSideNavPreview
+              sample "side-nav-icons" "With icons" [ "sideNavRowIcon"; "iconSideNav" ] (div { iconSideNav } |> themedSurface)
               sample
                   "side-nav-structure"
                   "Sections and collapsible groups"
@@ -523,14 +528,15 @@ module View =
                   sideNavStructurePreview
               sample
                   "side-nav-slots"
-                  "Header, context, content and footer"
+                  "With workspace selector"
                   [ "sideNavRowIcon"; "sideNavSlotsExample" ]
-                  sideNavSlotsPreview
+                  (contextPreview sideNavSlotsExample)
+              sample "side-nav-profile" "With profile" [ "profileSideNav" ] (contextPreview profileSideNav)
               sample "side-nav" "Nested navigation with badges and actions" [ "nestedSideNav"; "sideNavExample" ] sideNavigationPreview ]
 
 
     let private galleryContent : Content =
-        { description = "Compose optional header, context, scrolling content and footer slots. Use SideNavItem for links, SideNavSection for static headings, and SideNavGroup for collapsible groups. SideNavRow links have no default trailing indicator; menu rows retain a downward chevron. Add an avatar with withLeading, secondary text or email with withDescription, and optional trailing content with withTrailing. Sections use small, muted labels without indentation, and groups guide nested children with vertical lines."
+        { description = "Place a workspace selector or profile link below the header with fveSideNavContext and fveSideNavRow. Keep destinations, including Settings, together in fveSideNavContent. Use fveSideNavSection for static headings and fveSideNavGroup for collapsible groups. Section labels align with the leading icons or, for text-only navigation, the item labels."
           usage = []
           sections = [
               titledSection

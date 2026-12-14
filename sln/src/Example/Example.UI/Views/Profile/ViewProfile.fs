@@ -19,36 +19,22 @@ module internal ViewProfile =
         fveSectionStack {
             _class "w-full"
 
-            Layout.sectionWithEdit
-                "Details"
-                (applicationHref query ApplicationPage.EditProfile)
-                (div {
-                    _class "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-5"
+            Html.section {
+                _ariaLabel "Details"
+                _class "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-5"
 
-                    fveAvatar {
-                        _ariaLabel "Andrew Meier"
-                        "AM"
-                    }
+                fveAvatar {
+                    _ariaLabel "Andrew Meier"
+                    "AM"
+                }
 
-                    fveDescriptionList {
-                        fveDescriptionListItem {
-                            _label "Name"
-                            "Andrew Meier"
-                        }
-
-                        fveDescriptionListItem {
-                            _label "Email"
-                            "andrew@meiermade.com"
-                        }
-
-                        fveDescriptionListItem {
-                            _label "Time zone"
-                            "America/Chicago"
-                        }
-
-                        _columns DescriptionListColumns.Three
-                    }
-                })
+                fveDescriptionList {
+                    fveDescriptionListItem { _label "Name"; "Andrew Meier" }
+                    fveDescriptionListItem { _label "Email"; "andrew@meiermade.com" }
+                    fveDescriptionListItem { _label "Time zone"; "America/Chicago" }
+                    _columns DescriptionListColumns.Three
+                }
+            }
 
             fveRadioGroup {
                 _orientation Orientation.Horizontal

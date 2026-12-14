@@ -87,24 +87,6 @@ module View =
                 }
 
                 _value (shellLayoutUrl current)
-
-                fveSideNavFooter {
-                    fveSideNavRow {
-                        _href (shellLayoutUrl Preferences)
-                        "Andy Meier"
-                    }
-                }
-
-                fveSideNavCompactFooter {
-                    fveLink {
-                        _href (shellLayoutUrl Preferences)
-                        _ariaLabel "Andy Meier profile"
-                        _variant LinkVariant.Ghost
-                        _size Size.Small
-                        _padding Padding.Uniform
-                        fveAvatar { _ariaHidden true; _size Size.ExtraSmall; "AM" }
-                    }
-                }
             }
 
         let content =

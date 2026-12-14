@@ -70,7 +70,7 @@
     <FveComponent Include="$(MSBuildThisFileDirectory)FieldFoundation.fs" FveFile="FieldFoundation.fs" FveName="field-foundation" FveDependencies="foundation;component-builder" FveInternal="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Avatar.fs" FveFile="Avatar.fs" FveName="avatar" FveDependencies="foundation;component-builder;rocket-runtime" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/avatar.js" FveFile="Assets/avatar.js" FveOwner="avatar" FveModule="true" />
-    <FveComponent Include="$(MSBuildThisFileDirectory)PageTopBar.fs" FveFile="PageTopBar.fs" FveName="page-top-bar" FveDependencies="foundation;component-builder" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)PageTopBar.fs" FveFile="PageTopBar.fs" FveName="page-top-bar" FveDependencies="foundation;component-builder;link" />
     <FveComponent Include="$(MSBuildThisFileDirectory)PageHeader.fs" FveFile="PageHeader.fs" FveName="page-header" FveDependencies="foundation;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)SectionHeader.fs" FveFile="SectionHeader.fs" FveName="section-header" FveDependencies="foundation;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Section.fs" FveFile="Section.fs" FveName="section" FveDependencies="section-header" />

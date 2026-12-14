@@ -120,7 +120,7 @@ test('essential rendered assets and critical read-only navigation work @cross-br
   await page.getByRole('navigation', { name: 'Documentation', exact: true }).getByRole('link', { name: 'View profile', exact: true }).click()
   expect((await profileDocument).headers()['content-type']).toContain('text/event-stream')
   await expect(page).toHaveURL(url => url.pathname === '/examples/specification/profile')
-  await expect(specProduct(page).getByRole('heading', { name: 'General', exact: true, level: 1 })).toBeVisible()
+  await expect(specProduct(page).getByRole('heading', { name: 'Details', exact: true, level: 1 })).toBeVisible()
   if (expectedEnvironment === 'staging' && browserName === 'chromium') {
     await page.goto('/examples/specification/accounts/view-accounts?appMode=1')
     const product = specProduct(page)

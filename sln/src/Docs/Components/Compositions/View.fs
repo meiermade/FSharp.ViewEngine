@@ -261,22 +261,6 @@ module View =
                 _value (url page)
                 Html._width SideNavWidth.Narrow
                 fveSideNavContext { sideNavWorkspace workspaceName }
-
-                fveSideNavFooter {
-                    div {
-                        _class "flex min-w-0 items-center gap-3"
-
-                        fveAvatar {
-                            _ariaLabel "Andy Meier"
-                            "AM"
-                        }
-
-                        p {
-                            _class "truncate text-sm font-medium"
-                            "Andy Meier"
-                        }
-                    }
-                }
             }
 
         let header =
@@ -1493,22 +1477,6 @@ module View =
                 _value (destination current.id)
                 Html._width SideNavWidth.Wide
                 fveSideNavContext { sideNavWorkspace "Northwind Outdoor" }
-
-                fveSideNavFooter {
-                    div {
-                        _class "flex items-center gap-3"
-
-                        fveAvatar {
-                            _ariaLabel "Andy Meier"
-                            "AM"
-                        }
-
-                        span {
-                            _class "text-sm font-medium"
-                            "Andy Meier"
-                        }
-                    }
-                }
             }
 
         let content =

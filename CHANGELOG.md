@@ -4,6 +4,8 @@ See [GitHub releases](https://github.com/meiermade/FSharp.ViewEngine/releases) f
 
 ## Unreleased
 
+- Removed `fveSideNavFooter` and `fveSideNavCompactFooter`. Put a profile link or workspace selector in `fveSideNavContext` using `fveSideNavRow`, and place Settings alongside the other links in `fveSideNavContent`.
+
 - Install controls with `fve add link button`. `fveLink` uses Datastar’s `@get()` by default; use `_native true` for native navigation. The server owns URL changes. See the Giraffe guide for `pushUrl` and Back/Forward.
 - Use `fve compile` and `fve watch` for web CSS and JS. Update the existing manifest to schema 2 and add the `frontend` paths from a freshly initialized `fve.json` (use `frontend: null` for scripts). Run `fve init` again to add missing npm dependencies and the generated imports entry. Remove duplicate manual component imports; keep your app code, CSS, and local component edits.
 - Replace `fve build --open` with `fve run page.fsx`. The CLI prints the output paths instead of launching a browser.

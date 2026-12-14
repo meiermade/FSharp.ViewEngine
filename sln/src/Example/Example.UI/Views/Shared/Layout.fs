@@ -42,6 +42,18 @@ module Layout =
 
     let icon (name: IconName) = fveIcon { _name name; _size Size.Medium }
 
+    let private sidebarMark =
+        span {
+            _class "flex w-5 shrink-0 justify-center"
+            img {
+                _src "/examples/assets/images/geldos.svg"
+                _alt ""
+                _ariaHidden true
+                Html._width "24"; Html._height "24"
+                _class "size-6 max-w-none shrink-0"
+            }
+        }
+
     let sectionWithEdit (title:string) (href:string) (content:HtmlElement) =
         fveSection {
             _label title
@@ -442,36 +454,32 @@ module Layout =
             elif settingsKey.IsSome then "Settings"
             else "Geldos"
 
+        let item destination glyph (text: string) =
+            fveSideNavItem {
+                _href (url destination)
+                fveSideNavLeading { icon glyph }
+                text
+            }
+
         let groups =
             if personal then
-                [ fveSideNavItem {
-                      _href (url ApplicationPage.Profile)
-                      "General"
-                  }
-                  fveSideNavItem {
-                      _href (url ApplicationPage.ProfileOrganizations)
-                      "Organizations"
-                  } ]
+                [ item ApplicationPage.Profile IconName.UserCircle "Details"
+                  item ApplicationPage.ProfileOrganizations IconName.BuildingOffice2 "Organizations" ]
             elif settingsKey.IsSome then
-                settingsSections
-                |> List.map (fun (key, label) ->
-                    fveSideNavItem {
-                        _href (url (ApplicationPage.SettingsSection key))
-                        label
-                    })
+                [ for key, label in settingsSections do
+                      let glyph =
+                          match key with
+                          | "environments" -> IconName.ServerStack
+                          | "users" -> IconName.Users
+                          | "api-clients" -> IconName.Key
+                          | "ledgers" -> IconName.BookOpen
+                          | "billing" -> IconName.CreditCard
+                          | _ -> IconName.Cog6Tooth
+                      item (ApplicationPage.SettingsSection key) glyph label ]
             else
-                [ fveSideNavItem {
-                      _href (url ApplicationPage.Home)
-                      "Home"
-                  }
-                  fveSideNavItem {
-                      _href (url ApplicationPage.Accounts)
-                      "Accounts"
-                  }
-                  fveSideNavItem {
-                      _href (url ApplicationPage.Transactions)
-                      "Transactions"
-                  } ]
+                [ item ApplicationPage.Home IconName.Home "Home"
+                  item ApplicationPage.Accounts IconName.Wallet "Accounts"
+                  item ApplicationPage.Transactions IconName.ArrowsRightLeft "Transactions" ]
 
         let header =
             fveSideNavHeader {
@@ -495,14 +503,9 @@ module Layout =
                             _ariaLabel "Geldos"
                             _title "Geldos"
                             _class
-                                "flex min-w-0 items-center gap-3 text-base font-semibold text-[var(--fve-text)] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)]"
+                                "flex min-w-0 items-center gap-3 text-sm font-semibold text-[var(--fve-text)] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)]"
 
-                            img {
-                                _src "/examples/assets/images/geldos.svg"
-                                _alt ""; _ariaHidden true
-                                Html._width "20"; Html._height "20"
-                                _class "size-5 shrink-0"
-                            }
+                            sidebarMark
 
                             span { _class "truncate"; "Geldos" }
                         }
@@ -555,7 +558,7 @@ module Layout =
                         }
 
                         h2 {
-                            _class "flex min-w-0 flex-1 basis-36 flex-wrap items-center gap-2 text-base font-semibold text-[var(--fve-text)]"
+                            _class "flex min-w-0 flex-1 basis-36 flex-wrap items-center gap-2 text-sm font-semibold text-[var(--fve-text)]"
                             span { label }
                         }
                     }
@@ -737,15 +740,8 @@ module Layout =
                     _label name
 
                     div {
-                        _class "flex min-w-0 items-center gap-2.5"
-
-                        img {
-                            _src "/examples/assets/images/geldos.svg"
-                            _alt ""
-                            Html._width "28"
-                            Html._height "28"
-                            _class "size-7 shrink-0"
-                        }
+                        _class "flex min-w-0 items-center gap-3"
+                        sidebarMark
 
                         span {
                             _class "min-w-0 flex-1 truncate text-sm font-semibold"
@@ -784,6 +780,7 @@ module Layout =
 
         let bar =
             fvePageTopBar {
+                _navigationIndicator true
                 div {
                     _class "flex min-w-0 items-center gap-3"
 
@@ -1069,6 +1066,7 @@ module Layout =
 
         let bar =
             fvePageTopBar {
+                _navigationIndicator true
                 div {
                     _class "flex min-w-0 items-center gap-3"
 
@@ -1191,6 +1189,7 @@ module Layout =
             body {
                 _class "m-0 bg-[var(--fve-background)] font-sans text-sm text-[var(--fve-text)] antialiased"
 
+                _data ("fve-page-navigation", "")
                 for attribute in bodyAttributes do
                     attribute
 

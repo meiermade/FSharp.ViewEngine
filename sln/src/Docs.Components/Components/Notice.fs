@@ -27,7 +27,7 @@ module internal Notice =
             | "solid" -> ComponentColors.solid | "outline" -> ComponentColors.outline | "ghost" -> ComponentColors.ghost | _ -> ComponentColors.soft
         let announcement = ComponentElement.choice "announcement" "static" ["static"; "polite"; "assertive"] attributes
         ComponentElement.render "div"
-            [_attr("data-fve-notice", "true"); _style (ComponentColors.style (ComponentElement.palette (_color Color.Info :: attributes)) []); _class ("grid min-w-0 gap-3 [overflow-wrap:anywhere] rounded-[var(--fve-radius-control)] p-4 text-sm " + variant)]
+            [_attr("data-fve-notice", "true"); _style (ComponentColors.style (ComponentElement.variantPalette "soft" (_color Color.Info :: attributes)) []); _class ("grid min-w-0 gap-3 [overflow-wrap:anywhere] rounded-[var(--fve-radius-control)] p-4 text-sm " + variant)]
             (ComponentHtml.safeAttributes ["label"; "variant"; "color"; "palette"; "announcement"] attributes) [
                 yield div {
                     if announcement = "polite" then _role "status"; _ariaAtomic true

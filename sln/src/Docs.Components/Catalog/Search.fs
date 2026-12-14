@@ -67,7 +67,7 @@ module DocsSearch =
 
 /// <category>navigation</category>
 module SearchView =
-    let render (results: DocsSearchResult list) =
+    let dialog (results: DocsSearchResult list) =
         let groups =
             results
             |> List.groupBy _.group
@@ -106,14 +106,14 @@ module SearchView =
                              }))
                 })
 
-        let command =
-            fveCommandDialog {
-                _id "docs-search"
-                _ariaLabel "Search documentation"
-                yield! groups
-                _placeholder "Search documentation…"
-            }
+        fveCommandDialog {
+            _id "docs-search"
+            _ariaLabel "Search documentation"
+            yield! groups
+            _placeholder "Search documentation…"
+        }
 
+    let trigger =
         div {
             _id "docs-search-shell"
             _class "relative whitespace-normal"
@@ -142,6 +142,6 @@ module SearchView =
                     "Ctrl+K"
                 }
             }
-
-            command
         }
+
+    let render results = fragment { trigger; dialog results }
