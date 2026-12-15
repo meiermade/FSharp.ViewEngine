@@ -285,7 +285,7 @@
       "component": "page-header",
       "path": "Components/PageHeader.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "e498f39d1005b95c7f7abe969f0cb3e32a27417591cf49dd454f47bab4691944"
+      "registryChecksum": "89ce5dbed83027133a0d3afe5f831936755c33172afe107d400f2ca4fcc8ea22"
     },
     {
       "component": "section-header",
