@@ -7,7 +7,7 @@ open type Html
 module internal PageHeader =
     let actions attributes children =
         if String.IsNullOrWhiteSpace (Render.toString (ComponentContent.fragment children)) then empty
-        else ComponentPart("PageHeader", "actions", ComponentElement.render "div" [_class "flex shrink-0 flex-wrap items-center gap-2"] attributes children) :> HtmlElement
+        else ComponentPart("PageHeader", "actions", ComponentElement.render "div" [_class "flex max-w-full shrink-0 flex-wrap items-center gap-2"] attributes children) :> HtmlElement
 
     let render attributes children =
         let title = ComponentElement.required "label" attributes

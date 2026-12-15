@@ -309,19 +309,6 @@ module Examples =
             }
 
             fveSideNavMobileContext { workspace }
-
-            fveSideNavFooter {
-                div {
-                    _class "flex min-w-0 items-center gap-3 px-3 py-2"
-
-                    fveAvatar { _ariaHidden true; _size Size.Small; "AM" }
-
-                    span {
-                        _class "min-w-0 truncate text-sm font-semibold"
-                        "Andy Meier"
-                    }
-                }
-            }
         }
 
     let treasuryTransactionsPage =

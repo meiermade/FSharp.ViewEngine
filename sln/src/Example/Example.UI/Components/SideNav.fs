@@ -24,7 +24,7 @@ module internal SideNavHeader =
         { label = label
           content =
             strong {
-                _class "truncate text-base font-semibold text-[var(--fve-text)]"
+                _class "truncate text-sm font-semibold text-[var(--fve-text)]"
                 label
             }
           compactContent = None
@@ -54,7 +54,7 @@ type internal SideNavRowConfig<'destination> =
           current: bool
           attributes: HtmlAttribute list }
 
-/// <summary>A full-width link or menu row for context and footer slots.</summary>
+/// <summary>A full-width link or menu row for the navigation context.</summary>
 /// <category>side-nav</category>
 [<RequireQualifiedAccess>]
 module internal SideNavRow =
@@ -92,7 +92,7 @@ module internal SideNavRow =
                 | Some leading ->
                     span {
                         _ariaHidden true
-                        _class "flex shrink-0 items-center justify-center [&>svg]:size-5"
+                        _class "flex min-w-5 shrink-0 items-center justify-center [&>svg]:size-5"
                         leading
                     }
                 | None -> ()
@@ -325,8 +325,6 @@ type internal SideNavConfig<'destination when 'destination: equality> =
           width: SideNavWidth
           context: HtmlElement option
           mobileContext: HtmlElement option
-          footer: HtmlElement option
-          compactFooter: HtmlElement option
           attributes: HtmlAttribute list }
 
 module internal SideNavView =
@@ -389,7 +387,7 @@ module internal SideNavView =
             | Some content ->
                 span {
                     _ariaHidden true
-                    _class "flex size-5 shrink-0 items-center justify-center"
+                    _class "flex size-5 shrink-0 items-center justify-center [&>svg]:size-5"
                     content
                 }
             | None when reserveLeading ->
@@ -438,10 +436,12 @@ module internal SideNavView =
 
         let itemClasses kind current =
             ComponentHtml.classes
-                [ "flex min-h-[var(--fve-navigation-min-height)] min-w-0 flex-1 items-center gap-1 rounded-[var(--fve-radius-control)] pr-2.5 py-[var(--fve-navigation-padding-block)] text-sm leading-5 font-medium no-underline outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fve-brand-ring)]"
-                  if kind = SideNavNodeKind.Group then "pl-2" else "pl-3"
+                [ "flex min-h-[var(--fve-navigation-min-height)] min-w-0 flex-1 items-center rounded-[var(--fve-radius-control)] py-[var(--fve-navigation-padding-block)] text-sm leading-5 font-semibold no-underline outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fve-brand-ring)]"
+                  if reserveLeading then "px-2 gap-3"
+                  elif kind = SideNavNodeKind.Group then "pl-2 pr-2.5 gap-1"
+                  else "pl-3 pr-2.5 gap-1"
                   if current then
-                      "bg-[var(--fve-brand-subtle)] font-semibold text-[var(--fve-brand-text)]"
+                      "bg-[var(--fve-brand-subtle)] text-[var(--fve-brand-text)]"
                   else
                       "text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] hover:text-[var(--fve-text)] " ]
 
@@ -530,7 +530,9 @@ module internal SideNavView =
                             for attribute in hiddenWhenCollapsed do
                                 attribute
 
-                            _class "pl-3 pr-2.5 pb-2 text-xs font-medium text-[var(--fve-muted-text)]"
+                            _class (ComponentHtml.classes [
+                                "pr-2.5 pb-2 text-xs font-medium text-[var(--fve-muted-text)]"
+                                if reserveLeading then "pl-2" else "pl-3" ])
                             item.label
                         }
 
@@ -581,7 +583,7 @@ module internal SideNavView =
                                 + " cursor-pointer list-none [&::-webkit-details-marker]:hidden "
                                 + ComponentContent.classes item.attributes
                                 + (if containsCurrent item then
-                                       " font-semibold text-[var(--fve-text)]"
+                                       " text-[var(--fve-text)]"
                                    else
                                        "")
                             )
@@ -597,7 +599,7 @@ module internal SideNavView =
                                     attribute
 
                                 _ariaHidden true
-                                _class "size-4 shrink-0 [[open]>summary>&]:rotate-90 [&>svg]:size-4"
+                                _class ("size-4 shrink-0 [[open]>summary>&]:rotate-90 [&>svg]:size-4" + if reserveLeading then " order-last" else "")
 
                                 raw
                                     """<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 4.96a.75.75 0 0 1 1.06 0l4.51 4.51a.75.75 0 0 1 0 1.06l-4.51 4.51a.75.75 0 1 1-1.06-1.06L11.19 10 7.21 6.02a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>"""
@@ -709,7 +711,7 @@ module internal SideNavView =
                     ComponentHtml.classes
                         [ "min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"
                           if config.content.IsSome then
-                              "p-3"
+                              if reserveLeading then "px-2 py-3" else "p-3"
                           config.content
                           |> Option.map (fun content -> ComponentContent.classes content.attributes)
                           |> Option.defaultValue "" ]
@@ -732,30 +734,6 @@ module internal SideNavView =
                         renderItem (string index) item
                 }
             }
-
-            match config.footer with
-            | Some footer ->
-                div {
-                    _attr ("data-fve-side-nav-footer", "true")
-                    _class "shrink-0 border-t border-[var(--fve-border)]"
-
-                    div {
-                        for attribute in hiddenWhenCollapsed do
-                            attribute
-
-                        footer
-                    }
-
-                    match config.compactFooter, collapsedExpression with
-                    | Some content, Some expression ->
-                        div {
-                            _dataClass ("hidden", $"!({expression})")
-                            _class "hidden"
-                            content
-                        }
-                    | _ -> ()
-                }
-            | None -> ()
         }
 
 /// <category>side-nav</category>
@@ -777,8 +755,6 @@ module internal SideNav =
           width = SideNavWidth.Wide
           context = None
           mobileContext = None
-          footer = None
-          compactFooter = None
           attributes = [] }
 
     /// Per-tab preference scope. Defaults to the stable navigation ID; use a distinct key
@@ -821,23 +797,6 @@ module internal SideNav =
     let withMobileContext context (config: SideNavConfig<'destination>) =
         { config with
             mobileContext = Some context }
-
-    let withFooter (rows: HtmlElement list) (config: SideNavConfig<'destination>) =
-        { config with
-            footer =
-                if List.isEmpty rows then
-                    None
-                else
-                    Some(
-                        fragment {
-                            for row in rows do
-                                yield row
-                        }
-                    ) }
-
-    let withCompactFooter footer (config: SideNavConfig<'destination>) =
-        { config with
-            compactFooter = Some footer }
 
     let render resolve config =
         SideNavView.render
@@ -1017,7 +976,7 @@ module internal SideNavElements =
             |> List.choose (function
                 | :? SideNavPartElement as part -> Some part
                 | :? NoopElement -> None
-                | _ -> invalidArg "children" "Use side-navigation header, content, context and footer parts.")
+                | _ -> invalidArg "children" "Use side-navigation header, context and content parts.")
 
         let optional kind =
             match parts |> List.filter (fun part -> part.Kind = kind) with
@@ -1074,8 +1033,6 @@ module internal SideNavElements =
                 header = header
                 context = markup "context"
                 mobileContext = markup "mobile-context"
-                footer = markup "footer"
-                compactFooter = markup "compact-footer"
                 attributes =
                     ComponentHtml.safeAttributes [ "id"; "aria-label"; "value"; "width"; "persistence-key" ] attributes }
 
@@ -1100,11 +1057,6 @@ module SideNavDsl =
 
     let fveSideNavMobileContext =
         ComponentElementBuilder(SideNavElements.part "mobile-context")
-
-    let fveSideNavFooter = ComponentElementBuilder(SideNavElements.part "footer")
-
-    let fveSideNavCompactFooter =
-        ComponentElementBuilder(SideNavElements.part "compact-footer")
 
     let fveSideNavItem =
         ComponentElementBuilder(SideNavElements.node SideNavNodeKind.Item)

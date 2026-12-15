@@ -202,7 +202,8 @@ let tests =
           <| fun _ ->
               let status, html = routeResponse "/"
               Expect.equal status 200 "Introduction renders"
-              let main = html.Substring(html.IndexOf("<main", StringComparison.Ordinal))
+              let mainContent (document: string) = Regex.Match(document, "(?s)<main\\b.*?</main>").Value
+              let main = mainContent html
               Expect.equal (Regex.Matches(main, "A minimal, fast view engine").Count) 1 "the introduction appears only once in visible content"
               Expect.isFalse (main.Contains "id=\"overview\"") "no duplicate Overview section or TOC entry"
               let subtitle = Regex.Match(main, "(?s)<h1[^>]*>FSharp.ViewEngine</h1>(.*?)</section>").Groups[1].Value
@@ -215,7 +216,7 @@ let tests =
                   match page.nodes with
                   | DocNode.Paragraph _ :: remaining ->
                       let _, html = routeResponse page.path
-                      let main = html.Substring(html.IndexOf("<main", StringComparison.Ordinal))
+                      let main = mainContent html
                       let paragraphs = Regex.Matches(main, "(?s)<p\\b[^>]*>(.*?)</p>") |> Seq.cast<Match> |> Seq.map (fun m -> paragraphText m.Groups[1].Value) |> Seq.toList
                       let subtitle = List.head paragraphs
                       Expect.equal (paragraphs |> List.filter ((=) subtitle) |> List.length) 1 $"{page.path} renders its opening paragraph only in the page subtitle"
@@ -3643,7 +3644,7 @@ after"""
                   let requiredModule =
                       match selector with
                       | "fsharp-api-reference" -> Some "code-block.js"
-                      | "link" -> Some "link.js"
+                      | "link" | "page-top-bar" -> Some "link.js"
                       | "input" | "description-list" -> Some "masked-value.js"
                       | "radio-group" -> Some "radio.js"
                       | "day-calendar" | "week-calendar" | "button-group" -> Some "scroll-region.js"
@@ -4489,26 +4490,6 @@ after"""
                       yield Html._width SideNavWidth.Standard
                       yield fveSideNavContext { yield! ([ p { "Meier Made" } ]) }
                       yield fveSideNavMobileContext { yield ((p { "Meier Made mobile" }): HtmlElement) }
-
-                      yield
-                          fveSideNavFooter {
-                              yield!
-                                  ([ a {
-                                         _href "/account"
-                                         "Andrew Meier"
-                                     } ])
-                          }
-
-                      yield
-                          fveSideNavCompactFooter {
-                              yield
-                                  ((a {
-                                      _href "/account"
-                                      _ariaLabel "Andrew Meier profile"
-                                      "AM"
-                                  })
-                                  : HtmlElement)
-                          }
                   }
 
               let groupedHtml = grouped |> Render.toString
@@ -4522,7 +4503,6 @@ after"""
                   "unavailable navigation is semantic and non-interactive"
 
               Expect.stringContains groupedHtml "Meier Made" "optional context renders"
-              Expect.stringContains groupedHtml "Andrew Meier" "optional footer renders"
 
               Expect.stringContains
                   groupedHtml

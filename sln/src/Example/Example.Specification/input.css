@@ -47,7 +47,7 @@ html { background-color: Canvas; }
   --fve-brand-active: #064e3b;
   --fve-brand-text: #065f46;
   --fve-brand-ring: #047857;
-  --fve-brand-subtle: #ecfdf5;
+  --fve-brand-subtle: #d1fae5;
 }
 .dark .geldos-theme:not([data-fve-color-mode="light"]),
 .geldos-theme.dark,

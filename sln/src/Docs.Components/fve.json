@@ -85,7 +85,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "f5e44034fcb1b5d02fcff466185f21250ba7272ebf82a1e9c1dbd5762cc51d0c"
+      "registryChecksum": "25ec038b55fdfab8575d0ef0d3e855eb47c2859a91172ff73d2c9b83f99e4d0a"
     },
     {
       "component": "card",
@@ -211,7 +211,7 @@
       "component": "link",
       "path": "Components/Assets/link.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "134dcde415232aa49bcf355f549f6946d03bafefe4b4c1bd7323fff344c4bb8e"
+      "registryChecksum": "c86c20891e5bdce4cce3b3b4d22c5ad614d5d583eb7f8327b19a2b88b6ad3ead"
     },
     {
       "component": "link",
@@ -223,7 +223,7 @@
       "component": "badge",
       "path": "Components/Badge.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "7ef8761497c24e3c0b9984c4884b1cf26e03df1f6f72f84f48e758f0baf5c571"
+      "registryChecksum": "2d88a41f7c9ac19565639ee712fef1f26f1f2841fe8b9e3d654d47bfbaadad9a"
     },
     {
       "component": "loading-indicator",
@@ -343,7 +343,7 @@
       "component": "checkbox",
       "path": "Components/Checkbox.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "2f43d111b9a656279d561a733687fd454ef64a4f7a458dab820f71089a959e50"
+      "registryChecksum": "52a653febc0fc96fcdfd2d17740eb3893cf07fbcf085f354b1a04c7751f9b92b"
     },
     {
       "component": "switch",
@@ -427,13 +427,13 @@
       "component": "page-top-bar",
       "path": "Components/PageTopBar.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "e4693d3f00c1e3a1dbadab601d3032b88b1f6c6f3a64d7da8a0623c711e2178d"
+      "registryChecksum": "fd4848d387845e7e45a129506de0ca8aa02537d9380fb77060827447fb18ed9e"
     },
     {
       "component": "page-header",
       "path": "Components/PageHeader.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "26b3972bcf382b25b2047a1277c4aa2018dc7f3e2568d972ddc8f5eaed9f8d85"
+      "registryChecksum": "cf0a6f117b7d352d78c6f0898a4c62165ed5d799e0faa864b3779914641a3781"
     },
     {
       "component": "section-header",
@@ -475,7 +475,7 @@
       "component": "notice",
       "path": "Components/Notice.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "e68d0f9f95b5e4e0261a858a3830f8919041e02ad9296c6e96be650fa30099c1"
+      "registryChecksum": "153f677e39702d06b45bbb04decb670e93f37aa9f26bb50fce4b2a2e09833abe"
     },
     {
       "component": "notification",
@@ -529,7 +529,7 @@
       "component": "side-nav",
       "path": "Components/SideNav.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "ddd6ec17f213954008e4dbc56fdfa70dbaebf79caa2ecfb4e197fc09021c6048"
+      "registryChecksum": "7d179bead9c85720b9790191a8a118982e2d6ac650ec8df9dc8822abb5be9b95"
     },
     {
       "component": "color-mode",

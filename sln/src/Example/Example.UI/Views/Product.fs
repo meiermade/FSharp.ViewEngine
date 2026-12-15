@@ -18,7 +18,7 @@ module Product =
           "/examples/application/accounts", "Accounts"
           "/examples/application/transactions", "Transactions"
           "/examples/application/settings", "Settings"
-          "/examples/application/profile", "General"
+          "/examples/application/profile", "Details"
           "/examples/application/profile/organizations", "Organizations"
           yield!
               settingsSections
@@ -102,6 +102,24 @@ module Product =
                     if not query.specification then
                         editLink query (ApplicationPage.EditTransaction id) "Edit transaction"
                     deleteLink query (ApplicationPage.DeleteTransaction id)
+                }
+            | ApplicationPage.Profile ->
+                fragment {
+                    fveLink {
+                        _href (url ApplicationPage.EditProfile)
+                        _variant LinkVariant.Outline
+                        _color Color.Neutral
+                        Layout.icon IconName.PencilSquare
+                        "Edit"
+                    }
+                    fveButton {
+                        _type "button"
+                        _variant ButtonVariant.Outline
+                        _disabled true
+                        _title "Sign out is unavailable in this demo"
+                        Layout.icon IconName.ArrowRightStartOnRectangle
+                        "Sign out"
+                    }
                 }
             | ApplicationPage.SettingsSection "api-clients" ->
                 fveLink {
