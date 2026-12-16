@@ -382,7 +382,13 @@ let document canonical stylesheet appScript nonce (state:Session) (heading:strin
             _class (ComponentsTheme.className (ComponentsTheme.create BaseColor.Mist PrimaryColor.Mist) + " flex min-h-dvh flex-col bg-white font-sans text-sm text-[var(--fve-text)] antialiased dark:bg-mist-950 [overflow-wrap:anywhere]")
             _attr ("data-example-viewer", "true")
             _dataInit "history.scrollRestoration = 'manual'; window.renderedPageUrl = location.pathname + location.search"
-            _dataOn("scroll", ["window"; "throttle.100ms"], "if (window.renderedPageUrl === location.pathname + location.search) history.replaceState({scrollY:window.scrollY}, '')")
+            // A shorter page can clamp scroll between the content patch and its history commit.
+            _dataOn("scroll", ["window"; "throttle.100ms"], """
+if (window.renderedPageUrl === location.pathname + location.search &&
+    new URL(document.getElementById('store-canonical').href).pathname === location.pathname) {
+    history.replaceState({scrollY:window.scrollY}, '');
+}
+            """)
             _dataOn("popstate", ["window"], """
 window.fveNavigationRequest?.abort();
 document.getElementById('shop-filters')?.pending?.abort();
