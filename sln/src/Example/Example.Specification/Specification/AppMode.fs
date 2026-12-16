@@ -44,7 +44,8 @@ module AppMode =
         let direction (label: string) (name: IconName) (destination: (string * string) option) =
             match destination with
             | Some(destinationName, href) ->
-                a {
+                fveLink {
+                    _variant LinkVariant.Plain
                     _href href
                     _ariaLabel (label + ": " + destinationName)
                     _title (label + ": " + destinationName)

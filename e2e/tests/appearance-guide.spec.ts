@@ -1,5 +1,25 @@
 import { test, expect } from '../fixture'
 
+test('theme builder scopes independent palettes and updates the copyable recipe @cross-browser', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/guides/theming')
+  const form = page.locator('#theme-settings')
+  await expect(form.locator('[name=base]')).toHaveCount(9)
+  await expect(form.locator('[name=primary]')).toHaveCount(26)
+  await form.locator('[name=base][value=Mist]').check()
+  await form.locator('[name=primary][value=Yellow]').check()
+  const result = page.locator('#theme-result')
+  await expect(result).toContainText('ComponentsTheme.create BaseColor.Mist PrimaryColor.Yellow')
+  await form.getByRole('combobox', { name: 'Control size' }).click()
+  await page.getByRole('option', { name: 'Large', exact: true }).click()
+  await expect(result).toContainText('withControlSize Size.Large')
+  await form.getByRole('combobox', { name: 'Preview appearance' }).click()
+  await page.getByRole('option', { name: 'Dark', exact: true }).click()
+  await expect(page.locator('#theme-preview')).toHaveCSS('color-scheme', 'dark')
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
+  await expect(page).toHaveURL('/guides/theming')
+})
+
 test('theming teaches focused recipes and leaves complete setup in Installation', { tag: '@cross-browser' }, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 950 })
   await page.goto('/guides/theming#appearance')

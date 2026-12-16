@@ -31,13 +31,6 @@ let actions (config: ServerConfig) embedded =
             fveIcon { Html._name IconName.GitHub; Html._size Size.Medium }
         } ]
 
-let private historyAttributes =
-    [ _dataInit "window.renderedPageUrl ??= location.pathname + location.search"
-      _dataOn ("popstate", ["window"], """
-if (window.renderedPageUrl !== location.pathname + location.search) {
-    @get(location.href, { filterSignals: { exclude: /.*/ }, retry: 'never' });
-}""") ]
-
 let isDatastar (context: HttpContext) = context.Request.Headers["Datastar-Request"].ToString() = "true"
 
 let private renderPage (destination: string option) (context: HttpContext) (title: string) content =
@@ -51,7 +44,7 @@ let private renderPage (destination: string option) (context: HttpContext) (titl
 
     let document () =
         content
-        |> Layout.documentWithNonce BrowserAssets.stylesheet BrowserAssets.script historyAttributes (nonce context) canonical embedded title
+        |> Layout.documentWithNonce BrowserAssets.stylesheet BrowserAssets.script Layout.historyAttributes (nonce context) canonical embedded title
         |> Render.toHtmlDocString
         |> htmlString
 
@@ -74,24 +67,8 @@ let private renderPage (destination: string option) (context: HttpContext) (titl
                     | None ->
                         let query = QueryString.Create(context.Request.Query |> Seq.filter (fun item -> not (List.contains (item.Key.ToLowerInvariant()) ["datastar"; "fveappreturn"])))
                         string context.Request.PathBase + string context.Request.Path + string query
-                let url = JsonSerializer.Serialize href
                 let activeSearch = destination.IsNone && context.Request.Headers["X-FVE-Search"].ToString() = "1"
-                let historyMethod, intent = if activeSearch then "replaceState", "search" else "pushState", "update"
-                do! execute $"""
-{{
-const previousHref = window.renderedPageUrl ?? location.pathname + location.search;
-const url = {url};
-const restoring = location.pathname + location.search === url && previousHref !== url;
-if (location.pathname + location.search !== url) history.{historyMethod}(history.state, '', url);
-window.renderedPageUrl = url;
-window.fveColorMode?.refresh();
-if (previousHref && previousHref.split('?')[0] !== location.pathname) {{
-    document.querySelector('[data-fve-page-scroll]')?.scrollTo(0, 0);
-    document.getElementById('main-content')?.focus({{ preventScroll: true }});
-}}
-requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('fve-interaction-complete', {{ detail: {{ intent: restoring ? 'restore' : '{intent}', previousHref: new URL(previousHref, location.href).href, href: location.href }} }})));
-}}
-"""
+                do! execute (Layout.commitNavigation href activeSearch)
             elif HttpMethods.IsPost context.Request.Method then
                 do! execute "requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('fve-interaction-complete', { detail: { intent: 'submit' } })));"
             return Some context

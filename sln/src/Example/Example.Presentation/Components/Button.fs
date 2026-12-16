@@ -34,8 +34,13 @@ module internal Button =
                 invalidArg "attributes" "A Datastar indicator must name a signal without '$'."
             value)
 
-    // Submit/reset must remain real form controls before Rocket loads or when JavaScript is unavailable.
-    let private nativeFormControl attributes children =
+    let private nativeNames =
+        Set.ofList [ "name"; "value"; "form"; "formaction"; "formmethod"; "formenctype"; "formtarget"; "formnovalidate"
+                     "autofocus"; "tabindex"; "title"; "accesskey"; "hidden"; "lang"; "dir"; "disabled"; "class"; "style"
+                     "popovertarget"; "popovertargetaction"; "command"; "commandfor" ]
+
+    // Keep the control's geometry, including grouped borders, stable before Rocket loads.
+    let private nativeControl attributes children =
         let variant = ComponentElement.choice "variant" "outline" ["solid"; "soft"; "outline"; "ghost"] attributes
         let quietInteraction =
             if ComponentElement.value "color" attributes |> Option.defaultValue "neutral" = "neutral" then ComponentColors.neutralInteraction
@@ -46,7 +51,6 @@ module internal Button =
             | "soft" -> ComponentColors.soft + " " + ComponentColors.softInteraction
             | "outline" -> "[--fve-internal-control-border-width:1px] border border-[color-mix(in_srgb,var(--fve-internal-color-border)_20%,transparent)] " + ComponentColors.ghost + " " + quietInteraction
             | _ -> ComponentColors.ghost + " " + quietInteraction
-        let nativeNames = Set.ofList ["name"; "value"; "form"; "formaction"; "formmethod"; "formenctype"; "formtarget"; "formnovalidate"; "autofocus"; "tabindex"; "title"; "accesskey"; "hidden"; "lang"; "dir"; "disabled"; "class"; "style"]
         ComponentElement.render "button"
             [ _type (ComponentElement.value "type" attributes |> Option.defaultValue "button")
               _data ("fve-button-control", "")
@@ -103,6 +107,7 @@ module internal Button =
             else indicator |> Option.map (fun signal -> $"${signal} ? 'true' : null")
         (Html.el "fve-button") {
             _dataPreserveAttr "data-rocket-host data-scope-children"
+            if (attribute "style").IsNone then _style "display:contents"
             match disabledBinding with Some expression -> _dataAttr ("disabled", expression) | None -> ()
             match busyBinding with Some expression -> _dataAttr ("aria-busy", expression) | None -> ()
             for item in ComponentHtml.safeAttributes (
@@ -114,10 +119,7 @@ module internal Button =
                 if List.contains family ["data-bind";"data-computed";"data-indicator";"data-ref"] && not (item.Name.Contains "__root") then
                     { item with Name = item.Name + "__root" }
                 else item
-            if value "type" = Some "submit" || value "type" = Some "reset" then
-                nativeFormControl attributes children
-            else
-                ComponentContent.fragment children
+            nativeControl attributes children
         }
 
     let render attributes children =
@@ -132,5 +134,5 @@ type ButtonBuilder internal () =
 /// <category>button</category>
 [<AutoOpen>]
 module ButtonDsl =
-    /// Render the custom-element host. Import Assets/button.js once from the application entry.
+    /// Render a styled native button. Import Assets/button.js once for Rocket enhancement.
     let fveButton = ButtonBuilder()

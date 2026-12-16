@@ -37,8 +37,8 @@ test('search reaches a dedicated component and Examples exposes the Geldos exper
   await expect(page.getByRole('heading', { name: 'Page top bar', level: 1, exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Examples', exact: true }).click()
   const cards = page.locator('a[data-example-template]')
-  await expect(cards).toHaveCount(5)
-  for (const path of ['/examples/marketing', '/examples/presentation', '/examples/application', '/examples/specification', '/examples/documentation']) {
+  await expect(cards).toHaveCount(6)
+  for (const path of ['/examples/marketing', '/examples/ecommerce', '/examples/presentation', '/examples/application', '/examples/specification', '/examples/documentation']) {
     await expect(cards.and(page.locator(`a[href="${path}"]`))).toBeVisible()
   }
   const presentation = cards.and(page.locator('a[href="/examples/presentation"]'))
@@ -59,7 +59,7 @@ test('example previews follow Docs appearance rather than OS or example preferen
     localStorage.setItem('financial-example-appearance', 'light')
   })
   const cards = page.locator('a[data-example-template]')
-  await expect(cards).toHaveCount(5)
+  await expect(cards).toHaveCount(6)
   const dimensions = new Map<string, { width: number, height: number }>()
   for (const [os, mode] of [['light', 'dark'], ['dark', 'light'], ['light', 'dark']] as const) {
     await page.emulateMedia({ colorScheme: os })

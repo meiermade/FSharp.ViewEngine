@@ -516,6 +516,8 @@ form.requestSubmit();
                             div {
                                 _style "display:none"
                                 _dataShow "true"
+                                // Do not reapply the pre-enhancement display:none while restoring trigger focus.
+                                _dataPreserveAttr "style"
                                 _attr ("data-ledger-filter-group", filter.name)
 
                                 _class (

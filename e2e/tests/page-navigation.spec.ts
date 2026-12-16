@@ -90,14 +90,14 @@ test('Link leaves document links and opted-out links native', async ({ page }) =
   await native(modes.getByRole('link', { name: 'Load a new page' }), '/components')
 })
 
-test('Link uses Datastar’s same-URL cancellation and does not retry a failed navigation', async ({ page }) => {
+test('Link cancels an older destination and does not retry a failed navigation', async ({ page }) => {
   await page.goto('/components/link')
   let signalRequest!: () => void
   let release!: () => void
   const requested = new Promise<void>(resolve => { signalRequest = resolve })
   const gate = new Promise<void>(resolve => { release = resolve })
   let requests = 0
-  await page.route(url => url.pathname === '/components/input', async route => {
+  await page.route(url => ['/components/input', '/components/button'].includes(url.pathname), async route => {
     if (++requests === 1) {
       signalRequest()
       await gate
@@ -119,7 +119,7 @@ test('Link uses Datastar’s same-URL cancellation and does not retry a failed n
     if ((event as CustomEvent).detail.type === 'error') document.documentElement.dataset.navigationFailed = 'true'
   }))
   const cancelled = page.waitForEvent('requestfailed', request => new URL(request.url()).pathname === '/components/input')
-  await modes.getByRole('link', { name: 'Navigate in place' }).click()
+  await modes.getByRole('link', { name: 'Open Button docs' }).click()
   await cancelled
   await expect(page.locator('html')).toHaveAttribute('data-navigation-failed', 'true')
   release()

@@ -31,7 +31,8 @@ module View =
         }
 
     let private brand =
-        a {
+        fveLink {
+            _variant LinkVariant.Plain
             _href home; _ariaLabel "Geldos home"
             _class "inline-flex min-h-9 shrink-0 items-center gap-2 rounded-sm text-base font-semibold focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)]"
             img { _src "/examples/assets/images/geldos.svg"; _alt ""; _width "24"; _height "24"; _class "size-6" }

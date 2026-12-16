@@ -195,12 +195,112 @@ module ComponentGuideExamples =
                         ". Validate submitted values and permissions on the server."
                     } ] ]
 
+    // Only the guide needs to enumerate the fieldless public theme choices.
+    let private choices<'a> () =
+        Microsoft.FSharp.Reflection.FSharpType.GetUnionCases typeof<'a>
+        |> Array.map (fun case -> case.Name, Microsoft.FSharp.Reflection.FSharpValue.MakeUnion(case, [||]) :?> 'a)
+        |> Array.toList
+
+    let themePreview (get:string -> string) =
+        let choose key fallback =
+            choices () |> List.tryFind (fun (name,_) -> get key = name) |> Option.map snd |> Option.defaultValue fallback
+        let surface = choose "base" BaseColor.Gray
+        let primary = choose "primary" PrimaryColor.Sky
+        let radius = choose "radius" Radius.Large
+        let density = choose "density" Density.Comfortable
+        let size = choose "size" Size.Medium
+        let theme =
+            ComponentsTheme.create surface primary
+            |> ComponentsTheme.withRadius radius
+            |> ComponentsTheme.withDensity density
+            |> ComponentsTheme.withControlSize size
+        let snippet = $"ComponentsTheme.create BaseColor.{surface} PrimaryColor.{primary}\n|> ComponentsTheme.withRadius Radius.{radius}\n|> ComponentsTheme.withDensity Density.{density}\n|> ComponentsTheme.withControlSize Size.{size}"
+        div {
+            _id "theme-result"; _class "grid min-w-0 gap-4"
+            div {
+                _id "theme-preview"
+                _class (ComponentsTheme.className theme + " grid min-w-0 gap-4 rounded-[var(--fve-radius-panel)] border border-[var(--fve-border)] bg-[var(--fve-background)] p-5 text-[var(--fve-text)]")
+                match get "mode" with
+                | "Light" -> _attr("data-fve-color-mode", "light")
+                | "Dark" -> _attr("data-fve-color-mode", "dark")
+                | _ -> _dataAttr("data-fve-color-mode", "window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'")
+                div {
+                    _class "flex min-h-[var(--fve-navigation-min-height)] items-center rounded-[var(--fve-radius-control)] bg-[var(--fve-brand-subtle)] px-3 text-sm font-semibold text-[var(--fve-brand-text)]"
+                    "Workspace"
+                }
+                fveField {
+                    fveLabel { _for "preview-name"; "Project name" }
+                    fveInput { _id "preview-name"; _value "Design system" }
+                }
+                div {
+                    _class "flex flex-wrap items-center gap-3"
+                    fveButton { _color Color.Primary; _variant ButtonVariant.Solid; "Create project" }
+                    fveButton { _variant ButtonVariant.Outline; "Cancel" }
+                    fveBadge { _color Color.Primary; "Draft" }
+                }
+            }
+            code "fsharp" snippet
+        }
+
+    let private configurator =
+        let colors name caption current names =
+            fieldset {
+                _class "min-w-0"
+                legend {
+                    _class "mb-1 text-sm font-semibold"
+                    text caption
+                    span { _class "ml-2 font-normal text-[var(--fve-muted-text)]"; _dataText ("$_theme" + name + " || '" + current + "'"); text current }
+                }
+                _dataSignals ("_theme" + name, "'" + current + "'")
+                _dataOn("change", "$_theme" + name + " = evt.target.value")
+                div {
+                    _class "flex flex-wrap gap-1"
+                    for color:string in names do
+                        fveColorSwatch {
+                            _name name; _value color; _ariaLabel color; _checked (color.Equals current)
+                            _swatch ("var(--color-" + color.ToLowerInvariant() + "-700)")
+                        }
+                }
+            }
+        let picker name caption current names =
+            let id = "theme-" + name
+            fveField {
+                _class "min-w-0"
+                fveLabel { _for id; text caption }
+                fveSelect {
+                    _id id; _name name; _value current; _nativeFallback true
+                    fveSelectContent { for option:string in names do fveSelectItem { _value option; option } }
+                }
+            }
+        div {
+            _class "grid min-w-0 gap-6"
+            form {
+                _id "theme-settings"; _class "grid min-w-0 gap-4"
+                _dataOn("change", "el.pending?.abort(); el.pending = new AbortController(); @get('/guides/theming/patch', {contentType:'form', requestCancellation: el.pending, retry:'never'})")
+                colors "base" "Base color" "Gray" (choices<BaseColor>() |> List.map fst)
+                colors "primary" "Primary color" "Sky" (choices<PrimaryColor>() |> List.map fst)
+                div {
+                    _class "grid min-w-0 gap-3 sm:grid-cols-2"
+                    picker "radius" "Radius" "Large" (choices<Radius>() |> List.map fst)
+                    picker "density" "Density" "Comfortable" (choices<Density>() |> List.map fst)
+                    picker "size" "Control size" "Medium" (choices<Size>() |> List.map fst)
+                    picker "mode" "Preview appearance" "System" ["System"; "Light"; "Dark"]
+                }
+            }
+            themePreview (fun _ -> "")
+        }
+
     let themingPageFor state (registration: DocPage) =
         DocumentationPage.create registration.id registration.title
         |> DocumentationPage.withDescription
             "Apply a shared theme, override a token, and let the user choose light, dark or system appearance."
         |> DocumentationPage.withSections
             [ DocumentationSection.create
+                  "configure"
+                  "Build a theme"
+                  [ prose "Choose one of nine neutral palettes for surfaces and text, then any of the 26 Tailwind palettes for primary actions. The preview appearance is local and independent of the catalog. Keep Tailwind’s default color variables available in your stylesheet."
+                    configurator ]
+              DocumentationSection.create
                   "theme"
                   "Apply a theme to a region"
                   [ example "themedControls" "Shared theme and size" themedControls
@@ -236,7 +336,7 @@ module ComponentGuideExamples =
               DocumentationSection.create
                   "css-variables"
                   "CSS-variable reference"
-                  [ prose "These are the supported customization variables. Defaults below come from ComponentsTheme.sky with its default Medium controls and Comfortable density, before application overrides. Other named themes change the brand values; changing appearance selects the corresponding mode. The catalog itself uses Compact density."
+                  [ prose "These are the supported customization variables. Defaults below come from ComponentsTheme.sky with its default Medium controls and Comfortable density, before application overrides. BaseColor controls surfaces, borders and text. PrimaryColor controls the brand values; changing appearance selects the corresponding mode. The catalog itself uses Compact density."
                     prose "Search by variable name, purpose or scope, or filter to theme defaults, action palettes or component overrides. Each variable appears once, with ten results per page."
                     prose "Each of the seven built-in action colors has independently overridable fields. The reference reads the actual palette fallbacks and shared Sky semantic defaults; var(...) defaults follow the owning theme. Neutral, Warning and Info text variables also serve their corresponding semantic controls. Neutral Outline/Ghost actions use the shared background-wash tokens instead of the opaque Soft fills. Color.Custom uses its supplied ColorPalette, rather than these built-in token defaults."
                     ThemeTokens.reference state ]

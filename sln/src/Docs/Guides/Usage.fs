@@ -73,7 +73,7 @@ let main args =
             Heading { id = "history"; title = "Datastar navigation and history"; level = 2 };
             Callout("Why enhance navigation?", [
                 Link("Datastar recommends native links and redirects", "https://data-star.dev/guide/the_tao_of_datastar#page-navigation");
-                Text " so the browser manages history. These examples use Datastar requests instead to preserve UI state: users keep their sidebar scroll position and expanded groups as the content changes. The tradeoff is a shared ";
+                Text " so the browser manages history. Within a shared layout, we recommend Datastar navigation to keep sidebar scroll, expanded groups and keyboard focus stable. Keep real hrefs and native forms for direct visits and browsers without JavaScript. Leave external links, new tabs, downloads, same-page anchors and destinations that need another document’s assets to the browser. Use one shared ";
                 InlineContent.Code "popstate"; Text " handler to restore the selected page on Back or Forward." ]);
             Paragraph [ Text "A "; Link("Link", "/components/link"); Text " uses Datastar’s GET action. Return a full document for a native GET, or patch the page and update the URL for a Datastar GET. Register "; InlineContent.Code "services.AddDatastar()"; Text " to use these handlers:" ];
             CodeBlock("fsharp", """open System.Text.Json

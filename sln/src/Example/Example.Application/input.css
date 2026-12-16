@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "../Example.UI/**/*.fs";
+@source "../Example.Ecommerce/**/*.fs";
 @source "../Example.UI/Components/Assets/**/*.js";
 @source "./**/*.fs";
 @source not "./obj/**";

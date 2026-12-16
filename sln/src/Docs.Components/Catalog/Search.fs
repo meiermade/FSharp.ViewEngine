@@ -108,6 +108,7 @@ module SearchView =
 
         fveCommandDialog {
             _id "docs-search"
+            Command.navigation
             _ariaLabel "Search documentation"
             yield! groups
             _placeholder "Search documentation…"

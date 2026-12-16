@@ -139,6 +139,19 @@ module Command =
         NativeOverlay.requireText (nameof commandId) "A stable command ID is required." commandId
         NativeOverlay.triggerAttributes (commandId + "-dialog") (Some(commandId + "-input"))
 
+    /// Enhance same-origin page results with Datastar. The server owns history, as for fveLink.
+    let navigation =
+        _dataOn ("click", """
+const link = evt.target.closest('a[data-fve-command-item][href]');
+if (link && !evt.defaultPrevented && evt.button === 0 && !evt.ctrlKey && !evt.metaKey && !evt.shiftKey && !evt.altKey && !link.hasAttribute('download') && (!link.target || link.target === '_self') && link.origin === location.origin && !link.hash) {
+    evt.preventDefault();
+    link.closest('dialog')?.close();
+    window.fveNavigationRequest?.abort();
+    window.fveNavigationRequest = new AbortController();
+    @get(link.href, { filterSignals: { exclude: /.*/ }, requestCancellation: window.fveNavigationRequest, retry: 'never' });
+}
+        """)
+
     let private renderContent framed (config:CommandConfig) =
         let inputId = config.id + "-input"
         let listId = config.id + "-list"

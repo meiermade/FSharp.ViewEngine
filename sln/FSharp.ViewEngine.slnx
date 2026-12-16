@@ -15,6 +15,7 @@
   </Folder>
   <Folder Name="/src/Example/">
     <Project Path="src/Example/Example.UI/Example.UI.fsproj" />
+    <Project Path="src/Example/Example.Ecommerce/Example.Ecommerce.fsproj" />
     <Project Path="src/Example/Example.Specification/Example.Specification.fsproj" />
     <Project Path="src/Example/Example.Documentation/Example.Documentation.fsproj" />
     <Project Path="src/Example/Example.Presentation/Example.Presentation.fsproj" />

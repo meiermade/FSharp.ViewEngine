@@ -20,6 +20,8 @@ module FrameReview =
     let expandedReviewFixture phone state =
         div {
             _id "docs-navigation-root"
+            _dataInit "window.fveRenderedPage ??= location.pathname + location.search"
+            DocsView.restoreNavigation
             _data ("fve-app-mode-root", "true")
             _dataOn ("keydown", ["window"], "if (evt.key === 'Escape' && !evt.defaultPrevented && !document.querySelector(':popover-open, dialog[open]')) el.querySelector('[data-fve-app-mode-exit]')?.click()")
 

@@ -5,12 +5,12 @@ for (const kind of ['Browser', 'Phone']) {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(`/components/${kind.toLowerCase()}`)
-    const expandedDocument = page.waitForResponse(response => response.request().isNavigationRequest() && new URL(response.url()).searchParams.get('expanded') === '1')
+    const expandedDocument = page.waitForResponse(response => response.request().headers()['datastar-request'] === 'true' && new URL(response.url()).searchParams.get('expanded') === '1')
     const expand = page.getByRole('link', { name: `Expand ${kind} fixture`, exact: true })
     await expand.focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/expanded=1/)
-    expect((await expandedDocument).headers()['content-type']).toContain('text/html')
+    expect((await expandedDocument).headers()['content-type']).toContain('text/event-stream')
     const frame = page.locator(kind === 'Browser' ? '[data-fve-browser-expanded=true]' : '[data-fve-phone-expanded=true]')
     await expect(frame).toBeVisible()
     if (kind === 'Browser') await expect(frame.locator('[data-fve-browser-address]')).toHaveText('/components/browser?state=summary&expanded=1')
@@ -286,14 +286,14 @@ test('Review state dismisses from inside the product iframe before Escape collap
   await expect(page).toHaveURL(url => !url.searchParams.has('appMode'))
 })
 
-test('native product history mirrors one review entry and Escape preserves the current fixture @cross-browser', async ({ page }) => {
+test('morphed product history mirrors one review entry and Escape preserves the current fixture @cross-browser', async ({ page }) => {
   const product = specProduct(page)
   await page.goto('/examples/specification/accounts/view-accounts?appMode=1')
-  const detailDocument = page.waitForResponse(response => response.request().isNavigationRequest() && new URL(response.url()).pathname === '/examples/specification/accounts/view-account')
+  const detailDocument = page.waitForResponse(response => response.request().headers()['datastar-request'] === 'true' && new URL(response.url()).pathname === '/examples/specification/accounts/view-account')
   await product.getByRole('button', { name: 'Expand Expenses', exact: true }).click()
   await product.getByRole('link', { name: 'Unassigned expense', exact: true }).click()
   await expect(page).toHaveURL(/accounts\/view-account.*resource=105.*appMode=1/)
-  expect((await detailDocument).headers()['content-type']).toContain('text/html')
+  expect((await detailDocument).headers()['content-type']).toContain('text/event-stream')
   await product.getByRole('link', { name: 'Edit account', exact: true }).click()
   await expect(product.getByRole('dialog', { name: 'Edit account', exact: true })).toBeVisible()
   await page.goBack()

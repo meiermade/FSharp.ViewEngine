@@ -201,7 +201,8 @@ module View =
             fveSideNavHeader {
                 _label "Workspace"
 
-                a {
+                fveLink {
+                    _variant LinkVariant.Plain
                     _href "/components"
                     _class "flex items-center gap-3 text-sm font-semibold"
                     sideNavRowIcon IconName.BuildingOffice2
@@ -326,7 +327,8 @@ module View =
             }
 
         let compactBrand =
-            a {
+            fveLink {
+                _variant LinkVariant.Plain
                 _href (shellDestinationUrl LedgerHome)
                 _ariaLabel "Ledger home"
 
@@ -340,7 +342,8 @@ module View =
             fveSideNavHeader {
                 _label "Ledger"
 
-                a {
+                fveLink {
+                    _variant LinkVariant.Plain
                     _href (shellDestinationUrl LedgerHome)
 
                     _class

@@ -26,7 +26,8 @@ module View =
             _class "grid gap-3 text-sm"
             p { "Use this space for contextual guidance that should not block the primary task." }
 
-            a {
+            fveLink {
+                _variant LinkVariant.Plain
                 _href "/components/page-examples/operations-dashboard"
                 _class "font-semibold text-[var(--fve-brand-text)] underline-offset-2 hover:underline"
                 "Open operations"
@@ -61,7 +62,8 @@ module View =
                     "1. Review the examples"
                 }
 
-                a {
+                fveLink {
+                    _variant LinkVariant.Plain
                     _href "/examples"
                     _class "font-semibold text-[var(--fve-brand-text)] underline underline-offset-2"
                     "Open examples"

@@ -60,13 +60,12 @@ module Handler =
                         return! (setStatusCode 400 >=> text "Submit a valid form body.") next context
             }
 
-    // Native example forms retain the documentation-owned App-mode envelope, not domain state.
-
-    let redirectExample (destination: string) : HttpHandler =
+    // Reuse the destination view without redirecting enhanced submissions through a second GET.
+    let finishExample respond valid registration page (destination: string) : HttpHandler =
         fun next context ->
             let expected = context.Request.Scheme + "://" + context.Request.Host.Value
 
-            let destination =
+            let frame =
                 match Uri.TryCreate(context.Request.Headers.Referer.ToString(), UriKind.Absolute) with
                 | true, referer when referer.GetLeftPart(UriPartial.Authority) = expected ->
                     let query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery referer.Query
@@ -80,13 +79,19 @@ module Handler =
                         value "fveAppMode" = "app"
                         && List.contains (value "fveAppFrame") [ "page-workspace"; "ledger-workflow" ]
                     then
-                        let separator = if destination.Contains('?') then "&" else "?"
-                        destination + separator + "fveAppMode=app&fveAppFrame=" + value "fveAppFrame"
-                    else
-                        destination
-                | _ -> destination
-
-            redirectTo false destination next context
+                        Some (value "fveAppFrame")
+                    else None
+                | _ -> None
+            let url =
+                match frame with
+                | Some id ->
+                    let separator = if destination.Contains('?') then "&" else "?"
+                    destination + separator + "fveAppMode=app&fveAppFrame=" + id
+                | None -> destination
+            if History.requested context then
+                let mode = frame |> Option.map (fun id -> AppMode.create id destination)
+                respond mode registration (page ()) (if valid then Some url else None) next context
+            else redirectTo false url next context
 
     let readSignals (context: Microsoft.AspNetCore.Http.HttpContext) =
         task {

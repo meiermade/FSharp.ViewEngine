@@ -24,6 +24,9 @@ open Docs.ComponentPages.ButtonGroup.View
 open Docs.ComponentPages.Badge.View
 open Docs.ComponentPages.Kbd.View
 open Docs.ComponentPages.Separator.View
+open Docs.ComponentPages.NumberInput.View
+open Docs.ComponentPages.Carousel.View
+open Docs.ComponentPages.ColorSwatch.View
 open Docs.ComponentPages.Skeleton.View
 open Docs.ComponentPages.LoadingIndicator.View
 open Docs.ComponentPages.Progress.View
@@ -97,6 +100,9 @@ module ComponentCatalog =
         | "button-group" -> Docs.ComponentPages.ButtonGroup.View.examples ()
         | "badge" -> Docs.ComponentPages.Badge.View.examples ()
         | "kbd" -> Docs.ComponentPages.Kbd.View.examples ()
+        | "number-input" -> Docs.ComponentPages.NumberInput.View.examples ()
+        | "color-swatch" -> Docs.ComponentPages.ColorSwatch.View.examples ()
+        | "carousel" -> Docs.ComponentPages.Carousel.View.examples ()
         | "separator" -> Docs.ComponentPages.Separator.View.examples ()
         | "skeleton" -> Docs.ComponentPages.Skeleton.View.examples ()
         | "resizable" -> Docs.ComponentPages.Resizable.View.examples ()
@@ -186,6 +192,9 @@ module ComponentCatalog =
           buttonGroupRegistration.path, buttonGroupPage
           badgeRegistration.path, badgePage
           kbdRegistration.path, kbdPage
+          numberInputRegistration.path, numberInputPage
+          carouselRegistration.path, carouselPage
+          colorSwatchRegistration.path, colorSwatchPage
           separatorRegistration.path, separatorPage
           skeletonRegistration.path, skeletonPage
           loadingIndicatorRegistration.path, loadingIndicatorPage

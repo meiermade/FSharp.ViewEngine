@@ -173,7 +173,8 @@ module Fixture =
             _attr ("data-fve-fixture-id", value.id)
             _class "relative"
 
-            a {
+            fveLink {
+                _variant LinkVariant.Plain
                 _id launcherElementId
 
                 _href (
@@ -225,7 +226,8 @@ module Fixture =
                     _class "mt-4 flex flex-wrap gap-3"
 
                     for fixture in fixtures do
-                        a {
+                        fveLink {
+                            _variant LinkVariant.Plain
                             _href (appModeHref fixture.id fixture.launchHref)
                             _class "text-sm text-[var(--fve-brand-text)] underline"
                             "Open " + fixture.label
@@ -253,7 +255,8 @@ module Fixture =
         let direction (label: string) (icon: HtmlElement) (link: FixtureLink option) =
             match link with
             | Some(destination: FixtureLink) ->
-                a {
+                fveLink {
+                    _variant LinkVariant.Plain
                     _href destination.href
                     _ariaLabel (label + ": " + destination.label)
                     _title (label + ": " + destination.label)
@@ -459,7 +462,8 @@ module Fixture =
                     }
                 }
 
-                a {
+                fveLink {
+                    _variant LinkVariant.Plain
                     _href (returnFocusHref value.id exitHref)
                     _attr ("data-fve-app-mode-exit", "true")
                     _ariaLabel "Exit App mode"

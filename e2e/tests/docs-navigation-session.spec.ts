@@ -102,7 +102,8 @@ test('Overflow breadcrumb destinations retain native modified clicks and enhance
   const home = breadcrumbs.getByRole('menuitem', { name: 'Home', exact: true })
   await expect(home).toBeFocused()
   const [newTab] = await Promise.all([context.waitForEvent('page'), home.click({ modifiers: ['ControlOrMeta'] })])
-  await expect(newTab).toHaveURL('/')
+  await newTab.bringToFront()
+  await expect.poll(() => newTab.evaluate(() => location.href)).toBe(new URL('/', page.url()).href)
   await newTab.close()
   await expect(page).toHaveURL('/components/description-list')
 

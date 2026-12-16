@@ -213,7 +213,8 @@ module View =
                 _value "settings"
                 fveTabsTrigger { "Settings" }
 
-                a {
+                fveLink {
+                    _variant LinkVariant.Plain
                     _href "/guides/theming"
                     _class "font-medium text-[var(--fve-brand-text)]"
                     "Review appearance settings"

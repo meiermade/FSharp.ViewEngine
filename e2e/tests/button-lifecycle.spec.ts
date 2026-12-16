@@ -1,5 +1,38 @@
 import { test, expect } from '@playwright/test'
 
+test('Number Input keeps its joined borders and dimensions while buttons upgrade @cross-browser', async ({ page }) => {
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/js/app*.js', async route => {
+    await held
+    await route.continue()
+  })
+  const group = page.locator('fve-number-input').first()
+  const geometry = () => group.locator('button, input').evaluateAll(controls => controls.map(el => {
+    const style = getComputedStyle(el)
+    const { width, height, left } = el.getBoundingClientRect()
+    return { width, height, offset: left - el.closest('fve-number-input')!.getBoundingClientRect().left,
+      border: style.borderWidth, color: style.borderColor, radius: style.borderRadius }
+  }))
+  try {
+    await page.goto('/components/number-input', { waitUntil: 'commit' })
+    const increase = group.getByRole('button', { name: 'Increase' })
+    await expect(increase).toHaveCSS('border-top-width', '1px')
+    await expect(group.locator('fve-button[data-rocket-host]')).toHaveCount(0)
+    const locked = page.locator('fve-number-input').filter({ has: page.getByRole('spinbutton', { name: 'Reserved' }) })
+    await expect(locked.getByRole('button', { name: 'Decrease' })).toBeDisabled()
+    const initial = await geometry()
+    expect(initial).toHaveLength(3)
+    release()
+    await expect(group.locator('fve-button[data-rocket-host]')).toHaveCount(2)
+    await expect.poll(geometry).toEqual(initial)
+    await increase.click()
+    await expect(group.getByRole('spinbutton')).toHaveValue('3')
+  } finally {
+    release()
+  }
+})
+
 test('Ghost reset retains native styling and behavior without JavaScript @cross-browser', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
   try {

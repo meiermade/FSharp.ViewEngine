@@ -47,14 +47,34 @@ module Response =
 
     let respond document = document |> Render.toHtmlDocString |> htmlString
 
+    let exampleResult mode registration page destination =
+        let patch = View.pagePatch mode Registry.navigation registration (Some page) |> Render.toString
+        match destination with
+        | Some url -> History.patchPage patch >=> History.pushPageUrl url "window.initializeDocsToc?.()"
+        | None -> History.patchElements patch
+
     let private pageResponse (context: HttpContext) registration page =
         context.Response.Headers.Append("Vary", "Datastar-Request")
         let mode = appMode context
         if History.requested context then
             let patch = View.pagePatch mode Registry.navigation registration page |> Render.toString
             let url = History.urlFor (string context.Request.Path) context
+            let commit = if context.Request.Headers["X-FVE-Search"].ToString() = "1" then History.replaceUrl else History.pushPageUrl
             History.patchPage patch
-            >=> History.pushPageUrl url "window.fveColorMode?.refresh(); window.initializeDocsToc?.(); if (previous.split('?')[0] !== url.split('?')[0]) { const main = document.getElementById('main-content'); main?.scrollTo(0, 0); requestAnimationFrame(() => main?.focus({ preventScroll: true })); }"
+            >=> commit url """
+window.fveColorMode?.refresh();
+window.initializeDocsToc?.();
+const frame = new URLSearchParams(location.search).get('fveAppReturn');
+if (frame) {
+    const launcher = document.getElementById(`fve-fixture-${frame}-launcher`);
+    launcher?.focus({ preventScroll: true });
+    launcher?.scrollIntoView({ block: 'center' });
+} else if (previous.split('?')[0] !== url.split('?')[0]) {
+    const main = document.getElementById('main-content');
+    main?.scrollTo(0, 0);
+    requestAnimationFrame(() => main?.focus({ preventScroll: true }));
+}
+"""
         else
             match page with
             | Some page -> View.documentWithPageForAndNonce (Security.nonce context) mode Registry.navigation registration page |> respond

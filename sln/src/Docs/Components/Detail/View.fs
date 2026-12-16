@@ -80,7 +80,8 @@ module View =
                   _description "Current assets · All accounts"
 
                   fveSectionHeaderActions {
-                      a {
+                      fveLink {
+                          _variant LinkVariant.Plain
                           _href (resolve accountsDestination)
 
                           _class "text-sm font-medium text-[var(--fve-brand-text)] underline-offset-4 hover:underline"

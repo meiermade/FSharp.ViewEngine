@@ -10,6 +10,7 @@ open type Html
 module Examples =
     [<RequireQualifiedAccess>]
     type Template =
+        | Ecommerce
         | Marketing
         | Presentation
         | Application
@@ -57,7 +58,13 @@ module Examples =
             description =
               "Resource overviews and endpoint references, with parameters beside copyable cURL requests and JSON responses."
             screenshot = "/images/examples/documentation.png"
-            darkScreenshot = "/images/examples/documentation-dark.png" } ]
+            darkScreenshot = "/images/examples/documentation-dark.png" }
+          { template = Template.Ecommerce
+            name = "Ecommerce"
+            path = "/examples/ecommerce"
+            description = "An example storefront with apparel, riding gear, a shopping cart, demo checkout, and order history."
+            screenshot = "/images/examples/ecommerce.png"
+            darkScreenshot = "/images/examples/ecommerce-dark.png" } ]
 
     let registration: DocPage =
         { id = "examples-gallery"
@@ -72,7 +79,7 @@ module Examples =
     let gallery =
         DocumentationPage.create registration.id registration.title
         |> DocumentationPage.withDescription
-            "Explore a sample financial application, along with its marketing site, presentation, specification, and API docs. Copy the source and adapt it to your project."
+            "Explore a motocross storefront and a financial application with its marketing site, presentation, specification, and API docs. Copy the source and adapt it to your project."
         |> DocumentationPage.withRightRail NoRail
         |> DocumentationPage.withSections
             [ DocumentationSection.create

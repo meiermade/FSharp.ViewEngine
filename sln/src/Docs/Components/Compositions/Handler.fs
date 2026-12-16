@@ -29,7 +29,7 @@ module Handler =
                 next
                 context
 
-    let private sendExampleMessage =
+    let private sendExampleMessage finish =
         exampleMutation (fun form next context ->
             let query = exampleQuery context
             let body = form["message"].ToString().Trim()
@@ -39,9 +39,9 @@ module Handler =
                 elif body.Length > 2000 then "message-too-long"
                 else "sent"
 
-            redirectExample (Docs.ComponentPages.Compositions.View.queryUrl Docs.ComponentPages.Compositions.View.Messaging { query with view = view }) next context)
+            finish (view = "sent") View.Messaging { query with view = view } next context)
 
-    let private saveExamplePhoto upload =
+    let private saveExamplePhoto finish upload =
         exampleMutation (fun form next context ->
             let name = form["name"].ToString().Trim()
             let alt = form["alt"].ToString().Trim()
@@ -59,16 +59,18 @@ module Handler =
                         item = context.Request.Query["item"].ToString()
                         view = if valid then "saved" else "invalid" }
 
-            redirectExample (Docs.ComponentPages.Compositions.View.queryUrl Docs.ComponentPages.Compositions.View.MediaManagement query) next context)
+            finish valid View.MediaManagement query next context)
 
     let get renderPage buildPage : HttpHandler =
         choose [
             for page in Docs.ComponentPages.Compositions.View.pages -> route (Docs.ComponentPages.Compositions.View.url page) >=> pageExample renderPage buildPage page
         ]
 
-    let post : HttpHandler =
+    let post respond buildPage : HttpHandler =
+        let finish valid page query =
+            finishExample respond valid (View.registration page) (fun () -> buildPage page query) (View.queryUrl page query)
         choose [
-            route "/components/page-examples/messaging/send" >=> sendExampleMessage
-            route "/components/page-examples/media-management/save" >=> saveExamplePhoto false
-            route "/components/page-examples/media-management/upload" >=> saveExamplePhoto true
+            route "/components/page-examples/messaging/send" >=> sendExampleMessage finish
+            route "/components/page-examples/media-management/save" >=> saveExamplePhoto finish false
+            route "/components/page-examples/media-management/upload" >=> saveExamplePhoto finish true
         ]

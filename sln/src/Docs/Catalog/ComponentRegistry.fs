@@ -14,6 +14,9 @@ open Docs.ComponentPages.Progress.View
 open Docs.ComponentPages.EmptyState.View
 open Docs.ComponentPages.Skeleton.View
 open Docs.ComponentPages.Separator.View
+open Docs.ComponentPages.NumberInput.View
+open Docs.ComponentPages.Carousel.View
+open Docs.ComponentPages.ColorSwatch.View
 open Docs.ComponentPages.Table.View
 open Docs.ComponentPages.Chart.View
 open Docs.ComponentPages.DescriptionList.View
@@ -97,6 +100,7 @@ module ComponentRegistry =
         [ iconRegistration
           tableRegistration
           chartRegistration
+          carouselRegistration
           descriptionListRegistration
           metricRegistration
           avatarRegistration
@@ -109,6 +113,8 @@ module ComponentRegistry =
 
     let formControlRegistrations =
         [ inputRegistration
+          numberInputRegistration
+          colorSwatchRegistration
           inputGroupRegistration
           fieldRegistration
           textareaRegistration

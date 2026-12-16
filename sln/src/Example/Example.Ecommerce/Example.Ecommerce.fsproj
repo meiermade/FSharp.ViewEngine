@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Example.Ecommerce.Components</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <FSharpCoreImplicitPackageVersion>10.0.102</FSharpCoreImplicitPackageVersion>
+  </PropertyGroup>
+  <!-- fve:components:start -->
+  <ItemGroup Label="fve components">
+      <Compile Include="Components/ComponentBuilder.fs" />
+      <Compile Include="Components/Foundation.fs" />
+      <Compile Include="Components/FieldFoundation.fs" />
+      <Compile Include="Components/MaskedValue.fs" />
+      <Compile Include="Components/Input.fs" />
+      <Compile Include="Components/Button.fs" />
+      <Compile Include="Components/ButtonGroup.fs" />
+      <Compile Include="Components/IconNames.fs" />
+      <Compile Include="Components/IconData.fs" />
+      <Compile Include="Components/Icon.fs" />
+      <Compile Include="Components/NumberInput.fs" />
+      <Compile Include="Components/Carousel.fs" />
+      <Compile Include="Components/ColorSwatch.fs" />
+      <Compile Include="Components/ColorMode.fs" />
+      <Compile Include="Components/ChoiceSelection.fs" />
+      <Compile Include="Components/Select.fs" />
+      <Compile Include="Components/DropdownMenu.fs" />
+      <Compile Include="Components/InputGroup.fs" />
+      <Compile Include="Components/Link.fs" />
+      <None Include="Components/Assets/datastar-LICENSE.txt" />
+      <None Include="Components/Assets/datastar-rocket.1.0.5.js" />
+      <None Include="Components/Assets/masked-value.js" />
+      <None Include="Components/Assets/button.js" />
+      <None Include="Components/Assets/scroll-region.js" />
+      <None Include="Components/Assets/heroicons-LICENSE.txt" />
+      <None Include="Components/Assets/heroicons.2.2.0.provenance.json" />
+      <None Include="Components/Assets/bootstrap-icons-LICENSE.txt" />
+      <None Include="Components/Assets/bootstrap-icons.1.13.1.provenance.json" />
+      <None Include="Components/Assets/number-input.js" />
+      <None Include="Components/Assets/carousel.js" />
+      <None Include="Components/Assets/select.js" />
+      <None Include="Components/Assets/dropdown-menu.js" />
+      <None Include="Components/Assets/link.js" />
+      <None Include="fve.json" />
+  </ItemGroup>
+  <!-- fve:components:end -->
+  <ItemGroup>
+    <Compile Include="Store.fs" />
+    <Compile Include="Filters.fs" />
+    <Compile Include="View.fs" />
+    <Compile Include="Handler.fs" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Giraffe" Version="8.3.0" />
+    <PackageReference Include="StarFederation.Datastar" Version="1.4.0" />
+    <PackageReference Include="FSharp.ViewEngine" Version="2026.8.2" />
+  </ItemGroup>
+</Project>

@@ -72,7 +72,10 @@
     "disclosure",
     "icon",
     "slide",
-    "presentation"
+    "presentation",
+    "number-input",
+    "color-swatch",
+    "carousel"
   ],
   "files": [
     {
@@ -85,7 +88,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "25ec038b55fdfab8575d0ef0d3e855eb47c2859a91172ff73d2c9b83f99e4d0a"
+      "registryChecksum": "c7755d8bca5bfb6de4b6c04eeb51c21e52f4a05b25f4389157d00c5f932020b1"
     },
     {
       "component": "card",
@@ -205,7 +208,7 @@
       "component": "button",
       "path": "Components/Button.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "a5f97321d64d383f9290ba3e84194a6d90e916e8a4ad38bec3ff7c11461a1394"
+      "registryChecksum": "3f9fd6b714a15a76f9f9a2bfe8afc8274efe3886fe72ef09ad5aad76053d336a"
     },
     {
       "component": "link",
@@ -217,7 +220,7 @@
       "component": "link",
       "path": "Components/Link.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "5f51e4846e5e8b66e4b67ac54874d41bed885f0a9bef33be6984b9e9977259a6"
+      "registryChecksum": "75fabfe6ab33fa7d33e38ae0524b0f613effe698110af7b1dc08df3ae8170ef4"
     },
     {
       "component": "badge",
@@ -457,7 +460,7 @@
       "component": "example",
       "path": "Components/Assets/example.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "51cd7b7042b3e3c3d0386b3d8d938d1a2ff28cd7827bc9d27fefb405f75222ec"
+      "registryChecksum": "9ce9f37b3d21c07912a15bb9d73365088fe5f64db8319a924a6a6b25f24bdf65"
     },
     {
       "component": "example",
@@ -763,7 +766,7 @@
       "component": "command",
       "path": "Components/Command.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "def4abd1b9262b5a7cb1d3c7659c9acd69edec4eb319ac08113cfd48672fc5c7"
+      "registryChecksum": "f85a3f5fee0b85da11b81227b088c676f5383e831df4fba0336a8fec7761b8b4"
     },
     {
       "component": "section",
@@ -836,6 +839,36 @@
       "path": "Components/Presentation.fs",
       "registryVersion": "0.0.0-local",
       "registryChecksum": "1c03a8362f3b7f86c5f609580b1a8ccdeabaacd425452bc484f50eda0be0052a"
+    },
+    {
+      "component": "number-input",
+      "path": "Components/Assets/number-input.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "fe969d68291b5b6da91dfedd1873800b09c468183d1c0731efdb3dc2d4c88af7"
+    },
+    {
+      "component": "number-input",
+      "path": "Components/NumberInput.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "44dfbab1faad5940c7915924cd684de7c52713211f5371d09d8ee4213d1afc19"
+    },
+    {
+      "component": "color-swatch",
+      "path": "Components/ColorSwatch.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "1172f14d07d28c09acfa07864b42d65d0dcc16b4cb91009c837347aa9d2d50e7"
+    },
+    {
+      "component": "carousel",
+      "path": "Components/Assets/carousel.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "485523103115f6b7820ab9a179952294cb8bda58517c6a55b76e6b8d87443bf6"
+    },
+    {
+      "component": "carousel",
+      "path": "Components/Carousel.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "0836eff1b7dbcf7241a7e8b14f1468c3da4bc0ae3b8ccd17ff225464bdb33a26"
     }
   ],
   "modules": [
@@ -874,7 +907,9 @@
     "Components/Assets/dialog.js",
     "Components/Assets/drawer.js",
     "Components/Assets/command.js",
-    "Components/Assets/presentation.js"
+    "Components/Assets/presentation.js",
+    "Components/Assets/number-input.js",
+    "Components/Assets/carousel.js"
   ],
   "frontend": {
     "root": "../Docs",

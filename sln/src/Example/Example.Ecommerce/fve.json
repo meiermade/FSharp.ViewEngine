@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 2,
+  "registryVersion": "0.0.0-local",
+  "project": "Example.Ecommerce.fsproj",
+  "namespace": "Example.Ecommerce.Components",
+  "components": [
+    "number-input",
+    "carousel",
+    "color-swatch",
+    "button",
+    "color-mode",
+    "icon",
+    "select",
+    "dropdown-menu",
+    "button-group",
+    "input-group",
+    "link"
+  ],
+  "files": [
+    {
+      "component": "component-builder",
+      "path": "Components/ComponentBuilder.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "fbb7b42cb4e086eb4df64e89ee112de8af5167687f74246c306570e2be06a4fd"
+    },
+    {
+      "component": "foundation",
+      "path": "Components/Foundation.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "6f1c6d76d4650d80c5acb0ddc1ac0c9adae16bfbcc3f7aebc248db6352e10b6c"
+    },
+    {
+      "component": "field-foundation",
+      "path": "Components/FieldFoundation.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "27ba01015b33bec632051d292c7c7fc963ba4abd8ccd26f770cd0da936d2df42"
+    },
+    {
+      "component": "rocket-runtime",
+      "path": "Components/Assets/datastar-LICENSE.txt",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "17da0e216d3c6a819526f5b72a6a44d84d34bcd9beb4191ac6af89c1508ef08f"
+    },
+    {
+      "component": "rocket-runtime",
+      "path": "Components/Assets/datastar-rocket.1.0.5.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "9a79a02152dcb1fed31a8bb5352bc807fdf29f7ceb2e2c02732c9f9730ea5f93"
+    },
+    {
+      "component": "masked-value",
+      "path": "Components/Assets/masked-value.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "4d95fbfd8c0285a9013614e4f4ca3a7d297c4547b31281fdb0d106dedade86ad"
+    },
+    {
+      "component": "masked-value",
+      "path": "Components/MaskedValue.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "7bd485a636af2f7bcb6648d9721d253ae0afef5c0c50b679b7afd98ffa0c5c8e"
+    },
+    {
+      "component": "input",
+      "path": "Components/Input.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "8277d4fe6f041147934bda899e646d183bbfe0aee04fba4be84d1f79c338af6c"
+    },
+    {
+      "component": "button",
+      "path": "Components/Assets/button.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "84f93352cb20a747935a57019a2c9384c510f6c1d126ec6a21162ae212c62b77"
+    },
+    {
+      "component": "button",
+      "path": "Components/Button.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "32940df8f89c4d156eacab5b2ad047886bf39d3b234f2cad179c4cf925a3d0ac"
+    },
+    {
+      "component": "scroll-region",
+      "path": "Components/Assets/scroll-region.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "f58aaa767d706cd3d1063ce4570694a4a19cf0eae8e932a96efee48e41b4bc9a"
+    },
+    {
+      "component": "button-group",
+      "path": "Components/ButtonGroup.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "7027f77e0375662327357e112f8e05d1c068f06bfc12548d3bb97d2dc7c037fc"
+    },
+    {
+      "component": "icon",
+      "path": "Components/IconNames.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "1a88761ad9fe6e16056427f6182d5dc88bd08a082bc6c2f1d96c86aa6310ee33"
+    },
+    {
+      "component": "icon",
+      "path": "Components/IconData.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "6beebba719b3e3ca863f013b287c1a5700b5f172b0aff4075e563abda730e10d"
+    },
+    {
+      "component": "icon",
+      "path": "Components/Icon.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "dea6734976b490ecffeb4e6d8ac9de17cd6a50db6e27d9d6ce50583b636a42f3"
+    },
+    {
+      "component": "icon",
+      "path": "Components/Assets/heroicons-LICENSE.txt",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+    },
+    {
+      "component": "icon",
+      "path": "Components/Assets/heroicons.2.2.0.provenance.json",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "9df87ee3fa1beb2c9271125af4a3d895f200d509dca8707ac07a66e0e0b2f009"
+    },
+    {
+      "component": "icon",
+      "path": "Components/Assets/bootstrap-icons-LICENSE.txt",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "0fb3e11bd57e896c5a512afd64864d28a37de45d19835016c87ca1ad19ead969"
+    },
+    {
+      "component": "icon",
+      "path": "Components/Assets/bootstrap-icons.1.13.1.provenance.json",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "2b2c3862713fd35ae1c8943483fec9dbccda528028dacb1b770e7e11651a97f0"
+    },
+    {
+      "component": "number-input",
+      "path": "Components/Assets/number-input.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "fe969d68291b5b6da91dfedd1873800b09c468183d1c0731efdb3dc2d4c88af7"
+    },
+    {
+      "component": "number-input",
+      "path": "Components/NumberInput.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "a39c82ecf70468eea490af5e30c948dfc7dcae8a2937e5750377c3de404b796a"
+    },
+    {
+      "component": "carousel",
+      "path": "Components/Assets/carousel.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "485523103115f6b7820ab9a179952294cb8bda58517c6a55b76e6b8d87443bf6"
+    },
+    {
+      "component": "carousel",
+      "path": "Components/Carousel.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "1f44436c11c2483ff83f94b5fe016c025b5dbd6c68c51ab8b37880b0e8c2b9c3"
+    },
+    {
+      "component": "color-swatch",
+      "path": "Components/ColorSwatch.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "db869574ff22011fa83b9c90660e5f7052991960d801dcd06b0be11a6d1f8860"
+    },
+    {
+      "component": "color-mode",
+      "path": "Components/ColorMode.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "a162091791adab09f451030c4bb06745c1ba25ce5fecf4b585fae5f55cefa187"
+    },
+    {
+      "component": "choice-selection",
+      "path": "Components/ChoiceSelection.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "ec320506a98009f7520cc6878051ed7aac6ce935ba59d507b2007cb40dab083b"
+    },
+    {
+      "component": "select",
+      "path": "Components/Select.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "5d3bf32e71929b23b0084f2a283fab52ec1da5044ddce9226d283218b109e2d2"
+    },
+    {
+      "component": "select",
+      "path": "Components/Assets/select.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "c9dc606b7aad47a6287384b22af3b5acde26e867b954aa41295c2c0bf017e34d"
+    },
+    {
+      "component": "dropdown-menu",
+      "path": "Components/Assets/dropdown-menu.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "78dc890551002fd5f212b9f807bc3f559c0af8e7f745c6fd2b9f9c06d9657366"
+    },
+    {
+      "component": "dropdown-menu",
+      "path": "Components/DropdownMenu.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "68cb73564c532d92a36b6b9405c4703d75fc21ad729962060a95ad427f939da8"
+    },
+    {
+      "component": "input-group",
+      "path": "Components/InputGroup.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "793304b14acdb3af3868c079fbc7f01756b2f29fa3778131b6a640c1efb741ce"
+    },
+    {
+      "component": "link",
+      "path": "Components/Assets/link.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "c86c20891e5bdce4cce3b3b4d22c5ad614d5d583eb7f8327b19a2b88b6ad3ead"
+    },
+    {
+      "component": "link",
+      "path": "Components/Link.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "135d56de5969ac8e87789e8920ff921de57fba455be17720a8cf577e055d6e94"
+    }
+  ],
+  "modules": [
+    "Components/Assets/masked-value.js",
+    "Components/Assets/button.js",
+    "Components/Assets/scroll-region.js",
+    "Components/Assets/number-input.js",
+    "Components/Assets/carousel.js",
+    "Components/Assets/select.js",
+    "Components/Assets/dropdown-menu.js",
+    "Components/Assets/link.js"
+  ],
+  "frontend": {
+    "root": ".",
+    "package": "package.json",
+    "entry": "js/app.js",
+    "script": "wwwroot/js/app.js",
+    "inputCss": "input.css",
+    "outputCss": "wwwroot/css/output.css",
+    "manualModules": [],
+    "external": [],
+    "entries": []
+  }
+}

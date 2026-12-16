@@ -390,7 +390,7 @@ module View =
 
     let examples () =
             [ sample "button-basic" "Default" [ "basicButton" ] (centered basicButton)
-              |> note "Submit and reset Buttons include a styled native form control before enhancement, so browser validation and form submission work without JavaScript. Rocket enhances that same content with pending and interaction behavior."
+              |> note "Every Button renders a styled native control before JavaScript loads. Submit and reset work without JavaScript. Rocket adds pending and interaction behavior."
               sample "button-sizes" "Sizes" [ "refreshIcon"; "buttonSizeExamples" ] (centered buttonSizeExamples)
               |> note "Extra small, Small, Medium, Large and Extra large are 24, 28, 32, 36 and 40px at the default root size. Horizontal and vertical padding follow the shared size tokens independently, with borders included in the insets. Content determines width; icon-only controls do not need to be square. Supply an accessible name for icon-only controls. Medium is the 32px application default."
               sample "button-colors" "Colors" [ "buttonColorExamples" ] (centered buttonColorExamples)

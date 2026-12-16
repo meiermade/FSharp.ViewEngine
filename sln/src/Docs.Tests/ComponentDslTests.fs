@@ -1884,7 +1884,7 @@ let tests =
                   |> Render.toString
 
               Expect.equal (Regex.Matches(html, "<fve-button[ >]").Count) 1 "one Rocket host owns the button"
-              Expect.isFalse (html.Contains "<button") "no second SSR Button implementation is introduced"
+              Expect.equal (Regex.Matches(html, "<button[ >]").Count) 1 "one native trigger is available before enhancement"
 
               Expect.stringContains
                   html

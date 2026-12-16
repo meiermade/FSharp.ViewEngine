@@ -874,7 +874,8 @@ module DocsView =
         | Some value ->
             let accessibleLabel = $"{label}: {FixtureLink.label value}"
 
-            a {
+            fveLink {
+                _variant LinkVariant.Plain
                 _href (Fixture.appModeHref frameId (FixtureLink.href value))
                 _ariaLabel accessibleLabel
                 _title accessibleLabel
@@ -1013,7 +1014,8 @@ module DocsView =
                     dockIcons
                 }
 
-                a {
+                fveLink {
+                    _variant LinkVariant.Plain
                     _href (Fixture.returnFocusHref frameId (AppMode.exitHref request))
                     _attr ("data-fve-app-mode-exit", "true")
                     _ariaLabel "Exit App mode"
@@ -1159,6 +1161,15 @@ module DocsView =
             }
         }
 
+    let restoreNavigation =
+        _dataOn ("popstate", [ "window" ], """
+window.fveNavigationRequest?.abort();
+if (window.fveRenderedPage !== location.pathname + location.search) {
+  window.fveNavigationRequest = new AbortController();
+  @get(location.href, { filterSignals: { exclude: /.*/ }, requestCancellation: window.fveNavigationRequest, retry: 'never' });
+}
+        """)
+
     let navigationRootWithNavigation
         (site: DocsSite<'destination>)
         (breadcrumbs: Breadcrumb list)
@@ -1178,11 +1189,7 @@ module DocsView =
             _id "docs-navigation-root"
             _data ("fve-page-navigation", "")
             _dataInit initialize
-            _dataOn ("popstate", [ "window" ], """
-if (window.fveRenderedPage !== location.pathname + location.search) {
-  @get(location.href, { filterSignals: { exclude: /.*/ }, retry: 'never' });
-}
-            """)
+            restoreNavigation
 
             match renderMode with
             | Fullscreen request ->
@@ -1396,10 +1403,9 @@ window.initializeDocsToc = () => window.fsharpDocsToc.initialize();
 
                 match customRoot with
                 | Some root -> root
-                | None ->
-                    navigationRootWithNavigation site breadcrumbs sideNavItems renderMode docPage
-                    // The index is shared by all pages, outside the navigation morph.
-                    if not site.search.IsEmpty then SearchView.dialog site.search
+                | None -> navigationRootWithNavigation site breadcrumbs sideNavItems renderMode docPage
+                // A direct visit to an expanded fixture can restore the catalog in this document.
+                if not site.search.IsEmpty then SearchView.dialog site.search
 
                 script {
                     nonceAttribute ()
