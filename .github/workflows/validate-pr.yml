@@ -133,9 +133,29 @@ jobs:
             e2e/test-results/generated-consumer
           if-no-files-found: ignore
 
+  e2e-images:
+    name: Build E2E images
+    runs-on: ubuntu-26.04
+    timeout-minutes: 12
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and save the Compose stack
+        run: bash e2e/scripts/start-local.sh --save-images "$RUNNER_TEMP/e2e-images.tar"
+      - name: Share images with browser shards
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-images-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/e2e-images.tar
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 3
+
   e2e:
     name: E2E (${{ matrix.label }})
-    needs: selection
+    needs: [selection, e2e-images]
     runs-on: ubuntu-26.04
     # Leave time for image startup, the slowest shard, diagnostics, and cleanup.
     timeout-minutes: 12
@@ -208,10 +228,18 @@ jobs:
       - name: Install E2E packages
         run: npm ci
         working-directory: ./e2e
+      - name: Download the shared Compose stack
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.e2e-images.outputs.artifact-id }}
+          path: ${{ runner.temp }}/e2e-images
+          merge-multiple: true
+          digest-mismatch: error
       - name: Test production Docs image
         run: bash scripts/test-ci.sh
         working-directory: ./e2e
         env:
+          E2E_IMAGE_ARCHIVE: ${{ runner.temp }}/e2e-images/e2e-images.tar
           E2E_BROWSER: ${{ matrix.browser }}
           E2E_SHARD: ${{ matrix.shard }}
           E2E_CROSS_BROWSER_MODE: focused
