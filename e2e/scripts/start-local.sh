@@ -20,6 +20,18 @@ compose() {
     "$@"
 }
 
+if [[ "${1:-}" == --save-images ]]; then
+  compose build
+  compose config --images | xargs docker image save --output "$2"
+  exit 0
+fi
+
+up_args=(--build)
+if [[ -n "${E2E_IMAGE_ARCHIVE:-}" ]]; then
+  docker image load --input "$E2E_IMAGE_ARCHIVE"
+  up_args=(--no-build --pull never)
+fi
+
 cleanup() {
   local exit_code=$?
   trap - EXIT INT TERM
@@ -31,6 +43,6 @@ cleanup() {
 
 trap cleanup EXIT INT TERM
 
-compose up --build --detach --force-recreate --remove-orphans
+compose up "${up_args[@]}" --detach --force-recreate --remove-orphans
 compose logs --follow --no-color &
 wait $!
