@@ -348,7 +348,6 @@ test('saved sidebar disclosures are restored before the application bundle can p
     expect(initial).toEqual([{ expanded: 'false', open: false }, { expanded: 'true', open: true }])
     // Activate the native summary without rAF-dependent pointer actionability checks:
     // WebKit may not paint until the deliberately blocked module is released.
-    // Pointer operation is covered above and in the native no-JavaScript journey.
     await form.evaluate(el => (el as HTMLElement).click())
     await expect(form.locator('..')).toHaveAttribute('open', '')
   } finally { release() }
@@ -357,7 +356,7 @@ test('saved sidebar disclosures are restored before the application bundle can p
   await expect(guides).toHaveAttribute('aria-expanded', 'true')
 })
 
-test('sidebar first-paint preparation keeps native defaults when storage or JavaScript is unavailable @cross-browser', async ({ browser, baseURL }) => {
+test('sidebar first-paint preparation keeps native defaults when storage is unavailable @cross-browser', async ({ browser, baseURL }) => {
   const blocked = await browser.newContext({ baseURL })
   await blocked.addInitScript(() => {
     Object.defineProperty(Storage.prototype, 'getItem', { value() { throw new DOMException('Unavailable', 'SecurityError') } })
@@ -374,14 +373,6 @@ test('sidebar first-paint preparation keeps native defaults when storage or Java
   await expect(form).toHaveAttribute('aria-expanded', 'true')
   expect(errors).toEqual([])
   await blocked.close()
-
-  const native = await browser.newContext({ baseURL, javaScriptEnabled: false }), plain = await native.newPage()
-  await plain.goto('/components/select')
-  const group = plain.locator('#side-nav').getByLabel('Toggle Form controls section', { exact: true }).locator('..')
-  await expect(group).toHaveAttribute('open', '')
-  await group.locator(':scope > summary').click()
-  await expect(group).not.toHaveAttribute('open', '')
-  await native.close()
 })
 
 test('page links preserve explicitly chosen themes and respect reduced motion @cross-browser', async ({ page }) => {

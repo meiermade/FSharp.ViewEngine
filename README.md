@@ -13,6 +13,8 @@ A minimal, typed HTML DSL for F#. Build server-rendered HTML with computation ex
 
 The [Docs site](https://fve.meiermade.com) and [source](https://github.com/meiermade/FSharp.ViewEngine/tree/main/sln/src) are the implementation references. Each [component page](https://fve.meiermade.com/components) includes focused, copyable examples. The [Examples gallery](https://fve.meiermade.com/examples) includes a motocross storefront and a financial application with its marketing site, presentation, specification and API documentation. [Run the examples locally](sln/src/Example/README.md).
 
+Core HTML rendering needs no JavaScript. Enable JavaScript for Docs, Examples and interactive components. Import the installed runtime assets listed on each component page.
+
 ## Install
 
 ```sh

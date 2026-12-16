@@ -219,21 +219,6 @@ module Fixture =
                 _variant TabsVariant.Underlined
                 _value selectedId
             }
-
-            noscript {
-                nav {
-                    _ariaLabel (label + " without JavaScript")
-                    _class "mt-4 flex flex-wrap gap-3"
-
-                    for fixture in fixtures do
-                        fveLink {
-                            _variant LinkVariant.Plain
-                            _href (appModeHref fixture.id fixture.launchHref)
-                            _class "text-sm text-[var(--fve-brand-text)] underline"
-                            "Open " + fixture.label
-                        }
-                }
-            }
         }
 
     let private reviewIcon (name: IconName) = fveIcon { _name name; _size Size.Small }
@@ -470,15 +455,6 @@ module Fixture =
                     _title "Exit App mode"
                     _class iconLinkClass
                     reviewIcon IconName.XMark
-                }
-
-                noscript {
-                    for state in value.states do
-                        a {
-                            _href state.href
-                            _class "px-2 text-sm underline"
-                            state.label
-                        }
                 }
             }
         }

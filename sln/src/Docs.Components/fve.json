@@ -616,7 +616,7 @@
       "component": "time-picker",
       "path": "Components/TimePicker.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "ecc98a5544b019fdf5cf4093e49b40f789a4cc714e1f6456db1adea5bd469a02"
+      "registryChecksum": "3610c0129b026d6214efb809633850339266666fa6f08d7ece0fcde173f75548"
     },
     {
       "component": "time-picker",

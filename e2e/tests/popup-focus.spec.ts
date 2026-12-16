@@ -113,22 +113,6 @@ test('focused Dropdown menu recipes keep menu semantics and working local state 
   await page.keyboard.press('Escape')
 })
 
-test('the advanced native Popover trigger works without JavaScript', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
-  try {
-    const page = await context.newPage()
-    await page.goto('/components/popover')
-    await expect(page.locator('#profile-popover-content')).toBeHidden()
-    const trigger = page.getByRole('button', { name: 'Workspace information', exact: true })
-    await expect(page.locator('#native-workspace-popover-content')).toBeHidden()
-    await trigger.click()
-    const panel = page.getByRole('dialog', { name: 'Workspace information', exact: true })
-    await expect(panel).toContainText('You have owner access in this workspace.')
-    await page.keyboard.press('Escape')
-    await expect(panel).toBeHidden()
-  } finally { await context.close() }
-})
-
 test('dropdown uses one focus target across pointer, keyboard and pointer leave', { tag: '@cross-browser' }, async ({ page }) => {
   await page.goto('/components/dropdown-menu')
   const example = page.locator('#components-dropdown-menu-panel-preview')
@@ -196,22 +180,6 @@ test('composed dropdown triggers use the supplied native or Rocket control and p
   await expect(nativeMenu).not.toBeVisible()
   await expect(example.getByText('Trigger activations: 2', { exact: true })).toBeVisible()
   expect(errors).toEqual([])
-})
-
-test('a supplied native dropdown trigger retains popover navigation without JavaScript', { tag: '@cross-browser' }, async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false })
-  try {
-    const page = await context.newPage()
-    await page.goto(new URL('/components/dropdown-menu', baseURL).href)
-    const example = page.locator('#components-dropdown-menu-custom')
-    await example.getByRole('button', { name: 'Personal workspace', exact: true }).click()
-    const menu = example.getByRole('menu', { name: 'Personal workspace', exact: true })
-    await expect(menu).toBeVisible()
-    await menu.getByRole('menuitem', { name: 'Side navigation', exact: true }).click()
-    await expect(page).toHaveURL(/\/components\/side-nav$/)
-  } finally {
-    await context.close()
-  }
 })
 
 function contrast(a: number[], b: number[]) {

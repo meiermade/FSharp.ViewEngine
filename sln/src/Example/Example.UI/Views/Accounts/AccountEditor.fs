@@ -13,7 +13,7 @@ open Controls
 open Overlay
 
 module internal AccountEditor =
-    let accountForm (query: Query) existing suffix =
+    let private accountForm (query: Query) existing =
         let account = query.records.accounts |> List.tryFind (fun row -> Some row.id = existing)
         let proposedParent = query.records.accounts |> List.tryFind (fun row -> string row.id = query.parent)
         let excluded = account |> Option.map (subtree query.records) |> Option.defaultValue []
@@ -46,7 +46,7 @@ module internal AccountEditor =
             | _ -> None
 
         let enteredName = draft |> Option.map _.name |> Option.defaultValue seededName
-        let nameId = elementId query ("template-account-name" + suffix)
+        let nameId = elementId query "template-account-name"
 
         let nameError =
             if duplicate then
@@ -64,7 +64,7 @@ module internal AccountEditor =
                 }
 
                 fveInput {
-                    _id (elementId query ("template-account-name" + suffix))
+                    _id nameId
                     _name "name"
                     _value enteredName
                     _required true
@@ -113,12 +113,12 @@ module internal AccountEditor =
 
             fveField {
                 fveLabel {
-                    _for (elementId query ("template-editor-" + name + suffix))
+                    _for (elementId query ("template-editor-" + name))
                     label
                 }
 
                 fveSelect {
-                    _id (elementId query ("template-editor-" + name + suffix))
+                    _id (elementId query ("template-editor-" + name))
                     _name name
                     _value selected
                     _nativeFallback true
@@ -128,7 +128,7 @@ module internal AccountEditor =
                         String.concat
                             " "
                             [ if Option.isSome (validation) then
-                                  ((elementId query ("template-editor-" + name + suffix))) + "-validation" ]
+                                  elementId query ("template-editor-" + name) + "-validation" ]
                     )
 
                     fveSelectContent {
@@ -145,7 +145,7 @@ module internal AccountEditor =
                 match validation with
                 | Some message ->
                     fveFieldError {
-                        _id ((elementId query ("template-editor-" + name + suffix)) + "-validation")
+                        _id (elementId query ("template-editor-" + name) + "-validation")
                         message
                     }
                 | None -> ()
@@ -157,13 +157,13 @@ module internal AccountEditor =
             if query.state = "invalid-details" && invalidFixedDetails then
                 notice
                     query
-                    ("template-account-details-invalid" + suffix)
+                    "template-account-details-invalid"
                     "Check account details"
                     "The submitted account details are unavailable. Reload the form and try again."
                     Color.Error
 
             form {
-                _id (elementId query ("template-account-form" + suffix))
+                _id (elementId query "template-account-form")
                 _dataIndicator ("_example_account_pending", ["root"])
                 _dataOn ("submit", query.submitAction "_example_account_pending")
                 _method "post"
@@ -216,20 +216,20 @@ module internal AccountEditor =
             }
         }
 
-    let accountFormActions query existing suffix =
+    let private accountFormActions query existing =
         let page =
             existing
             |> Option.map ApplicationPage.EditAccount
             |> Option.defaultValue ApplicationPage.CreateAccount
 
         fragment {
-            cancelLink query page (elementId query ("template-account-editor-cancel" + suffix))
+            cancelLink query page (elementId query "template-account-editor-cancel")
 
             formSubmit
                 Color.Primary
                 [ _dataAttr ("disabled", "$_example_account_pending")
                   _dataAttr ("aria-busy", "$_example_account_pending ? 'true' : null")
-                  _form (elementId query ("template-account-form" + suffix)) ]
+                  _form (elementId query "template-account-form") ]
                 (if existing.IsSome then "Update" else "Create")
         }
 
@@ -239,5 +239,5 @@ module internal AccountEditor =
             "template-account-editor"
             (if existing.IsSome then "Edit account" else "Create account")
             "template-account-name"
-            (accountForm query existing "")
-            (accountFormActions query existing "")
+            (accountForm query existing)
+            (accountFormActions query existing)

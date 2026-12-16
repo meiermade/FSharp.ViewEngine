@@ -118,7 +118,6 @@ module internal RecordSelection =
                         $"{selected} = el.checked ? [...{selected}.filter(key => key !== {json key}), {json key}] : {selected}.filter(key => key !== {json key})"
                 } }
 
-/// The application owns its no-JavaScript view; the installed Table stays a thin presentation host.
 module internal RecordTable =
     let sortedHeading (label: string) href direction (alignment: string) attributes =
         fveTableHead {
@@ -151,34 +150,10 @@ module internal RecordTable =
     let render title attributes (headings: HtmlElement list) (rows: HtmlElement list) (extras: HtmlElement list) =
         let headings = fveTableRow { yield! headings }
 
-        fragment {
-            fveTable {
-                _ariaLabel title
-                yield! (attributes: HtmlAttribute list)
-                yield! extras
-                fveTableHeader { headings }
-                fveTableBody { yield! rows }
-            }
-
-            noscript {
-                div {
-                    _class "w-full min-w-0 overflow-x-auto"
-                    yield! extras
-
-                    table {
-                        _ariaLabel title
-
-                        _class
-                            "w-full border-collapse text-left text-sm [&_th]:p-3 [&_td]:p-3 [&_tr]:border-b [&_tr]:border-[var(--fve-border)]"
-
-                        caption {
-                            _class "sr-only"
-                            title
-                        }
-
-                        thead { headings }
-                        tbody { yield! rows }
-                    }
-                }
-            }
+        fveTable {
+            _ariaLabel title
+            yield! (attributes: HtmlAttribute list)
+            yield! extras
+            fveTableHeader { headings }
+            fveTableBody { yield! rows }
         }

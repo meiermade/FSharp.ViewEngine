@@ -71,6 +71,39 @@ test('shopper can recover from a decline and reopen the matching order @cross-br
   await expect(main).toContainText('No orders yet.')
 })
 
+test('checkout shows one total before enhancement and concurrent submissions confirm one order', async ({ page, context }) => {
+  await page.goto(`${root}/products/snapback`)
+  await page.getByRole('button', { name: 'Add to cart' }).click()
+  await expect(page).toHaveURL(`${root}/cart`)
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/*.js', async route => { await gate; await route.continue() })
+  const total = page.locator('aside dl:visible')
+  try {
+    await page.goto(`${root}/checkout`, { waitUntil: 'commit' })
+    await expect(total).toHaveCount(1)
+    await expect(total).toContainText('$36.00')
+  } finally { release() }
+  await page.waitForLoadState('load')
+  await page.getByLabel('Free track pickup').check()
+  await expect(total).toHaveCount(1)
+  await expect(total).toContainText('Total$28.00')
+  const revision = await page.locator('input[name=revision]').inputValue()
+  const form = { revision, name: 'Demo Rider', email: 'rider@fve.meiermade.com', delivery: 'pickup', payment: 'approved' }
+  const submit = () => context.request.post(`${root}/checkout`, { form, maxRedirects: 0 })
+  const responses = await Promise.all([submit(), submit()])
+  const locations = responses.map(response => response.headers().location)
+  expect(responses.map(response => response.status())).toEqual([303, 303])
+  expect(locations[0]).toMatch(/\/orders\/[^?]+\?confirmed=1$/)
+  expect(locations[1]).toBe(locations[0])
+  for (const location of locations) {
+    await page.goto(location)
+    await expect(page.getByRole('heading', { name: 'Order confirmed' })).toBeVisible()
+  }
+  await page.goto(`${root}/orders`)
+  await expect(page.getByRole('link', { name: /^Order #/ })).toHaveCount(1)
+})
+
 test('shop history restores the catalog position without reloading or adding entries @cross-browser', async ({ page }) => {
   const shop = `${root}/shop?category=Apparel`
   await page.goto(shop)

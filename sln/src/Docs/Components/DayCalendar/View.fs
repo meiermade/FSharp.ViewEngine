@@ -96,7 +96,7 @@ module View =
                 }
             p {
                 _class "text-sm text-[var(--fve-muted-text)]"
-                "Drag the range or its top/bottom grips. With the range focused, use arrow keys to move and Shift+Arrow to change duration. The native fields also work without JavaScript."
+                "Drag the range or its top/bottom grips. With the range focused, use arrow keys to move and Shift+Arrow to change duration."
             }
         }
 
@@ -120,7 +120,7 @@ module View =
               "Compact controls"
               ["CalendarDemoSelection"; "calendarDemoDate"; "defaultCalendarSelection"; "calendarReviewHref"; "calendarAvailableRanges"; "calendarAvailabilityEvents"; "calendarReviewControls"; "calendarControlsExample"]
               (connectedCalendarSurface (dayControlsPreview selection))
-          |> note "Valid date changes submit the native GET form automatically; without JavaScript, Show date remains available. Rounded event cards keep their meaning in visible text; optional details reuse Popover."
+          |> note "Valid date changes submit the native GET form automatically. Rounded event cards keep their meaning in visible text; optional details reuse Popover."
           sample
               "day-calendar-range"
               "Provisional time selection"

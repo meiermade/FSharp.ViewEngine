@@ -167,8 +167,6 @@ if (preset) el.closest('form').elements.namedItem('range').value = String(Math.r
             form {
                 _id rangeFormId
                 _dataOn ("submit", "@get(el.getAttribute('action'), { contentType: 'form', retry: 'never' })")
-                // Datastar can parse noscript children while morphing. Only submit the active controls.
-                _dataOn ("formdata", "for (const name of ['nativeRange', 'nativeStartDate', 'nativeEndDate']) evt.formData.delete(name)")
                 _method "get"
                 _action (getFormPath query page)
                 _ariaLabel (if showAccountSelector then "Home balance controls" else "Account balance controls")
@@ -184,7 +182,6 @@ if (preset) el.closest('form').elements.namedItem('range').value = String(Math.r
                 hidden "range" (string data.periodDays)
 
                 div {
-                    _class "[@media(scripting:none)]:hidden"
                     _dataOn ("fve-calendar-change", setPreset)
 
                     fveField {
@@ -203,32 +200,6 @@ if (preset) el.closest('form').elements.namedItem('range').value = String(Math.r
                             _displayMonth data.visibleEnd
                             _rangePresets (periods |> List.map (fun days -> $"Last {days} days", data.endDate.AddDays(1 - days), data.endDate))
                         }
-                    }
-                }
-
-                noscript {
-                    div {
-                        _class "flex flex-wrap items-end gap-3 [@media(scripting:enabled)]:hidden"
-                        fveField {
-                            fveLabel { _for (rangePickerId + "-preset"); "Date range" }
-                            Html.select {
-                                _id (rangePickerId + "-preset")
-                                _name "nativeRange"
-                                _class "h-8 rounded-[var(--fve-radius-control)] border border-[var(--fve-border)] bg-[var(--fve-surface)] px-2"
-                                option { _value ""; "Use start and end dates" }
-                                for days in periods do
-                                    option { _value (string days); $"Last {days} days" }
-                            }
-                        }
-                        for name, label, value in [ "nativeStartDate", "Start date", data.visibleStart; "nativeEndDate", "End date", data.visibleEnd ] do
-                            let id = elementId query name
-                            fveField {
-                                fveLabel { _for id; label }
-                                fveInput {
-                                    _id id; _name name; _type "date"; _required true
-                                    _value (iso value); _min (iso earliest); _max (iso data.endDate)
-                                }
-                            }
                     }
                 }
 
@@ -312,7 +283,6 @@ if (preset) el.closest('form').elements.namedItem('range').value = String(Math.r
                     }
                 }
             }
-
         }
 
     let home (query:Query) =

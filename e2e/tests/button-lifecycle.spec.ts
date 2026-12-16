@@ -33,25 +33,21 @@ test('Number Input keeps its joined borders and dimensions while buttons upgrade
   }
 })
 
-test('Ghost reset retains native styling and behavior without JavaScript @cross-browser', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
-  try {
-    const page = await context.newPage()
-    await page.goto('/components/button')
-    const preview = page.locator('#components-button-native-reset-panel-preview')
-    const field = preview.getByRole('textbox', { name: 'Example name', exact: true })
-    const reset = preview.getByRole('button', { name: 'Reset', exact: true })
-    await expect(reset).toHaveCSS('height', '32px')
-    await expect(reset).toHaveCSS('padding-left', '10px')
-    await expect(reset).toHaveCSS('box-shadow', 'none')
-    await field.fill('Changed')
-    await reset.click()
-    await expect(field).toHaveValue('Example')
-    await page.keyboard.press('Tab')
-    await reset.focus()
-    await expect(reset).toBeFocused()
-    await expect.poll(() => reset.evaluate(el => getComputedStyle(el).boxShadow)).not.toBe('none')
-  } finally { await context.close() }
+test('Ghost reset retains native styling and behavior @cross-browser', async ({ page }) => {
+  await page.goto('/components/button')
+  const preview = page.locator('#components-button-native-reset-panel-preview')
+  const field = preview.getByRole('textbox', { name: 'Example name', exact: true })
+  const reset = preview.getByRole('button', { name: 'Reset', exact: true })
+  await expect(reset).toHaveCSS('height', '32px')
+  await expect(reset).toHaveCSS('padding-left', '10px')
+  await expect(reset).toHaveCSS('box-shadow', 'none')
+  await field.fill('Changed')
+  await reset.click()
+  await expect(field).toHaveValue('Example')
+  await page.keyboard.press('Tab')
+  await reset.focus()
+  await expect(reset).toBeFocused()
+  await expect.poll(() => reset.evaluate(el => getComputedStyle(el).boxShadow)).not.toBe('none')
 })
 
 test('Rocket Button keeps native validation, submitter overrides, reset and disabled fieldsets @cross-browser', async ({ page }) => {
@@ -134,26 +130,6 @@ test('Rocket Button rebuilds server-morphed content and remains interactive with
   await button.click()
   await expect.poll(() => requests).toBe(3)
   await expect(button).toBeEnabled()
-})
-
-test('Application submit uses shared Button padding and native GET semantics without JavaScript @cross-browser', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
-  try {
-    const page = await context.newPage()
-    await page.goto('/examples/application')
-    const form = page.getByRole('form', { name: 'Home balance controls', exact: true })
-    const apply = form.getByRole('button', { name: 'Apply', exact: true })
-    await expect(apply).toHaveCSS('height', '32px')
-    await expect(apply).toHaveCSS('padding-left', '10px')
-    await expect(apply).toHaveCSS('padding-top', '6px')
-    await apply.click()
-    await expect(page).toHaveURL(url => url.searchParams.get('range') === '90')
-    await expect(page.getByRole('heading', { name: 'Home', level: 1, exact: true })).toBeVisible()
-    await form.getByLabel('Start date', { exact: true }).fill('2026-09-14')
-    await form.getByLabel('End date', { exact: true }).fill('2026-09-17')
-    await apply.click()
-    await expect(page).toHaveURL(url => url.searchParams.get('nativeStartDate') === '2026-09-14' && url.searchParams.get('nativeEndDate') === '2026-09-17')
-  } finally { await context.close() }
 })
 
 test('new Rocket buttons keep their settled border during Dialog/Drawer navigation @cross-browser', async ({ page }) => {

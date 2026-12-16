@@ -52,7 +52,7 @@ module View =
         [ sample "time-picker-default" "Default" ["defaultTimePicker"] (fieldSurface defaultTimePicker)
           sample "time-picker-bounds" "24-hour display and bounds" ["boundedTimePicker"] (fieldSurface boundedTimePicker)
           sample "time-picker-states" "Disabled and read-only" ["timePickerStates"] (fieldSurface timePickerStates)
-          |> note "Import Assets/time-picker.js and Assets/popover.js. TimeOnly values submit as HH:mm; the native time input remains usable without JavaScript. Availability and time zones belong to the application." ]
+          |> note "Import Assets/time-picker.js and Assets/popover.js. TimeOnly values submit as HH:mm. Availability and time zones belong to the application." ]
 
     let examples () = timePickerExamples ()
 

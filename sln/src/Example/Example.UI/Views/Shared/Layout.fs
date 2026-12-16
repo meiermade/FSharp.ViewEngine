@@ -319,7 +319,6 @@ module Layout =
 
                             "Open workspace menu: " + workspace.ledger.name
                         }
-
                 }
 
                 _alignment DropdownMenuAlignment.Start
@@ -424,7 +423,6 @@ module Layout =
 
                         "Change organization: " + query.workspace.organization.name
                     }
-
             }
 
             _alignment DropdownMenuAlignment.Start
@@ -569,7 +567,6 @@ module Layout =
                 elif not personal then
                     workspaceSelector navId (current.Split('?')[0]) query
             }
-
         }
 
     let private applicationFrame
@@ -653,22 +650,6 @@ module Layout =
                 div {
                     _class (if bounded then "shrink-0" else "sticky top-0 z-30 shrink-0")
                     bar
-                }
-
-                noscript {
-                    details {
-                        _class "shrink-0 border-b border-[var(--fve-border)] @3xl/fve-shell:hidden"
-
-                        summary {
-                            _class "cursor-pointer px-4 py-3 text-sm font-semibold"
-                            text (navigationLabel + " navigation")
-                        }
-
-                        div {
-                            _class "h-[min(24rem,calc(100dvh-6rem))]"
-                            navigation (localId "template-native-navigation") false
-                        }
-                    }
                 }
 
                 if preview then
@@ -923,19 +904,6 @@ module Layout =
             }
 
             navigationDrawer "template-navigation-dialog" "Documentation" (navigation "template-mobile-navigation" true)
-
-            noscript {
-                details {
-                    _class "fixed top-0 left-0 z-50 max-h-dvh overflow-y-auto bg-[var(--fve-background)] lg:hidden"
-
-                    summary {
-                        _class "px-4 py-3 text-sm font-semibold"
-                        name + " navigation"
-                    }
-
-                    navigation "template-native-navigation" false
-                }
-            }
 
             fveResizable {
                 _id "template-navigation-panels"

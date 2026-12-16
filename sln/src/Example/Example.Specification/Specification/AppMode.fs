@@ -107,7 +107,6 @@ if (link && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey &&
 
                             icon IconName.ChevronDown
                         }
-
                 }
 
                 for name, href, current in states do
@@ -121,15 +120,6 @@ if (link && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey &&
             }
 
             direction "Next" IconName.ArrowRight next
-
-            noscript {
-                for name, href, _ in states do
-                    a {
-                        _href href
-                        _class "px-2 text-sm underline"
-                        name
-                    }
-            }
         }
 
     /// The frame stays at the same DOM position when its review chrome expands.

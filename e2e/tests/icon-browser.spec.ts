@@ -177,20 +177,3 @@ test('Tabs documentation retains its independent server-owned selection example'
   await page.keyboard.press('End')
   await expect(tabs.getByRole('tab', { name: 'Activity', exact: true })).toHaveAttribute('aria-selected', 'true')
 })
-
-test.describe('native icon browsing', () => {
-  test.use({ javaScriptEnabled: false })
-  test('search and further batches work through real GET destinations', async ({ page }) => {
-    await page.goto('/components/icon')
-    const browser = page.getByRole('region', { name: 'Icon browser', exact: true })
-    await expect(browser.locator('[data-icon-entry]')).toHaveCount(24)
-    await browser.getByRole('link', { name: 'Show more icons', exact: true }).click()
-    await expect(browser.locator('[data-icon-entry]')).toHaveCount(48)
-    const search = browser.getByRole('searchbox', { name: 'Search icons', exact: true })
-    await search.fill('git')
-    await search.press('Enter')
-    await expect(page).toHaveURL(url => url.searchParams.get('search') === 'git' && !url.searchParams.has('count'))
-    await expect(browser.locator('[data-icon-entry]')).toHaveCount(1)
-    await expect(browser.locator('[data-icon-entry="GitHub"] svg')).toHaveAttribute('data-fve-icon-variant', 'solid')
-  })
-})

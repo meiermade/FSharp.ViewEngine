@@ -341,7 +341,7 @@ let tests =
               Expect.stringContains html "<img" "the image is available to the component enhancement"
               let image = Regex.Match(html, "<img[^>]+>").Value
               Expect.stringContains image "referrerpolicy=\"no-referrer\"" "the actual request receives its policy"
-              Expect.stringContains image "hidden" "the fallback owns first paint and no-JavaScript rendering"
+              Expect.stringContains image "hidden" "the fallback owns first paint"
               let host = Regex.Match(html, "<fve-avatar[^>]+>").Value
               Expect.isFalse (host.Contains "referrerpolicy") "image attributes do not leak onto the wrapper"
               Expect.stringContains host "role=\"img\"" "one named wrapper owns the accessible image semantics"

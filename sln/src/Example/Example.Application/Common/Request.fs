@@ -10,11 +10,6 @@ open Example.UI.Views.Model
 module Request =
     let queryFromValues (value: string -> string) =
         let fallback key defaultValue = if value key = "" then defaultValue else value key
-        let nativePreset = value "nativeRange"
-        let useNativePreset = List.contains nativePreset ["7"; "30"; "90"]
-        let date name nativeName =
-            if useNativePreset then ""
-            else fallback nativeName (value name)
         { defaultQuery Projection.catalog with
             search = value "search"
             accountType = fallback "accountType" "all"
@@ -28,10 +23,10 @@ module Request =
             workspace = workspaceFromStrings Projection.catalog (value "organization") (value "environment") (value "ledger")
             account = fallback "account" "all"
             parent = value "parent"
-            range = if useNativePreset then nativePreset else fallback "range" "90"
+            range = fallback "range" "90"
             comparison = fallback "comparison" "expected"
-            startDate = date "startDate" "nativeStartDate"
-            endDate = date "endDate" "nativeEndDate"
+            startDate = value "startDate"
+            endDate = value "endDate"
             status = fallback "status" "all"
             transactionPage = (match Int32.TryParse(value "transactionPage") with true, page when page > 0 -> page | _ -> 1)
             appMode = (value "appMode" = "1" || value "fveAppMode" = "app")

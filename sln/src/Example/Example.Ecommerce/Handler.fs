@@ -89,11 +89,19 @@ let routes (provider:IDataProtectionProvider) stylesheet script nonce (form:IFor
                         else patch context [View.feedback ""; View.cartCount updated; View.cartPage updated] None)
                 | Error message -> invalid "Cart" message (View.cartPage state)
             | Some _, ["checkout"] ->
-                match checkout field state with
-                | Ok updated ->
-                    let order = updated.orders.Head
-                    save updated ("/orders/" + order.id + "?confirmed=1") (fun url -> page updated url "Order" "" (View.orderPage true order))
-                | Error message -> invalid "Checkout" message (View.checkoutPage state field)
+                let confirmation order = "/orders/" + order.id + "?confirmed=1"
+                let showOrder session order url = page session url "Order" "" (View.orderPage true order)
+                match state.orders |> List.tryFind (fun order -> order.id = field "revision") with
+                | Some order ->
+                    let url = root + confirmation order
+                    if enhanced then showOrder state order url
+                    else (setStatusCode 303 >=> setHttpHeader "Location" url >=> setBodyFromString "") next context
+                | None ->
+                    match checkout field state with
+                    | Ok updated ->
+                        let order = updated.orders.Head
+                        save updated (confirmation order) (showOrder updated order)
+                    | Error message -> invalid "Checkout" message (View.checkoutPage state field)
             | None, [""] -> ok "Nantucket Motocross" View.home
             | None, ["shop"] when enhanced && request.Headers["X-FVE-Search"].ToString() = "1" ->
                 let parameters = request.Query |> Seq.filter (fun kv -> kv.Key <> "datastar" && kv.Value.ToString() <> "" && not (kv.Key = "sort" && kv.Value.ToString() = "featured"))

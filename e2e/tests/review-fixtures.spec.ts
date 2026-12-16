@@ -364,43 +364,6 @@ test('contained component close restores its background and trigger without maki
   await expect(page.locator('#contained-drawer-background')).not.toHaveAttribute('inert', '')
 })
 
-test.describe('native frame links', () => {
-  test.use({ javaScriptEnabled: false })
-  test('iframe editors keep native forms and review links available without JavaScript @cross-browser', async ({ page }) => {
-    await page.goto('/examples/specification/accounts/update-account?resource=105')
-    const editor = specProduct(page).getByRole('region', { name: 'Edit Unassigned expense', exact: true })
-    await expect(editor).toBeVisible()
-    await page.getByRole('link', { name: /^Expand / }).click()
-    await editor.getByRole('textbox', { name: 'Name', exact: true }).fill('Tax reserve')
-    await editor.getByRole('button', { name: 'Update', exact: true }).click()
-    await expect(editor.getByText('An account named “Tax reserve” already exists.', { exact: true })).toBeVisible()
-    await expect(editor.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Tax reserve')
-    // Native autofocus remains authored; browsers may suppress it after subframe navigation.
-    await expect(editor.getByRole('textbox', { name: 'Name', exact: true })).toHaveAttribute('autofocus', '')
-    await page.getByRole('link', { name: /^Restore / }).click()
-    await expect(page).toHaveURL(url => !url.searchParams.has('appMode'))
-    await expect(editor).toBeVisible()
-    await page.locator('#spec-product-frame').scrollIntoViewIfNeeded()
-    await editor.getByRole('link', { name: 'Cancel', exact: true }).click()
-    await expect(editor).toHaveCount(0)
-    await expect(specProduct(page).getByRole('heading', { name: 'Unassigned expense', exact: true, level: 1 })).toBeVisible()
-  })
-  for (const kind of ['Browser', 'Phone']) {
-    test(`${kind} frame links have a genuine no-JavaScript fallback @cross-browser`, async ({ page }) => {
-      await page.goto(`/components/${kind.toLowerCase()}`)
-      if (kind === 'Browser') {
-        await page.locator('#browser-review-frame').getByRole('link', { name: 'Forward', exact: true }).click()
-        await expect(page).toHaveURL(/state=details/)
-      }
-      await page.getByRole('link', { name: `Expand ${kind} fixture`, exact: true }).click()
-      await expect(page).toHaveURL(/expanded=1/)
-      await page.getByRole('link', { name: `Restore ${kind} fixture`, exact: true }).click()
-      await expect(page).toHaveURL(url => !url.searchParams.has('expanded'))
-      await expect(page.getByRole('heading', { name: kind, exact: true, level: 1 })).toBeVisible()
-    })
-  }
-})
-
 test('expanded Phone reflows at narrow and short screens without a second status bar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 560 })
   await page.goto('/components/phone?expanded=1')

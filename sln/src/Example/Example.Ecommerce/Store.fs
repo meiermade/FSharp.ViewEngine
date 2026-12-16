@@ -87,5 +87,6 @@ let checkout (get:string -> string) (state:Session) =
     elif not pickup && (get "delivery" <> "ship" || List.exists blank ["street";"city";"region";"zip"]) then Error "Complete your shipping address or select pickup."
     elif get "payment" <> "approved" then Error "The demo payment was declined. Choose the approved demo payment and try again."
     else
-        let order = { id=Guid.NewGuid().ToString("N")[..9]; date=DateTime.UtcNow.ToString("MMM d, yyyy", CultureInfo.InvariantCulture); pickup=pickup; items=state.cart }
+        // Concurrent tabs can submit the same protected snapshot. Each cart revision identifies one order.
+        let order = { id=state.revision; date=DateTime.UtcNow.ToString("MMM d, yyyy", CultureInfo.InvariantCulture); pickup=pickup; items=state.cart }
         Ok { state with cart=[]; orders=order :: (state.orders |> List.truncate 4) }

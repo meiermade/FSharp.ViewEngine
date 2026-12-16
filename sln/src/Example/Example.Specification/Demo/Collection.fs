@@ -29,11 +29,11 @@ let delete services context (query: Query) page keys =
 let submit services context (query: Query) page field (form: IFormCollection) =
     let keys = form[field] |> Seq.toList
     match form["action"].ToString().Trim() with
-    | "prepare-delete" | "cancel-deletion" as action ->
+    | "prepare-delete" ->
         match selection query page keys with
         | None -> Some (Submission.result "selection-invalid")
         | Some (blocked, selected) ->
-            let state = if action = "cancel-deletion" then "selected" elif blocked then "delete-blocked" else "delete-confirm"
+            let state = if blocked then "delete-blocked" else "delete-confirm"
             Some { Submission.result state with selection = selected }
     | "delete-selected" -> Some (delete services context query page keys)
     | "reset-records" ->

@@ -2,6 +2,8 @@
 
 Standalone FSharp.ViewEngine consumers: the ACKMX storefront and the Geldos financial application with its Marketing, Presentation, Specification, and Documentation examples. See the [Docs gallery](https://fve.meiermade.com/examples) or the source in this directory for implementation details.
 
+The examples require JavaScript. The server renders the initial page and validates form submissions. Datastar and the installed component scripts handle interactions.
+
 ## Shared product views
 
 `Example.UI/Views/` owns the product shell, screens, tables and editors used by both Application and Specification. `Example.UI/Components/` contains the CLI-installed controls; updates do not replace `Views/`. The UI owns its view models and has no ledger or host dependency. Application maps its use-case results to those models. Specification supplies fixture view models and its own fixture outcomes, not a second copy of the product views. Workflow pages lead with Fixture, include Sequence when useful, and show Requirements only for non-obvious behavior not already demonstrated or covered by Architecture.
@@ -42,7 +44,7 @@ cd Example.Presentation
 dotnet fve run deck.fsx
 ```
 
-The CLI generates `deck.html`, with adjacent CSS and a classic JavaScript viewer bundle. Frontend tools are pinned and cached by the CLI; there is no per-deck npm setup. `Example.Presentation/View.fs` defines the five slides for both the hosted page and the standalone deck. The light and dark application captures live in `Example.Presentation/wwwroot/images/presentation/`. The standalone build embeds the light captures and logo for offline use. Only the hosted slides link into the Application demo and API reference. The script has its own CLI-installed editable components and requires neither the server nor Docs. Its generated HTML, stylesheet and viewer bundle are ignored by Git. The viewer supplies expand/restore and slide navigation; without JavaScript, the separated slide stack remains readable.
+The CLI generates `deck.html`, with adjacent CSS and a classic JavaScript viewer bundle. Frontend tools are pinned and cached by the CLI; there is no per-deck npm setup. `Example.Presentation/View.fs` defines the five slides for both the hosted page and the standalone deck. The light and dark application captures live in `Example.Presentation/wwwroot/images/presentation/`. The standalone build embeds the light captures and logo for offline use. Only the hosted slides link into the Application demo and API reference. The script has its own CLI-installed editable components and requires neither the server nor Docs. Its generated HTML, stylesheet and viewer bundle are ignored by Git. The viewer supplies expand/restore and slide navigation.
 
 ## Frontend development
 

@@ -116,7 +116,6 @@ module CalendarExamples =
                 }
                 input { _type "hidden"; _name "selection.start"; _value (selection.start.ToString("HH:mm")) }
                 input { _type "hidden"; _name "selection.minutes"; _value (string selection.minutes) }
-                noscript { fveButton { _type "submit"; "Show date" } }
             }
             nav {
                 _ariaLabel "Calendar view"

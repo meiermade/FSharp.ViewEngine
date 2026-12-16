@@ -298,8 +298,12 @@ let checkoutPage (state:Session) (get:string -> string) =
                     _class "grid min-w-0 content-start gap-6"
                     h2 { _class "text-xl font-bold"; "Order summary" }
                     lines false state.cart
-                    div { _dataShow "!$_pickup"; totals false state.cart }
-                    div { _dataShow "$_pickup"; totals true state.cart }
+                    for isPickup in [false; true] do
+                        div {
+                            if isPickup <> pickup then _style "display:none"
+                            _dataShow (if isPickup then "$_pickup" else "!$_pickup")
+                            totals isPickup state.cart
+                        }
                     submit "Place demo order"
                     nav "/cart" "Edit cart"
                 }
@@ -315,7 +319,7 @@ let orders (state:Session) =
         for order in state.orders do
             div {
                 _class "flex w-full flex-wrap justify-between gap-3 border-b border-[var(--fve-border)] pb-5"
-                nav ("/orders/" + order.id) ("Order #" + order.id)
+                nav ("/orders/" + order.id) ("Order #" + order.id[..9])
                 order.date
                 money (subtotal order.items + shipping order.pickup order.items)
             }
@@ -326,7 +330,7 @@ let orderPage confirmed (order:Order) =
     section {
         _class area
         h1 { _class title; if confirmed then "Order confirmed" else "Order details" }
-        p { _class "mt-4"; $"Demo order #{order.id} · {order.date}" }
+        p { _class "mt-4"; $"Demo order #{order.id[..9]} · {order.date}" }
         div {
             _class split
             lines false order.items

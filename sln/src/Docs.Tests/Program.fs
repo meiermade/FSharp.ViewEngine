@@ -1364,7 +1364,7 @@ let tests =
                       _interval 15; _format TimeFormat.TwentyFourHour; _required true
                   } |> Render.toString
               Expect.stringContains html "<fve-time-picker" "the picker owns its reusable lifecycle"
-              Expect.stringContains html "type=\"time\"" "the native no-JavaScript control remains available"
+              Expect.stringContains html "type=\"time\"" "the server renders a native time control"
               Expect.stringContains html "name=\"appointment\" value=\"13:15\"" "form values remain canonical"
               Expect.stringContains html "Choose appointment" "the custom clock trigger is named"
               Expect.stringContains html "data-time-option=\"13:15\"" "the list offers complete times"

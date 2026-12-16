@@ -315,25 +315,6 @@ test('Description List masks a value and copies it without revealing it @cross-b
   await expect(value).toHaveText('••••••••')
 })
 
-test('Masked controls have no inert actions without JavaScript', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false })
-  try {
-    const page = await context.newPage()
-    await page.goto('/components/input')
-    const field = page.locator('#masked-routing-number')
-    await field.fill('000987654')
-    await expect(field).toHaveAttribute('type', 'password')
-    await expect(field).toHaveValue('000987654')
-    await expect(page.locator('#components-input-masked-panel-preview [data-fve-masked-action]').first()).toBeHidden()
-    await page.goto('/components/description-list')
-    const details = page.locator('#components-description-list-masked-panel-preview')
-    await expect(details.locator('[data-fve-masked-text]')).toHaveText('••••••••')
-    for (const action of await details.locator('[data-fve-masked-action]').all()) await expect(action).toBeHidden()
-  } finally {
-    await context.close()
-  }
-})
-
 test('Bottom navigation remains visible native link navigation @cross-browser', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/components/bottom-navigation')

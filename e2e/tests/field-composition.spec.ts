@@ -106,31 +106,12 @@ test('Checkbox uses native checked and mixed state and keeps read-only values su
   })).toEqual(['true'])
 })
 
-test('Select labels target the actual control and native fallback submits once without JavaScript', async ({ page, browser }) => {
+test('Select labels target the actual control', async ({ page }) => {
   await page.goto('/components/select?fixtures=1')
   const control = page.getByRole('combobox', { name: 'Update frequency', exact: true }).and(page.locator('#nativeFrequency'))
   await expect(control).toHaveAttribute('id', 'nativeFrequency')
   await page.locator('label[for="nativeFrequency"]').click()
   await expect(control).toBeFocused()
-
-  const context = await browser.newContext({ javaScriptEnabled: false })
-  try {
-    const nativePage = await context.newPage()
-    await nativePage.goto(page.url())
-    const native = nativePage.getByRole('combobox', { name: 'Update frequency', exact: true }).and(nativePage.locator('#nativeFrequency'))
-    await expect(native).toHaveAttribute('id', 'nativeFrequency')
-    await native.selectOption('daily')
-    await expect(native).toHaveValue('daily')
-    expect(await native.evaluate(element => {
-      const root = element.closest('[data-fve-select]')!
-      const form = document.createElement('form')
-      root.replaceWith(form)
-      form.append(root)
-      return new FormData(form).getAll('nativeFrequency')
-    })).toEqual(['daily'])
-  } finally {
-    await context.close()
-  }
 })
 
 test('Input group keeps addons out of values and preserves textarea and field states @cross-browser', async ({ page }, testInfo) => {
