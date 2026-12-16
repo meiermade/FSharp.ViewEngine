@@ -154,61 +154,7 @@ module Product =
                 query
                 (title query background)
                 actions
-                (fragment {
-                    content
-
-                    if query.previewId = "" && background <> page then
-                        noscript {
-                            match page with
-                            | ApplicationPage.CreateAccount
-                            | ApplicationPage.EditAccount _ ->
-                                let existing =
-                                    match page with
-                                    | ApplicationPage.EditAccount id -> Some id
-                                    | _ -> None
-
-                                section {
-                                    _ariaLabel (title query page)
-
-                                    _class
-                                        "fixed inset-y-0 right-0 z-50 flex w-full max-w-lg flex-col border-l border-[var(--fve-border)] bg-[var(--fve-background)]"
-
-                                    h2 {
-                                        _class "shrink-0 border-b border-[var(--fve-border)] p-5 text-lg font-semibold"
-                                        title query page
-                                    }
-
-                                    div {
-                                        _class "min-h-0 flex-1 overflow-y-auto p-5"
-                                        AccountEditor.accountForm query existing "-native"
-                                    }
-
-                                    div {
-                                        _class "flex shrink-0 justify-end gap-3 border-t border-[var(--fve-border)] p-5"
-                                        AccountEditor.accountFormActions query existing "-native"
-                                    }
-                                }
-                            | ApplicationPage.EditProfile -> EditProfile.render { query with previewId = "native" }
-                            | ApplicationPage.EditOrganization ->
-                                EditOrganization.render { query with previewId = "native" }
-                            | ApplicationPage.EditEnvironment id ->
-                                EditEnvironment.render { query with previewId = "native" } id
-                            | ApplicationPage.EditTransaction id ->
-                                EditTransaction.render { query with previewId = "native" } id
-                            | _ ->
-                                Overlay.deletionConfirmation
-                                    { query with previewId = "native" }
-                                    page
-                                    (match page with
-                                     | ApplicationPage.DeleteAccount id -> (findAccount query.records id).name
-                                     | ApplicationPage.DeleteTransaction id -> (findTransaction query.records id).description
-                                     | _ -> "record")
-                                    (text "")
-                                    (match page with
-                                     | ApplicationPage.DeleteAccount id -> (findAccount query.records id).canDelete
-                                     | _ -> true)
-                        }
-                })
+                content
 
         fragment {
             application

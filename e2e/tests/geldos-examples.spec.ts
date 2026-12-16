@@ -200,15 +200,11 @@ test('Geldos owns charcoal dark neutrals without changing light mode or the cata
   await expect(page.locator('.fve-components').first()).not.toHaveCSS('--fve-background', '#141414')
 })
 
-test('Disclosure retains native grouping and keyboard behavior without JavaScript', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false })
-  try {
-    const page = await context.newPage()
-    await page.goto('/components/disclosure')
-    const first = page.locator('summary').filter({ hasText: 'Can I change the content?' })
-    await first.focus()
-    await first.press('Enter')
-    await expect(page.getByText('Yes. Supply any semantic HTML as the disclosure body.', { exact: true })).toBeVisible()
-    await expect(page.getByText('No. Native details and summary own keyboard interaction and expanded state.', { exact: true })).toBeHidden()
-  } finally { await context.close() }
+test('Disclosure retains native grouping and keyboard behavior', async ({ page }) => {
+  await page.goto('/components/disclosure')
+  const first = page.locator('summary').filter({ hasText: 'Can I change the content?' })
+  await first.focus()
+  await first.press('Enter')
+  await expect(page.getByText('Yes. Supply any semantic HTML as the disclosure body.', { exact: true })).toBeVisible()
+  await expect(page.getByText('No. Native details and summary own keyboard interaction and expanded state.', { exact: true })).toBeHidden()
 })

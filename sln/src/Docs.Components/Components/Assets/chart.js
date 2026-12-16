@@ -38,13 +38,17 @@ rocket('fve-chart', {
     const handlers = new Map();
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 1;
+    canvas.hidden = true;
+    host.shadowRoot.append(canvas);
     const context = canvas.getContext('2d', { willReadFrequently: true });
     // ECharts' color parser cannot consume OKLCH. Resolve explicit CSS color tokens through the browser.
     const color = (token, style) => {
       const value = style.getPropertyValue(token).trim();
       if (!value || !CSS.supports('color', value)) return token;
       context.clearRect(0, 0, 1, 1);
-      context.fillStyle = value;
+      // Firefox resolves light-dark() as light in fillStyle. Compute it in the chart's color scheme first.
+      canvas.style.color = value;
+      context.fillStyle = getComputedStyle(canvas).color;
       context.fillRect(0, 0, 1, 1);
       const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
       return `rgba(${r},${g},${b},${a / 255})`;
@@ -152,7 +156,7 @@ rocket('fve-chart', {
     for (let element = host; element; element = element.parentElement)
       appearance.observe(element, { attributes: true, attributeFilter: ['class', 'style', 'data-fve-color-mode'] });
     observeProps(update, 'options', 'events', 'empty');
-    cleanup(() => { disposed = true; resize.disconnect(); appearance.disconnect(); cancelAnimationFrame(frame); release(); delete host.dataset.ready; });
+    cleanup(() => { disposed = true; canvas.remove(); resize.disconnect(); appearance.disconnect(); cancelAnimationFrame(frame); release(); delete host.dataset.ready; });
     update();
   }
 });

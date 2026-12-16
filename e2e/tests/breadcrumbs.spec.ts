@@ -97,18 +97,3 @@ test('Breadcrumbs remeasure server morphs and reconnect without replacing destin
   await expect(nav.getByRole('link', { name: 'Components', exact: true })).toBeVisible()
   await expect(nav.getByRole('button', { name: 'Show hidden breadcrumbs', exact: true })).toBeHidden()
 })
-
-test('Native Breadcrumbs retain all real ancestors without JavaScript @cross-browser', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 900 } })
-  try {
-    const page = await context.newPage()
-    await page.goto('/components/breadcrumbs')
-    const nav = page.locator('#visible-breadcrumbs')
-    for (const name of ['Home', 'Components']) await expect(nav.getByRole('link', { name, exact: true })).toBeVisible()
-    await expect(nav.getByTitle('Navigation', { exact: true })).toBeVisible()
-    await expect(nav.getByRole('button', { name: 'Show hidden breadcrumbs', exact: true })).toHaveCount(0)
-    await nav.getByRole('link', { name: 'Components', exact: true }).click()
-    await expect(page).toHaveURL(/\/components$/)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  } finally { await context.close() }
-})

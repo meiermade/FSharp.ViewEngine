@@ -185,25 +185,6 @@ test('collection filters OR their choices and AND different filters after refres
   expect(new URL(page.url()).searchParams.get('sort')).toBe('date-asc')
 })
 
-test('native filter checkboxes apply multiple choices and clear without JavaScript', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false })
-  const page = await context.newPage()
-  try {
-    await page.goto('/examples/application/accounts?filters=accountType')
-    const filter = page.getByRole('group', { name: 'Type', exact: true })
-    await filter.getByRole('checkbox', { name: 'Asset', exact: true }).check()
-    await filter.getByRole('checkbox', { name: 'Liability', exact: true }).check()
-    await page.getByRole('button', { name: 'Apply Type filter', exact: true }).click()
-    await expect(page.getByRole('link', { name: 'Operating checking', exact: true })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Business credit card', exact: true })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Unassigned expense', exact: true })).toHaveCount(0)
-    await filter.getByRole('checkbox', { name: 'Asset', exact: true }).uncheck()
-    await filter.getByRole('checkbox', { name: 'Liability', exact: true }).uncheck()
-    await page.getByRole('button', { name: 'Apply Type filter', exact: true }).click()
-    await expect(page.getByRole('link', { name: 'Unassigned expense', exact: true })).toBeVisible()
-  } finally { await context.close() }
-})
-
 test('account drawer preserves context and leaves edited forms without prompts @cross-browser', async ({ page }) => {
   const prompts: string[] = []
   page.on('dialog', async prompt => { prompts.push(prompt.message()); await prompt.accept() })

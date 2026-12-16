@@ -201,7 +201,8 @@ module View =
             fveSideNavHeader {
                 _label "Workspace"
 
-                a {
+                fveLink {
+                    _variant LinkVariant.Plain
                     _href "/components"
                     _class "flex items-center gap-3 text-sm font-semibold"
                     sideNavRowIcon IconName.BuildingOffice2
@@ -326,7 +327,8 @@ module View =
             }
 
         let compactBrand =
-            a {
+            fveLink {
+                _variant LinkVariant.Plain
                 _href (shellDestinationUrl LedgerHome)
                 _ariaLabel "Ledger home"
 
@@ -340,7 +342,8 @@ module View =
             fveSideNavHeader {
                 _label "Ledger"
 
-                a {
+                fveLink {
+                    _variant LinkVariant.Plain
                     _href (shellDestinationUrl LedgerHome)
 
                     _class
@@ -550,7 +553,7 @@ module View =
                         "Include SideNavPreferences.assetsWithNonce once in the document head before the application module to restore saved disclosures before the first paint. Pass the host's CSP nonce, or use SideNavPreferences.assets() when no nonce is required. The initializer also preserves native toggles made while the application module is loading."
                     code "fsharp" "head {\n    SideNavPreferences.assetsWithNonce (Some nonce)\n    // Your stylesheet and application module follow.\n}"
                     prose
-                        "_expandedSignal keeps the host responsible for initializing and persisting that group's state. When storage is unavailable, toggles still work in the current document. Without JavaScript, native links and details/summary retain their server-rendered defaults, but browser preferences are not restored." ]
+                        "_expandedSignal keeps the host responsible for initializing and persisting that group's state. When storage is unavailable, toggles still work in the current document." ]
           ]
           apiCategory = Some "side-nav" }
 

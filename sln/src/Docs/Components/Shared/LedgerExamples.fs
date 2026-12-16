@@ -156,7 +156,8 @@ module LedgerExamples =
                           _scope "row"
                           _mobile Mobile.Primary
 
-                          a {
+                          fveLink {
+                              _variant LinkVariant.Plain
                               _href (resolve (destinationFor row.id))
                               _class "font-medium text-[var(--fve-brand-text)]"
                               row.name
@@ -343,7 +344,8 @@ module LedgerExamples =
                                         _class "inline-block size-8"
                                     }
 
-                                a {
+                                fveLink {
+                                    _variant LinkVariant.Plain
                                     _href "/components/table"
                                     _class "font-medium text-[var(--fve-brand-text)]"
                                     row.name
@@ -454,7 +456,8 @@ module LedgerExamples =
                           _scope "row"
                           _mobile Mobile.Primary
 
-                          a {
+                          fveLink {
+                              _variant LinkVariant.Plain
                               _href (resolve (destinationFor row.id))
                               _class "font-medium text-[var(--fve-brand-text)]"
                               row.description
@@ -694,7 +697,8 @@ module LedgerExamples =
         }
 
     let collectionActions =
-        a {
+        fveLink {
+            _variant LinkVariant.Plain
             _href (shellDestinationUrl LedgerCreateAccount)
 
             _class
@@ -778,7 +782,8 @@ module LedgerExamples =
         }
 
     let pageAction destination (label: string) =
-        a {
+        fveLink {
+            _variant LinkVariant.Plain
             _href (shellDestinationUrl destination)
 
             _class

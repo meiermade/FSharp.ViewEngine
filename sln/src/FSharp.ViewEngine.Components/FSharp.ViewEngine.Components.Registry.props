@@ -101,6 +101,9 @@
     <FveComponent Include="$(MSBuildThisFileDirectory)Popover.fs" FveFile="Popover.fs" FveName="popover" FveDependencies="rocket-runtime;foundation;component-builder;field-foundation" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Select.fs" FveFile="Select.fs" FveName="select" FveDependencies="rocket-runtime;foundation;choice-selection;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Input.fs" FveFile="Input.fs" FveName="input" FveDependencies="field-foundation;component-builder;masked-value" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)ColorSwatch.fs" FveFile="ColorSwatch.fs" FveName="color-swatch" FveDependencies="foundation;component-builder" />
+    <FveAsset Include="$(MSBuildThisFileDirectory)Assets/carousel.js" FveFile="Assets/carousel.js" FveOwner="carousel" FveModule="true" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)Carousel.fs" FveFile="Carousel.fs" FveName="carousel" FveDependencies="foundation;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)InputGroup.fs" FveFile="InputGroup.fs" FveName="input-group" FveDependencies="foundation;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)TimePicker.fs" FveFile="TimePicker.fs" FveName="time-picker" FveDependencies="rocket-runtime;input;input-group;popover" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/time-picker.js" FveFile="Assets/time-picker.js" FveOwner="time-picker" FveModule="true" />
@@ -118,6 +121,8 @@
     <FveComponent Include="$(MSBuildThisFileDirectory)NativeOverlay.fs" FveFile="NativeOverlay.fs" FveName="native-overlay" FveDependencies="rocket-runtime;foundation;button" FveInternal="true" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/select.js" FveFile="Assets/select.js" FveOwner="select" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)ButtonGroup.fs" FveFile="ButtonGroup.fs" FveName="button-group" FveDependencies="foundation;component-builder;scroll-region" />
+    <FveAsset Include="$(MSBuildThisFileDirectory)Assets/number-input.js" FveFile="Assets/number-input.js" FveOwner="number-input" FveModule="true" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)NumberInput.fs" FveFile="NumberInput.fs" FveName="number-input" FveDependencies="input;button;button-group;icon" />
     <FveComponent Include="$(MSBuildThisFileDirectory)YearCalendar.fs" FveFile="YearCalendar.fs" FveName="year-calendar" FveDependencies="month-calendar" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/date-picker.js" FveFile="Assets/date-picker.js" FveOwner="date-picker" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)DatePicker.fs" FveFile="DatePicker.fs" FveName="date-picker" FveDependencies="popover;month-calendar;foundation;field-foundation" />

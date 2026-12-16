@@ -169,7 +169,7 @@ test('Presentation viewer fits existing slides, supports keyboard controls and r
 })
 
 test('Presentation print layout uses full-size pages without host chrome or scrolling @cross-browser', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 800 } })
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 } })
   try {
     const page = await context.newPage()
     await page.goto('/examples/presentation')
@@ -199,7 +199,7 @@ test('Presentation print layout uses full-size pages without host chrome or scro
 })
 
 test('Standalone slides print at the page origin even inside a padded scrolling host @cross-browser', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false })
+  const context = await browser.newContext()
   try {
     const page = await context.newPage()
     await page.goto('/components/slide')
@@ -241,8 +241,8 @@ test('PDF printing includes every slide and restores the expanded viewer and foc
   expect(standalone.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1)
 })
 
-test('Slides render without JavaScript and surplus body content remains scrollable @cross-browser', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 1000 } })
+test('Slide layout keeps surplus body content scrollable @cross-browser', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
   try {
     const page = await context.newPage()
     await page.goto('/examples/presentation')

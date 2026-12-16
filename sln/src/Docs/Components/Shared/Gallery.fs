@@ -73,7 +73,8 @@ module Gallery =
                 _class "flex flex-wrap gap-x-4 gap-y-2"
 
                 for path, itemLabel in items do
-                    a {
+                    fveLink {
+                        _variant LinkVariant.Plain
                         _href path
 
                         _class

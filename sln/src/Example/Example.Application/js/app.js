@@ -1,5 +1,7 @@
 import "./fve-imports.js";
 import './balance-chart.js';
+import '../../Example.Ecommerce/Components/Assets/number-input.js';
+import '../../Example.Ecommerce/Components/Assets/carousel.js';
 
 // Ordinary links remain native. The mobile drawer lands keyboard users on the destination's main region.
 document.addEventListener('click', event => {

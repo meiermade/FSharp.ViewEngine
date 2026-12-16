@@ -106,36 +106,6 @@ test('account selection includes top-level rows and blocked batches delete nothi
   expect(new URL(page.url()).searchParams.get('search')).toBe('Unassigned')
 })
 
-test('native forms support confirmation, cancellation and deletion without JavaScript', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
-  try {
-    const page = await context.newPage()
-    await page.goto('/examples/application/transactions?sort=date-asc')
-    const payment = page.getByRole('checkbox', { name: 'Select Client payment', exact: true })
-    const hosting = page.getByRole('checkbox', { name: 'Select Cloud hosting', exact: true })
-    await payment.check(); await hosting.check()
-    await page.getByRole('button', { name: 'Delete selected', exact: true }).click()
-    const confirmation = page.getByRole('region', { name: 'Delete 2 transactions?', exact: true })
-    await expect(confirmation).toBeVisible()
-    await confirmation.getByRole('button', { name: 'Cancel', exact: true }).click()
-    await expect(payment).toBeChecked(); await expect(hosting).toBeChecked()
-    await page.getByRole('button', { name: 'Delete selected', exact: true }).click()
-    await confirmation.getByRole('button', { name: 'Delete', exact: true }).click()
-    const feedback = page.getByRole('region', { name: 'Collection notifications', exact: true })
-    await expect(feedback.getByRole('status')).toContainText('2 transactions deleted')
-    await expect(payment).toHaveCount(0); await expect(hosting).toHaveCount(0)
-    expect(new URL(page.url()).searchParams.get('sort')).toBe('date-asc')
-    await feedback.getByRole('link', { name: 'Dismiss 2 transactions deleted', exact: true }).click()
-    await expect(feedback.getByRole('status')).toHaveCount(0)
-    await page.reload()
-    await expect(feedback.getByRole('status')).toHaveCount(0)
-    await page.getByRole('button', { name: 'Restore records', exact: true }).click()
-    await expect(feedback.getByRole('status')).toContainText('Records restored')
-    await expect(payment).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Restore records', exact: true })).toBeDisabled()
-  } finally { await context.close() }
-})
-
 test('transaction edit preserves invalid drafts and saves only in the current workspace @cross-browser', async ({ page }) => {
   const path = '/examples/application/transactions/203'
   await page.goto(path)
@@ -191,21 +161,6 @@ test('transaction edit preserves invalid drafts and saves only in the current wo
   await expect(page.getByRole('link', { name: 'Printer supplies', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Restore records', exact: true }).click()
   await expect(page.getByRole('link', { name: 'Office supplies', exact: true })).toBeVisible()
-})
-
-test('transaction edit saves through the native form without JavaScript', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
-  try {
-    const page = await context.newPage()
-    await page.goto('/examples/application/transactions/203')
-    await page.getByRole('link', { name: 'Edit transaction', exact: true }).click()
-    const editor = page.getByRole('region', { name: 'Edit transaction', exact: true })
-    await editor.getByRole('textbox', { name: 'Description', exact: true }).fill('Paper and toner')
-    await editor.getByRole('combobox', { name: 'To account', exact: true }).selectOption({ label: 'Unassigned expense' })
-    await editor.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Paper and toner', level: 1 })).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Details', exact: true }).getByRole('link', { name: 'Unassigned expense' })).toBeVisible()
-  } finally { await context.close() }
 })
 
 test('row-action hover, open and keyboard focus stay distinct on collection rows @cross-browser', async ({ page, browserName }) => {

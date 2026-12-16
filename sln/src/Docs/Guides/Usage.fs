@@ -73,7 +73,7 @@ let main args =
             Heading { id = "history"; title = "Datastar navigation and history"; level = 2 };
             Callout("Why enhance navigation?", [
                 Link("Datastar recommends native links and redirects", "https://data-star.dev/guide/the_tao_of_datastar#page-navigation");
-                Text " so the browser manages history. These examples use Datastar requests instead to preserve UI state: users keep their sidebar scroll position and expanded groups as the content changes. The tradeoff is a shared ";
+                Text " so the browser manages history. Within a shared layout, we recommend Datastar navigation to keep sidebar scroll, expanded groups and keyboard focus stable. Use real hrefs and form actions. Interactive components, Docs and Examples require JavaScript; core HTML rendering does not. Leave external links, new tabs, downloads, same-page anchors and destinations that need another document’s assets to the browser. Use one shared ";
                 InlineContent.Code "popstate"; Text " handler to restore the selected page on Back or Forward." ]);
             Paragraph [ Text "A "; Link("Link", "/components/link"); Text " uses Datastar’s GET action. Return a full document for a native GET, or patch the page and update the URL for a Datastar GET. Register "; InlineContent.Code "services.AddDatastar()"; Text " to use these handlers:" ];
             CodeBlock("fsharp", """open System.Text.Json
@@ -148,7 +148,7 @@ let layout (pageTitle: string) (content: HtmlElement) =
             }
         }
     }""", [ 16; 17; 19; 20; 21; 22; 23; 24; 25 ]);
-            Paragraph [ Text "Use "; InlineContent.Code "contentType: 'form'"; Text " to send the form fields as query parameters. Without JavaScript, the same form submits a native GET." ];
+            Paragraph [ Text "Use "; InlineContent.Code "contentType: 'form'"; Text " to send the form fields as query parameters." ];
             CodeBlock("fsharp", """form {
     _method "get"
     _action "/accounts"

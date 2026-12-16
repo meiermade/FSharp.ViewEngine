@@ -11,7 +11,9 @@ rocket('fve-example', {
     const code = () => owned('[data-docs-example-code]')[0];
     const frame = () => owned('[data-docs-preview-frame]')[0];
     const handle = () => owned('[data-fve-example-resize]')[0];
-    $$('tab', tabs().find(tab => tab.getAttribute('aria-selected') === 'true')?.dataset.fveExampleTab || host.getAttribute('initial-tab'));
+    // A morph can connect the empty host before inserting its attributes and keyed frame.
+    const initialTab = () => tabs().find(tab => tab.getAttribute('aria-selected') === 'true')?.dataset.fveExampleTab || host.getAttribute('initial-tab');
+    $$('tab', initialTab());
     $$('width', frame()?.style.width || '100%');
     let drag;
     const extent = () => {
@@ -21,6 +23,11 @@ rocket('fve-example', {
       handle().setAttribute('aria-valuemin', String(Math.min(240, frame().parentElement.clientWidth)));
     };
     const synchronize = () => {
+      if (!$$.tab) {
+        const initial = initialTab();
+        if (!initial) return;
+        $$.tab = initial;
+      }
       for (const tab of tabs()) {
         const active = tab.dataset.fveExampleTab === $$.tab;
         tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1;

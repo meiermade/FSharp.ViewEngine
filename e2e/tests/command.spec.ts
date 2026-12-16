@@ -15,7 +15,7 @@ async function expectCenteredShortcut(trigger: Locator) {
   })).toBeLessThanOrEqual(1)
 }
 
-test('Catalog Command ranks Table in Components and opens native destinations @cross-browser', async ({ page }) => {
+test('Catalog Command ranks Table in Components and morphs the destination @cross-browser', async ({ page }) => {
   await page.goto('/components/week-calendar')
   const searchTrigger = page.getByRole('button', { name: 'Search documentation', exact: true })
   await expect(searchTrigger.locator('svg')).toBeVisible()
@@ -34,7 +34,7 @@ test('Catalog Command ranks Table in Components and opens native destinations @c
   await expect(dialog.getByRole('option', { name: /Encoding and trusted content|^Datastar/ })).toHaveCount(0)
   const box = await dialog.boundingBox()
   expect(Math.abs(box!.x + box!.width / 2 - page.viewportSize()!.width / 2)).toBeLessThanOrEqual(1)
-  const tableDocument = page.waitForResponse(response => response.request().isNavigationRequest() && new URL(response.url()).pathname === '/components/table')
+  const tableDocument = page.waitForResponse(response => response.request().headers()['datastar-request'] === 'true' && new URL(response.url()).pathname === '/components/table')
   await input.press('Enter')
   expect((await tableDocument).ok()).toBe(true)
   await expect(page).toHaveURL('/components/table')
@@ -81,7 +81,7 @@ test('Catalog Command ranks Table in Components and opens native destinations @c
     await page.keyboard.press(shortcut)
     await input.fill('sel')
     await expect(dialog.getByRole('option').first()).toHaveAttribute('href', '/components/select')
-    const document = page.waitForResponse(response => response.request().isNavigationRequest() && new URL(response.url()).pathname === '/components/select')
+    const document = page.waitForResponse(response => response.request().headers()['datastar-request'] === 'true' && new URL(response.url()).pathname === '/components/select')
     await input.press('Enter')
     expect((await document).ok()).toBe(true)
     await expect(page).toHaveURL('/components/select')
@@ -116,7 +116,7 @@ test('Catalog search separates guides, components and examples without flooding 
   await expect(guides.getByRole('option').first()).toHaveAttribute('href', '/guides/presentations')
   await expect(dialog.getByRole('group', { name: 'Sections', exact: true }).locator('[href="/guides/presentations#printing"]')).toBeVisible()
   await input.fill('examples')
-  await expect(examples.getByRole('option')).toHaveCount(5)
+  await expect(examples.getByRole('option')).toHaveCount(6)
   await expect(dialog.getByRole('group', { name: 'Pages', exact: true }).locator('[href="/examples"]')).toBeVisible()
   await input.fill('presentation')
   const popupPromise = page.waitForEvent('popup')
@@ -132,7 +132,7 @@ test('Catalog search separates guides, components and examples without flooding 
   await expect(page.getByRole('button', { name: 'Search documentation', exact: true }).locator('kbd')).toBeHidden()
   await page.keyboard.press(shortcut)
   await input.fill('examples')
-  await expect(examples.getByRole('option')).toHaveCount(5)
+  await expect(examples.getByRole('option')).toHaveCount(6)
   await expect.poll(() => dialog.getByRole('listbox').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
 
@@ -140,7 +140,7 @@ for (const [name, start, term, destination] of [
   ['specification', '/examples/specification?organization=example-household&environment=production&ledger=alex', 'Example.Domain', '/examples/specification/architecture/solution/domain'],
   ['documentation', '/examples/documentation', 'Create account', '/examples/documentation/create-account'],
 ] as const) {
-  test(`Template ${name} search supports click, shortcuts and native navigation @cross-browser`, async ({ page }) => {
+  test(`Template ${name} search supports click, shortcuts and Datastar navigation @cross-browser`, async ({ page }) => {
     await page.goto(start)
     const trigger = page.getByRole('button', { name: `Search ${name}`, exact: true })
     await expect(trigger.locator('svg')).toBeVisible()
@@ -155,9 +155,9 @@ for (const [name, start, term, destination] of [
     await input.fill(term)
     const result = dialog.getByRole('option', { name: term, exact: true })
     await expect(result).toHaveAttribute('aria-selected', 'true')
-    const targetDocument = page.waitForResponse(response => response.request().isNavigationRequest() && new URL(response.url()).pathname === destination)
+    const targetDocument = page.waitForResponse(response => response.request().headers()['datastar-request'] === 'true' && new URL(response.url()).pathname === destination)
     await input.press('Enter')
-    expect((await targetDocument).headers()['content-type']).toContain('text/html')
+    expect((await targetDocument).headers()['content-type']).toContain('text/event-stream')
     await expect(page).toHaveURL(url => url.pathname === destination)
     await expect(dialog).toBeHidden()
     if (name === 'specification') expect(new URL(page.url()).searchParams.get('ledger')).toBe('alex')

@@ -1364,7 +1364,7 @@ let tests =
                       _interval 15; _format TimeFormat.TwentyFourHour; _required true
                   } |> Render.toString
               Expect.stringContains html "<fve-time-picker" "the picker owns its reusable lifecycle"
-              Expect.stringContains html "type=\"time\"" "the native no-JavaScript control remains available"
+              Expect.stringContains html "type=\"time\"" "the server renders a native time control"
               Expect.stringContains html "name=\"appointment\" value=\"13:15\"" "form values remain canonical"
               Expect.stringContains html "Choose appointment" "the custom clock trigger is named"
               Expect.stringContains html "data-time-option=\"13:15\"" "the list offers complete times"
@@ -1766,7 +1766,8 @@ let tests =
                     "/examples/presentation"
                     "/examples/specification"
                     "/examples/application"
-                    "/examples/documentation" ]
+                    "/examples/documentation"
+                    "/examples/ecommerce" ]
                   "each cohesive example has its own entry point"
 
               for retired in
@@ -2389,7 +2390,7 @@ after"""
                           "control typography follows the selected size tokens"
 
               let action = fveButton { "Action" } |> Render.toString
-              Expect.stringContains action ">Action</fve-button>" "Button leaves native typography to its runtime"
+              Expect.stringContains action "<button type=\"button\"" "an ordinary button never submits by default"
           }
 
           test "The registered InputGroup check route returns actual server validation feedback" {
@@ -2638,7 +2639,8 @@ after"""
 
               let page = ComponentCatalog.tryPage "/guides/theming" |> Option.get
 
-              Expect.equal page.sections.Head.id "theme" "the guide leads with a focused working theme example"
+              Expect.equal page.sections.Head.id "configure" "the guide leads with a working theme configurator"
+              Expect.isTrue (page.sections |> List.exists (fun section -> section.id = "theme")) "the original region example stays addressable"
 
               let status, html = routeResponse "/examples/application/profile"
               Expect.equal status 200 "the runnable example is the real profile page"
@@ -2761,6 +2763,7 @@ after"""
 
               let examplePaths =
                   Example.Application.Discovery.paths
+                  @ [ "/examples/ecommerce"; "/examples/ecommerce/shop" ]
                   @ (Example.Specification.Specification.View.navigation |> List.map fst)
                   @ (Example.Documentation.View.navigation |> List.map fst)
                   @ [ Example.Presentation.View.home ]
@@ -2786,7 +2789,7 @@ after"""
                       "the top bar links to the real consumer project"
 
                   let prefix =
-                      if path.StartsWith("/examples/application") || path.StartsWith("/examples/marketing") then "/examples"
+                      if path.StartsWith("/examples/application") || path.StartsWith("/examples/marketing") || path.StartsWith("/examples/ecommerce") then "/examples"
                       else "/examples/" + (path.Split('/')[2])
                   Expect.stringContains html $"src=\"{prefix}/js/app.js\"" "the example owns its component entry"
 
@@ -3585,6 +3588,13 @@ after"""
 
           test
               "Every reusable component page leads with use, teaches installation and usage, and ends with its curated API" {
+              for group, path in
+                  [ ComponentRegistry.formControlRegistrations, "/components/number-input"
+                    ComponentRegistry.formControlRegistrations, "/components/color-swatch"
+                    ComponentRegistry.dataDisplayRegistrations, "/components/carousel" ] do
+                  Expect.isTrue (group |> List.exists (fun page -> page.path = path)) $"{path} has a catalog entry"
+                  Expect.equal (routeStatus path) 200 $"{path} resolves"
+
               let allComponentPages =
                   Docs.Catalog.ComponentRegistry.actionRegistrations
                   @ Docs.Catalog.ComponentRegistry.feedbackRegistrations
@@ -3653,7 +3663,7 @@ after"""
                           List.contains selector
                               [ "avatar"; "button"; "dialog"; "drawer"; "command"
                                 "table"; "chart"; "tag-input"; "breadcrumbs"
-                                "checkbox"; "switch"; "toggle-button"; "toggle-group"
+                                "checkbox"; "switch"; "toggle-button"; "toggle-group"; "carousel"; "number-input"
                                 "file-selection"; "tabs"; "notification"; "floating-panel"
                                 "resizable"; "presentation"; "error-summary"; "tooltip"; "popover"
                                 "dropdown-menu"; "select"; "side-nav"
@@ -5871,7 +5881,7 @@ after"""
                   "icon-only Button requires an accessible name"
 
               Expect.stringContains iconButton "aria-hidden=\"true\"" "icon-only Button hides decorative icon content"
-              Expect.isFalse (iconButton.Contains "min-h-") "Rocket owns button layout and appearance"
+              Expect.stringContains iconButton "min-h-[var(--fve-control-min-height)]" "the icon button has its final height before enhancement"
 
               Expect.throws
                   (fun () ->
@@ -5910,7 +5920,7 @@ after"""
               Expect.stringContains pendingIconButton "disabled" "pending icon-only Button prevents activation"
 
               Expect.equal
-                  (Regex.Matches(pendingIconButton, " aria-label=").Count)
+                  (Regex.Matches(pendingIconButton, "<button [^>]* aria-label=").Count)
                   1
                   "pending content keeps one native accessible name"
 
@@ -5973,9 +5983,7 @@ after"""
 
               Expect.stringContains pendingIconTextButton ">Continue<" "pending IconText retains its action label"
 
-              Expect.isFalse
-                  (pendingIconTextButton.Contains "data-fve-button-content")
-                  "ordinary content is not pre-wrapped in generated internals"
+              Expect.stringContains pendingIconTextButton "data-fve-button-content" "Rocket can reuse the server-rendered content"
 
               let customButton =
                   fveButton {
@@ -6008,7 +6016,7 @@ after"""
                       |> Render.toString
 
                   Expect.stringContains button ($"variant=\"{wire}\"") "appearance is a real host attribute"
-                  Expect.isFalse (button.Contains "<button") "native internals are runtime-owned"
+                  Expect.equal (Regex.Matches(button, "<button[ >]").Count) 1 "each variant supplies a single native control"
 
               let badge =
                   fveBadge {
@@ -6133,14 +6141,10 @@ after"""
                       expected
                       "the thin host preserves the consumer's complete public contract"
 
-              Expect.equal (Regex.Matches(custom, " style=\"").Count) 1 "consumer styles have one authored owner"
-
-              for generated in
-                  [ "<button"
-                    "--fve-internal-color-solid"
-                    "data-fve-button-spinner"
-                    "data-fve-button-content" ] do
-                  Expect.isFalse (custom.Contains generated) "rendered HTML does not contain Rocket-owned internals"
+              let native = Regex.Match(custom, "<button [^>]*>").Value
+              Expect.stringContains native "margin:1px" "custom spacing is visible before enhancement"
+              Expect.stringContains native "--fve-internal-color-solid" "custom colors are available before enhancement"
+              Expect.isFalse (custom.Contains "data-fve-button-spinner") "Rocket adds the spinner"
           }
 
           test "Table records, selection, canvas, and optional section headers preserve their contracts" {
@@ -6902,9 +6906,10 @@ after"""
                   "data-fve-control-id=\"account-actions-trigger\""
                   "DropdownMenu relationships name the Button-owned native control"
 
+              let popup = html.Substring(html.IndexOf("popover=\"auto\"", StringComparison.Ordinal))
               Expect.isFalse
-                  (html.Contains("focus-visible:ring-2") || html.Contains("focus:ring-2"))
-                  "DropdownMenu focus does not use a ring"
+                  (popup.Contains("focus-visible:ring-2") || popup.Contains("focus:ring-2"))
+                  "DropdownMenu items use background focus independently of the trigger button's ring"
 
               Expect.isFalse
                   (html.Contains("fve-popup-destructive")

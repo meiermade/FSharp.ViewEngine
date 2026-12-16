@@ -53,39 +53,16 @@ module internal Collection =
                     | _ -> "Choose available records", "The selection is empty or contains records that are no longer available. Nothing was deleted.", Color.Error
                 let id = elementId query ("template-result-" + result.id)
                 let announcement = if color = Color.Error then LiveAnnouncement.Assertive else LiveAnnouncement.Polite
-                let page = if result.resource = "accounts" then ApplicationPage.Accounts else ApplicationPage.Transactions
-                div {
-                    div {
-                        _id (id + "-enhanced")
-                        _hidden true
-                        _dataInit "el.hidden = false"
-                        fveNotification {
-                            _id id; _label title; _color color; _announcement announcement
-                            if color = Color.Error then _persistent true
-                            else _ttl 5000
-                            p { message }
-                        }
-                    }
-                    noscript {
-                        fveNotice {
-                            _id (id + "-native"); _label title; _color color; _announcement announcement
-                            _class "pointer-events-auto shadow-lg"
-                            p { message }
-                            fveNoticeActions {
-                                fveLink {
-                                    _href (collectionHref { query with state = "" } page)
-                                    _ariaLabel ("Dismiss " + title)
-                                    "Dismiss"
-                                }
-                            }
-                        }
-                    }
+                fveNotification {
+                    _id id; _label title; _color color; _announcement announcement
+                    if color = Color.Error then _persistent true
+                    else _ttl 5000
+                    p { message }
                 }
         }
 
-    let private deletionConfirmation (query: Query) (kind: string) page native =
-        let suffix = if native then "-native" else ""
-        let id = elementId query ("template-" + kind + "-delete-selection" + suffix)
+    let private deletionConfirmation (query: Query) (kind: string) page =
+        let id = elementId query ("template-" + kind + "-delete-selection")
         let formId, cancelId = id + "-form", id + "-cancel"
         let triggerId = elementId query ("template-" + kind + "-delete-selected")
         let noun = if query.selection.Length = 1 then kind.Substring(0, kind.Length - 1) else kind
@@ -122,33 +99,27 @@ module internal Collection =
         let actions = fragment {
             fveButton {
                 _id cancelId
-                _type "submit"
-                _form formId
-                _name "action"
-                _value "cancel-deletion"
+                _type "button"
                 _variant ButtonVariant.Outline
-                if not native then _dataOn ("click", $"evt.preventDefault(); document.getElementById('{id}').close()")
+                _dataOn ("click", $"document.getElementById('{id}').close()")
                 "Cancel"
             }
             formSubmit Color.Error
                 ([ _form formId; _name "action"; _value "delete-selected"; _disabled blocked ] @ pendingButtonAttributes blocked)
                 "Delete"
         }
-        if native then
-            Layout.section label (fragment { body; div { _class "mt-4 flex flex-wrap justify-end gap-3"; actions } })
-        else
-            fveDialog {
-                _id id
-                _label label
-                _initialFocus cancelId
-                _dismissOnBackdrop true
-                _class "max-sm:w-[calc(100%-1rem)] max-sm:max-w-[calc(100%-1rem)] max-sm:[&>div]:p-3 [&_h2]:break-words"
-                _dataPreserveAttr "open"
-                _dataInit $"queueMicrotask(() => {{ if (el.isConnected && !el.open) el.showModal(); document.getElementById('{cancelId}')?.focus() }})"
-                _dataOn ("close", $"document.getElementById('{triggerId}')?.focus(); el.remove()")
-                body
-                fveDialogFooter { _class "flex-wrap"; actions }
-            }
+        fveDialog {
+            _id id
+            _label label
+            _initialFocus cancelId
+            _dismissOnBackdrop true
+            _class "max-sm:w-[calc(100%-1rem)] max-sm:max-w-[calc(100%-1rem)] max-sm:[&>div]:p-3 [&_h2]:break-words"
+            _dataPreserveAttr "open"
+            _dataInit $"queueMicrotask(() => {{ if (el.isConnected && !el.open) el.showModal(); document.getElementById('{cancelId}')?.focus() }})"
+            _dataOn ("close", $"document.getElementById('{triggerId}')?.focus(); el.remove()")
+            body
+            fveDialogFooter { _class "flex-wrap"; actions }
+        }
     // This collection composition belongs to Ledger, not the installed Components library.
 
     type CollectionFilter =
@@ -191,9 +162,9 @@ module internal Collection =
         let countSignal =
             (elementId query ("template-" + kind + "-selection-count")).Replace('-', '_')
 
-        let deleteSelected native =
+        let deleteSelected =
             formSubmit Color.Error
-                ([ _id (elementId query ("template-" + kind + "-delete-selected" + (if native then "-native" else ""))); _form formId; _name "action"; _value "prepare-delete" ] @ pendingButtonAttributes false)
+                ([ _id (elementId query ("template-" + kind + "-delete-selected")); _form formId; _name "action"; _value "prepare-delete" ] @ pendingButtonAttributes false)
                 "Delete selected"
 
         let clearFilters =
@@ -217,7 +188,7 @@ module internal Collection =
                 "if (el.dataset.ledgerEditingFilter && evt.target.closest('[data-ledger-filter-group]')?.dataset.ledgerFilterGroup !== el.dataset.ledgerEditingFilter) { delete el.dataset.ledgerEditingFilter; delete el.dataset.ledgerFilterFocus }"
             )
 
-            _class "group/collection flex min-h-0 flex-1 flex-col"
+            _class "flex min-h-0 flex-1 flex-col"
             _dataSignals (countSignal, ["root"; "ifmissing"], "0")
             _dataSignals (pending, ["root"; "ifmissing"], "false")
             _dataOn ("fve-table-selection-change", $"${countSignal} = evt.detail.keys.length")
@@ -257,8 +228,7 @@ if (control?.getClientRects().length) {
                 _attr ("data-ledger-collection-toolbar", "true")
                 _class "shrink-0 bg-[var(--fve-background)] pb-4"
                 if query.state = "delete-confirm" || query.state = "delete-blocked" then
-                    deletionConfirmation query kind page false
-                    noscript { deletionConfirmation query kind page true }
+                    deletionConfirmation query kind page
                 form {
                     _id (elementId query ("template-" + kind + "-filters-form"))
                     _dataOn (
@@ -303,8 +273,7 @@ if (field.value !== field.defaultValue) {
                             "Transaction filters"
                     )
 
-                    _class
-                        "flex min-w-0 flex-wrap items-center gap-3 group-has-[[data-fve-table]_input[name]:checked]/collection:hidden"
+                    _class "flex min-w-0 flex-wrap items-center gap-3"
 
                     _dataShow $"${countSignal} == 0"
 
@@ -391,7 +360,6 @@ if (field.value !== field.defaultValue) {
                                             "Add filter"
                                         }
                                     }
-
                             }
 
                             for filter in available do
@@ -417,7 +385,7 @@ if (field.value !== field.defaultValue) {
                         _dataText $"${countSignal} + ' selected'"
                     }
 
-                    deleteSelected false
+                    deleteSelected
 
                     fveButton {
                         _variant ButtonVariant.Outline
@@ -428,21 +396,6 @@ if (field.value !== field.defaultValue) {
                         )
 
                         "Clear selection"
-                    }
-                }
-
-                noscript {
-                    div {
-                        _class
-                            "hidden flex-wrap items-center gap-3 group-has-[[data-fve-table]_input[name]:checked]/collection:flex"
-
-                        span {
-                            _class "text-sm font-medium"
-                            "Selected records"
-                        }
-
-                        deleteSelected true
-                        Layout.secondaryLink (collectionHref { query with state = "" } page) "Clear selection"
                     }
                 }
 
@@ -514,8 +467,6 @@ form.requestSubmit();
                                 """
 
                             div {
-                                _style "display:none"
-                                _dataShow "true"
                                 _attr ("data-ledger-filter-group", filter.name)
 
                                 _class (
@@ -573,7 +524,6 @@ form.requestSubmit();
                                                         Layout.icon IconName.ChevronDown
                                                     }
                                                 }
-
                                         }
 
                                         fveDropdownMenuItem {
@@ -614,52 +564,6 @@ form.requestSubmit();
                                             Layout.icon IconName.XMark
                                         }
                                     }
-                                }
-                            }
-
-                            div {
-                                _dataShow "false"
-
-                                form {
-                                    _dataOn ("submit", "@get(el.getAttribute('action'), { contentType: 'form', retry: 'never' })")
-                                    _method "get"
-                                    _action (getFormPath query page)
-                                    _class "flex flex-wrap items-center gap-3"
-
-                                    contextFields
-                                        { query with
-                                            state = ""
-                                            specState = "default"
-                                            resource = "" }
-
-                                    for name, value in collectionQueryPairs query do
-                                        if name <> filter.name then
-                                            hidden name value
-
-                                    fieldset {
-                                        legend { filter.label }
-
-                                        for value, optionLabel in filter.options do
-                                            label {
-                                                _class "inline-flex items-center gap-2 text-sm"
-
-                                                fveCheckbox {
-                                                    _name filter.name
-                                                    _value value
-                                                    _checked (List.contains value selected)
-                                                }
-
-                                                text optionLabel
-                                            }
-                                    }
-
-                                    fveButton {
-                                        _type "submit"
-
-                                        Html.text ("Apply " + filter.label + " filter")
-                                    }
-
-                                    Layout.link (collectionHref removed page) ("Remove " + filter.label + " filter")
                                 }
                             }
 

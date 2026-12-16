@@ -5,12 +5,12 @@ for (const kind of ['Browser', 'Phone']) {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(`/components/${kind.toLowerCase()}`)
-    const expandedDocument = page.waitForResponse(response => response.request().isNavigationRequest() && new URL(response.url()).searchParams.get('expanded') === '1')
+    const expandedDocument = page.waitForResponse(response => response.request().headers()['datastar-request'] === 'true' && new URL(response.url()).searchParams.get('expanded') === '1')
     const expand = page.getByRole('link', { name: `Expand ${kind} fixture`, exact: true })
     await expand.focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/expanded=1/)
-    expect((await expandedDocument).headers()['content-type']).toContain('text/html')
+    expect((await expandedDocument).headers()['content-type']).toContain('text/event-stream')
     const frame = page.locator(kind === 'Browser' ? '[data-fve-browser-expanded=true]' : '[data-fve-phone-expanded=true]')
     await expect(frame).toBeVisible()
     if (kind === 'Browser') await expect(frame.locator('[data-fve-browser-address]')).toHaveText('/components/browser?state=summary&expanded=1')
@@ -286,14 +286,14 @@ test('Review state dismisses from inside the product iframe before Escape collap
   await expect(page).toHaveURL(url => !url.searchParams.has('appMode'))
 })
 
-test('native product history mirrors one review entry and Escape preserves the current fixture @cross-browser', async ({ page }) => {
+test('morphed product history mirrors one review entry and Escape preserves the current fixture @cross-browser', async ({ page }) => {
   const product = specProduct(page)
   await page.goto('/examples/specification/accounts/view-accounts?appMode=1')
-  const detailDocument = page.waitForResponse(response => response.request().isNavigationRequest() && new URL(response.url()).pathname === '/examples/specification/accounts/view-account')
+  const detailDocument = page.waitForResponse(response => response.request().headers()['datastar-request'] === 'true' && new URL(response.url()).pathname === '/examples/specification/accounts/view-account')
   await product.getByRole('button', { name: 'Expand Expenses', exact: true }).click()
   await product.getByRole('link', { name: 'Unassigned expense', exact: true }).click()
   await expect(page).toHaveURL(/accounts\/view-account.*resource=105.*appMode=1/)
-  expect((await detailDocument).headers()['content-type']).toContain('text/html')
+  expect((await detailDocument).headers()['content-type']).toContain('text/event-stream')
   await product.getByRole('link', { name: 'Edit account', exact: true }).click()
   await expect(product.getByRole('dialog', { name: 'Edit account', exact: true })).toBeVisible()
   await page.goBack()
@@ -362,43 +362,6 @@ test('contained component close restores its background and trigger without maki
   await expect(drawer).toBeHidden()
   await expect(trigger).toBeFocused()
   await expect(page.locator('#contained-drawer-background')).not.toHaveAttribute('inert', '')
-})
-
-test.describe('native frame links', () => {
-  test.use({ javaScriptEnabled: false })
-  test('iframe editors keep native forms and review links available without JavaScript @cross-browser', async ({ page }) => {
-    await page.goto('/examples/specification/accounts/update-account?resource=105')
-    const editor = specProduct(page).getByRole('region', { name: 'Edit Unassigned expense', exact: true })
-    await expect(editor).toBeVisible()
-    await page.getByRole('link', { name: /^Expand / }).click()
-    await editor.getByRole('textbox', { name: 'Name', exact: true }).fill('Tax reserve')
-    await editor.getByRole('button', { name: 'Update', exact: true }).click()
-    await expect(editor.getByText('An account named “Tax reserve” already exists.', { exact: true })).toBeVisible()
-    await expect(editor.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Tax reserve')
-    // Native autofocus remains authored; browsers may suppress it after subframe navigation.
-    await expect(editor.getByRole('textbox', { name: 'Name', exact: true })).toHaveAttribute('autofocus', '')
-    await page.getByRole('link', { name: /^Restore / }).click()
-    await expect(page).toHaveURL(url => !url.searchParams.has('appMode'))
-    await expect(editor).toBeVisible()
-    await page.locator('#spec-product-frame').scrollIntoViewIfNeeded()
-    await editor.getByRole('link', { name: 'Cancel', exact: true }).click()
-    await expect(editor).toHaveCount(0)
-    await expect(specProduct(page).getByRole('heading', { name: 'Unassigned expense', exact: true, level: 1 })).toBeVisible()
-  })
-  for (const kind of ['Browser', 'Phone']) {
-    test(`${kind} frame links have a genuine no-JavaScript fallback @cross-browser`, async ({ page }) => {
-      await page.goto(`/components/${kind.toLowerCase()}`)
-      if (kind === 'Browser') {
-        await page.locator('#browser-review-frame').getByRole('link', { name: 'Forward', exact: true }).click()
-        await expect(page).toHaveURL(/state=details/)
-      }
-      await page.getByRole('link', { name: `Expand ${kind} fixture`, exact: true }).click()
-      await expect(page).toHaveURL(/expanded=1/)
-      await page.getByRole('link', { name: `Restore ${kind} fixture`, exact: true }).click()
-      await expect(page).toHaveURL(url => !url.searchParams.has('expanded'))
-      await expect(page.getByRole('heading', { name: kind, exact: true, level: 1 })).toBeVisible()
-    })
-  }
 })
 
 test('expanded Phone reflows at narrow and short screens without a second status bar', async ({ page }) => {

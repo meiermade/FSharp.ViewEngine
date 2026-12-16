@@ -25,9 +25,7 @@ if (fixtureDocument && parent !== window) {
     const link = event.target.closest?.('a[href]');
     if (!link || (link.target && link.target !== '_self')) return;
     const target = new URL(link.href, location.href);
-    if (target.origin !== location.origin || !target.pathname.startsWith('/examples/specification/')) link.target = '_parent';
-    // The review host mirrors the frame's native history, not component page patches.
-    link.removeAttribute('data-fve-link-navigation');
+    if (target.origin !== location.origin || !target.pathname.startsWith('/examples/specification/') || target.searchParams.get('fveFixture') !== 'product') link.target = '_parent';
   }, true);
   window.addEventListener('fve-interaction-complete', event => {
     if (event.detail.intent !== 'submit') report();
@@ -78,8 +76,13 @@ if (fixtureDocument && parent !== window) {
     if (event?.detail.intent === 'review') return;
     if (!previous || identity(previous) === identity(expected)) { hostIntent = null; return; }
     try {
-      if (identity(product.contentWindow.location.href) !== identity(expected)) product.contentWindow.location.replace(expected);
-      else hostIntent = null;
+      if (identity(product.contentWindow.location.href) === identity(expected)) hostIntent = null;
+      else {
+        const document = product.contentDocument?.getElementById('spec-product-document');
+        // The parent already owns this history entry. Morph an initialized product in place.
+        if (document) document.dispatchEvent(new CustomEvent('fve-select-fixture', { detail: { href: expected } }));
+        else product.contentWindow.location.replace(expected);
+      }
     } catch { /* Only the same-origin product document can receive review state. */ }
   };
 
@@ -102,7 +105,7 @@ if (fixtureDocument && parent !== window) {
       try {
         productScroll = [...frame().contentDocument.querySelectorAll('[data-fve-page-scroll], .fve-table-scroll')].map(node => [node, node.scrollLeft, node.scrollTop]);
       } catch { productScroll = []; }
-      // Presentation doesn't select a fixture; a newer native product navigation still wins.
+      // Presentation doesn't select a fixture; a newer product navigation still wins.
       hostIntent = null;
     } else {
       hostIntent = identity(target.href);

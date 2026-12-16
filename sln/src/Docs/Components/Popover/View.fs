@@ -123,7 +123,7 @@ module View =
               |> note "Tab moves through ordinary fields and buttons; Escape returns to the trigger. The preview size is local UI state, not a saved profile."
               sample "popover-alignment" "Side and alignment" [ "alignedPopover" ] (centered alignedPopover)
               sample "popover-native-trigger" "Custom native trigger" [ "nativeTriggerPopover" ] (centered nativeTriggerPopover)
-              |> note "Use this factory only when authoring a custom native control. Apply the supplied attributes; Popover retains its relationships, positioning and dismissal. The native trigger also works without JavaScript." ]
+              |> note "Use this factory only when authoring a custom native control. Apply the supplied attributes; Popover retains its relationships, positioning and dismissal." ]
 
 
     let private galleryContent : Content =

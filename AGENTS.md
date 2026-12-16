@@ -1,5 +1,10 @@
 # Repository Agent Instructions
 
+## JavaScript runtime
+
+- Core HTML rendering is independent of JavaScript. Interactive components, Docs and Examples require JavaScript. Do not maintain parallel no-script workflows or JavaScript-disabled test suites.
+- Render a correct first paint, including initial visibility and layout before enhancement. Preserve semantic controls, real links and form actions, keyboard access, modified clicks, browser history and server-side validation. Test delayed initialization where it matters.
+
 ## Local Docs development
 
 - For local Docs development and review, run `./fake.sh WatchDocs` from the active worktree's `sln` directory. Use its single watcher at `http://127.0.0.1:5054`; do not start separate manual Docs hosts or use alternate ports. The target safely replaces the previous Docs watcher across worktrees.

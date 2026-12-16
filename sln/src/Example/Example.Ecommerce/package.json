@@ -1,0 +1,7 @@
+{
+  "devDependencies": {
+    "tailwindcss": "4.2.2",
+    "@tailwindcss/cli": "4.2.2",
+    "esbuild": "0.28.2"
+  }
+}

@@ -8,13 +8,15 @@ test('grouped icon frames render before the button bundle initializes @cross-bro
     await page.goto('/components/icon', { waitUntil: 'commit' })
     const card = page.locator('[data-icon-entry="AcademicCap"]')
     await expect(card).toBeVisible()
-    await expect(card.locator('button')).toHaveCount(0)
+    const enhanced = card.locator('fve-button[data-rocket-host]')
+    await expect(enhanced).toHaveCount(0)
+    await expect(card.getByRole('button')).toHaveCount(4)
     for (const side of ['top', 'right', 'bottom', 'left']) {
       await expect(card).toHaveCSS(`border-${side}-width`, '1px')
       await expect(card).toHaveCSS(`border-${side}-style`, 'solid')
     }
-    expect(await card.locator('fve-button').evaluateAll(elements => elements.map(el => el.getClientRects().length))).toEqual([1, 1, 1, 1])
     release()
+    await expect(enhanced).toHaveCount(4)
     await expect(card.getByRole('button')).toHaveCount(4)
     await expect(card.getByRole('button', { name: 'Copy AcademicCap Outline icon', exact: true })).toBeVisible()
   } finally { release() }
@@ -174,21 +176,4 @@ test('Tabs documentation retains its independent server-owned selection example'
   await expect(tabs.getByRole('tab', { name: 'Summary', exact: true })).toHaveAttribute('aria-selected', 'true')
   await page.keyboard.press('End')
   await expect(tabs.getByRole('tab', { name: 'Activity', exact: true })).toHaveAttribute('aria-selected', 'true')
-})
-
-test.describe('native icon browsing', () => {
-  test.use({ javaScriptEnabled: false })
-  test('search and further batches work through real GET destinations', async ({ page }) => {
-    await page.goto('/components/icon')
-    const browser = page.getByRole('region', { name: 'Icon browser', exact: true })
-    await expect(browser.locator('[data-icon-entry]')).toHaveCount(24)
-    await browser.getByRole('link', { name: 'Show more icons', exact: true }).click()
-    await expect(browser.locator('[data-icon-entry]')).toHaveCount(48)
-    const search = browser.getByRole('searchbox', { name: 'Search icons', exact: true })
-    await search.fill('git')
-    await search.press('Enter')
-    await expect(page).toHaveURL(url => url.searchParams.get('search') === 'git' && !url.searchParams.has('count'))
-    await expect(browser.locator('[data-icon-entry]')).toHaveCount(1)
-    await expect(browser.locator('[data-icon-entry="GitHub"] svg')).toHaveAttribute('data-fve-icon-variant', 'solid')
-  })
 })

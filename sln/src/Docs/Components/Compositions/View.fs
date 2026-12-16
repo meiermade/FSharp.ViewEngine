@@ -117,7 +117,8 @@ module View =
           nodes = [] }
 
     let link (href: string) (label: string) : HtmlElement =
-        a {
+        fveLink {
+            _variant LinkVariant.Plain
             _href href
 
             _class
@@ -128,7 +129,8 @@ module View =
 
     // Ordinary consumer-authored anchors for compact page-header destinations.
     let pageLink (href: string) (label: string) =
-        a {
+        fveLink {
+            _variant LinkVariant.Plain
             _href href
 
             _class
@@ -543,7 +545,8 @@ module View =
                             }
 
                             for node in dependencyNodes do
-                                a {
+                                fveLink {
+                                    _variant LinkVariant.Plain
                                     _href (nodeUrl node)
                                     _ariaLabel (node.name + ", " + node.status)
 
@@ -996,7 +999,8 @@ module View =
                     _class "flex gap-3 text-sm"
 
                     for value, label in [ "3m", "3 months"; "6m", "6 months" ] do
-                        a {
+                        fveLink {
+                            _variant LinkVariant.Plain
                             _href (queryUrl FinancialReporting { query with range = value })
 
                             if (if query.range = "3m" then "3m" else "6m") = value then
@@ -1387,6 +1391,7 @@ module View =
             form {
                 _method "post"
                 _action (url Messaging + "/send?item=" + conversation.id)
+                _dataOn ("submit", "@post(el.getAttribute('action'), {contentType:'form', retry:'never'})")
 
                 _class
                     "flex shrink-0 flex-wrap items-end gap-2 border-t border-[var(--fve-border)] bg-[var(--fve-surface)] p-[12px]"
@@ -1731,7 +1736,8 @@ module View =
             "Good morning, Andy"
             "Thursday, September 17"
             false
-            [ a {
+            [ fveLink {
+                  _variant LinkVariant.Plain
                   _href (url Scheduling)
 
                   _class
@@ -1881,7 +1887,8 @@ module View =
                         _class "flex flex-wrap gap-1"
 
                         for value, label in [ "day", "Day"; "week", "Week"; "month", "Month"; "year", "Year" ] do
-                            a {
+                            fveLink {
+                                _variant LinkVariant.Plain
                                 _href (queryUrl Scheduling { query with view = value })
 
                                 if view = value then
@@ -1981,6 +1988,7 @@ module View =
             form {
                 _method "post"
                 _action (url MediaManagement + "/save?item=" + photo.id)
+                _dataOn ("submit", "@post(el.getAttribute('action'), {contentType:'form', retry:'never'})")
                 _class "grid content-start gap-5"
 
                 fveField {
@@ -2059,6 +2067,7 @@ module View =
                     _id "media-upload-form"
                     _method "post"
                     _action (url MediaManagement + "/upload")
+                    _dataOn ("submit", "@post(el.getAttribute('action'), {contentType:'form', retry:'never'})")
                     _class "grid gap-5"
 
                     fveField {
@@ -2253,7 +2262,8 @@ module View =
 
                     for state, label in reviewStates page do
                         li {
-                            a {
+                            fveLink {
+                                _variant LinkVariant.Plain
                                 _href (queryUrl page { query with state = state })
 
                                 if state = query.state then

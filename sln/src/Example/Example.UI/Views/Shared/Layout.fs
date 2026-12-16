@@ -95,6 +95,7 @@ module Layout =
                 }
             }
             fveCommandDialog {
+                Command.navigation
                 _id id
                 _ariaLabel label
                 _placeholder (label + "…")
@@ -318,7 +319,6 @@ module Layout =
 
                             "Open workspace menu: " + workspace.ledger.name
                         }
-
                 }
 
                 _alignment DropdownMenuAlignment.Start
@@ -423,7 +423,6 @@ module Layout =
 
                         "Change organization: " + query.workspace.organization.name
                     }
-
             }
 
             _alignment DropdownMenuAlignment.Start
@@ -568,7 +567,6 @@ module Layout =
                 elif not personal then
                     workspaceSelector navId (current.Split('?')[0]) query
             }
-
         }
 
     let private applicationFrame
@@ -652,22 +650,6 @@ module Layout =
                 div {
                     _class (if bounded then "shrink-0" else "sticky top-0 z-30 shrink-0")
                     bar
-                }
-
-                noscript {
-                    details {
-                        _class "shrink-0 border-b border-[var(--fve-border)] @3xl/fve-shell:hidden"
-
-                        summary {
-                            _class "cursor-pointer px-4 py-3 text-sm font-semibold"
-                            text (navigationLabel + " navigation")
-                        }
-
-                        div {
-                            _class "h-[min(24rem,calc(100dvh-6rem))]"
-                            navigation (localId "template-native-navigation") false
-                        }
-                    }
                 }
 
                 if preview then
@@ -923,19 +905,6 @@ module Layout =
 
             navigationDrawer "template-navigation-dialog" "Documentation" (navigation "template-mobile-navigation" true)
 
-            noscript {
-                details {
-                    _class "fixed top-0 left-0 z-50 max-h-dvh overflow-y-auto bg-[var(--fve-background)] lg:hidden"
-
-                    summary {
-                        _class "px-4 py-3 text-sm font-semibold"
-                        name + " navigation"
-                    }
-
-                    navigation "template-native-navigation" false
-                }
-            }
-
             fveResizable {
                 _id "template-navigation-panels"
                 _ariaLabel "Documentation navigation width"
@@ -1130,6 +1099,34 @@ module Layout =
             actions
             collection
             body
+
+    let historyAttributes =
+        [ _dataInit "window.renderedPageUrl ??= location.pathname + location.search"
+          _dataOn ("popstate", ["window"], """
+window.fveNavigationRequest?.abort();
+if (window.renderedPageUrl !== location.pathname + location.search) {
+    window.fveNavigationRequest = new AbortController();
+    @get(location.href, { filterSignals: { exclude: /.*/ }, requestCancellation: window.fveNavigationRequest, retry: 'never' });
+}""") ]
+
+    let commitNavigation (href:string) activeSearch =
+        let historyMethod, intent = if activeSearch then "replaceState", "search" else "pushState", "update"
+        $"""
+{{
+const previousHref = window.renderedPageUrl ?? location.pathname + location.search;
+const url = {System.Text.Json.JsonSerializer.Serialize href};
+const restoring = location.pathname + location.search === url && previousHref !== url;
+if (location.pathname + location.search !== url) history.{historyMethod}(history.state, '', url);
+window.renderedPageUrl = url;
+window.fveColorMode?.refresh();
+if (previousHref && previousHref.split('?')[0] !== location.pathname) {{
+    const scroll = document.querySelector('[data-fve-page-scroll]') ?? window;
+    scroll.scrollTo(0, 0);
+    document.getElementById('main-content')?.focus({{ preventScroll: true }});
+}}
+requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('fve-interaction-complete', {{ detail: {{ intent: restoring ? 'restore' : '{intent}', previousHref: new URL(previousHref, location.href).href, href: location.href }} }})));
+}}
+"""
 
     let navigationRoot embedded (content: HtmlElement) =
         div {

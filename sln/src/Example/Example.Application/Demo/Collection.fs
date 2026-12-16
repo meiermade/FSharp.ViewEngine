@@ -16,14 +16,11 @@ let delete services context (query: Query) resource keys =
 let submit services context (query: Query) resource field (form: IFormCollection) =
     let keys = form[field] |> Seq.toList
     match form["action"].ToString().Trim() with
-    | "prepare-delete" | "cancel-deletion" as action ->
+    | "prepare-delete" ->
         match prepareDeletion { records = Session.records services context query.workspace; resource = resource; keys = keys } with
         | Error _ -> Some(Submission.result "selection-invalid")
         | Ok prepared ->
-            let state =
-                if action = "cancel-deletion" then "selected"
-                elif prepared.blockedIds.IsEmpty then "delete-confirm"
-                else "delete-blocked"
+            let state = if prepared.blockedIds.IsEmpty then "delete-confirm" else "delete-blocked"
             Some { Submission.result state with selection = prepared.ids |> List.map string }
     | "delete-selected" -> Some(delete services context query resource keys)
     | "reset-records" ->

@@ -127,7 +127,7 @@ module internal TimePicker =
             }
         }
 
-/// <summary>A local, minute-resolution time field. Import Assets/time-picker.js once. Native time input is the no-JavaScript fallback.</summary>
+/// <summary>A local, minute-resolution time field. Import Assets/time-picker.js once. A native time input supplies the initial value.</summary>
 /// <category>time-picker</category>
 [<AutoOpen>]
 module TimePickerDsl =

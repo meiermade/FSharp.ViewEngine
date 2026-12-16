@@ -2,6 +2,7 @@
   <Project Path="Example.UI/Example.UI.fsproj" />
   <Project Path="Example.Specification/Example.Specification.fsproj" />
   <Project Path="Example.Documentation/Example.Documentation.fsproj" />
+  <Project Path="Example.Ecommerce/Example.Ecommerce.fsproj" />
   <Project Path="Example.Presentation/Example.Presentation.fsproj" />
   <Project Path="Example.Domain/Example.Domain.fsproj" />
   <Project Path="Example.Application/Example.Application.fsproj" />

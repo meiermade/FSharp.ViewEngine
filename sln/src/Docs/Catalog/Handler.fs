@@ -51,8 +51,12 @@ module Handler =
                     let root =
                         Docs.Catalog.FrameReview.expandedReviewFixture (page.id = Docs.ComponentPages.Phone.View.phoneRegistration.id) browserState
 
-                    View.documentWithContentAndNonce (Security.nonce context) Registry.navigation page docsPage root
-                    |> respond
+                    if History.requested context then
+                        History.patchPage (Render.toString root)
+                        >=> History.pushPageUrl (History.urlFor page.path context) "document.getElementById('main-content')?.focus()"
+                    else
+                        View.documentWithContentAndNonce (Security.nonce context) Registry.navigation page docsPage root
+                        |> respond
                 elif page.id = Docs.ComponentPages.Browser.View.browserRegistration.id then
                     respondWithPage context page (Docs.ComponentPages.Browser.View.browserPageFor browserState)
                 elif page.id = Docs.ComponentPages.Icon.View.iconRegistration.id then
@@ -72,7 +76,9 @@ module Handler =
                         | true, number -> number
                         | _ -> 1
                     let state = ThemeTokens.select (query "tokenSearch") (query "tokenGroup") requestedPage
-                    if preview then
+                    if preview && context.Request.Query.ContainsKey "base" then
+                        ComponentGuideExamples.themePreview query |> Render.toString |> History.patchElements
+                    elif preview then
                         PreviewUpdate.respondWithHistory [ThemeTokens.reference state] "document.getElementById('theme-token-reference').tokenSearch = location.search"
                     else
                         respondWithPage context page (Docs.Guides.ComponentPages.themingPageFor state)
@@ -152,8 +158,8 @@ module Handler =
     let postRoutes : HttpHandler =
         choose [
             Docs.ComponentPages.Progress.Handler.post
-            Docs.ComponentPages.AccountManagement.Handler.post
-            Docs.ComponentPages.Compositions.Handler.post
+            Docs.ComponentPages.AccountManagement.Handler.post Response.exampleResult
+            Docs.ComponentPages.Compositions.Handler.post Response.exampleResult Docs.ComponentPages.Compositions.Page.pageExamplePageFor
             Docs.ComponentPages.Dialog.Handler.post
             Docs.ComponentPages.FormLayouts.Handler.post
             Docs.ComponentPages.Select.Handler.post

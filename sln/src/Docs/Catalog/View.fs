@@ -407,7 +407,8 @@ module View =
                 let page =
                     DocumentationPage.create (template.path.Trim('/').Replace('/', '-')) template.name
                     |> DocumentationPage.withDescription template.description
-                DocsSearchEntry.create template.path page [ "example"; "examples"; "Geldos" ]
+                let brand = if template.template = Examples.Template.Ecommerce then "ACKMX" else "Geldos"
+                DocsSearchEntry.create template.path page [ "example"; "examples"; brand ]
                 |> DocsSearchEntry.withGroup "Examples"
                 |> DocsSearchEntry.inNewTab)
         DocsSearch.index (pageEntries @ exampleEntries)

@@ -44,7 +44,8 @@ module AppMode =
         let direction (label: string) (name: IconName) (destination: (string * string) option) =
             match destination with
             | Some(destinationName, href) ->
-                a {
+                fveLink {
+                    _variant LinkVariant.Plain
                     _href href
                     _ariaLabel (label + ": " + destinationName)
                     _title (label + ": " + destinationName)
@@ -106,7 +107,6 @@ if (link && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey &&
 
                             icon IconName.ChevronDown
                         }
-
                 }
 
                 for name, href, current in states do
@@ -120,15 +120,6 @@ if (link && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey &&
             }
 
             direction "Next" IconName.ArrowRight next
-
-            noscript {
-                for name, href, _ in states do
-                    a {
-                        _href href
-                        _class "px-2 text-sm underline"
-                        name
-                    }
-            }
         }
 
     /// The frame stays at the same DOM position when its review chrome expands.

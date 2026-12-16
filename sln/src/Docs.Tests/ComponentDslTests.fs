@@ -341,7 +341,7 @@ let tests =
               Expect.stringContains html "<img" "the image is available to the component enhancement"
               let image = Regex.Match(html, "<img[^>]+>").Value
               Expect.stringContains image "referrerpolicy=\"no-referrer\"" "the actual request receives its policy"
-              Expect.stringContains image "hidden" "the fallback owns first paint and no-JavaScript rendering"
+              Expect.stringContains image "hidden" "the fallback owns first paint"
               let host = Regex.Match(html, "<fve-avatar[^>]+>").Value
               Expect.isFalse (host.Contains "referrerpolicy") "image attributes do not leak onto the wrapper"
               Expect.stringContains host "role=\"img\"" "one named wrapper owns the accessible image semantics"
@@ -1884,7 +1884,7 @@ let tests =
                   |> Render.toString
 
               Expect.equal (Regex.Matches(html, "<fve-button[ >]").Count) 1 "one Rocket host owns the button"
-              Expect.isFalse (html.Contains "<button") "no second SSR Button implementation is introduced"
+              Expect.equal (Regex.Matches(html, "<button[ >]").Count) 1 "one native trigger is available before enhancement"
 
               Expect.stringContains
                   html

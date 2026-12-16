@@ -78,17 +78,3 @@ for (const success of [true, false]) test(`Avatar handles image ${success ? 'suc
     }
   } finally { release() }
 })
-
-test('Avatar keeps a named native fallback without JavaScript', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
-  try {
-    const page = await context.newPage()
-    await page.goto('/components/avatar')
-    for (const name of ['FSharp.ViewEngine', 'Unavailable profile image']) {
-      const avatar = page.locator(`fve-avatar[aria-label="${name}"]`)
-      await expect(avatar).toHaveAttribute('role', 'img')
-      await expect(avatar.locator(':scope > span')).toBeVisible()
-      await expect(avatar.locator('img')).toBeHidden()
-    }
-  } finally { await context.close() }
-})

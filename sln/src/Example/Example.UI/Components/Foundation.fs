@@ -7,15 +7,23 @@ open FSharp.ViewEngine
 open type Html
 open type Datastar
 
+/// <category>theming</category>
+[<RequireQualifiedAccess>]
+type BaseColor =
+    | Slate | Gray | Zinc | Neutral | Stone | Mauve | Olive | Mist | Taupe
+
+/// <category>theming</category>
+[<RequireQualifiedAccess>]
+type PrimaryColor =
+    | Red | Orange | Amber | Yellow | Lime | Green | Emerald | Teal | Cyan | Sky | Blue | Indigo | Violet | Purple | Fuchsia | Pink | Rose | Slate | Gray | Zinc | Neutral | Stone | Mauve | Olive | Mist | Taupe
+
 module private ThemeClasses =
     let private normalize (value:string) = Regex.Replace(value, "\\s+", " ").Trim()
 
     let foundation = normalize """
         fve-components [color-scheme:light] dark:not-data-[fve-color-mode=light]:[color-scheme:dark] [.dark_&:not([data-fve-color-mode=light])]:[color-scheme:dark] [&.dark]:[color-scheme:dark] data-[fve-color-mode=dark]:[color-scheme:dark] data-[fve-color-mode=light]:[color-scheme:light]
-        [--fve-background:oklch(98.5%_0.002_247.839)] [--fve-surface:oklch(100%_0_0)] [--fve-surface-subtle:oklch(96.7%_0.003_264.542)] [--fve-surface-hover:oklch(96.7%_0.003_264.542)] [--fve-surface-active:oklch(92.8%_0.006_264.531)]
         [--fve-hover-wash:light-dark(#0000000d,#ffffff1a)] [--fve-pressed-wash:light-dark(#0000001a,#ffffff26)]
-        [--fve-text:oklch(21%_0.034_264.665)] [--fve-muted-text:oklch(44.6%_0.03_256.802)] [--fve-border:oklch(87.2%_0.01_258.338)] [--fve-overlay-backdrop:oklch(13%_0.028_261.692/55%)]
-        [--fve-neutral-subtle:oklch(96.7%_0.003_264.542)] [--fve-neutral-text:oklch(37.3%_0.034_259.733)] [--fve-neutral-ring:oklch(70.7%_0.022_261.325)]
+        [--fve-overlay-backdrop:oklch(13%_0.028_261.692/55%)]
         [--fve-positive-subtle:oklch(96.2%_0.044_156.743)] [--fve-positive-text:oklch(44.8%_0.119_151.328)] [--fve-positive-ring:oklch(72.3%_0.219_149.579)]
         [--fve-warning-subtle:oklch(97.3%_0.071_103.193)] [--fve-warning-text:oklch(47.6%_0.114_61.907)] [--fve-warning-ring:oklch(76.9%_0.188_70.08)]
         [--fve-critical-subtle:oklch(97.1%_0.013_17.38)] [--fve-critical-solid:oklch(57.7%_0.245_27.325)] [--fve-critical-hover:oklch(50.5%_0.213_27.518)] [--fve-critical-active:oklch(44.4%_0.177_26.899)] [--fve-critical-text:oklch(44.4%_0.177_26.899)] [--fve-critical-ring:oklch(63.7%_0.237_25.331)]
@@ -26,16 +34,6 @@ module private ThemeClasses =
         [.dark_&:not([data-fve-color-mode=light])]:[--fve-popup-active-background:var(--fve-brand-text)] [.dark_&:not([data-fve-color-mode=light])]:[--fve-popup-active-text:var(--fve-surface)]
         [&.dark]:[--fve-popup-active-background:var(--fve-brand-text)] [&.dark]:[--fve-popup-active-text:var(--fve-surface)]
         data-[fve-color-mode=dark]:[--fve-popup-active-background:var(--fve-brand-text)] data-[fve-color-mode=dark]:[--fve-popup-active-text:var(--fve-surface)]
-        dark:not-data-[fve-color-mode=light]:[--fve-background:oklch(21%_0.034_264.665)] [.dark_&:not([data-fve-color-mode=light])]:[--fve-background:oklch(21%_0.034_264.665)] [&.dark]:[--fve-background:oklch(21%_0.034_264.665)] data-[fve-color-mode=dark]:[--fve-background:oklch(21%_0.034_264.665)]
-        --fve-surface:oklch(24.4%_0.034_260.757) [.dark_&:not([data-fve-color-mode=light])]:[--fve-surface:oklch(24.4%_0.034_260.757)] [&.dark]:[--fve-surface:oklch(24.4%_0.034_260.757)] data-[fve-color-mode=dark]:[--fve-surface:oklch(24.4%_0.034_260.757)]
-        --fve-surface-subtle:oklch(27.8%_0.033_256.848) [.dark_&:not([data-fve-color-mode=light])]:[--fve-surface-subtle:oklch(27.8%_0.033_256.848)] [&.dark]:[--fve-surface-subtle:oklch(27.8%_0.033_256.848)] data-[fve-color-mode=dark]:[--fve-surface-subtle:oklch(27.8%_0.033_256.848)]
-        --fve-surface-hover:oklch(27.8%_0.033_256.848) [.dark_&:not([data-fve-color-mode=light])]:[--fve-surface-hover:oklch(27.8%_0.033_256.848)] [&.dark]:[--fve-surface-hover:oklch(27.8%_0.033_256.848)] data-[fve-color-mode=dark]:[--fve-surface-hover:oklch(27.8%_0.033_256.848)]
-        --fve-surface-active:oklch(37.3%_0.034_259.733) [.dark_&:not([data-fve-color-mode=light])]:[--fve-surface-active:oklch(37.3%_0.034_259.733)] [&.dark]:[--fve-surface-active:oklch(37.3%_0.034_259.733)] data-[fve-color-mode=dark]:[--fve-surface-active:oklch(37.3%_0.034_259.733)]
-        --fve-text:oklch(96.7%_0.003_264.542) [.dark_&:not([data-fve-color-mode=light])]:[--fve-text:oklch(96.7%_0.003_264.542)] [&.dark]:[--fve-text:oklch(96.7%_0.003_264.542)] data-[fve-color-mode=dark]:[--fve-text:oklch(96.7%_0.003_264.542)]
-        --fve-muted-text:oklch(70.7%_0.022_261.325) [.dark_&:not([data-fve-color-mode=light])]:[--fve-muted-text:oklch(70.7%_0.022_261.325)] [&.dark]:[--fve-muted-text:oklch(70.7%_0.022_261.325)] data-[fve-color-mode=dark]:[--fve-muted-text:oklch(70.7%_0.022_261.325)]
-        --fve-border:oklch(37.3%_0.034_259.733) [.dark_&:not([data-fve-color-mode=light])]:[--fve-border:oklch(37.3%_0.034_259.733)] [&.dark]:[--fve-border:oklch(37.3%_0.034_259.733)] data-[fve-color-mode=dark]:[--fve-border:oklch(37.3%_0.034_259.733)]
-        --fve-neutral-subtle:oklch(27.8%_0.033_256.848) [.dark_&:not([data-fve-color-mode=light])]:[--fve-neutral-subtle:oklch(27.8%_0.033_256.848)] [&.dark]:[--fve-neutral-subtle:oklch(27.8%_0.033_256.848)] data-[fve-color-mode=dark]:[--fve-neutral-subtle:oklch(27.8%_0.033_256.848)]
-        --fve-neutral-text:oklch(87.2%_0.01_258.338) [.dark_&:not([data-fve-color-mode=light])]:[--fve-neutral-text:oklch(87.2%_0.01_258.338)] [&.dark]:[--fve-neutral-text:oklch(87.2%_0.01_258.338)] data-[fve-color-mode=dark]:[--fve-neutral-text:oklch(87.2%_0.01_258.338)]
         --fve-positive-subtle:oklch(26.6%_0.065_152.934) [.dark_&:not([data-fve-color-mode=light])]:[--fve-positive-subtle:oklch(26.6%_0.065_152.934)] [&.dark]:[--fve-positive-subtle:oklch(26.6%_0.065_152.934)] data-[fve-color-mode=dark]:[--fve-positive-subtle:oklch(26.6%_0.065_152.934)]
         --fve-positive-text:oklch(87.1%_0.15_154.449) [.dark_&:not([data-fve-color-mode=light])]:[--fve-positive-text:oklch(87.1%_0.15_154.449)] [&.dark]:[--fve-positive-text:oklch(87.1%_0.15_154.449)] data-[fve-color-mode=dark]:[--fve-positive-text:oklch(87.1%_0.15_154.449)]
         --fve-warning-subtle:oklch(27.9%_0.077_45.635) [.dark_&:not([data-fve-color-mode=light])]:[--fve-warning-subtle:oklch(27.9%_0.077_45.635)] [&.dark]:[--fve-warning-subtle:oklch(27.9%_0.077_45.635)] data-[fve-color-mode=dark]:[--fve-warning-subtle:oklch(27.9%_0.077_45.635)]
@@ -46,30 +44,80 @@ module private ThemeClasses =
         --fve-info-text:oklch(80.9%_0.105_251.813) [.dark_&:not([data-fve-color-mode=light])]:[--fve-info-text:oklch(80.9%_0.105_251.813)] [&.dark]:[--fve-info-text:oklch(80.9%_0.105_251.813)] data-[fve-color-mode=dark]:[--fve-info-text:oklch(80.9%_0.105_251.813)]
     """
 
-    let sky = normalize """
-        fve-theme-sky [--fve-brand-subtle:oklch(95.1%_0.026_236.824)] [--fve-brand-solid:oklch(50%_0.134_242.749)] [--fve-brand-hover:oklch(44.3%_0.11_240.79)] [--fve-brand-active:oklch(39.1%_0.09_240.876)] [--fve-brand-text:oklch(44.3%_0.11_240.79)] [--fve-brand-ring:oklch(55.4%_0.135_241.966)]
-        --fve-brand-subtle:oklch(29.3%_0.066_243.157) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-subtle:oklch(29.3%_0.066_243.157)] [&.dark]:[--fve-brand-subtle:oklch(29.3%_0.066_243.157)] data-[fve-color-mode=dark]:[--fve-brand-subtle:oklch(29.3%_0.066_243.157)] --fve-brand-solid:oklch(55.4%_0.135_241.966) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-solid:oklch(55.4%_0.135_241.966)] [&.dark]:[--fve-brand-solid:oklch(55.4%_0.135_241.966)] data-[fve-color-mode=dark]:[--fve-brand-solid:oklch(55.4%_0.135_241.966)] --fve-brand-hover:oklch(65.5%_0.15_237.323) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-hover:oklch(65.5%_0.15_237.323)] [&.dark]:[--fve-brand-hover:oklch(65.5%_0.15_237.323)] data-[fve-color-mode=dark]:[--fve-brand-hover:oklch(65.5%_0.15_237.323)] --fve-brand-active:oklch(74.6%_0.16_232.661) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-active:oklch(74.6%_0.16_232.661)] [&.dark]:[--fve-brand-active:oklch(74.6%_0.16_232.661)] data-[fve-color-mode=dark]:[--fve-brand-active:oklch(74.6%_0.16_232.661)] --fve-brand-text:oklch(82.8%_0.111_230.318) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-text:oklch(82.8%_0.111_230.318)] [&.dark]:[--fve-brand-text:oklch(82.8%_0.111_230.318)] data-[fve-color-mode=dark]:[--fve-brand-text:oklch(82.8%_0.111_230.318)] --fve-brand-ring:oklch(74.6%_0.16_232.661) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-ring:oklch(74.6%_0.16_232.661)] [&.dark]:[--fve-brand-ring:oklch(74.6%_0.16_232.661)] data-[fve-color-mode=dark]:[--fve-brand-ring:oklch(74.6%_0.16_232.661)]
-    """
+    // Keep complete utilities in the installed source so Tailwind can discover every palette.
+    let surface = function
+        | BaseColor.Slate ->
+            "fve-base-slate [--fve-background:light-dark(var(--color-slate-50),var(--color-slate-950))] [--fve-surface:light-dark(var(--color-white),var(--color-slate-900))] [--fve-surface-subtle:light-dark(var(--color-slate-100),var(--color-slate-800))] [--fve-surface-hover:light-dark(var(--color-slate-100),var(--color-slate-800))] [--fve-surface-active:light-dark(var(--color-slate-200),var(--color-slate-700))] [--fve-text:light-dark(var(--color-slate-950),var(--color-slate-100))] [--fve-muted-text:light-dark(var(--color-slate-600),var(--color-slate-300))] [--fve-border:light-dark(var(--color-slate-300),var(--color-slate-700))] [--fve-neutral-subtle:light-dark(var(--color-slate-100),var(--color-slate-800))] [--fve-neutral-text:light-dark(var(--color-slate-700),var(--color-slate-200))] [--fve-neutral-ring:var(--color-slate-400)]"
+        | BaseColor.Gray ->
+            "fve-base-gray [--fve-background:light-dark(var(--color-gray-50),var(--color-gray-900))] [--fve-surface:light-dark(var(--color-white),color-mix(in_oklch,var(--color-gray-900),var(--color-gray-800)))] [--fve-surface-subtle:light-dark(var(--color-gray-100),var(--color-gray-800))] [--fve-surface-hover:light-dark(var(--color-gray-100),var(--color-gray-800))] [--fve-surface-active:light-dark(var(--color-gray-200),var(--color-gray-700))] [--fve-text:light-dark(var(--color-gray-950),var(--color-gray-100))] [--fve-muted-text:light-dark(var(--color-gray-600),var(--color-gray-300))] [--fve-border:light-dark(var(--color-gray-300),var(--color-gray-700))] [--fve-neutral-subtle:light-dark(var(--color-gray-100),var(--color-gray-800))] [--fve-neutral-text:light-dark(var(--color-gray-700),var(--color-gray-200))] [--fve-neutral-ring:var(--color-gray-400)]"
+        | BaseColor.Zinc ->
+            "fve-base-zinc [--fve-background:light-dark(var(--color-zinc-50),var(--color-zinc-950))] [--fve-surface:light-dark(var(--color-white),var(--color-zinc-900))] [--fve-surface-subtle:light-dark(var(--color-zinc-100),var(--color-zinc-800))] [--fve-surface-hover:light-dark(var(--color-zinc-100),var(--color-zinc-800))] [--fve-surface-active:light-dark(var(--color-zinc-200),var(--color-zinc-700))] [--fve-text:light-dark(var(--color-zinc-950),var(--color-zinc-100))] [--fve-muted-text:light-dark(var(--color-zinc-600),var(--color-zinc-300))] [--fve-border:light-dark(var(--color-zinc-300),var(--color-zinc-700))] [--fve-neutral-subtle:light-dark(var(--color-zinc-100),var(--color-zinc-800))] [--fve-neutral-text:light-dark(var(--color-zinc-700),var(--color-zinc-200))] [--fve-neutral-ring:var(--color-zinc-400)]"
+        | BaseColor.Neutral ->
+            "fve-base-neutral [--fve-background:light-dark(var(--color-neutral-50),var(--color-neutral-950))] [--fve-surface:light-dark(var(--color-white),var(--color-neutral-900))] [--fve-surface-subtle:light-dark(var(--color-neutral-100),var(--color-neutral-800))] [--fve-surface-hover:light-dark(var(--color-neutral-100),var(--color-neutral-800))] [--fve-surface-active:light-dark(var(--color-neutral-200),var(--color-neutral-700))] [--fve-text:light-dark(var(--color-neutral-950),var(--color-neutral-100))] [--fve-muted-text:light-dark(var(--color-neutral-600),var(--color-neutral-300))] [--fve-border:light-dark(var(--color-neutral-300),var(--color-neutral-700))] [--fve-neutral-subtle:light-dark(var(--color-neutral-100),var(--color-neutral-800))] [--fve-neutral-text:light-dark(var(--color-neutral-700),var(--color-neutral-200))] [--fve-neutral-ring:var(--color-neutral-400)]"
+        | BaseColor.Stone ->
+            "fve-base-stone [--fve-background:light-dark(var(--color-stone-50),var(--color-stone-950))] [--fve-surface:light-dark(var(--color-white),var(--color-stone-900))] [--fve-surface-subtle:light-dark(var(--color-stone-100),var(--color-stone-800))] [--fve-surface-hover:light-dark(var(--color-stone-100),var(--color-stone-800))] [--fve-surface-active:light-dark(var(--color-stone-200),var(--color-stone-700))] [--fve-text:light-dark(var(--color-stone-950),var(--color-stone-100))] [--fve-muted-text:light-dark(var(--color-stone-600),var(--color-stone-300))] [--fve-border:light-dark(var(--color-stone-300),var(--color-stone-700))] [--fve-neutral-subtle:light-dark(var(--color-stone-100),var(--color-stone-800))] [--fve-neutral-text:light-dark(var(--color-stone-700),var(--color-stone-200))] [--fve-neutral-ring:var(--color-stone-400)]"
+        | BaseColor.Mauve ->
+            "fve-base-mauve [--fve-background:light-dark(var(--color-mauve-50),var(--color-mauve-950))] [--fve-surface:light-dark(var(--color-white),var(--color-mauve-900))] [--fve-surface-subtle:light-dark(var(--color-mauve-100),var(--color-mauve-800))] [--fve-surface-hover:light-dark(var(--color-mauve-100),var(--color-mauve-800))] [--fve-surface-active:light-dark(var(--color-mauve-200),var(--color-mauve-700))] [--fve-text:light-dark(var(--color-mauve-950),var(--color-mauve-100))] [--fve-muted-text:light-dark(var(--color-mauve-600),var(--color-mauve-300))] [--fve-border:light-dark(var(--color-mauve-300),var(--color-mauve-700))] [--fve-neutral-subtle:light-dark(var(--color-mauve-100),var(--color-mauve-800))] [--fve-neutral-text:light-dark(var(--color-mauve-700),var(--color-mauve-200))] [--fve-neutral-ring:var(--color-mauve-400)]"
+        | BaseColor.Olive ->
+            "fve-base-olive [--fve-background:light-dark(var(--color-olive-50),var(--color-olive-950))] [--fve-surface:light-dark(var(--color-white),var(--color-olive-900))] [--fve-surface-subtle:light-dark(var(--color-olive-100),var(--color-olive-800))] [--fve-surface-hover:light-dark(var(--color-olive-100),var(--color-olive-800))] [--fve-surface-active:light-dark(var(--color-olive-200),var(--color-olive-700))] [--fve-text:light-dark(var(--color-olive-950),var(--color-olive-100))] [--fve-muted-text:light-dark(var(--color-olive-600),var(--color-olive-300))] [--fve-border:light-dark(var(--color-olive-300),var(--color-olive-700))] [--fve-neutral-subtle:light-dark(var(--color-olive-100),var(--color-olive-800))] [--fve-neutral-text:light-dark(var(--color-olive-700),var(--color-olive-200))] [--fve-neutral-ring:var(--color-olive-400)]"
+        | BaseColor.Mist ->
+            "fve-base-mist [--fve-background:light-dark(var(--color-mist-50),var(--color-mist-950))] [--fve-surface:light-dark(var(--color-white),var(--color-mist-900))] [--fve-surface-subtle:light-dark(var(--color-mist-100),var(--color-mist-800))] [--fve-surface-hover:light-dark(var(--color-mist-100),var(--color-mist-800))] [--fve-surface-active:light-dark(var(--color-mist-200),var(--color-mist-700))] [--fve-text:light-dark(var(--color-mist-950),var(--color-mist-100))] [--fve-muted-text:light-dark(var(--color-mist-600),var(--color-mist-300))] [--fve-border:light-dark(var(--color-mist-300),var(--color-mist-700))] [--fve-neutral-subtle:light-dark(var(--color-mist-100),var(--color-mist-800))] [--fve-neutral-text:light-dark(var(--color-mist-700),var(--color-mist-200))] [--fve-neutral-ring:var(--color-mist-400)]"
+        | BaseColor.Taupe ->
+            "fve-base-taupe [--fve-background:light-dark(var(--color-taupe-50),var(--color-taupe-950))] [--fve-surface:light-dark(var(--color-white),var(--color-taupe-900))] [--fve-surface-subtle:light-dark(var(--color-taupe-100),var(--color-taupe-800))] [--fve-surface-hover:light-dark(var(--color-taupe-100),var(--color-taupe-800))] [--fve-surface-active:light-dark(var(--color-taupe-200),var(--color-taupe-700))] [--fve-text:light-dark(var(--color-taupe-950),var(--color-taupe-100))] [--fve-muted-text:light-dark(var(--color-taupe-600),var(--color-taupe-300))] [--fve-border:light-dark(var(--color-taupe-300),var(--color-taupe-700))] [--fve-neutral-subtle:light-dark(var(--color-taupe-100),var(--color-taupe-800))] [--fve-neutral-text:light-dark(var(--color-taupe-700),var(--color-taupe-200))] [--fve-neutral-ring:var(--color-taupe-400)]"
 
-    let emerald = normalize """
-        fve-theme-emerald [--fve-brand-subtle:oklch(95%_0.052_163.051)] [--fve-brand-solid:oklch(59.6%_0.145_163.225)] [--fve-brand-hover:oklch(50.8%_0.118_165.612)] [--fve-brand-active:oklch(43.2%_0.095_166.913)] [--fve-brand-text:oklch(43.2%_0.095_166.913)] [--fve-brand-ring:oklch(50.8%_0.118_165.612)]
-        --fve-brand-subtle:oklch(26.2%_0.051_172.552) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-subtle:oklch(26.2%_0.051_172.552)] [&.dark]:[--fve-brand-subtle:oklch(26.2%_0.051_172.552)] data-[fve-color-mode=dark]:[--fve-brand-subtle:oklch(26.2%_0.051_172.552)] --fve-brand-solid:oklch(56.5%_0.128_163.225) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-solid:oklch(56.5%_0.128_163.225)] [&.dark]:[--fve-brand-solid:oklch(56.5%_0.128_163.225)] data-[fve-color-mode=dark]:[--fve-brand-solid:oklch(56.5%_0.128_163.225)] --fve-brand-hover:oklch(66.5%_0.154_162.48) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-hover:oklch(66.5%_0.154_162.48)] [&.dark]:[--fve-brand-hover:oklch(66.5%_0.154_162.48)] data-[fve-color-mode=dark]:[--fve-brand-hover:oklch(66.5%_0.154_162.48)] --fve-brand-active:oklch(76.5%_0.177_163.223) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-active:oklch(76.5%_0.177_163.223)] [&.dark]:[--fve-brand-active:oklch(76.5%_0.177_163.223)] data-[fve-color-mode=dark]:[--fve-brand-active:oklch(76.5%_0.177_163.223)] --fve-brand-text:oklch(84.5%_0.143_164.978) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-text:oklch(84.5%_0.143_164.978)] [&.dark]:[--fve-brand-text:oklch(84.5%_0.143_164.978)] data-[fve-color-mode=dark]:[--fve-brand-text:oklch(84.5%_0.143_164.978)] --fve-brand-ring:oklch(76.5%_0.177_163.223) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-ring:oklch(76.5%_0.177_163.223)] [&.dark]:[--fve-brand-ring:oklch(76.5%_0.177_163.223)] data-[fve-color-mode=dark]:[--fve-brand-ring:oklch(76.5%_0.177_163.223)]
-    """
-
-    let amber = normalize """
-        fve-theme-amber [--fve-brand-subtle:oklch(96.2%_0.059_95.617)] [--fve-brand-solid:oklch(66.6%_0.179_58.318)] [--fve-brand-hover:oklch(55.5%_0.163_48.998)] [--fve-brand-active:oklch(47.3%_0.137_46.201)] [--fve-brand-text:oklch(47.3%_0.137_46.201)] [--fve-brand-ring:oklch(55.5%_0.163_48.998)]
-        --fve-brand-subtle:oklch(27.9%_0.077_45.635) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-subtle:oklch(27.9%_0.077_45.635)] [&.dark]:[--fve-brand-subtle:oklch(27.9%_0.077_45.635)] data-[fve-color-mode=dark]:[--fve-brand-subtle:oklch(27.9%_0.077_45.635)] --fve-brand-solid:oklch(61%_0.17_55.5) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-solid:oklch(61%_0.17_55.5)] [&.dark]:[--fve-brand-solid:oklch(61%_0.17_55.5)] data-[fve-color-mode=dark]:[--fve-brand-solid:oklch(61%_0.17_55.5)] --fve-brand-hover:oklch(70%_0.18_65) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-hover:oklch(70%_0.18_65)] [&.dark]:[--fve-brand-hover:oklch(70%_0.18_65)] data-[fve-color-mode=dark]:[--fve-brand-hover:oklch(70%_0.18_65)] --fve-brand-active:oklch(80%_0.17_75) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-active:oklch(80%_0.17_75)] [&.dark]:[--fve-brand-active:oklch(80%_0.17_75)] data-[fve-color-mode=dark]:[--fve-brand-active:oklch(80%_0.17_75)] --fve-brand-text:oklch(87.9%_0.169_91.605) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-text:oklch(87.9%_0.169_91.605)] [&.dark]:[--fve-brand-text:oklch(87.9%_0.169_91.605)] data-[fve-color-mode=dark]:[--fve-brand-text:oklch(87.9%_0.169_91.605)] --fve-brand-ring:oklch(76.9%_0.188_70.08) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-ring:oklch(76.9%_0.188_70.08)] [&.dark]:[--fve-brand-ring:oklch(76.9%_0.188_70.08)] data-[fve-color-mode=dark]:[--fve-brand-ring:oklch(76.9%_0.188_70.08)]
-    """
-
-    let cyan = normalize """
-        fve-theme-cyan [--fve-brand-subtle:oklch(95.6%_0.045_203.388)] [--fve-brand-solid:oklch(60.9%_0.126_221.723)] [--fve-brand-hover:oklch(52%_0.105_223.128)] [--fve-brand-active:oklch(45%_0.085_224.283)] [--fve-brand-text:oklch(45%_0.085_224.283)] [--fve-brand-ring:oklch(52%_0.105_223.128)]
-        --fve-brand-subtle:oklch(30.2%_0.056_229.695) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-subtle:oklch(30.2%_0.056_229.695)] [&.dark]:[--fve-brand-subtle:oklch(30.2%_0.056_229.695)] data-[fve-color-mode=dark]:[--fve-brand-subtle:oklch(30.2%_0.056_229.695)] --fve-brand-solid:oklch(60.9%_0.126_221.723) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-solid:oklch(60.9%_0.126_221.723)] [&.dark]:[--fve-brand-solid:oklch(60.9%_0.126_221.723)] data-[fve-color-mode=dark]:[--fve-brand-solid:oklch(60.9%_0.126_221.723)] --fve-brand-hover:oklch(71.5%_0.143_215.221) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-hover:oklch(71.5%_0.143_215.221)] [&.dark]:[--fve-brand-hover:oklch(71.5%_0.143_215.221)] data-[fve-color-mode=dark]:[--fve-brand-hover:oklch(71.5%_0.143_215.221)] --fve-brand-active:oklch(78.9%_0.154_211.53) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-active:oklch(78.9%_0.154_211.53)] [&.dark]:[--fve-brand-active:oklch(78.9%_0.154_211.53)] data-[fve-color-mode=dark]:[--fve-brand-active:oklch(78.9%_0.154_211.53)] --fve-brand-text:oklch(86.5%_0.127_207.078) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-text:oklch(86.5%_0.127_207.078)] [&.dark]:[--fve-brand-text:oklch(86.5%_0.127_207.078)] data-[fve-color-mode=dark]:[--fve-brand-text:oklch(86.5%_0.127_207.078)] --fve-brand-ring:oklch(71.5%_0.143_215.221) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-ring:oklch(71.5%_0.143_215.221)] [&.dark]:[--fve-brand-ring:oklch(71.5%_0.143_215.221)] data-[fve-color-mode=dark]:[--fve-brand-ring:oklch(71.5%_0.143_215.221)]
-    """
-
-    let neutral = normalize """
-        fve-theme-neutral [--fve-brand-subtle:oklch(92.8%_0.006_264.531)] [--fve-brand-solid:oklch(44.6%_0.03_256.802)] [--fve-brand-hover:oklch(37.3%_0.034_259.733)] [--fve-brand-active:oklch(27.8%_0.033_256.848)] [--fve-brand-text:oklch(27.8%_0.033_256.848)] [--fve-brand-ring:oklch(55.4%_0.046_257.417)]
-        --fve-brand-subtle:oklch(27.8%_0.033_256.848) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-subtle:oklch(27.8%_0.033_256.848)] [&.dark]:[--fve-brand-subtle:oklch(27.8%_0.033_256.848)] data-[fve-color-mode=dark]:[--fve-brand-subtle:oklch(27.8%_0.033_256.848)] --fve-brand-solid:oklch(70.7%_0.022_261.325) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-solid:oklch(70.7%_0.022_261.325)] [&.dark]:[--fve-brand-solid:oklch(70.7%_0.022_261.325)] data-[fve-color-mode=dark]:[--fve-brand-solid:oklch(70.7%_0.022_261.325)] --fve-brand-hover:oklch(87.2%_0.01_258.338) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-hover:oklch(87.2%_0.01_258.338)] [&.dark]:[--fve-brand-hover:oklch(87.2%_0.01_258.338)] data-[fve-color-mode=dark]:[--fve-brand-hover:oklch(87.2%_0.01_258.338)] --fve-brand-active:oklch(92.8%_0.006_264.531) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-active:oklch(92.8%_0.006_264.531)] [&.dark]:[--fve-brand-active:oklch(92.8%_0.006_264.531)] data-[fve-color-mode=dark]:[--fve-brand-active:oklch(92.8%_0.006_264.531)] --fve-brand-text:oklch(96.7%_0.003_264.542) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-text:oklch(96.7%_0.003_264.542)] [&.dark]:[--fve-brand-text:oklch(96.7%_0.003_264.542)] data-[fve-color-mode=dark]:[--fve-brand-text:oklch(96.7%_0.003_264.542)] --fve-brand-ring:oklch(70.7%_0.022_261.325) [.dark_&:not([data-fve-color-mode=light])]:[--fve-brand-ring:oklch(70.7%_0.022_261.325)] [&.dark]:[--fve-brand-ring:oklch(70.7%_0.022_261.325)] data-[fve-color-mode=dark]:[--fve-brand-ring:oklch(70.7%_0.022_261.325)]
-    """
+    let primary = function
+        | PrimaryColor.Red ->
+            "fve-theme-red [--fve-brand-subtle:light-dark(var(--color-red-100),var(--color-red-950))] [--fve-brand-solid:var(--color-red-700)] [--fve-brand-hover:var(--color-red-800)] [--fve-brand-active:var(--color-red-900)] [--fve-brand-text:light-dark(var(--color-red-800),var(--color-red-300))] [--fve-brand-ring:light-dark(var(--color-red-600),var(--color-red-400))]"
+        | PrimaryColor.Orange ->
+            "fve-theme-orange [--fve-brand-subtle:light-dark(var(--color-orange-100),var(--color-orange-950))] [--fve-brand-solid:var(--color-orange-700)] [--fve-brand-hover:var(--color-orange-800)] [--fve-brand-active:var(--color-orange-900)] [--fve-brand-text:light-dark(var(--color-orange-800),var(--color-orange-300))] [--fve-brand-ring:light-dark(var(--color-orange-600),var(--color-orange-400))]"
+        | PrimaryColor.Amber ->
+            "fve-theme-amber [--fve-brand-subtle:light-dark(var(--color-amber-100),var(--color-amber-950))] [--fve-brand-solid:var(--color-amber-700)] [--fve-brand-hover:var(--color-amber-800)] [--fve-brand-active:var(--color-amber-900)] [--fve-brand-text:light-dark(var(--color-amber-800),var(--color-amber-300))] [--fve-brand-ring:light-dark(var(--color-amber-700),var(--color-amber-400))]"
+        | PrimaryColor.Yellow ->
+            "fve-theme-yellow [--fve-brand-subtle:light-dark(var(--color-yellow-100),var(--color-yellow-950))] [--fve-brand-solid:var(--color-yellow-700)] [--fve-brand-hover:var(--color-yellow-800)] [--fve-brand-active:var(--color-yellow-900)] [--fve-brand-text:light-dark(var(--color-yellow-800),var(--color-yellow-300))] [--fve-brand-ring:light-dark(var(--color-yellow-700),var(--color-yellow-400))]"
+        | PrimaryColor.Lime ->
+            "fve-theme-lime [--fve-brand-subtle:light-dark(var(--color-lime-100),var(--color-lime-950))] [--fve-brand-solid:var(--color-lime-700)] [--fve-brand-hover:var(--color-lime-800)] [--fve-brand-active:var(--color-lime-900)] [--fve-brand-text:light-dark(var(--color-lime-800),var(--color-lime-300))] [--fve-brand-ring:light-dark(var(--color-lime-700),var(--color-lime-400))]"
+        | PrimaryColor.Green ->
+            "fve-theme-green [--fve-brand-subtle:light-dark(var(--color-green-100),var(--color-green-950))] [--fve-brand-solid:var(--color-green-700)] [--fve-brand-hover:var(--color-green-800)] [--fve-brand-active:var(--color-green-900)] [--fve-brand-text:light-dark(var(--color-green-800),var(--color-green-300))] [--fve-brand-ring:light-dark(var(--color-green-700),var(--color-green-400))]"
+        | PrimaryColor.Emerald ->
+            "fve-theme-emerald [--fve-brand-subtle:light-dark(var(--color-emerald-100),var(--color-emerald-950))] [--fve-brand-solid:var(--color-emerald-700)] [--fve-brand-hover:var(--color-emerald-800)] [--fve-brand-active:var(--color-emerald-900)] [--fve-brand-text:light-dark(var(--color-emerald-800),var(--color-emerald-300))] [--fve-brand-ring:light-dark(var(--color-emerald-600),var(--color-emerald-400))]"
+        | PrimaryColor.Teal ->
+            "fve-theme-teal [--fve-brand-subtle:light-dark(var(--color-teal-100),var(--color-teal-950))] [--fve-brand-solid:var(--color-teal-700)] [--fve-brand-hover:var(--color-teal-800)] [--fve-brand-active:var(--color-teal-900)] [--fve-brand-text:light-dark(var(--color-teal-800),var(--color-teal-300))] [--fve-brand-ring:light-dark(var(--color-teal-600),var(--color-teal-400))]"
+        | PrimaryColor.Cyan ->
+            "fve-theme-cyan [--fve-brand-subtle:light-dark(var(--color-cyan-100),var(--color-cyan-950))] [--fve-brand-solid:var(--color-cyan-700)] [--fve-brand-hover:var(--color-cyan-800)] [--fve-brand-active:var(--color-cyan-900)] [--fve-brand-text:light-dark(var(--color-cyan-800),var(--color-cyan-300))] [--fve-brand-ring:light-dark(var(--color-cyan-600),var(--color-cyan-400))]"
+        | PrimaryColor.Sky ->
+            "fve-theme-sky [--fve-brand-subtle:light-dark(var(--color-sky-100),var(--color-sky-950))] [--fve-brand-solid:var(--color-sky-700)] [--fve-brand-hover:var(--color-sky-800)] [--fve-brand-active:var(--color-sky-900)] [--fve-brand-text:light-dark(var(--color-sky-800),var(--color-sky-300))] [--fve-brand-ring:light-dark(var(--color-sky-600),var(--color-sky-400))]"
+        | PrimaryColor.Blue ->
+            "fve-theme-blue [--fve-brand-subtle:light-dark(var(--color-blue-100),var(--color-blue-950))] [--fve-brand-solid:var(--color-blue-700)] [--fve-brand-hover:var(--color-blue-800)] [--fve-brand-active:var(--color-blue-900)] [--fve-brand-text:light-dark(var(--color-blue-800),var(--color-blue-300))] [--fve-brand-ring:light-dark(var(--color-blue-600),var(--color-blue-400))]"
+        | PrimaryColor.Indigo ->
+            "fve-theme-indigo [--fve-brand-subtle:light-dark(var(--color-indigo-100),var(--color-indigo-950))] [--fve-brand-solid:var(--color-indigo-700)] [--fve-brand-hover:var(--color-indigo-800)] [--fve-brand-active:var(--color-indigo-900)] [--fve-brand-text:light-dark(var(--color-indigo-800),var(--color-indigo-300))] [--fve-brand-ring:light-dark(var(--color-indigo-600),var(--color-indigo-400))]"
+        | PrimaryColor.Violet ->
+            "fve-theme-violet [--fve-brand-subtle:light-dark(var(--color-violet-100),var(--color-violet-950))] [--fve-brand-solid:var(--color-violet-700)] [--fve-brand-hover:var(--color-violet-800)] [--fve-brand-active:var(--color-violet-900)] [--fve-brand-text:light-dark(var(--color-violet-800),var(--color-violet-300))] [--fve-brand-ring:light-dark(var(--color-violet-600),var(--color-violet-400))]"
+        | PrimaryColor.Purple ->
+            "fve-theme-purple [--fve-brand-subtle:light-dark(var(--color-purple-100),var(--color-purple-950))] [--fve-brand-solid:var(--color-purple-700)] [--fve-brand-hover:var(--color-purple-800)] [--fve-brand-active:var(--color-purple-900)] [--fve-brand-text:light-dark(var(--color-purple-800),var(--color-purple-300))] [--fve-brand-ring:light-dark(var(--color-purple-600),var(--color-purple-400))]"
+        | PrimaryColor.Fuchsia ->
+            "fve-theme-fuchsia [--fve-brand-subtle:light-dark(var(--color-fuchsia-100),var(--color-fuchsia-950))] [--fve-brand-solid:var(--color-fuchsia-700)] [--fve-brand-hover:var(--color-fuchsia-800)] [--fve-brand-active:var(--color-fuchsia-900)] [--fve-brand-text:light-dark(var(--color-fuchsia-800),var(--color-fuchsia-300))] [--fve-brand-ring:light-dark(var(--color-fuchsia-600),var(--color-fuchsia-400))]"
+        | PrimaryColor.Pink ->
+            "fve-theme-pink [--fve-brand-subtle:light-dark(var(--color-pink-100),var(--color-pink-950))] [--fve-brand-solid:var(--color-pink-700)] [--fve-brand-hover:var(--color-pink-800)] [--fve-brand-active:var(--color-pink-900)] [--fve-brand-text:light-dark(var(--color-pink-800),var(--color-pink-300))] [--fve-brand-ring:light-dark(var(--color-pink-600),var(--color-pink-400))]"
+        | PrimaryColor.Rose ->
+            "fve-theme-rose [--fve-brand-subtle:light-dark(var(--color-rose-100),var(--color-rose-950))] [--fve-brand-solid:var(--color-rose-700)] [--fve-brand-hover:var(--color-rose-800)] [--fve-brand-active:var(--color-rose-900)] [--fve-brand-text:light-dark(var(--color-rose-800),var(--color-rose-300))] [--fve-brand-ring:light-dark(var(--color-rose-600),var(--color-rose-400))]"
+        | PrimaryColor.Slate ->
+            "fve-theme-slate [--fve-brand-subtle:light-dark(var(--color-slate-200),var(--color-slate-800))] [--fve-brand-solid:var(--color-slate-700)] [--fve-brand-hover:var(--color-slate-800)] [--fve-brand-active:var(--color-slate-900)] [--fve-brand-text:light-dark(var(--color-slate-800),var(--color-slate-300))] [--fve-brand-ring:light-dark(var(--color-slate-600),var(--color-slate-400))]"
+        | PrimaryColor.Gray ->
+            "fve-theme-gray [--fve-brand-subtle:light-dark(var(--color-gray-200),var(--color-gray-800))] [--fve-brand-solid:var(--color-gray-700)] [--fve-brand-hover:var(--color-gray-800)] [--fve-brand-active:var(--color-gray-900)] [--fve-brand-text:light-dark(var(--color-gray-800),var(--color-gray-300))] [--fve-brand-ring:light-dark(var(--color-gray-600),var(--color-gray-400))]"
+        | PrimaryColor.Zinc ->
+            "fve-theme-zinc [--fve-brand-subtle:light-dark(var(--color-zinc-200),var(--color-zinc-800))] [--fve-brand-solid:var(--color-zinc-700)] [--fve-brand-hover:var(--color-zinc-800)] [--fve-brand-active:var(--color-zinc-900)] [--fve-brand-text:light-dark(var(--color-zinc-800),var(--color-zinc-300))] [--fve-brand-ring:light-dark(var(--color-zinc-600),var(--color-zinc-400))]"
+        | PrimaryColor.Neutral ->
+            "fve-theme-neutral [--fve-brand-subtle:light-dark(var(--color-neutral-200),var(--color-neutral-800))] [--fve-brand-solid:var(--color-neutral-700)] [--fve-brand-hover:var(--color-neutral-800)] [--fve-brand-active:var(--color-neutral-900)] [--fve-brand-text:light-dark(var(--color-neutral-800),var(--color-neutral-300))] [--fve-brand-ring:light-dark(var(--color-neutral-600),var(--color-neutral-400))]"
+        | PrimaryColor.Stone ->
+            "fve-theme-stone [--fve-brand-subtle:light-dark(var(--color-stone-200),var(--color-stone-800))] [--fve-brand-solid:var(--color-stone-700)] [--fve-brand-hover:var(--color-stone-800)] [--fve-brand-active:var(--color-stone-900)] [--fve-brand-text:light-dark(var(--color-stone-800),var(--color-stone-300))] [--fve-brand-ring:light-dark(var(--color-stone-600),var(--color-stone-400))]"
+        | PrimaryColor.Mauve ->
+            "fve-theme-mauve [--fve-brand-subtle:light-dark(var(--color-mauve-200),var(--color-mauve-800))] [--fve-brand-solid:var(--color-mauve-700)] [--fve-brand-hover:var(--color-mauve-800)] [--fve-brand-active:var(--color-mauve-900)] [--fve-brand-text:light-dark(var(--color-mauve-800),var(--color-mauve-300))] [--fve-brand-ring:light-dark(var(--color-mauve-600),var(--color-mauve-400))]"
+        | PrimaryColor.Olive ->
+            "fve-theme-olive [--fve-brand-subtle:light-dark(var(--color-olive-200),var(--color-olive-800))] [--fve-brand-solid:var(--color-olive-700)] [--fve-brand-hover:var(--color-olive-800)] [--fve-brand-active:var(--color-olive-900)] [--fve-brand-text:light-dark(var(--color-olive-800),var(--color-olive-300))] [--fve-brand-ring:light-dark(var(--color-olive-600),var(--color-olive-400))]"
+        | PrimaryColor.Mist ->
+            "fve-theme-mist [--fve-brand-subtle:light-dark(var(--color-mist-200),var(--color-mist-800))] [--fve-brand-solid:var(--color-mist-700)] [--fve-brand-hover:var(--color-mist-800)] [--fve-brand-active:var(--color-mist-900)] [--fve-brand-text:light-dark(var(--color-mist-800),var(--color-mist-300))] [--fve-brand-ring:light-dark(var(--color-mist-600),var(--color-mist-400))]"
+        | PrimaryColor.Taupe ->
+            "fve-theme-taupe [--fve-brand-subtle:light-dark(var(--color-taupe-200),var(--color-taupe-800))] [--fve-brand-solid:var(--color-taupe-700)] [--fve-brand-hover:var(--color-taupe-800)] [--fve-brand-active:var(--color-taupe-900)] [--fve-brand-text:light-dark(var(--color-taupe-800),var(--color-taupe-300))] [--fve-brand-ring:light-dark(var(--color-taupe-600),var(--color-taupe-400))]"
 
 /// <summary>
 /// Shared announcement policy for persistent notices and dismissible notifications.
@@ -198,43 +246,25 @@ type ComponentsTheme =
 module ComponentsTheme =
     let private comfortableDensity = "fve-density-comfortable [--fve-navigation-padding-block:0.5rem] [--fve-navigation-min-height:2.25rem] [--fve-shell-bar-min-height:4rem]"
 
-    let sky =
-        { paletteClass = ThemeClasses.sky
+    let private region baseColor primaryClass =
+        { paletteClass = ThemeClasses.surface baseColor + " " + primaryClass
           radiusClass = "fve-radius-large"
           densityClass = comfortableDensity
           controlSizeClass = Size.className Size.Medium }
 
-    let emerald =
-        { paletteClass = ThemeClasses.emerald
-          radiusClass = "fve-radius-large"
-          densityClass = comfortableDensity
-          controlSizeClass = Size.className Size.Medium }
+    /// Choose independent Tailwind palettes for surfaces and primary actions.
+    let create baseColor primaryColor = region baseColor (ThemeClasses.primary primaryColor)
 
-    let amber =
-        { paletteClass = ThemeClasses.amber
-          radiusClass = "fve-radius-large"
-          densityClass = comfortableDensity
-          controlSizeClass = Size.className Size.Medium }
-
-    let cyan =
-        { paletteClass = ThemeClasses.cyan
-          radiusClass = "fve-radius-large"
-          densityClass = comfortableDensity
-          controlSizeClass = Size.className Size.Medium }
-
-    let neutral =
-        { paletteClass = ThemeClasses.neutral
-          radiusClass = "fve-radius-large"
-          densityClass = comfortableDensity
-          controlSizeClass = Size.className Size.Medium }
+    let sky = create BaseColor.Gray PrimaryColor.Sky
+    let emerald = create BaseColor.Gray PrimaryColor.Emerald
+    let amber = create BaseColor.Gray PrimaryColor.Amber
+    let cyan = create BaseColor.Gray PrimaryColor.Cyan
+    let neutral = create BaseColor.Gray PrimaryColor.Neutral
 
     let custom paletteClass =
         if String.IsNullOrWhiteSpace paletteClass || Regex.IsMatch(paletteClass, "\\s") then
             invalidArg (nameof paletteClass) "A custom theme requires one non-empty CSS class."
-        { paletteClass = paletteClass
-          radiusClass = "fve-radius-large"
-          densityClass = comfortableDensity
-          controlSizeClass = Size.className Size.Medium }
+        region BaseColor.Gray paletteClass
 
     let withRadius radius theme =
         let radiusClass =

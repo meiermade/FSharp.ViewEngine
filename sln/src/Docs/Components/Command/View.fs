@@ -191,7 +191,7 @@ module View =
 
     let private galleryContent : Content =
         { description = "Search grouped destinations and actions with ranked matching, keyboard navigation, and an optional dialog palette."
-          usage = []
+          usage = [ prose "Add Command.navigation to fveCommand or fveCommandDialog to request same-origin page results through Datastar. Return a page patch and update browser history on the server, as for fveLink. New tabs and fragment links remain native." ]
           sections = []
           apiCategory = Some "command" }
 

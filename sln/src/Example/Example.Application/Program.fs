@@ -19,6 +19,8 @@ let private useAssets (app: WebApplication) =
         app.UseStaticFiles(
             StaticFileOptions(FileProvider = provider, RequestPath = PathString path,
                               OnPrepareResponse = Action<_>(Common.BrowserAssets.prepareResponse))) |> ignore
+    if app.Environment.IsDevelopment() then
+        serve (new PhysicalFileProvider(Path.GetFullPath("../Example.Ecommerce/images", root))) "/examples/assets/images/ackmx"
     serve assets ""
     serve assets "/examples"
     for route, folder in [ "scripts", "js"; "css", "css"; "fonts", "fonts"; "images", "images" ] do
@@ -62,19 +64,22 @@ let private run args config home (routes: HttpHandler) =
 
 let private appRoutes config =
     let services = Services.create config "/examples/application"
+    let store = Example.Ecommerce.Handler.routes services.sessionProtection Common.BrowserAssets.stylesheet Common.BrowserAssets.script Common.Security.nonce
     let pages = choose [
+        store None
         Product.Handler.get services
         Marketing.Handler.get services
         route "/examples/sitemap.xml" >=> sitemap Discovery.paths
     ]
     let submissions =
         Common.Handler.form (fun form ->
-            choose [ Product.Handler.post services form; setStatusCode 404 >=> text "Example action not found." ])
+            choose [ store (Some form); Product.Handler.post services form; setStatusCode 404 >=> text "Example action not found." ])
     let getPages = GET >=> pages
     let postApplication = POST >=> submissions
     fun (next: HttpFunc) (context: HttpContext) ->
         if context.Request.Method = HttpMethods.Post
-           && context.Request.Path.StartsWithSegments(PathString "/examples/application") then
+           && (context.Request.Path.StartsWithSegments(PathString "/examples/application")
+               || context.Request.Path.StartsWithSegments(PathString Example.Ecommerce.Store.root)) then
             postApplication next context
         else getPages next context
 

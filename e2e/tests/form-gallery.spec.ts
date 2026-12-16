@@ -76,34 +76,28 @@ test('native validation waits for blur then clears errors and accessibility stat
   expect(errors).toEqual([])
 })
 
-test('required validation and native form submission work without JavaScript', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
-  try {
-    const page = await context.newPage()
-    await page.goto('/components/input')
-    const preview = page.locator('#components-input-required-panel-preview')
-    const email = preview.getByRole('textbox', { name: 'Email (required)', exact: true })
-    await email.evaluate((input: HTMLInputElement) => {
-      const form = document.createElement('form')
-      form.action = '/components/input'
-      form.method = 'get'
-      input.before(form)
-      form.append(input)
-      const submit = document.createElement('button')
-      submit.type = 'submit'
-      submit.textContent = 'Submit'
-      form.append(submit)
-    })
-    const submit = preview.getByRole('button', { name: 'Submit', exact: true })
-    await submit.click()
-    await expect(page).toHaveURL('/components/input')
-    expect(await email.evaluate((el: HTMLInputElement) => el.validity.valueMissing)).toBe(true)
-    await email.fill('alex@fve.meiermade.com')
-    await submit.click()
-    await expect(page).toHaveURL(/\/components\/input\?requiredEmail=alex%40fve.meiermade.com$/)
-  } finally {
-    await context.close()
-  }
+test('required validation and native form submission work', async ({ page }) => {
+  await page.goto('/components/input')
+  const preview = page.locator('#components-input-required-panel-preview')
+  const email = preview.getByRole('textbox', { name: 'Email (required)', exact: true })
+  await email.evaluate((input: HTMLInputElement) => {
+    const form = document.createElement('form')
+    form.action = '/components/input'
+    form.method = 'get'
+    input.before(form)
+    form.append(input)
+    const submit = document.createElement('button')
+    submit.type = 'submit'
+    submit.textContent = 'Submit'
+    form.append(submit)
+  })
+  const submit = preview.getByRole('button', { name: 'Submit', exact: true })
+  await submit.click()
+  await expect(page).toHaveURL('/components/input')
+  expect(await email.evaluate((el: HTMLInputElement) => el.validity.valueMissing)).toBe(true)
+  await email.fill('alex@fve.meiermade.com')
+  await submit.click()
+  await expect(page).toHaveURL(/\/components\/input\?requiredEmail=alex%40fve.meiermade.com$/)
 })
 
 const representativeGalleryLayouts = [

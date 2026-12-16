@@ -9,6 +9,7 @@
     <PackageReference Include="Giraffe" Version="8.3.0" />
     <PackageReference Include="StarFederation.Datastar" Version="1.4.0" />
     <ProjectReference Include="../Example.UI/Example.UI.fsproj" />
+    <ProjectReference Include="../Example.Ecommerce/Example.Ecommerce.fsproj" />
     <ProjectReference Include="../Example.Domain/Example.Domain.fsproj" />
   </ItemGroup>
   <ItemGroup>
@@ -41,6 +42,7 @@
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="../Example.Ecommerce/images/*" Link="wwwroot/images/ackmx/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Update="wwwroot/**/*" CopyToOutputDirectory="PreserveNewest" />
     <Content Update="package.json;package-lock.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
   </ItemGroup>

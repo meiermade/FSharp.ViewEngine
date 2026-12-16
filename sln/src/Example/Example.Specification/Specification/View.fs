@@ -187,6 +187,14 @@ module View =
 
         div {
             _id "spec-product-document"
+            _dataOn ("fve-select-fixture", """
+const url = new URL(evt.detail.href, location.href);
+if (url.origin === location.origin && url.pathname.startsWith('/examples/specification/') && url.searchParams.get('fveFixture') === 'product') {
+    el.fixtureRequest?.abort();
+    el.fixtureRequest = new AbortController();
+    @get(url.href, {headers:{'X-FVE-Fixture':'select'}, filterSignals:{exclude:/.*/}, requestCancellation:el.fixtureRequest, retry:'never'});
+}
+            """)
             _data ("fixture-href", currentUrl workflow selected { query with fixture = false } false)
             _class "h-dvh min-h-0 overflow-hidden"
             content

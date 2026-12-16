@@ -108,7 +108,8 @@ module View =
                           _scope "row"
                           _mobile Mobile.Primary
 
-                          a {
+                          fveLink {
+                              _variant LinkVariant.Plain
                               _href (shellDestinationUrl (LedgerAccount row.id))
                               _class "font-medium text-[var(--fve-brand-text)]"
                               row.name
@@ -200,7 +201,8 @@ module View =
                 div {
                     _class "flex flex-wrap items-center gap-2"
 
-                    a {
+                    fveLink {
+                        _variant LinkVariant.Plain
                         _href (shellDestinationUrl LedgerCreateAccount)
 
                         _class
@@ -292,6 +294,7 @@ module View =
                     form {
                         _method "get"
                         _action "/components/page-examples/account-management"
+                        _dataOn ("submit", "@get(el.action, {contentType:'form', headers:{'X-FVE-Search':'1'}, retry:'never'})")
                         _class "flex min-w-0 flex-1 flex-wrap items-end gap-2"
 
                         input {
@@ -378,7 +381,8 @@ module View =
                     columnMenu
 
                     if workspace.searchQuery <> "" || workspace.filterType <> "all" then
-                        a {
+                        fveLink {
+                            _variant LinkVariant.Plain
                             _href (
                                 accountWorkspaceUrl
                                     { defaultAccountWorkspace with
@@ -571,6 +575,7 @@ module View =
                 form {
                     _method "post"
                     _action "/components/page-examples/account-management/create"
+                    _dataOn ("submit", "@post(el.getAttribute('action'), {contentType:'form', retry:'never'})")
                     _class "grid max-w-xl gap-5"
 
                     fveField {
@@ -695,6 +700,7 @@ module View =
                 form {
                     _method "post"
                     _action "/components/page-examples/account-management/settings"
+                    _dataOn ("submit", "@post(el.getAttribute('action'), {contentType:'form', retry:'never'})")
                     _class "grid max-w-xl gap-5"
 
                     fveField {
@@ -813,7 +819,8 @@ module View =
                                         fveTableCell {
                                             _label "Latest transaction"
 
-                                            a {
+                                            fveLink {
+                                                _variant LinkVariant.Plain
                                                 _href (shellDestinationUrl (LedgerTransaction id))
                                                 _class "text-[var(--fve-brand-text)]"
                                                 label

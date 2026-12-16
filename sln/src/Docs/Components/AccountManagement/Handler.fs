@@ -16,9 +16,8 @@ open Docs.Common.Handler
 
 module Handler =
 
-    let private accountWorkspace (context: Microsoft.AspNetCore.Http.HttpContext) =
-        let workspace =
-            match context.Request.Query["view"].ToString() with
+    let private workspaceFor view =
+            match view with
             | "account-created" ->
                 { Docs.Common.SharedExamples.defaultAccountWorkspace with
                     feedback =
@@ -35,6 +34,8 @@ module Handler =
                     feedback = "Enter a workspace name of 1–80 characters." }
             | _ -> Docs.Common.SharedExamples.defaultAccountWorkspace
 
+    let private accountWorkspace (context: Microsoft.AspNetCore.Http.HttpContext) =
+        let workspace = workspaceFor (context.Request.Query["view"].ToString())
         let filterType =
             context.Request.Query["accountType"].ToString()
             |> function
@@ -98,7 +99,12 @@ module Handler =
             view
         )
 
-    let private createExampleAccount =
+    let private finish respond valid destination view =
+        finishExample respond valid View.accountManagementRegistration
+            (fun () -> View.accountManagementPageWith (workspaceFor view) destination)
+            (accountDestination destination view)
+
+    let private createExampleAccount respond =
         exampleMutation (fun form next context ->
             let name = form["name"].ToString().Trim()
             let accountType = form["accountType"].ToString()
@@ -109,20 +115,18 @@ module Handler =
                 && List.contains accountType [ "Asset"; "Liability"; "Equity"; "Revenue"; "Expense" ]
                 && not (Docs.ComponentPages.AccountManagement.Examples.accountNameExists name)
 
-            redirectExample
-                (accountDestination
-                    Docs.Common.SharedExamples.LedgerCreateAccount
-                    (if valid then "account-created" else "account-invalid"))
+            finish respond valid Docs.Common.SharedExamples.LedgerCreateAccount
+                (if valid then "account-created" else "account-invalid")
                 next
                 context)
 
-    let private saveExampleSettings =
+    let private saveExampleSettings respond =
         exampleMutation (fun form next context ->
             let name = form["workspaceName"].ToString().Trim()
             let valid = name.Length > 0 && name.Length <= 80
 
-            redirectExample
-                (accountDestination Docs.Common.SharedExamples.LedgerSettings (if valid then "settings-saved" else "settings-invalid"))
+            finish respond valid Docs.Common.SharedExamples.LedgerSettings
+                (if valid then "settings-saved" else "settings-invalid")
                 next
                 context)
 
@@ -150,8 +154,8 @@ module Handler =
             route "/components/page-examples/account-management" >=> accountManagement renderPage
         ]
 
-    let post : HttpHandler =
+    let post respond : HttpHandler =
         choose [
-            route "/components/page-examples/account-management/create" >=> createExampleAccount
-            route "/components/page-examples/account-management/settings" >=> saveExampleSettings
+            route "/components/page-examples/account-management/create" >=> createExampleAccount respond
+            route "/components/page-examples/account-management/settings" >=> saveExampleSettings respond
         ]

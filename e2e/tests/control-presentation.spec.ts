@@ -43,7 +43,7 @@ test('Plain links inherit colored surfaces without losing keyboard focus @cross-
   }
 })
 
-test('Uniform padding follows size for links and native/enhanced buttons @cross-browser', async ({ page, browser }) => {
+test('Uniform padding follows size for links and buttons @cross-browser', async ({ page }) => {
   const sizes = [['Extra small', 24], ['Small', 28], ['Medium', 32], ['Large', 36], ['Extra large', 40]] as const
   const assertSquare = async (control: Locator, dimension: number) => {
     await expect(control).toBeVisible()
@@ -59,14 +59,6 @@ test('Uniform padding follows size for links and native/enhanced buttons @cross-
   for (const [label, height] of sizes) for (const variant of ['Outline', 'Ghost']) {
     await assertSquare(page.locator('#components-link-padding-panel-preview').getByRole('link', { name: `${label} ${variant} settings`, exact: true }), height)
   }
-  const native = await browser.newContext({ javaScriptEnabled: false })
-  try {
-    const plain = await native.newPage()
-    await plain.goto(new URL('/components/button', page.url()).href)
-    for (const [label, height] of sizes) for (const kind of ['submit', 'reset']) {
-      await assertSquare(plain.locator('#components-button-padding-panel-preview').getByRole('button', { name: `${label} ${kind}`, exact: true }), height)
-    }
-  } finally { await native.close() }
 })
 
 test('Ghost actions stay flat without losing interaction or keyboard focus @cross-browser', async ({ page }) => {
@@ -501,21 +493,6 @@ test('button groups keep compact seams, separate independent groups, and operate
   await expect(message).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect.poll(() => message.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
-})
-
-test.describe('native button group Select fallback', () => {
-  test.use({ javaScriptEnabled: false })
-  test('keeps the middle segment square without JavaScript @cross-browser', async ({ page }) => {
-    await page.goto('/components/button-group')
-    const group = page.getByRole('group', { name: 'Export options', exact: true })
-    const select = group.getByRole('combobox', { name: 'Export format', exact: true })
-    await expect(select).toBeVisible()
-    for (const corner of ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius']) {
-      await expect(select).toHaveCSS(corner, '0px')
-    }
-    await select.selectOption('json')
-    await expect(select).toHaveValue('json')
-  })
 })
 
 test('Link variants retain native keyboard and new-tab navigation @cross-browser', async ({ page }) => {

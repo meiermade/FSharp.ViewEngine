@@ -98,16 +98,3 @@ test('TimePicker popup stays usable at narrow enlarged text @cross-browser', asy
   await picker.getByRole('option', { name: '10:30 AM', exact: true }).click()
   await expect(input).toHaveValue('10:30 AM')
 })
-
-test.describe('TimePicker native fallback', () => {
-  test.use({ javaScriptEnabled: false })
-  test('Application profile submits a canonical time without JavaScript', async ({ page }) => {
-    await page.goto('/examples/application/profile/edit')
-    const form = page.getByRole('form', { name: 'Edit profile', exact: true })
-    await form.getByRole('textbox', { name: 'Daily summary time', exact: true }).fill('14:30')
-    const submitted = page.waitForRequest(request => request.method() === 'POST' && new URL(request.url()).pathname === '/examples/application/profile/edit')
-    await page.getByRole('button', { name: 'Update', exact: true }).click()
-    expect(new URLSearchParams((await submitted).postData()!).get('dailySummaryTime')).toBe('14:30')
-    await expect(page).toHaveURL(url => url.pathname === '/examples/application/profile')
-  })
-})

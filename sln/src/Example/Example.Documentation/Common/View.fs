@@ -31,13 +31,6 @@ let actions (config: ServerConfig) embedded =
             fveIcon { Html._name IconName.GitHub; Html._size Size.Medium }
         } ]
 
-let private historyAttributes =
-    [ _dataInit "window.renderedPageUrl ??= location.pathname + location.search"
-      _dataOn ("popstate", ["window"], """
-if (window.renderedPageUrl !== location.pathname + location.search) {
-    @get(location.href, { filterSignals: { exclude: /.*/ }, retry: 'never' });
-}""") ]
-
 let render (context: HttpContext) (title: string) content =
     let embedded = context.Request.Query["embedded"].ToString() = "1"
     let suffix = "Docs"
@@ -50,7 +43,7 @@ let render (context: HttpContext) (title: string) content =
 
     let document () =
         content
-        |> Layout.documentWithNonce BrowserAssets.stylesheet BrowserAssets.script historyAttributes (nonce context) canonical embedded title
+        |> Layout.documentWithNonce BrowserAssets.stylesheet BrowserAssets.script Layout.historyAttributes (nonce context) canonical embedded title
         |> Render.toHtmlDocString
         |> htmlString
 
@@ -68,19 +61,7 @@ let render (context: HttpContext) (title: string) content =
             do! patch (Html.fragment { Layout.documentTitle title; Layout.canonicalLink canonical })
             if isPage then
                 let query = QueryString.Create(context.Request.Query |> Seq.filter (fun item -> not (List.contains (item.Key.ToLowerInvariant()) ["datastar"; "fveappreturn"])))
-                let url = JsonSerializer.Serialize(string context.Request.PathBase + string context.Request.Path + string query)
-                do! execute $"""
-{{
-const previousHref = window.renderedPageUrl ?? location.pathname + location.search;
-const url = {url};
-if (location.pathname + location.search !== url) history.pushState(history.state, '', url);
-window.renderedPageUrl = url;
-window.fveColorMode?.refresh();
-if (previousHref && previousHref.split('?')[0] !== location.pathname) {{
-    document.querySelector('[data-fve-page-scroll]')?.scrollTo(0, 0);
-    document.getElementById('main-content')?.focus({{ preventScroll: true }});
-}}
-}}
-"""
+                let href = string context.Request.PathBase + string context.Request.Path + string query
+                do! execute (Layout.commitNavigation href false)
             return Some context
         }

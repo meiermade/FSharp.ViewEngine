@@ -57,7 +57,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "7799324da903a6ff79a48c4cbad17277f6a2e3f4936120759567884a3ef1628c"
+      "registryChecksum": "05dd4d10f2837c40d1dac910515be474407bff950fc582a644224f82ff83a2df"
     },
     {
       "component": "card",
@@ -129,7 +129,7 @@
       "component": "button",
       "path": "Components/Button.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "a207d0d99d5a6191b43d5cdb137f94f4c8c41e64ef7c7be95210361e3187d77e"
+      "registryChecksum": "766f620e3b7b010fd983f26659819e3e64f1476ff8f8aee680cb7f15aad2b89f"
     },
     {
       "component": "link",
@@ -141,7 +141,7 @@
       "component": "link",
       "path": "Components/Link.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "42a5a7a3b8fbc2982b64b4592b83e282f7b37c1e2c507617b60cc4640d658661"
+      "registryChecksum": "7f4e585d069ecfe644497de316911ab19242baaedca2268dc5daa8dee6e24b63"
     },
     {
       "component": "badge",
@@ -189,7 +189,7 @@
       "component": "chart",
       "path": "Components/Assets/chart.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "87095810fa44fa3752672ee65b4519eee9b667e5c0b08aff9bc7913c7a0cbf22"
+      "registryChecksum": "ab7a793ad2fa40b504f510508a85933de1540f26553f9286a1e50b8c6ac7ebed"
     },
     {
       "component": "chart",
@@ -447,7 +447,7 @@
       "component": "command",
       "path": "Components/Command.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "2a700ad96323af3096ff96043eb7d1f9e8b6e49c5047d75ab5613d72a3f808e2"
+      "registryChecksum": "626bce02c861d6d10faaefe4d44a034e14d65bbed85173b68dc32bb9df01e3eb"
     },
     {
       "component": "popover",
@@ -465,7 +465,7 @@
       "component": "time-picker",
       "path": "Components/TimePicker.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "9818a20c1eb2dcb57a697039f82c6ffd42e311055b6d1eb7b5ed85f9f774570a"
+      "registryChecksum": "8a3fd0cae542371382ec84bd0ff5265ad2659f8fab3435e2db851332520261c2"
     },
     {
       "component": "time-picker",

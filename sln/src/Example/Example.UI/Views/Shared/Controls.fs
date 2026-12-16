@@ -77,7 +77,6 @@ module internal Controls =
             for name, value in collectionQueryPairs query do
                 hidden (if name = "accountType" then "filterAccountType" else name) value
         }
-    // Application form submission remains available before enhancement and without JavaScript.
 
     let formSubmit (color:Color) (attributes: HtmlAttribute list) (label: string) =
         fveButton {
