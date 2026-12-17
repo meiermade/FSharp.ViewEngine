@@ -48,6 +48,7 @@
     <Compile Include="Components/Badge/View.fs" />
     <Compile Include="Components/Kbd/View.fs" />
     <Compile Include="Components/Separator/View.fs" />
+    <Compile Include="Components/Combobox/View.fs" />
     <Compile Include="Components/NumberInput/View.fs" />
     <Compile Include="Components/ColorSwatch/View.fs" />
     <Compile Include="Components/Carousel/View.fs" />
@@ -196,6 +197,7 @@
     <EmbeddedResource Include="Components/ButtonGroup/View.fs" LogicalName="Docs.ComponentSources.005.ButtonGroup.fs" Visible="false" />
     <EmbeddedResource Include="Components/Badge/View.fs" LogicalName="Docs.ComponentSources.006.Badge.fs" Visible="false" />
     <EmbeddedResource Include="Components/Kbd/View.fs" LogicalName="Docs.ComponentSources.007.Kbd.fs" Visible="false" />
+    <EmbeddedResource Include="Components/Combobox/View.fs" LogicalName="Docs.ComponentSources.205.Combobox.fs" Visible="false" />
     <EmbeddedResource Include="Components/NumberInput/View.fs" LogicalName="Docs.ComponentSources.201.NumberInput.fs" Visible="false" />
     <EmbeddedResource Include="Components/ColorSwatch/View.fs" LogicalName="Docs.ComponentSources.202.ColorSwatch.fs" Visible="false" />
     <EmbeddedResource Include="Components/Carousel/View.fs" LogicalName="Docs.ComponentSources.203.Carousel.fs" Visible="false" />

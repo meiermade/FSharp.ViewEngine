@@ -24,6 +24,7 @@ open Docs.ComponentPages.ButtonGroup.View
 open Docs.ComponentPages.Badge.View
 open Docs.ComponentPages.Kbd.View
 open Docs.ComponentPages.Separator.View
+open Docs.ComponentPages.Combobox.View
 open Docs.ComponentPages.NumberInput.View
 open Docs.ComponentPages.Carousel.View
 open Docs.ComponentPages.ColorSwatch.View
@@ -100,6 +101,7 @@ module ComponentCatalog =
         | "button-group" -> Docs.ComponentPages.ButtonGroup.View.examples ()
         | "badge" -> Docs.ComponentPages.Badge.View.examples ()
         | "kbd" -> Docs.ComponentPages.Kbd.View.examples ()
+        | "combobox" -> Docs.ComponentPages.Combobox.View.examples ()
         | "number-input" -> Docs.ComponentPages.NumberInput.View.examples ()
         | "color-swatch" -> Docs.ComponentPages.ColorSwatch.View.examples ()
         | "carousel" -> Docs.ComponentPages.Carousel.View.examples ()
@@ -192,6 +194,7 @@ module ComponentCatalog =
           buttonGroupRegistration.path, buttonGroupPage
           badgeRegistration.path, badgePage
           kbdRegistration.path, kbdPage
+          comboboxRegistration.path, comboboxPage
           numberInputRegistration.path, numberInputPage
           carouselRegistration.path, carouselPage
           colorSwatchRegistration.path, colorSwatchPage

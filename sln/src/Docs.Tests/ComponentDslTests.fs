@@ -102,6 +102,7 @@ let tests =
                     "checkbox", "fveCheckbox", "Checkbox.create"
                     "choice-cards", "fveChoiceCards", "ChoiceCards.single"
                     "tag-input", "fveTagInput", "TagInput.create"
+                    "combobox", "fveCombobox", "Combobox.create"
                     "page-top-bar", "fvePageTopBar", "PageTopBar.create"
                     "page-header", "fvePageHeader", "PageHeader.create"
                     "section-header", "fveSectionHeader", "SectionHeader.create"

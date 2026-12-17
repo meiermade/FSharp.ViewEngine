@@ -3589,7 +3589,8 @@ after"""
           test
               "Every reusable component page leads with use, teaches installation and usage, and ends with its curated API" {
               for group, path in
-                  [ ComponentRegistry.formControlRegistrations, "/components/number-input"
+                  [ ComponentRegistry.formControlRegistrations, "/components/combobox"
+                    ComponentRegistry.formControlRegistrations, "/components/number-input"
                     ComponentRegistry.formControlRegistrations, "/components/color-swatch"
                     ComponentRegistry.dataDisplayRegistrations, "/components/carousel" ] do
                   Expect.isTrue (group |> List.exists (fun page -> page.path = path)) $"{path} has a catalog entry"
@@ -3662,7 +3663,7 @@ after"""
                       | selector when
                           List.contains selector
                               [ "avatar"; "button"; "dialog"; "drawer"; "command"
-                                "table"; "chart"; "tag-input"; "breadcrumbs"
+                                "table"; "chart"; "tag-input"; "combobox"; "breadcrumbs"
                                 "checkbox"; "switch"; "toggle-button"; "toggle-group"; "carousel"; "number-input"
                                 "file-selection"; "tabs"; "notification"; "floating-panel"
                                 "resizable"; "presentation"; "error-summary"; "tooltip"; "popover"
@@ -4180,6 +4181,7 @@ after"""
                     "/components/time-picker", "time-picker"
                     "/components/textarea", "textarea"
                     "/components/tag-input", "tag-input"
+                    "/components/combobox", "combobox"
                     "/components/drawer", "drawer"
                     "/components/page-header", "page-header"
                     "/components/page-top-bar", "page-top-bar" ] do

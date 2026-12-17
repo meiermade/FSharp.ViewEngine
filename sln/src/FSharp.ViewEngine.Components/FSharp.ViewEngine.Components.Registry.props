@@ -101,6 +101,8 @@
     <FveComponent Include="$(MSBuildThisFileDirectory)Popover.fs" FveFile="Popover.fs" FveName="popover" FveDependencies="rocket-runtime;foundation;component-builder;field-foundation" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Select.fs" FveFile="Select.fs" FveName="select" FveDependencies="rocket-runtime;foundation;choice-selection;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Input.fs" FveFile="Input.fs" FveName="input" FveDependencies="field-foundation;component-builder;masked-value" />
+    <FveAsset Include="$(MSBuildThisFileDirectory)Assets/combobox.js" FveFile="Assets/combobox.js" FveOwner="combobox" FveModule="true" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)Combobox.fs" FveFile="Combobox.fs" FveName="combobox" FveDependencies="rocket-runtime;input" />
     <FveComponent Include="$(MSBuildThisFileDirectory)ColorSwatch.fs" FveFile="ColorSwatch.fs" FveName="color-swatch" FveDependencies="foundation;component-builder" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/carousel.js" FveFile="Assets/carousel.js" FveOwner="carousel" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Carousel.fs" FveFile="Carousel.fs" FveName="carousel" FveDependencies="foundation;component-builder" />

@@ -1,0 +1,46 @@
+import { test, expect } from '../fixture'
+
+test('Combobox overlays the page, preserves free text and accepts refreshed options', async ({ page }) => {
+  await page.goto('/components/combobox')
+  const field = page.getByRole('combobox', { name: 'Destination city' })
+  const list = page.locator('#destination-city-options')
+  const host = field.locator('..')
+  const height = await host.evaluate(el => el.offsetHeight)
+  await field.fill('New')
+  await expect(list).toBeVisible()
+  await expect(list.getByRole('option')).toHaveCount(2)
+  expect(await host.evaluate(el => el.offsetHeight)).toBe(height)
+  const input = (await field.boundingBox())!
+  const popup = (await list.locator('..').boundingBox())!
+  expect(Math.abs(popup.x - input.x)).toBeLessThan(2)
+  expect(Math.abs(popup.width - input.width)).toBeLessThan(2)
+  expect(popup.y).toBeGreaterThanOrEqual(input.y + input.height - 1)
+  await field.press('ArrowDown')
+  await field.press('ArrowDown')
+  await expect(field).toBeFocused()
+  await field.press('Enter')
+  await expect(field).toHaveValue('New York')
+  await expect(list).toBeHidden()
+  await field.fill('Port')
+  await expect(list).toBeHidden()
+  await list.evaluate(el => {
+    const option = document.createElement('button')
+    option.type = 'button'
+    option.setAttribute('role', 'option')
+    option.value = option.textContent = 'Portland'
+    el.replaceChildren(option)
+  })
+  await expect(list).toBeVisible()
+  await field.press('Escape')
+  await expect(field).toHaveValue('Port')
+  await expect(list).toBeHidden()
+  await field.press('ArrowDown')
+  await list.getByRole('option').click()
+  await expect(field).toHaveValue('Portland')
+  await expect(list).toBeHidden()
+  await field.fill('Por')
+  await expect(list).toBeVisible()
+  await page.getByRole('heading', { name: 'Combobox', exact: true }).first().click()
+  await expect(list).toBeHidden()
+  await expect(field).toHaveValue('Por')
+})

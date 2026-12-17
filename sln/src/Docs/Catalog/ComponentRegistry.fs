@@ -14,6 +14,7 @@ open Docs.ComponentPages.Progress.View
 open Docs.ComponentPages.EmptyState.View
 open Docs.ComponentPages.Skeleton.View
 open Docs.ComponentPages.Separator.View
+open Docs.ComponentPages.Combobox.View
 open Docs.ComponentPages.NumberInput.View
 open Docs.ComponentPages.Carousel.View
 open Docs.ComponentPages.ColorSwatch.View
@@ -120,6 +121,7 @@ module ComponentRegistry =
           textareaRegistration
           fileSelectionRegistration
           tagInputRegistration
+          comboboxRegistration
           errorSummaryRegistration
           selectRegistration
           timePickerRegistration

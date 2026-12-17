@@ -75,7 +75,8 @@
     "presentation",
     "number-input",
     "color-swatch",
-    "carousel"
+    "carousel",
+    "combobox"
   ],
   "files": [
     {
@@ -869,6 +870,18 @@
       "path": "Components/Carousel.fs",
       "registryVersion": "0.0.0-local",
       "registryChecksum": "0836eff1b7dbcf7241a7e8b14f1468c3da4bc0ae3b8ccd17ff225464bdb33a26"
+    },
+    {
+      "component": "combobox",
+      "path": "Components/Assets/combobox.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "c033dbe03a30fcf87fbef8a8751d15a1219be4b6ac2a345e47c32c936d626d9e"
+    },
+    {
+      "component": "combobox",
+      "path": "Components/Combobox.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "aed4582e21887e4acddf5ff8c7a812ad7f6a8a4d169f303df339d84307655ac1"
     }
   ],
   "modules": [
@@ -909,7 +922,8 @@
     "Components/Assets/command.js",
     "Components/Assets/presentation.js",
     "Components/Assets/number-input.js",
-    "Components/Assets/carousel.js"
+    "Components/Assets/carousel.js",
+    "Components/Assets/combobox.js"
   ],
   "frontend": {
     "root": "../Docs",
