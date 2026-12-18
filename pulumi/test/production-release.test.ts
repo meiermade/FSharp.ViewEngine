@@ -39,7 +39,7 @@ test('manual entry points retain PR previews without a release-time preview phas
     assert.equal(docs.jobs.preview, undefined)
     assert.equal(docs.on.workflow_call.inputs['preview-only'], undefined)
     assert.equal(release.on.release, undefined, 'separate Core/CLI GitHub Releases must not trigger duplicate deployments')
-    assert.equal(validation.jobs.preview.uses, './.github/workflows/pulumi-preview.yml')
+    assert.equal(validation.jobs.preview.uses, `${repository}/.github/workflows/pulumi-preview.yml@main`)
     const prSteps = workflow('pulumi-preview').jobs.preview.steps
     assert.ok(prSteps.some((step: any) => step.with?.['stack-name'] === 'meiermade/fsharp-view-engine/dev'))
     const transaction = docs.jobs.candidate.steps.find((step: any) => step.id === 'transaction')
