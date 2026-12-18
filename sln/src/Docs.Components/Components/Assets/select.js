@@ -182,6 +182,7 @@ function setup({ host, $$, effect, cleanup }) {
         // A committed remote result ends the lookup, even if the next query repeats it.
         if (popup().hasAttribute('data-fve-select-query')) popup().dataset.fveSelectQuery = '';
         synchronize();
+        input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: value }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
         input.dispatchEvent(new CustomEvent('fve-input-suggestion', { bubbles: true, detail: { value, label, option: item } }));
         return;
@@ -196,6 +197,8 @@ function setup({ host, $$, effect, cleanup }) {
         synchronize(); return;
       }
       if (!settings.searchable || event.target !== trigger() || settings.unavailable) return;
+      // Notify native bindings on acceptance without starting another search.
+      if (suggesting && !event.isTrusted && event.inputType === 'insertReplacementText') return;
       $$.query = event.target.value; $$.active = '';
       highlightFirst = !!$$.query.trim() && !event.isComposing;
       $$.open = !suggesting || highlightFirst;
@@ -308,12 +311,16 @@ function setup({ host, $$, effect, cleanup }) {
     if (suggesting) observer.observe(trigger(), { attributes: true, attributeFilter: ['readonly', 'disabled'] });
     observer.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ['settings', 'data-filter', 'aria-label', 'aria-labelledby', 'data-fve-select-query', 'data-fve-select-loading', 'data-fve-option-disabled'] });
     host.addEventListener('datastar-scope-children', reconcile, options);
-    host.closest('form')?.addEventListener('reset', event => queueMicrotask(() => {
-      if (event.defaultPrevented || !host.isConnected) return;
-      highlightFirst = false;
-      if (suggesting) committed = trigger().value;
-      $$.selected = baseline; $$.query = settings.query; $$.open = false; synchronize();
-    }), options);
+    const resetTarget = suggesting ? host.ownerDocument : host.closest('form');
+    resetTarget?.addEventListener('reset', event => {
+      if (suggesting && event.target !== trigger()?.form) return;
+      queueMicrotask(() => {
+        if (event.defaultPrevented || !host.isConnected) return;
+        highlightFirst = false;
+        if (suggesting) committed = trigger().value;
+        $$.selected = baseline; $$.query = settings.query; $$.active = ''; $$.open = false; synchronize();
+      });
+    }, { ...options, capture: true });
     effect(synchronize);
     cleanup(() => { events.abort(); observer.disconnect(); cancelAnimationFrame(frame); });
 }

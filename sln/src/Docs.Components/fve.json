@@ -604,7 +604,7 @@
       "component": "suggestions",
       "path": "Components/Assets/select.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "2e9c40dcf115c5777e56074985ee8be01549f3808833e2b31231ae0bf21098c5"
+      "registryChecksum": "297d4d8c9f8abcd1c18db0a40c1e5b307fa14b6e969a937a3d8a6e140ef2d465"
     },
     {
       "component": "select",

@@ -386,7 +386,7 @@ module View =
                     _value street
                     _dataOn ("input", "el.form.request?.abort()")
                     _dataOn ("input", ["debounce.300ms"],
-                        $"if (el.matches(':focus') && el.value.trim().length >= 3) {{ {search} }}")
+                        $"if ((evt.isTrusted || evt.inputType !== 'insertReplacementText') && el.matches(':focus') && el.value.trim().length >= 3) {{ {search} }}")
                     _dataOn ("fve-input-suggestion", select)
                     fveInputSuggestions { _id "address-suggestions"; _query "" }
                 }

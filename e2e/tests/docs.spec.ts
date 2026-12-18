@@ -907,6 +907,62 @@ test('Input with suggestions keeps manual addresses and fills related fields wit
   expect(await submitted()).toEqual([''])
 })
 
+test('Input suggestions update Datastar bindings on keyboard and pointer acceptance', crossBrowser, async ({ page }) => {
+  await page.goto('/components/input')
+  const street = page.locator('#street-address')
+  await street.evaluate(el => {
+    el.setAttribute('data-bind:boundstreet__root', '')
+    const output = document.createElement('output')
+    output.id = 'bound-street'
+    output.setAttribute('data-text', '$boundstreet')
+    el.closest('form')!.append(output)
+    const events: string[] = []
+    for (const name of ['change', 'fve-input-suggestion']) {
+      el.addEventListener(name, () => { events.push(name); output.dataset.events = events.join(' ') })
+    }
+  })
+  const output = page.locator('#bound-street')
+  for (const [index, value] of ['12 Main Street', '18 Main Street'].entries()) {
+    await street.fill('Main')
+    await expect(output).toHaveText('Main')
+    const options = page.locator('#components-input-suggestions-panel-preview').getByRole('option')
+    await expect(options.first()).toHaveAttribute('data-active', 'true')
+    if (index === 0) await street.press('Enter')
+    else await options.nth(index).click()
+    await expect(output).toHaveText(value)
+    await expect(street).toHaveAttribute('aria-expanded', 'false')
+    await street.press('Tab')
+    await expect(output).toHaveAttribute('data-events', 'change fve-input-suggestion '.repeat(index + 1).trim())
+  }
+})
+
+test('Input suggestions honor canceled and completed resets from the external form owner', crossBrowser, async ({ page }) => {
+  await page.goto('/components/input')
+  const street = page.locator('#street-address')
+  await street.evaluate(el => {
+    const owner = document.createElement('form')
+    owner.id = 'external-address'
+    owner.onsubmit = () => false
+    document.body.append(owner)
+    el.setAttribute('form', owner.id)
+  })
+  await street.fill('Main')
+  await expect(street).toHaveAttribute('aria-activedescendant', /.+/)
+  await street.evaluate((el: HTMLInputElement) => {
+    el.form!.addEventListener('reset', event => event.preventDefault(), { once: true })
+    el.form!.reset()
+  })
+  await expect(street).toHaveValue('Main')
+  await expect(street).toHaveAttribute('aria-expanded', 'true')
+  await expect(street).toHaveAttribute('aria-activedescendant', /.+/)
+  await street.evaluate((el: HTMLInputElement) => el.form!.reset())
+  await expect(street).toHaveValue('')
+  await expect(street).toHaveAttribute('aria-expanded', 'false')
+  await expect(street).not.toHaveAttribute('aria-activedescendant', /.+/)
+  await street.press('Enter')
+  await expect(street).toHaveValue('')
+})
+
 test('Input suggestions morph the dropdown, then the address form except the unit', crossBrowser, async ({ page }) => {
   const sessions: string[] = []
   await page.goto('/components/input')
@@ -927,6 +983,8 @@ test('Input suggestions morph the dropdown, then the address form except the uni
   })
   await page.route('**/components/input/place', async route => {
     expect(route.request().postDataJSON()).toEqual({ session: 'first', place: 'street-1' })
+    // Keep details pending past the search debounce; accepting must not start a new lookup.
+    await new Promise(resolve => setTimeout(resolve, 450))
     await route.fulfill({ contentType: 'text/html', body: form })
   })
   const popup = await page.locator('#address-suggestions').evaluate(panel => {
