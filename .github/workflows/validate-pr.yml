@@ -292,7 +292,8 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: ./.github/workflows/pulumi-preview.yml
+    # OIDC trust requires the protected job, never the PR's copy.
+    uses: meiermade/FSharp.ViewEngine/.github/workflows/pulumi-preview.yml@refs/heads/main
 
   test:
     # Keep this terminal job named Test because it is the protected branch check.
