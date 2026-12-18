@@ -26,6 +26,7 @@ concurrency:
 jobs:
   candidate:
     name: Pin accepted candidate and independent release versions
+    if: github.repository == 'meiermade/FSharp.ViewEngine' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 12
     permissions:
