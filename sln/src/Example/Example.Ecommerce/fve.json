@@ -14,27 +14,10 @@
     "dropdown-menu",
     "button-group",
     "input-group",
-    "link"
+    "link",
+    "input"
   ],
   "files": [
-    {
-      "component": "component-builder",
-      "path": "Components/ComponentBuilder.fs",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "fbb7b42cb4e086eb4df64e89ee112de8af5167687f74246c306570e2be06a4fd"
-    },
-    {
-      "component": "foundation",
-      "path": "Components/Foundation.fs",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "6f1c6d76d4650d80c5acb0ddc1ac0c9adae16bfbcc3f7aebc248db6352e10b6c"
-    },
-    {
-      "component": "field-foundation",
-      "path": "Components/FieldFoundation.fs",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "27ba01015b33bec632051d292c7c7fc963ba4abd8ccd26f770cd0da936d2df42"
-    },
     {
       "component": "rocket-runtime",
       "path": "Components/Assets/datastar-LICENSE.txt",
@@ -48,34 +31,40 @@
       "registryChecksum": "9a79a02152dcb1fed31a8bb5352bc807fdf29f7ceb2e2c02732c9f9730ea5f93"
     },
     {
-      "component": "masked-value",
-      "path": "Components/Assets/masked-value.js",
+      "component": "rocket-runtime",
+      "path": "Components/Assets/datastar.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "4d95fbfd8c0285a9013614e4f4ca3a7d297c4547b31281fdb0d106dedade86ad"
+      "registryChecksum": "7db8b3ab7d19e68bad768bc5aba407bbb3d00ae3a6c60ecdccadd4474d087b8c"
     },
     {
-      "component": "masked-value",
-      "path": "Components/MaskedValue.fs",
+      "component": "component-builder",
+      "path": "Components/ComponentBuilder.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "7bd485a636af2f7bcb6648d9721d253ae0afef5c0c50b679b7afd98ffa0c5c8e"
+      "registryChecksum": "c03bdb2bdb3bf62ce3d4eeb94eb977c7d9c4da32408e6da4c00f598c423f4f68"
     },
     {
-      "component": "input",
-      "path": "Components/Input.fs",
+      "component": "foundation",
+      "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "8277d4fe6f041147934bda899e646d183bbfe0aee04fba4be84d1f79c338af6c"
+      "registryChecksum": "729e312b87c542538b65c36e0ae9e1b863b42578dc97a99294bd71b58e522877"
+    },
+    {
+      "component": "field-foundation",
+      "path": "Components/FieldFoundation.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "07717e6f6dd1cb9b7c494348b4b2bbf188f7a25d1786a1eb93f720b47fa713b4"
     },
     {
       "component": "button",
       "path": "Components/Assets/button.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "84f93352cb20a747935a57019a2c9384c510f6c1d126ec6a21162ae212c62b77"
+      "registryChecksum": "d24119eedbf213507c786b3bad0c79e69c06cd4929ad4138b81bd759859c962c"
     },
     {
       "component": "button",
       "path": "Components/Button.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "32940df8f89c4d156eacab5b2ad047886bf39d3b234f2cad179c4cf925a3d0ac"
+      "registryChecksum": "2450336e89c5e67022c2131c7321abfa7e2f6f5a3c9f072fc5594e90673335f0"
     },
     {
       "component": "scroll-region",
@@ -135,31 +124,31 @@
       "component": "number-input",
       "path": "Components/Assets/number-input.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "fe969d68291b5b6da91dfedd1873800b09c468183d1c0731efdb3dc2d4c88af7"
+      "registryChecksum": "f46947970a4821b2944c2c7441927c8248e0d937cf455c18202aa143067a3de0"
     },
     {
       "component": "number-input",
       "path": "Components/NumberInput.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "a39c82ecf70468eea490af5e30c948dfc7dcae8a2937e5750377c3de404b796a"
+      "registryChecksum": "0c5eeffdf31268eceeaf37baa0e9ea5124b26b68837df155f4bf7d7411cc395a"
     },
     {
       "component": "carousel",
       "path": "Components/Assets/carousel.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "485523103115f6b7820ab9a179952294cb8bda58517c6a55b76e6b8d87443bf6"
+      "registryChecksum": "a22f4d3643dad1ec59e1a07ecd54671c31a020c6e37ce5d79c5f73019622004a"
     },
     {
       "component": "carousel",
       "path": "Components/Carousel.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "1f44436c11c2483ff83f94b5fe016c025b5dbd6c68c51ab8b37880b0e8c2b9c3"
+      "registryChecksum": "72d912778603b5b63bb233d596383cad996aa608cd3be681a7631fe42f43d0c6"
     },
     {
       "component": "color-swatch",
       "path": "Components/ColorSwatch.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "db869574ff22011fa83b9c90660e5f7052991960d801dcd06b0be11a6d1f8860"
+      "registryChecksum": "921329961eeeec751b9f91cbb69fe6ebeb81df115e75c919c6213496967240eb"
     },
     {
       "component": "color-mode",
@@ -174,16 +163,22 @@
       "registryChecksum": "ec320506a98009f7520cc6878051ed7aac6ce935ba59d507b2007cb40dab083b"
     },
     {
-      "component": "select",
-      "path": "Components/Select.fs",
+      "component": "suggestions",
+      "path": "Components/Suggestions.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "5d3bf32e71929b23b0084f2a283fab52ec1da5044ddce9226d283218b109e2d2"
+      "registryChecksum": "bf95903bab36312d9b9a8c2e224cbd5e66fe927dd99a5e4218c682ed3e74b8ab"
+    },
+    {
+      "component": "suggestions",
+      "path": "Components/Assets/select.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "297d4d8c9f8abcd1c18db0a40c1e5b307fa14b6e969a937a3d8a6e140ef2d465"
     },
     {
       "component": "select",
-      "path": "Components/Assets/select.js",
+      "path": "Components/Select.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "c9dc606b7aad47a6287384b22af3b5acde26e867b954aa41295c2c0bf017e34d"
+      "registryChecksum": "8e41974170f605b4383b51add5259e72ce2e4909e99550857f2413710d8ea619"
     },
     {
       "component": "dropdown-menu",
@@ -195,13 +190,13 @@
       "component": "dropdown-menu",
       "path": "Components/DropdownMenu.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "68cb73564c532d92a36b6b9405c4703d75fc21ad729962060a95ad427f939da8"
+      "registryChecksum": "3ede4ed3d1408e42c78bd5663d200d31d63b1bdc1681a568f3c8a1117c5a4e21"
     },
     {
       "component": "input-group",
       "path": "Components/InputGroup.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "793304b14acdb3af3868c079fbc7f01756b2f29fa3778131b6a640c1efb741ce"
+      "registryChecksum": "d75c0b80b42e68eb5ca981405b0a74d09877932fdfd60c6aee1163471180a45f"
     },
     {
       "component": "link",
@@ -214,17 +209,36 @@
       "path": "Components/Link.fs",
       "registryVersion": "0.0.0-local",
       "registryChecksum": "135d56de5969ac8e87789e8920ff921de57fba455be17720a8cf577e055d6e94"
+    },
+    {
+      "component": "masked-value",
+      "path": "Components/Assets/masked-value.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "4d95fbfd8c0285a9013614e4f4ca3a7d297c4547b31281fdb0d106dedade86ad"
+    },
+    {
+      "component": "masked-value",
+      "path": "Components/MaskedValue.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "fb273d39e26fdc5db5d90f8998e4726f197f2d93912f29d0bdf0cc543de3ee5d"
+    },
+    {
+      "component": "input",
+      "path": "Components/Input.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "d108e45f0bf0af2220244b5916b346a88b196308a142ada82d8f8a163a3e5ac4"
     }
   ],
   "modules": [
-    "Components/Assets/masked-value.js",
+    "Components/Assets/datastar.js",
     "Components/Assets/button.js",
     "Components/Assets/scroll-region.js",
     "Components/Assets/number-input.js",
     "Components/Assets/carousel.js",
     "Components/Assets/select.js",
     "Components/Assets/dropdown-menu.js",
-    "Components/Assets/link.js"
+    "Components/Assets/link.js",
+    "Components/Assets/masked-value.js"
   ],
   "frontend": {
     "root": ".",

@@ -220,7 +220,7 @@ module ThemeTokens =
                     _class "min-w-0 basis-48 grow"
                     fveLabel { _for "theme-token-group"; "Variable group" }
                     fveSelect {
-                        _id "theme-token-group"; _name "tokenGroup"; _value state.group; _nativeFallback true
+                        _id "theme-token-group"; _name "tokenGroup"; _value state.group
                         fveSelectContent {
                             for value, label in groups do
                                 fveSelectItem { _value value; label }

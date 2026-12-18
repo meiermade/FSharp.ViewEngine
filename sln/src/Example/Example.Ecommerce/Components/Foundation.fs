@@ -472,14 +472,9 @@ module internal ComponentHtml =
         classes [ controlSizeClass size; "min-h-[var(--fve-control-min-height)] px-[max(0px,calc(var(--fve-control-padding-inline)-var(--fve-internal-control-border-width,0px)))] py-[max(0px,calc(var(--fve-control-padding-block)-var(--fve-internal-control-border-width,0px)))] text-[length:var(--fve-control-font-size)] leading-[var(--fve-control-line-height)]" ]
 
     let loadingGlyph size =
-        let sizeClass =
-            match size with
-            | Size.ExtraSmall -> "size-3"
-            | Size.Small | Size.Medium -> "size-4"
-            | Size.Large | Size.ExtraLarge -> "size-5"
         span {
             _ariaHidden "true"
-            _class (classes [ "shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"; sizeClass ])
+            _class (classes [ "size-[var(--fve-control-icon-size,1rem)] shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"; controlSizeClass size ])
         }
 
 module internal ComponentElement =
@@ -579,7 +574,7 @@ module internal ComponentTrigger =
         match children with
         | [ child ] ->
             match box child with
-            | :? ComponentControlElement as target when target.TagName = "button" || target.TagName = "fve-button" ->
+            | :? ComponentControlElement as target ->
                 target, ComponentElement.attributes (target.Attributes @ authored)
             | _ -> unsupported ()
         | _ -> unsupported ()
@@ -593,21 +588,5 @@ module internal ComponentTrigger =
     let unavailable attributes =
         flag "readonly" attributes || flag "aria-disabled" attributes
 
-    let rec render (target: ComponentControlElement) attributes =
-        let attributes = ComponentElement.attributes attributes
-
-        let attributes =
-            if target.TagName = "fve-button" then
-                let id = ComponentElement.required "id" attributes
-                // The host remains a Datastar boundary; IDs, focus and anchoring name its actual native control.
-                Html._id (id + "-host")
-                :: Html._data ("fve-control-id", id)
-                :: ComponentHtml.safeAttributes [ "id"; "data-fve-control-id" ] attributes
-            else
-                attributes
-
-        let element = target.WithAttributes attributes
-
-        match element with
-        | :? ComponentControlElement as control when control.TagName = "fve-button" -> render control control.Attributes
-        | _ -> element
+    let render (target: ComponentControlElement) attributes =
+        target.WithAttributes (ComponentElement.attributes attributes)

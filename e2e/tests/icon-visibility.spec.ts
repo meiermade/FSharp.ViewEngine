@@ -50,12 +50,12 @@ test('Icon families retain their artwork and square native dimensions @cross-bro
   expect((await new AxeBuilder({ page }).include('main').analyze()).violations).toEqual([])
 })
 
-test('ordinary icon links retain natural padding and native navigation @cross-browser', async ({ page }) => {
-  await page.goto('/components/link')
+test('icon links retain uniform padding and native navigation @cross-browser', async ({ page }) => {
+  await page.goto('/components/link?fixtures=1')
   const variants = page.locator('#components-link-icon-variants-panel-preview')
   for (const name of ['Text', 'Solid', 'Soft', 'Outline', 'Ghost']) {
     const link = variants.getByRole('link', { name: `${name} settings`, exact: true })
-    await expect(link).toHaveCSS('width', name === 'Text' ? '20px' : '40px')
+    await expect(link).toHaveCSS('width', name === 'Text' ? '20px' : '32px')
     await expect(link).toHaveCSS('height', name === 'Text' ? '20px' : '32px')
     await expect(link.locator('svg')).toHaveCSS('width', '20px')
     await expect(link).toHaveAttribute('href', '/examples/application/settings')
@@ -73,25 +73,26 @@ test('ordinary icon links retain natural padding and native navigation @cross-br
   await expect(page.getByRole('heading', { name: 'General', level: 1, exact: true })).toBeVisible()
 })
 
-test('Button data-show settles, toggles and survives a server morph without taking over host visibility @cross-browser', async ({ page }) => {
-  const raw = await (await page.request.get('/components/button')).text()
-  await page.goto('/components/button')
-  const example = page.locator('#components-button-visibility-panel-preview')
-  const host = example.locator('fve-button[data-show]')
-  const action = host.locator('button')
+test('Button data-show settles, toggles and survives a server morph on the native element @cross-browser', async ({ page }) => {
+  const raw = await (await page.request.get('/guides/using-signals')).text()
+  await page.goto('/guides/using-signals')
+  const example = page.locator('#guide-actionVisibility-panel-preview')
+  const action = example.locator('button[data-show]')
   const toggle = example.getByRole('button', { name: 'Toggle action visibility', exact: true })
   await expect(action).toBeHidden()
-  const replacement = await page.evaluate(raw => new DOMParser().parseFromString(raw, 'text/html').querySelector('#components-button-visibility-panel-preview fve-button[data-show]')!.outerHTML, raw)
-  await page.route('**/components/button/settled*', route => route.fulfill({ status: 200, contentType: 'text/event-stream', body: `event: datastar-patch-elements\ndata: selector #components-button-visibility-panel-preview fve-button[data-show]\ndata: elements ${replacement}\n\n` }))
-  await page.locator('#components-button-basic-panel-preview').getByRole('button').click()
+  const replacement = await page.evaluate(raw => new DOMParser().parseFromString(raw, 'text/html').querySelector('#guide-actionVisibility-panel-preview button[data-show]')!.outerHTML, raw)
+  await page.route('**/components/button*', route => route.fulfill({ status: 200, contentType: 'text/event-stream', body: `event: datastar-patch-elements\ndata: selector #guide-actionVisibility-panel-preview button[data-show]\ndata: elements ${replacement}\n\n` }))
+  const patch = page.waitForResponse(response => new URL(response.url()).pathname === '/components/button')
+  await page.getByRole('main').getByRole('link', { name: 'Button', exact: true }).click()
+  await patch
   await expect(action).toBeHidden()
   for (let iteration = 0; iteration < 3; iteration++) {
     await toggle.click()
     await expect(action).toBeVisible()
-    await expect(host).toHaveCSS('display', 'contents')
+    await expect(action).toHaveCSS('display', 'flex')
     await action.click()
     await expect(action).toBeHidden()
-    await expect(host).toHaveCSS('display', 'none')
+    await expect(action).toHaveCSS('display', 'none')
   }
   await toggle.focus()
   await page.keyboard.press('Space')

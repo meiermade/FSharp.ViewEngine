@@ -242,6 +242,13 @@ module View =
                 }
         }
 
+    let radioGroupStates =
+        div {
+            _class "grid w-full min-w-0 gap-5"
+            pendingUpdateMode
+            disabledUpdateMode
+        }
+
     let examples () =
             [ sample "radio-group" "Default" [ "basicRadioGroup" ] (fieldSurface basicRadioGroup)
               sample "radio-group-help" "Option descriptions" [ "radioGroupWithHelp" ] (fieldSurface radioGroupWithHelp)
@@ -255,20 +262,11 @@ module View =
                   "Required choice with validation"
                   (formSource @ [ "updateModeOptions"; "radioGroupFormRegion"; "updateMode" ])
                   (fieldSurface updateMode)
-              sample
-                  "radio-group-pending"
-                  "Pending"
-                  [ "updateModeOptions"; "pendingUpdateMode" ]
-                  (fieldSurface pendingUpdateMode)
-              sample
-                  "radio-group-disabled"
-                  "Disabled"
-                  [ "updateModeOptions"; "disabledUpdateMode" ]
-                  (fieldSurface disabledUpdateMode) ]
+              sample "radio-group-states" "States" [ "updateModeOptions"; "pendingUpdateMode"; "disabledUpdateMode"; "radioGroupStates" ] (fieldSurface radioGroupStates) ]
 
 
     let private galleryContent : Content =
-        { description = "Choose one submitted value from an accessible typed radio group."
+        { description = "Choose one option from a group."
           usage = []
           sections = []
           apiCategory = Some "radio-group" }

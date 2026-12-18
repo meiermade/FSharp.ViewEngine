@@ -159,8 +159,6 @@ module View =
 
     let examples () =
             [ sample "tag-input" "Default" [ "tagInputExample" ] (fieldSurface tagInputExample)
-              |> note
-                  "Import Assets/tag-input.js from your application entry. The light-DOM host owns editing and form reset; initial tags are server-rendered native form values."
               sample
                   "tag-input-submission"
                   "Submission"
@@ -180,7 +178,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Add and remove submitted text tags with native labels, validation, and read-only states."
+        { description = "Enter a list of tags in one field."
           usage = []
           sections = []
           apiCategory = Some "tag-input" }

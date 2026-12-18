@@ -11,8 +11,6 @@
       <Compile Include="Components/ComponentBuilder.fs" />
       <Compile Include="Components/Foundation.fs" />
       <Compile Include="Components/FieldFoundation.fs" />
-      <Compile Include="Components/MaskedValue.fs" />
-      <Compile Include="Components/Input.fs" />
       <Compile Include="Components/Button.fs" />
       <Compile Include="Components/ButtonGroup.fs" />
       <Compile Include="Components/IconNames.fs" />
@@ -23,13 +21,16 @@
       <Compile Include="Components/ColorSwatch.fs" />
       <Compile Include="Components/ColorMode.fs" />
       <Compile Include="Components/ChoiceSelection.fs" />
+      <Compile Include="Components/Suggestions.fs" />
       <Compile Include="Components/Select.fs" />
       <Compile Include="Components/DropdownMenu.fs" />
       <Compile Include="Components/InputGroup.fs" />
       <Compile Include="Components/Link.fs" />
+      <Compile Include="Components/MaskedValue.fs" />
+      <Compile Include="Components/Input.fs" />
       <None Include="Components/Assets/datastar-LICENSE.txt" />
       <None Include="Components/Assets/datastar-rocket.1.0.5.js" />
-      <None Include="Components/Assets/masked-value.js" />
+      <None Include="Components/Assets/datastar.js" />
       <None Include="Components/Assets/button.js" />
       <None Include="Components/Assets/scroll-region.js" />
       <None Include="Components/Assets/heroicons-LICENSE.txt" />
@@ -41,6 +42,7 @@
       <None Include="Components/Assets/select.js" />
       <None Include="Components/Assets/dropdown-menu.js" />
       <None Include="Components/Assets/link.js" />
+      <None Include="Components/Assets/masked-value.js" />
       <None Include="fve.json" />
   </ItemGroup>
   <!-- fve:components:end -->

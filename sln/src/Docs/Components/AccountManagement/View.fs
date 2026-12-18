@@ -1051,8 +1051,7 @@ module View =
                    "accountPageActions"
                    "responsiveActionsExample" ])
               (responsiveActionsExample |> fullBleedThemedSurface)
-          |> note
-              "This is consumer-authored layout, not component policy. The highest-priority action stays visible; below 400px of header width, the reports link moves into a separately identified menu. Both menus use the same real destinations and DropdownMenu keyboard behavior." ]
+          |> note (p { "Below 400px, the reports link moves into a menu so the primary action stays visible." }) ]
 
     let examples () = accountManagementExamples LedgerAccounts
 

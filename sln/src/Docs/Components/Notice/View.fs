@@ -111,14 +111,6 @@ module View =
             }
         }
 
-    let warningNotice =
-        fveNotice {
-            _id "notice-warning"
-            _label "Review required"
-            p { "Two items need review before they can be published." }
-            _color Color.Warning
-        }
-
     let criticalNotice =
         fveNotice {
             _id "notice-error"
@@ -136,24 +128,28 @@ module View =
             }
         }
 
+    let noticesWithActions =
+        div {
+            _class "grid w-full min-w-0 gap-5"
+            successNotice
+            criticalNotice
+        }
+
     let examples () =
             [ sample "notice" "Default" [ "informationNotice" ] (fieldSurface informationNotice)
               sample "notice-colors" "Colors" [ "noticeColorExamples" ] (detailsSurface noticeColorExamples)
               sample "notice-variants" "Variants" [ "noticeVariantExamples" ] (detailsSurface noticeVariantExamples)
-              sample "notice-success" "Success with download" [ "successNotice" ] (fieldSurface successNotice)
-              sample "notice-warning" "Warning" [ "warningNotice" ] (fieldSurface warningNotice)
-              sample "notice-critical" "Error with recovery link" [ "criticalNotice" ] (fieldSurface criticalNotice)
+              sample "notice-actions" "With actions" [ "successNotice"; "criticalNotice"; "noticesWithActions" ] (fieldSurface noticesWithActions)
               sample
                   "notice-announcement"
                   "Announce an update"
                   [ "noticeAnnouncementExample" ]
                   (fieldSurface noticeAnnouncementExample)
-              |> note
-                  "Ordinary persistent notices use LiveAnnouncement.Static. Use Polite for status updates, as shown here; reserve Assertive for urgent changes that need immediate attention." ]
+              |> note (p { "Use "; Html.code { "Polite" }; " for status updates. Reserve "; Html.code { "Assertive" }; " for urgent messages." }) ]
 
 
     let private galleryContent : Content =
-        { description = "Present persistent contextual guidance with independent color, visual treatment, and accessible announcement policy."
+        { description = "Keep important information visible on the page."
           usage = []
           sections = []
           apiCategory = Some "notice" }

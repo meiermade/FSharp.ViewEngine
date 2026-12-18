@@ -116,24 +116,29 @@ module View =
             }
         }
 
+    let textareaStates =
+        div {
+            _class "grid w-full min-w-0 gap-5"
+            readOnlyNotes
+            unavailableNotes
+        }
+
     let examples () =
             [ sample "textarea" "Default" [ "labelledTextarea" ] (fieldSurface labelledTextarea)
               sample "textarea-composer" "Visually hidden label" [ "composerTextarea" ] (fieldSurface composerTextarea)
               sample "textarea-help" "With instructions" [ "editableInstructions" ] (fieldSurface editableInstructions)
               sample "textarea-validation" "Validation error" [ "nativeValidationAttributes"; "invalidTextarea" ] (fieldSurface invalidTextarea)
-              sample "textarea-readonly" "Read-only" [ "readOnlyNotes" ] (fieldSurface readOnlyNotes)
-              sample "textarea-disabled" "Disabled" [ "unavailableNotes" ] (fieldSurface unavailableNotes) ]
+              |> note (p { "Show errors on blur or submit. Recheck the value on the server." })
+              sample "textarea-states" "States" [ "readOnlyNotes"; "unavailableNotes"; "textareaStates" ] (fieldSurface textareaStates) ]
 
 
     let private galleryContent : Content =
-        { description = "Collect multiline text with a native textarea. Compose labels and feedback with Field."
+        { description = "Enter multiple lines of text."
           usage = [
-              prose "required, type, pattern and length constraints use the browser's validity rules. :invalid matches any currently invalid value; :user-invalid delays native error styling until interaction/submission. These examples use Datastar to show inline errors after blur or invalid submission, then recheck on input so the border, aria-invalid, associated message and summary clear together as soon as the value is valid. Form reset clears this temporary feedback."
-              prose "The nativeValidationAttributes helper is example-owned presentation, not an Input API or a second value model. Always validate submissions on the server. For server-only rules, recheck on the server and render _ariaInvalid with an associated Field error; a syntactically valid email does not prove that a server-only error is resolved. Read-only values remain submitted; disabled values do not."
               p {
-                  "Use "
+                  "Use "; Html.code { "fveField" }; " for labels and validation messages. For icons or actions inside the field, use "
                   fveLink { _href "/components/input-group"; _underline LinkUnderline.Always; "Input Group" }
-                  " for icons, prefixes, suffixes and actions inside the control frame."
+                  "."
               }
           ]
           sections = []

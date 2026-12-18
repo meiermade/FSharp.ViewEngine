@@ -408,7 +408,7 @@ let tests =
                   "native HTML color strings remain available"
           }
 
-          test "Table emits a thin host and inert sections containing native rows and cells" {
+          test "Table renders the scroll region and native sections, rows and cells on the server" {
               let rows = [ "Alex & Jamie"; "<Riley>" ]
 
               let html =
@@ -443,8 +443,10 @@ let tests =
                   [ "<fve-table"
                     "aria-label=\"Members\""
                     "density=\"comfortable\""
-                    "<template data-fve-table-part=\"head\""
-                    "<template data-fve-table-part=\"body\" id=\"member-rows\""
+                    "<table "
+                    "<thead "
+                    "<tbody role=\"rowgroup\" id=\"member-rows\""
+                    "overflow-x-auto"
                     "<tr"
                     "<th"
                     "<td"
@@ -458,15 +460,12 @@ let tests =
                       "attributes, typed F# loops and encoded rich content remain server-authored"
 
               for generated in
-                  [ "<table "
-                    "<thead"
-                    "<tbody"
+                  [ "<template"
                     "<fve-table-row"
-                    "<fve-table-cell"
-                    "overflow-x-auto" ] do
+                    "<fve-table-cell" ] do
                   Expect.isFalse
                       (html.Contains generated)
-                      "the runtime owns the live table and its presentation, not custom row/cell wrappers"
+                      "the server sends live table sections and native rows and cells"
 
               let row =
                   fveTableRow {
@@ -496,7 +495,7 @@ let tests =
 
               Expect.stringContains
                   repeated
-                  "class=\"border h-64\""
+                  "border h-64\""
                   "authored classes compose without replacing earlier utilities"
 
               for invalid in
@@ -607,7 +606,7 @@ let tests =
                   Expect.isFalse (emptyParts.Contains region) "empty optional regions do not render wrappers"
           }
 
-          test "button host owns request state while submit controls retain native form semantics" {
+          test "native button owns request state while submit controls retain native form semantics" {
               let html =
                   fveButton {
                       _color Color.Primary
@@ -635,17 +634,17 @@ let tests =
                     "data-indicator:_sync_pending"
                     "data-attr:disabled=\"$_sync_pending\""
                     "data-attr:aria-busy"
-                    "<fve-button"
-                    "color=\"primary\""
-                    "variant=\"solid\""
-                    "size=\"small\"" ] do
+                    "<button"
+                    "--fve-primary-solid"
+                    "bg-[var(--fve-internal-color-solid)]"
+                    "fve-control-small" ] do
                   Expect.stringContains html expected "the builder preserves native and Datastar behavior"
 
-              let host = Regex.Match(html, "<fve-button[^>]*>").Value
-              Expect.equal (Regex.Matches(host, " type=").Count) 1 "the host owns the enhanced submission contract"
+              let host = Regex.Match(html, "<button[^>]*>").Value
+              Expect.equal (Regex.Matches(host, " type=").Count) 1 "the button owns its submission type"
               Expect.equal (Regex.Matches(html, "<button[ >]").Count) 1 "one native submit control is available before enhancement"
-              Expect.equal (Regex.Matches(html, "data-indicator:_sync_pending").Count) 1 "request state is not duplicated on the native fallback"
-              Expect.isFalse (html.Contains "data-fve-button-spinner") "Rocket owns the spinner markup"
+              Expect.equal (Regex.Matches(html, "data-indicator:_sync_pending").Count) 1 "request state is not duplicated"
+              Expect.isTrue (html.Contains "data-fve-button-spinner") "the spinner is present before enhancement"
 
               let disabled =
                   fveButton {
@@ -721,9 +720,9 @@ let tests =
 
               Expect.stringContains external "data-attr:disabled=\"$form.pending\"" "forms own their request tracking"
 
-              Expect.isFalse
+              Expect.isTrue
                   (external.Contains "data-fve-button-spinner")
-                  "busy presentation remains entirely runtime-owned"
+                  "externally controlled busy state uses the same server-rendered spinner"
 
               Expect.isFalse
                   (external.Contains "data-indicator")
@@ -770,7 +769,6 @@ let tests =
 
                       _variant ButtonVariant.Solid
                       _size size
-                      _dataAttr ("variant", "'soft'")
                       _type "submit"
                       _name "action"
                       _value "save"
@@ -779,27 +777,21 @@ let tests =
                   |> Render.toString
 
               let html = named Size.Small
-              Expect.stringContains html "<fve-button" "Rocket receives a real custom element"
+              Expect.stringContains html "<button" "Button renders a native element"
 
               Expect.stringContains
                   html
-                  "color=\"primary\" variant=\"solid\" size=\"small\""
-                  "named helpers produce real observed attributes"
+                  "fve-control-small"
+                  "named helpers set size on the server"
 
-              Expect.equal (Regex.Matches(html, "<button[ >]").Count) 1 "the submit fallback is enhanced rather than duplicated"
+              Expect.equal (Regex.Matches(html, "<button[ >]").Count) 1 "one submit control"
 
               Expect.stringContains
                   html
                   "name=\"action\" value=\"save\""
-                  "the host carries the native submission contract"
+                  "the button carries the submission contract"
 
-              let hostTag =
-                  System.Text.RegularExpressions.Regex.Match(html, "<fve-button[^>]*>").Value
-
-              Expect.stringContains
-                  hostTag
-                  "data-attr:variant="
-                  "appearance bindings target the observed component prop"
+              Expect.isFalse (html.Contains "variant=\"solid\"") "configuration does not leak into the HTML"
 
               Expect.throws
                   (fun () ->
@@ -919,9 +911,9 @@ let tests =
                   Expect.stringContains html expected "group composition preserves native child semantics"
 
               Expect.equal
-                  (Regex.Matches(html, "<fve-button ").Count)
+                  (Regex.Matches(html, "<button ").Count)
                   2
-                  "conditional and fragment children remain ordinary component hosts"
+                  "conditional and fragment children remain native controls"
 
               Expect.equal (Regex.Matches(html, "<a ").Count) 2 "each loop iteration remains a native link"
               Expect.isFalse ((render false).Contains "Archive") "conditional controls do not persist"
@@ -1486,7 +1478,7 @@ let tests =
                       _name "statuses"
                       _ariaLabel "Statuses"
                       _values ([ Active; Paused; Active ] |> List.map encodeStatus)
-                      _search SelectSearch.Static
+                      _searchable true
                       items ()
                   }
                   |> Render.toString
@@ -1500,13 +1492,36 @@ let tests =
                   Expect.stringContains multiple ($"value=\"{value}\"") "each selected item submits separately"
           }
 
+          test "Input with suggestions submits the editable field itself and keeps attribution out of its listbox" {
+              let html =
+                  fveInput {
+                      _id "street"
+                      _name "street"
+                      _value "Unlisted street"
+                      _required true
+                      fveInputSuggestions {
+                          fveInputSuggestion { _value "Main St"; "Main Street" }
+                          fveInputSuggestionsFooter { "Address provider" }
+                      }
+                  }
+                  |> Render.toString
+              Expect.equal (Regex.Matches(html, "name=\"street\"").Count) 1 "no duplicate hidden identity"
+              Expect.stringContains html "value=\"Unlisted street\"" "manual input survives server validation"
+              Expect.stringContains html "data-fve-select-footer" "provider content is supported"
+              Expect.isFalse (html.Contains("type=\"hidden\"")) "the text control submits its current value"
+              Expect.throws (fun () ->
+                  fveInput { _id "secret"; _masked true; fveInputSuggestions { () } }
+                  |> Render.toString |> ignore) "masked fields cannot suggest text"
+          }
+
           test "remote Select retains selected labels independently of its current result page" {
               let field =
                   fveMultiSelect {
                       _id "remote-statuses"
                       _name "statuses"
                       _ariaLabel "Account statuses"
-                      _search (SelectSearch.Remote "/components/members/search")
+                      _searchable true
+                      _filter false
                       _values [ "active" ]
 
                       fveSelectSelectedItem {
@@ -1883,19 +1898,18 @@ let tests =
                   }
                   |> Render.toString
 
-              Expect.equal (Regex.Matches(html, "<fve-button[ >]").Count) 1 "one Rocket host owns the button"
               Expect.equal (Regex.Matches(html, "<button[ >]").Count) 1 "one native trigger is available before enhancement"
 
               Expect.stringContains
                   html
-                  "data-fve-control-id=\"custom-action\""
-                  "the explicit contract names Rocket's native control"
+                  "id=\"custom-action\""
+                  "the explicit contract names the native control"
 
-              Expect.stringContains html "color=\"primary\"" "the child owns presentation"
+              Expect.stringContains html "--fve-primary-solid" "the child owns presentation"
 
               Expect.isFalse
-                  ((Render.toString rocket).Contains "data-fve-control-id")
-                  "a reused Rocket host does not acquire another component's bindings"
+                  ((Render.toString rocket).Contains "aria-controls=")
+                  "a reused button does not acquire another component's bindings"
 
               Expect.throws
                   (fun () ->
@@ -2126,7 +2140,6 @@ let tests =
                       _name "format"
                       _ariaLabel "Format"
                       _value "csv"
-                      _nativeFallback true
                       _required true
 
                       fveSelectContent {
@@ -2143,9 +2156,7 @@ let tests =
                   }
                   |> Render.toString
 
-              Expect.isTrue
-                  (Regex.IsMatch(Regex.Match(first, "<select[^>]*>").Value, "\\srequired(?:=|\\s|>)"))
-                  "native fallback preserves required"
+              Expect.stringContains first "aria-required=\"true\"" "the Select exposes its required state"
 
               let second =
                   fveSelect {

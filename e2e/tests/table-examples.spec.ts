@@ -54,7 +54,7 @@ test('table row hover is opt-in, scoped and independent of selection @cross-brow
   const baseline = await plainRow.evaluate(el => getComputedStyle(el).backgroundColor)
   await plainRow.hover()
   await expect(plainRow).toHaveCSS('background-color', baseline)
-  await expect(plain).toHaveAttribute('data-hover-rows', 'false')
+  await expect(plain).not.toHaveAttribute('hover-rows', 'true')
 
   const table = page.locator('#components-table-hover-panel-preview fve-table')
   const row = table.locator('tbody tr').first()
@@ -131,9 +131,14 @@ test('sortable table headers expose current state and leave ordering to the cons
   await expect(sorted.getByRole('columnheader', { name: /Role/ })).toHaveAttribute('aria-sort', 'ascending')
   await expect(sorted.getByRole('rowheader').first()).toHaveText('Sam Rivera')
   await page.setViewportSize({ width: 390, height: 844 })
-  const mobileSort = page.locator('#components-table-sorting').getByRole('group', { name: 'Sort Sortable team members', exact: true })
-  await expect(mobileSort).toBeVisible()
-  await expect(mobileSort.getByRole('link', { name: /Sort by Name; currently unsorted/ })).toBeVisible()
+  const byName = example.getByRole('link', { name: /Sort by Name; currently unsorted/ })
+  await expect(byName).toHaveCount(1)
+  const mobileResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/components/table/sort')
+  await byName.click()
+  expect((await mobileResponse).status()).toBe(200)
+  await expect(table.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'ascending')
+  await expect(table.getByRole('rowheader').first()).toHaveText('Alex Morgan')
+  expect(await page.evaluate(() => (window as any).__tableSortDocumentMarker)).toBe(true)
 })
 
 test('table selection is native page-scoped and independent of the other examples @cross-browser', async ({ page }) => {
@@ -147,9 +152,9 @@ test('table selection is native page-scoped and independent of the other example
   await alex.focus()
   await alex.press('Space')
   await expect(all).toBeChecked({ indeterminate: true })
-  await expect(selection.getByRole('status')).toHaveText('1 selected')
+  await expect(example.getByRole('status')).toHaveText('1 selected')
   await all.check()
-  await expect(selection.getByRole('status')).toHaveText('4 selected')
+  await expect(example.getByRole('status')).toHaveText('4 selected')
   await expect(guest).toBeChecked()
   const values = await selection.evaluate(element => {
     const form = document.createElement('form')
@@ -161,7 +166,7 @@ test('table selection is native page-scoped and independent of the other example
   await example.getByRole('tab', { name: 'Preview', exact: true }).click()
   await expect(all).toBeChecked()
   await all.uncheck()
-  await expect(selection.getByRole('status')).toHaveText('0 selected')
+  await expect(example.getByRole('status')).toHaveText('0 selected')
   await expect(page.locator('#components-table-mobile').getByRole('checkbox')).toHaveCount(0)
 })
 

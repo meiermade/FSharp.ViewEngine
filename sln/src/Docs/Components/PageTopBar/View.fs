@@ -147,13 +147,13 @@ module View =
     let examples () =
             [ sample "page-top-bar" "With breadcrumbs" [ "pageTopBarExample"; "renderPageTopBar" ] pageTopBarPreview
               sample "page-top-bar-loading" "Page navigation" [ "navigationTopBar" ] (themedSurface navigationTopBar)
-              |> note "Use _navigationIndicator true for a pulsing bar during enhanced Link navigation. Mark the element handling Back and Forward with data-fve-page-navigation. The toggle simulates a pending request without leaving the example."
+              |> note (p { "Set "; Html.code { "_navigationIndicator true" }; " to show pending navigation. Mark the Back and Forward handler with "; Html.code { "data-fve-page-navigation" }; "." })
               sample
                   "page-top-bar-shell"
                   "Full-width shell bar"
                   [ "shellTopBarExample" ]
                   (shellTopBarExample |> themedSurface)
-              |> note "Set --fve-shell-sidebar-width on the bar or its containing region to match the consumer-owned sidebar. The brand region defaults to 15rem and appears at wide shell sizes." ]
+              |> note (p { "Set "; Html.code { "--fve-shell-sidebar-width" }; " to match the sidebar width." }) ]
 
 
     let private galleryContent : Content =

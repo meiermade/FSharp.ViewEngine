@@ -2,7 +2,6 @@ namespace Example.Ecommerce.Components
 
 open System
 open System.Text.RegularExpressions
-open System.Text.Json
 open FSharp.ViewEngine
 open type Html
 open type Datastar
@@ -34,69 +33,15 @@ module internal Button =
                 invalidArg "attributes" "A Datastar indicator must name a signal without '$'."
             value)
 
-    let private nativeNames =
-        Set.ofList [ "name"; "value"; "form"; "formaction"; "formmethod"; "formenctype"; "formtarget"; "formnovalidate"
-                     "autofocus"; "tabindex"; "title"; "accesskey"; "hidden"; "lang"; "dir"; "disabled"; "class"; "style"
-                     "popovertarget"; "popovertargetaction"; "command"; "commandfor" ]
-
-    // Keep the control's geometry, including grouped borders, stable before Rocket loads.
-    let private nativeControl attributes children =
-        let variant = ComponentElement.choice "variant" "outline" ["solid"; "soft"; "outline"; "ghost"] attributes
-        let quietInteraction =
-            if ComponentElement.value "color" attributes |> Option.defaultValue "neutral" = "neutral" then ComponentColors.neutralInteraction
-            else ComponentColors.softInteraction
-        let appearance =
-            match variant with
-            | "solid" -> ComponentColors.solid + " " + ComponentColors.solidInteraction
-            | "soft" -> ComponentColors.soft + " " + ComponentColors.softInteraction
-            | "outline" -> "[--fve-internal-control-border-width:1px] border border-[color-mix(in_srgb,var(--fve-internal-color-border)_20%,transparent)] " + ComponentColors.ghost + " " + quietInteraction
-            | _ -> ComponentColors.ghost + " " + quietInteraction
-        ComponentElement.render "button"
-            [ _type (ComponentElement.value "type" attributes |> Option.defaultValue "button")
-              _data ("fve-button-control", "")
-              _data ("fve-group-control", if variant = "outline" then "outline" else "plain")
-              _class (ComponentHtml.classes [
-                  ActionStyles.baseClasses
-                  ActionStyles.geometryClasses
-                  ComponentHtml.controlSizeClass (ComponentElement.size None attributes)
-                  appearance
-                  if variant <> "ghost" then "shadow-xs"
-                  if variant <> "solid" && ComponentElement.value "color" attributes <> Some "custom" then ComponentColors.quietTextInteraction
-                  ComponentColors.focus ])
-              _style (ComponentElement.actionStyle attributes)
-              match ComponentElement.value "data-fve-control-id" attributes with Some id -> _id id | None -> () ]
-            (attributes |> List.filter (fun item -> nativeNames.Contains(item.Name.ToLowerInvariant()) || item.Name.StartsWith("aria-", StringComparison.OrdinalIgnoreCase)))
-            [ span {
-                  _data ("fve-button-content", "")
-                  _class "inline-flex min-w-0 items-center justify-center gap-2"
-                  yield! children } ]
-
-    let private renderHost (authored:HtmlAttribute list) (children:HtmlElement list) =
-        let attributes =
-            authored
-            |> List.groupBy (fun item -> item.Name.ToLowerInvariant())
-            |> List.map (fun (name, items) ->
-                if name = "class" || name = "style" then
-                    let separator = if name = "style" then ";" else " "
-                    Html._attr(name, items |> List.choose (fun item -> ValueOption.toOption item.Value) |> String.concat separator)
-                else List.last items)
-        let attribute name = attributes |> List.tryFindBack (fun item -> String.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase))
-        let value name = attribute name |> Option.bind (fun item -> ValueOption.toOption item.Value)
-        for name,allowed in [ "color",["primary";"secondary";"success";"warning";"error";"info";"neutral";"custom"]
-                              "variant",["solid";"soft";"outline";"ghost"]
-                              "size",["extra-small";"small";"medium";"large";"extra-large"]
-                              "type",["button";"submit";"reset"]
-                              "padding",["default";"uniform"] ] do
-            match attribute name with
-            | Some { Value = ValueSome actual } when List.contains actual allowed -> ()
-            | None -> ()
-            | _ -> invalidArg "attributes" $"Unsupported Button {name}."
+    let private nativeControl authored children =
+        let attributes = ComponentElement.attributes authored
+        let attribute name = ComponentElement.attribute name attributes
+        let value name = ComponentElement.value name attributes
+        let kind = ComponentElement.choice "type" "button" ["button"; "submit"; "reset"] attributes
         if (attribute "href").IsSome then invalidArg "attributes" "Button cannot have href; use fveLink."
-        if (attribute "role").IsSome then invalidArg "attributes" "Button supplies one native button role; do not put a second role on its host."
+        if (attribute "role").IsSome then invalidArg "attributes" "Button supplies one native button role; do not override it."
         if (attribute "aria-label").IsSome && (value "aria-label" |> Option.forall String.IsNullOrWhiteSpace) then
             invalidArg "attributes" "An accessible button label cannot be empty."
-        if value "color" = Some "custom" && (attribute "palette").IsNone then
-            invalidArg "attributes" "A custom Button color requires a palette."
         let indicator = attributes |> List.choose indicatorSignal |> List.tryLast
         let disabledBinding =
             if (attribute "disabled").IsSome && (indicator.IsSome || (attribute "data-attr:disabled").IsSome) then Some "true"
@@ -105,28 +50,52 @@ module internal Button =
         let busyBinding =
             if (attribute "data-attr:aria-busy").IsSome then None
             else indicator |> Option.map (fun signal -> $"${signal} ? 'true' : null")
-        (Html.el "fve-button") {
-            _dataPreserveAttr "data-rocket-host data-scope-children"
-            if (attribute "style").IsNone then _style "display:contents"
-            match disabledBinding with Some expression -> _dataAttr ("disabled", expression) | None -> ()
-            match busyBinding with Some expression -> _dataAttr ("aria-busy", expression) | None -> ()
-            for item in ComponentHtml.safeAttributes (
-                ["data-preserve-attr"]
-                @ (if disabledBinding.IsSome then ["data-attr:disabled"] else [])
-                @ (if busyBinding.IsSome then ["data-attr:aria-busy"] else [])) attributes do
-                // Caller-authored bindings remain page-owned rather than Rocket-local.
-                let family = item.Name.Split([|":";"__"|], StringSplitOptions.None) |> Array.head |> fun name -> name.ToLowerInvariant()
-                if List.contains family ["data-bind";"data-computed";"data-indicator";"data-ref"] && not (item.Name.Contains "__root") then
-                    { item with Name = item.Name + "__root" }
-                else item
-            nativeControl attributes children
-        }
+        let variant = ComponentElement.choice "variant" "outline" ["solid"; "soft"; "outline"; "ghost"] attributes
+        let quietInteraction =
+            if value "color" |> Option.defaultValue "neutral" = "neutral" then ComponentColors.neutralInteraction
+            else ComponentColors.softInteraction
+        let appearance =
+            match variant with
+            | "solid" -> ComponentColors.solid + " " + ComponentColors.solidInteraction
+            | "soft" -> ComponentColors.soft + " " + ComponentColors.softInteraction
+            | "outline" -> "[--fve-internal-control-border-width:1px] border border-[color-mix(in_srgb,var(--fve-internal-color-border)_20%,transparent)] " + ComponentColors.ghost + " " + quietInteraction
+            | _ -> ComponentColors.ghost + " " + quietInteraction
+        ComponentElement.render "button"
+            [ _type kind
+              _data ("fve-button-control", "")
+              _data ("fve-group-control", if variant = "outline" then "outline" else "plain")
+              _class (ComponentHtml.classes [
+                  ActionStyles.baseClasses
+                  ActionStyles.geometryClasses
+                  "relative [&[aria-busy=true]>[data-fve-button-content]]:opacity-0 [&[aria-busy=true]>[data-fve-button-spinner]]:flex forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-2 forced-colors:focus-visible:-outline-offset-2 forced-colors:focus-visible:outline-[Highlight]"
+                  ComponentHtml.controlSizeClass (ComponentElement.size None attributes)
+                  appearance
+                  if variant <> "ghost" then "shadow-xs"
+                  if variant <> "solid" && value "color" <> Some "custom" then ComponentColors.quietTextInteraction
+                  ComponentColors.focus ])
+              _style (ComponentElement.actionStyle attributes)
+              match disabledBinding with Some expression -> _dataAttr ("disabled", expression) | None -> ()
+              match busyBinding with Some expression -> _dataAttr ("aria-busy", expression) | None -> () ]
+            (ComponentHtml.safeAttributes
+                (["color"; "variant"; "size"; "padding"; "palette"; "type"; "data-fve-button-control"; "data-fve-group-control"]
+                 @ (if disabledBinding.IsSome then ["data-attr:disabled"] else [])
+                 @ (if busyBinding.IsSome then ["data-attr:aria-busy"] else [])) attributes)
+            [ span {
+                  _data ("fve-button-content", "")
+                  _class "inline-flex min-w-0 items-center justify-center gap-2"
+                  yield! children }
+              span {
+                  _ariaHidden true
+                  _data ("fve-button-spinner", "")
+                  _class "pointer-events-none absolute inset-0 hidden items-center justify-center"
+                  span { _class "size-[var(--fve-control-icon-size,1rem)] shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" }
+              } ]
 
     let render attributes children =
-        let element = renderHost attributes children
-        ComponentControlElement("fve-button", attributes, (fun attributes -> renderHost attributes children), element) :> HtmlElement
+        let element = nativeControl attributes children
+        ComponentControlElement(attributes, (fun attributes -> nativeControl attributes children), element) :> HtmlElement
 
-/// <summary>Real HTML attributes and ordinary content for a Rocket-owned native button.</summary>
+/// <summary>Real HTML attributes and ordinary content for a server-rendered native button.</summary>
 /// <category>button</category>
 type ButtonBuilder internal () =
     inherit ComponentElementBuilder(Button.render)
@@ -134,5 +103,5 @@ type ButtonBuilder internal () =
 /// <category>button</category>
 [<AutoOpen>]
 module ButtonDsl =
-    /// Render a styled native button. Import Assets/button.js once for Rocket enhancement.
+    /// Render a styled native button. Import Assets/button.js once for keyboard feedback and focus recovery.
     let fveButton = ButtonBuilder()

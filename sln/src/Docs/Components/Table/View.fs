@@ -156,22 +156,16 @@ module View =
             |> List.map (fun person -> string person.id)
             |> System.Text.Json.JsonSerializer.Serialize
 
-        fveTable {
+        fragment {
+          fveTable {
             _id "team-member-selection"
             _ariaLabel "Selectable team members"
-            _attr ("data-signals__root__ifmissing", "{tableMemberSelection:[]}")
+            _attr ("data-signals__root", "{tableMemberSelection:[]}")
             _dataOn ("fve-selection-clear", "$tableMemberSelection = []")
 
             _dataEffect
                 "el.dispatchEvent(new CustomEvent('fve-table-selection-change', {bubbles:true, detail:{keys:Array.from($tableMemberSelection)}}))"
 
-            output {
-                _role "status"
-                _ariaLive "polite"
-                _class "sr-only"
-                _dataText "$tableMemberSelection.length + ' selected'"
-                "0 selected"
-            }
 
             fveTableHeader {
                 fveTableRow {
@@ -224,6 +218,14 @@ module View =
                         fveTableCell { person.role }
                     }
             }
+          }
+          output {
+              _class "sr-only"
+              _role "status"
+              _ariaLive "polite"
+              _dataText "$tableMemberSelection.length + ' selected'"
+              "0 selected"
+          }
         }
 
     let mobileTeamTable =
@@ -380,8 +382,7 @@ module View =
                 "teamTableRows"
                 "simpleTeamTable" ]
               (detailsSurface simpleTeamTable)
-          |> note
-              "Import Assets/table.js from your application entry. Table creates a custom-element host; rows and cells remain native HTML. Row hover highlighting is off by default."
+          |> note (p { "Datastar can update the entire table or individual rows." })
           sample
               "table-comfortable"
               "Comfortable rows"
@@ -396,7 +397,7 @@ module View =
               "Hover highlighting"
               [ "TeamMember"; "teamMembers"; "teamTableHeader"; "teamTableRows"; "hoverTeamTable" ]
               (detailsSurface hoverTeamTable)
-          |> note "Use _hoverRows true to opt in. The optional --fve-table-row-hover token changes only this table. By default, hover composites a subtle dark/light wash into the table’s opaque background; sticky cells reuse the same color. Selected rows keep their selected background, and keyboard focus remains independent."
+          |> note (p { "Set "; Html.code { "_hoverRows true" }; " to highlight rows. Override "; Html.code { "--fve-table-row-hover" }; " to change the color." })
           sample
               "table-status"
               "With status values"
@@ -445,7 +446,6 @@ module View =
           sample "table-row-actions" "Row actions"
               [ "RowActionAccount"; "rowActionAccounts"; "moreActionsIcon"; "rowActionMenu"; "rowActionsTable" ]
               (connectedGallerySurface (div { _class "p-3 sm:p-6"; rowActionsTable }))
-          |> note "Compose Button and Dropdown menu in an actions column; Table does not own record operations. The optional installation links below lead to their focused component recipes."
           serverSample
               "table-infinite"
               "Infinite scroll"
@@ -457,14 +457,13 @@ module View =
                 "tableMoreHandler"
                 "tableMoreRoutes" ]
               (detailsSurface infiniteTeamTable)
-          |> note
-              "Scroll the rows. The loading row replaces itself with the next batch; the final batch has no loading row." ]
+          |> note (p { "Scroll to the last row to load more records." }) ]
 
     let examples () = tableExamples NameAscending
 
 
     let private galleryContent : Content =
-        { description = "Render typed tabular data with responsive layouts, row headers, selection, hierarchy, and actions."
+        { description = "Display records in rows and columns."
           usage = []
           sections = []
           apiCategory = Some "table" }

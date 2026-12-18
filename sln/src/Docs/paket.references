@@ -4,3 +4,4 @@ Serilog.AspNetCore
 Serilog.Sinks.Console
 Serilog.Sinks.OpenTelemetry
 StarFederation.Datastar
+Google.Apis.Auth

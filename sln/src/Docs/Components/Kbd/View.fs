@@ -36,7 +36,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Render keyboard keys and shortcut groups as compact instructional content."
+        { description = "Show a key or keyboard shortcut."
           usage = []
           sections = []
           apiCategory = Some "kbd" }

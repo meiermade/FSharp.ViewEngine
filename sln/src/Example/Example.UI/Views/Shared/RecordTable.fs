@@ -67,7 +67,7 @@ module internal RecordSelection =
 
         { attributes =
             [ _id id
-              _dataSignals (signal, ["root"; "ifmissing"], json initial)
+              _dataSignals (signal, ["root"], json initial)
               _dataEffect
                   $"if ({selected}.some(key => !{json keys}.includes(key))) {{ {selected} = {selected}.filter(key => {json keys}.includes(key)); }} el.dispatchEvent(new CustomEvent('fve-table-selection-change', {{bubbles:true, detail:{{keys:Array.from({selected})}}}}))"
               _dataOn ("fve-selection-clear", selected + " = []") ]
@@ -123,11 +123,13 @@ module internal RecordTable =
     let render title attributes (headings: HtmlElement list) (rows: HtmlElement list) (extras: HtmlElement list) =
         let headings = fveTableRow { yield! headings }
 
-        fveTable {
+        fragment {
+          fveTable {
             _ariaLabel title
             _density Density.Comfortable
             yield! (attributes: HtmlAttribute list)
-            yield! extras
             fveTableHeader { headings }
             fveTableBody { yield! rows }
+          }
+          yield! extras
         }

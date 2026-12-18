@@ -36,7 +36,8 @@ let private componentSelectors = [
     @".read-only\:bg-\[var\(--fve-neutral-subtle\)\]"
     @".\[overflow-wrap\:anywhere\]"
     @".focus-visible\:ring-inset"
-    "::-webkit-search-cancel-button"
+    // Inline Select reserves the icon width and both insets for the chevron and clear button.
+    "padding-right:calc(var(--fve-control-icon-size) + 2 * var(--fve-control-padding-inline))"
     "--fve-control-min-height:2.5rem"
     "--fve-navigation-min-height:2rem"
     "padding-block:max(0px, calc((var(--fve-control-min-height) - var(--fve-control-line-height) - 2px) / 2))"

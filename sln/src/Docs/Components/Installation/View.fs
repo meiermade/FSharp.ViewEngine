@@ -47,7 +47,7 @@ module View =
               DocumentationSection.create
                   "runtime"
                   "Customize your frontend"
-                  [ prose "Your app.js imports the FVE-generated imports file once. Installing a component updates that file. Add your own browser code to app.js and put Tailwind sources, themes, and plugins in input.css. The installed runtime includes Datastar; don't load another copy."
+                  [ prose "Init loads Datastar through the generated imports file. Don’t load a second copy. Keep your own scripts in app.js and Tailwind settings in input.css."
                     p {
                         "FVE compiles styles with "
                         fveLink { _href "https://tailwindcss.com/"; _underline LinkUnderline.Always; "Tailwind CSS" }

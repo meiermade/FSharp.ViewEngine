@@ -24,21 +24,11 @@ rocket('fve-time-picker', {
       const at = minute(value); if (at == null) return value;
       return settings.format === '24' ? clock(at) : `${Math.floor(at / 60) % 12 || 12}:${String(at % 60).padStart(2, '0')} ${at < 720 ? 'AM' : 'PM'}`;
     };
-    let draft = format(native().value);
+    let draft = input().value;
     const allowed = at => at != null && at >= minute(native().min || '00:00') && at <= minute(native().max || '23:59') && (at - minute(native().min || '00:00')) % (Number(native().step || 1800) / 60) === 0;
     const available = () => choices().filter(choice => !choice.hidden);
-    const promote = () => {
-      const id = host.id.slice(0, -6);
-      native().id = id + '-value'; native().type = 'hidden';
-      for (const name of ['aria-label', 'aria-labelledby']) {
-        if (native().hasAttribute(name)) { input().setAttribute(name, native().getAttribute(name)); native().removeAttribute(name); }
-      }
-      input().id = id; input().disabled = settings.disabled;
-      host.querySelector('[data-time-enhanced]').hidden = false;
-    };
     const synchronizeValue = () => {
       if (!host.isConnected) return;
-      promote();
       const at = draft ? minute(draft) : null;
       const error = !draft ? '' : at == null ? 'Enter a time such as 9:30 AM or 14:30.' : !allowed(at) ? 'Choose a time within the allowed hours and interval.' : '';
       native().value = draft && !error ? clock(at) : '';

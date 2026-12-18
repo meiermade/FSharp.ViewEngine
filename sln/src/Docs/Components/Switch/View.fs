@@ -39,30 +39,6 @@ module View =
             }
         }
 
-    let switchWithHelp =
-        fveField {
-            _layout FieldLayout.Horizontal
-
-            fveSwitch {
-                _id "weeklySummary"
-                _name "weeklySummary"
-                _checked true
-                _ariaDescribedby "weeklySummary-help"
-            }
-
-            fveFieldContent {
-                fveLabel {
-                    _for "weeklySummary"
-                    "Weekly summary"
-                }
-
-                fveFieldDescription {
-                    _id "weeklySummary-help"
-                    "Receive one email with the week's activity."
-                }
-            }
-        }
-
     let switchFormRegion enabled (validation: string option) result =
         div {
             _id "components-switch-form-region"
@@ -202,16 +178,21 @@ module View =
                 }
         }
 
+    let switchStates =
+        div {
+            _class "grid w-full min-w-0 gap-5"
+            pendingNotifications
+            disabledNotifications
+        }
+
     let examples () =
             [ sample "switch" "Default" [ "basicSwitch" ] (fieldSurface basicSwitch)
-              sample "switch-help" "With help text" [ "switchWithHelp" ] (fieldSurface switchWithHelp)
               sample
                   "switch-submission"
-                  "Setting with submission"
+                  "Form submission"
                   (formSource @ [ "switchFormRegion"; "notificationSetting" ])
                   (fieldSurface notificationSetting)
-              sample "switch-pending" "Pending" [ "pendingNotifications" ] (fieldSurface pendingNotifications)
-              sample "switch-disabled" "Disabled" [ "disabledNotifications" ] (fieldSurface disabledNotifications)
+              sample "switch-states" "States" [ "pendingNotifications"; "disabledNotifications"; "switchStates" ] (fieldSurface switchStates)
               sample
                   "switch-validation"
                   "Validation error"
@@ -222,7 +203,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Toggle an immediate binary setting with accessible checked and unavailable states."
+        { description = "Turn a setting on or off."
           usage = []
           sections = []
           apiCategory = Some "switch" }

@@ -175,7 +175,7 @@ module View =
                   [ "commandDocumentIcon"; "commandGroups"; "groupedCommand" ]
                   (fieldSurface groupedCommand)
               sample "command-context" "Contextual page links" [ "contextualCommand" ] (fieldSurface contextualCommand)
-              |> note "Use _matchAnchor for contextual results such as section links. They stay hidden for an empty query or a parent-name-only match, require a query word matching the anchor, and appear after ordinary matches. The full label and keywords still support combined searches."
+              |> note (p { "Use "; Html.code { "_matchAnchor" }; " to show a section only when a search term matches its heading." })
               sample
                   "command-actions"
                   "Actions and disabled items"
@@ -190,8 +190,8 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Search grouped destinations and actions with ranked matching, keyboard navigation, and an optional dialog palette."
-          usage = [ prose "Add Command.navigation to fveCommand or fveCommandDialog to request same-origin page results through Datastar. Return a page patch and update browser history on the server, as for fveLink. New tabs and fragment links remain native." ]
+        { description = "Search commands and destinations from a list or dialog."
+          usage = [ p { "Add "; Html.code { "Command.navigation" }; " to open same-site results with Datastar." } ]
           sections = []
           apiCategory = Some "command" }
 

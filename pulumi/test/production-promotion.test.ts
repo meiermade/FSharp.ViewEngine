@@ -16,6 +16,8 @@ process.env.ALLOW_UNRELEASED_PACKAGE_SNAPSHOT = 'true'
 process.env.PULUMI_CONFIG = JSON.stringify({
     'docker:registryUri': 'us-east1-docker.pkg.dev/meiermade/fsharpviewengine',
     'docker:registryAccessToken': 'registry-token',
+    'googleCloud:runnerServiceAccountEmail': 'prod-runner@meiermade-fsharpviewengine.iam.gserviceaccount.com',
+    'googleMaps:quotaProject': 'meiermade-fsharpviewengine',
     'k8s:namespace': 'fsharpviewengine',
     'cloudflare:accountId': 'account-id',
     'cloudflare:apiToken': 'api-token',

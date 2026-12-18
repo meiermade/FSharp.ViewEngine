@@ -50,7 +50,6 @@ module View =
     let examples () =
             [ sample "empty-state-default" "Default" [ "defaultEmptyState" ] (fieldSurface defaultEmptyState)
               sample "empty-state-title-only" "Title only" [ "titleOnlyEmptyState" ] (fieldSurface titleOnlyEmptyState)
-              |> note "Description is optional. Add guidance or recovery actions only when they help the user."
               sample
                   "empty-state"
                   "With recovery action"

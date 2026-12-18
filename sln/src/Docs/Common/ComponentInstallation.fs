@@ -79,7 +79,7 @@ module ComponentInstallation =
 
     let private imports files =
         [ p {
-              "The CLI adds these browser modules to its generated imports file. Load your app entry point once; do not add these imports by hand."
+              "The CLI includes these modules in the generated imports file."
           }
           code
               "javascript"
@@ -98,31 +98,32 @@ module ComponentInstallation =
                   _class "text-xl font-semibold text-[var(--fve-text)]"
                   "Installation"
               }
-              p { "Copy this component and its required dependencies into the consumer-owned Components project." }
+              p { "Copy this component and its required dependencies into your project." }
               code "shell" $"dotnet fve add {selector} --config src/Acme.Components/fve.json"
               if Set.isEmpty files then
                   p { "No additional JavaScript import is required." }
               else
                   yield! imports files
               if dependencies.Contains "code-block" then
-                  p { "The CLI adds Prism to package.json for syntax highlighting. Run npm install after adding the component; no separate Prism files or head setup are needed." }
+                  p { "The CLI adds Prism to package.json. Run "; Html.code { "npm install" }; "." }
               if dependencies.Contains "mermaid" then
-                  p { "The CLI adds Mermaid to package.json. Run npm install after adding the component. The renderer loads when a diagram becomes visible." }
+                  p { "The CLI adds Mermaid to package.json. Run "; Html.code { "npm install" }; "." }
               if dependencies.Contains "chart" then
-                  p { "The CLI adds ECharts to package.json. Run npm install after adding the component. The renderer loads when a nonempty chart connects." }
+                  p { "The CLI adds ECharts to package.json. Run "; Html.code { "npm install" }; "." }
               p {
                   _class "m-0 text-base leading-relaxed"
                   "The CLI resolves dependencies and preserves consumer-authored files. See "
                   link "/components/installation" "Installation"
-                  " for project initialization, Tailwind, the shared runtime, and building/loading your app entry."
+                  " for project setup."
               } ]
 
     // These are optional compositions used by this page's recipes, not component dependencies.
     let private exampleCandidates =
         function
-        | "button" -> "dropdown-menu"
+        | "button" -> "dropdown-menu input"
+        | "link" -> "notice"
         | "table" -> "button dropdown-menu"
-        | "input" -> "field select button"
+        | "input" -> "field input-group select button"
         | "textarea" -> "field"
         | "select" -> "field button"
         | "field" -> "input field-group checkbox"
@@ -146,7 +147,7 @@ module ComponentInstallation =
         | "time-picker" -> "field"
         | "date-picker" -> "field button"
         | "month-calendar" -> "button"
-        | "notice"
+        | "notice" -> "button link"
         | "notification" -> "button"
         | "message" -> "avatar button"
         | "input-group" -> "field input textarea kbd button popover"
@@ -174,13 +175,11 @@ module ComponentInstallation =
         | [] -> []
         | _ ->
             [ p {
-                  "This example also uses "
+                  "Also uses: "
 
                   for index, name in List.indexed additional do
                       if index > 0 then
                           ", "
 
                       link ($"/components/{name}#installation") (Path.GetFileNameWithoutExtension(registry[name].file))
-
-                  ". See their Installation sections for any additional setup."
               } ]

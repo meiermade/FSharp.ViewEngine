@@ -53,29 +53,6 @@ module View =
             _value "/components/table"
         }
 
-    let compactBottomNavigationExample =
-        fveBottomNavigation {
-            _id "compact-bottom-navigation"
-            _ariaLabel "Workspace navigation"
-
-            fveBottomNavigationItem {
-                _href "/components"
-                "Home"
-            }
-
-            fveBottomNavigationItem {
-                _href "/components/month-calendar"
-                "Schedule"
-            }
-
-            fveBottomNavigationItem {
-                _href "/components/page-examples/media-management"
-                "Media"
-            }
-
-            _value "/components/month-calendar"
-        }
-
     let defaultBottomNavigation =
         fveBottomNavigation {
             _id "default-bottom-navigation"
@@ -100,15 +77,9 @@ module View =
                   (detailsSurface defaultBottomNavigation)
               sample
                   "bottom-navigation"
-                  "Four destinations"
+                  "Current destination"
                   [ "bottomNavigationExample" ]
-                  (detailsSurface bottomNavigationExample)
-              sample
-                  "bottom-navigation-compact"
-                  "Three destinations"
-                  [ "compactBottomNavigationExample" ]
-                  (detailsSurface compactBottomNavigationExample) ]
-
+                  (detailsSurface bottomNavigationExample) ]
 
     let private galleryContent : Content =
         { description = "Navigate primary mobile destinations from a compact bottom bar."

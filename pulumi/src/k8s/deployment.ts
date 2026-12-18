@@ -41,6 +41,15 @@ const containerSecurityContext: k8s.types.input.core.v1.SecurityContext = {
     },
 }
 
+const docsAccount = new k8s.core.v1.ServiceAccount('fve-docs', {
+    metadata: {
+        name: 'fve-docs',
+        namespace: config.k8sConfig.namespace,
+        annotations: { 'iam.gke.io/gcp-service-account': config.runnerEmail },
+    },
+    automountServiceAccountToken: false,
+}, { provider })
+
 export const deployment = new k8s.apps.v1.Deployment(config.identifier, {
     metadata: {
         name: config.identifier,
@@ -70,6 +79,7 @@ export const deployment = new k8s.apps.v1.Deployment(config.identifier, {
                 },
             },
             spec: {
+                serviceAccountName: docsAccount.metadata.name,
                 automountServiceAccountToken: false,
                 terminationGracePeriodSeconds: 30,
                 securityContext: podSecurityContext,
@@ -81,6 +91,7 @@ export const deployment = new k8s.apps.v1.Deployment(config.identifier, {
                         imagePullPolicy: 'IfNotPresent',
                         env: [
                             { name: 'DOCS_SERVER_URL', value: 'http://0.0.0.0:5000' },
+                            { name: 'GOOGLE_MAPS_QUOTA_PROJECT', value: config.quotaProject },
                             { name: 'DOCS_PUBLIC_ORIGIN', value: config.appConfig.origin },
                             { name: 'OTEL_EXPORTER_OTLP_ENDPOINT', value: config.openTelemetryConfig.endpoint },
                             { name: 'DEPLOYMENT_ENVIRONMENT', value: config.deploymentEnvironment },

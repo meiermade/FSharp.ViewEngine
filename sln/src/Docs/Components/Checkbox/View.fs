@@ -191,6 +191,14 @@ module View =
             }
         }
 
+    let checkboxStates =
+        div {
+            _class "grid w-full min-w-0 gap-5"
+            includeArchived
+            pendingArchivedReview
+            disabledArchivedReview
+        }
+
     let examples () =
             [ sample "checkbox" "Default" [ "basicCheckbox" ] (fieldSurface basicCheckbox)
               sample "checkbox-help" "With help text" [ "checkboxWithHelp" ] (fieldSurface checkboxWithHelp)
@@ -201,16 +209,14 @@ module View =
                   (fieldSurface indeterminateCheckbox)
               sample
                   "checkbox-validation"
-                  "Required confirmation with validation"
+                  "Validation"
                   (formSource @ [ "checkboxFormRegion" ])
                   (fieldSurface (checkboxFormRegion false None None))
-              sample "checkbox-checked" "Checked" [ "includeArchived" ] (fieldSurface includeArchived)
-              sample "checkbox-pending" "Pending" [ "pendingArchivedReview" ] (fieldSurface pendingArchivedReview)
-              sample "checkbox-disabled" "Disabled" [ "disabledArchivedReview" ] (fieldSurface disabledArchivedReview) ]
+              sample "checkbox-states" "States" [ "includeArchived"; "pendingArchivedReview"; "disabledArchivedReview"; "checkboxStates" ] (fieldSurface checkboxStates) ]
 
 
     let private galleryContent : Content =
-        { description = "Submit a checked native value with explicit Field labels and feedback. Unchecked controls follow native form semantics."
+        { description = "Turn an option on or off. Only checked values are submitted."
           usage = []
           sections = []
           apiCategory = Some "checkbox" }

@@ -42,7 +42,7 @@ module View =
           sample "number-input-locked" "Read-only and disabled" ["lockedNumbers"] (centered lockedNumbers) ]
 
     let private galleryContent : Content =
-        { description = "Type a number or use the buttons and arrow keys. Native min, max and step constraints apply on submission."
+        { description = "Type a number or adjust it with buttons or arrow keys."
           usage = []; sections = []; apiCategory = Some "number-input" }
 
     let numberInputPage = gallery numberInputRegistration galleryContent (examples ())

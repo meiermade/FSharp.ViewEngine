@@ -107,8 +107,7 @@ module View =
                     "phoneReviewFrame"
                     "phoneWithControls" ]
                   (themedSurface (phoneReviewPreview false))
-              |> note
-                  "Install color-mode and dropdown-menu, and initialize ColorMode.assets once in the host head as shown in Theming. withToolbar places consumer-owned review controls above the device. withExpanded retains desktop proportions and presents edge-to-edge content on narrow or short screens, without a fabricated browser address. Controls and destinations remain host-owned." ]
+              |> note (p { "Use "; Html.code { "withToolbar" }; " for review controls and "; Html.code { "withExpanded" }; " for a larger preview." }) ]
 
 
     let private galleryContent : Content =

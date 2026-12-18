@@ -117,7 +117,6 @@ module View =
 
 
                     _value "csv"
-                    _nativeFallback true
                     _name "groupExportFormat"
 
                     fveSelectContent {
@@ -197,8 +196,7 @@ module View =
                   "Custom controls and popup isolation"
                   [ "customButtonGroup" ]
                   (centered customButtonGroup)
-              |> note
-                  "Button, Link and Select participate automatically, including when used as overlay triggers. Mark a custom native control with data-fve-group-control=\"outline\" (or \"plain\" for a control without a border). Wrappers do not need special selectors. The group joins logical segments; controls inside a native popover or dialog keep independent geometry. Keep labels and other field presentation caller-owned."
+              |> note (p { "For custom controls, set "; Html.code { "data-fve-group-control" }; " to "; Html.code { "outline" }; " for borders or "; Html.code { "plain" }; " for no border." })
               sample
                   "button-group-vertical"
                   "Vertical orientation"
@@ -207,7 +205,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Join related buttons, native links, Select controls, menu triggers and muted text segments. Each control keeps its own semantics and keyboard behavior; labels are noninteractive, not disabled buttons. Native links retain real destinations."
+        { description = "Join related controls in a single row or column."
           usage = []
           sections = []
           apiCategory = Some "button-group" }

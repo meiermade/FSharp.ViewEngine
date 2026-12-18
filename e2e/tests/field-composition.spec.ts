@@ -108,9 +108,9 @@ test('Checkbox uses native checked and mixed state and keeps read-only values su
 
 test('Select labels target the actual control', async ({ page }) => {
   await page.goto('/components/select?fixtures=1')
-  const control = page.getByRole('combobox', { name: 'Update frequency', exact: true }).and(page.locator('#nativeFrequency'))
-  await expect(control).toHaveAttribute('id', 'nativeFrequency')
-  await page.locator('label[for="nativeFrequency"]').click()
+  const control = page.getByRole('combobox', { name: 'Update frequency', exact: true }).and(page.locator('#updateFrequencyDefault'))
+  await expect(control).toHaveAttribute('id', 'updateFrequencyDefault')
+  await page.locator('label[for="updateFrequencyDefault"]').click()
   await expect(control).toBeFocused()
 })
 
@@ -134,10 +134,7 @@ test('Input group keeps addons out of values and preserves textarea and field st
     const end = (await currency.locator('[data-fve-input-group-addon="inline-end"]').boundingBox())!
     expect(direction === 'ltr' ? start.x < control.x && end.x > control.x : start.x > control.x && end.x < control.x).toBe(true)
   }
-  const prefix = page.locator('#components-input-group-default-panel-preview').getByRole('textbox', { name: 'Website', exact: true })
-  await expect(prefix).toHaveAccessibleDescription('https://')
-  const suffix = page.locator('#components-input-group-suffix-panel-preview').getByRole('textbox', { name: 'Distance', exact: true })
-  await expect(suffix).toHaveAccessibleDescription('km')
+  await expect(amount).toHaveAccessibleDescription('Approximate weight in kilograms.')
   const help = page.locator('#components-input-group-help-panel-preview')
   await help.getByRole('textbox', { name: 'Reference with help', exact: true }).focus()
   // macOS WebKit uses Option+Tab to include buttons in native focus navigation.

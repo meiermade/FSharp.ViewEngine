@@ -51,21 +51,9 @@ rocket('fve-tag-input', {
             values.forEach((value, index) => {
                 let node = existing.get(value);
                 if (!node) {
-                    node = document.createElement('li');
+                    node = host.querySelector('template').content.firstElementChild.cloneNode(true);
                     node.dataset.fveTagValue = value;
-                    node.className = 'inline-flex min-h-8 max-w-full items-center gap-1 rounded-full bg-[var(--fve-neutral-subtle)] py-1 pr-1 pl-3 text-sm leading-5 text-[var(--fve-text)]';
-                    const label = document.createElement('span');
-                    label.dataset.fveTagLabel = '';
-                    label.className = 'min-w-0 [overflow-wrap:anywhere]';
-                    label.textContent = value;
-                    const field = document.createElement('input');
-                    field.type = 'hidden';
-                    const remove = document.createElement('button');
-                    remove.type = 'button';
-                    remove.dataset.fveTagRemove = '';
-                    remove.textContent = '×';
-                    remove.className = 'inline-grid size-6 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-base leading-none text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] hover:text-[var(--fve-text)] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:cursor-not-allowed disabled:opacity-50';
-                    node.append(label, field, remove);
+                    node.querySelector('[data-fve-tag-label]').textContent = value;
                 }
                 const field = node.querySelector('input');
                 field.name = host.getAttribute('name');

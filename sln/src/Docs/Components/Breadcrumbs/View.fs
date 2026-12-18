@@ -69,7 +69,7 @@ module View =
                   "Available space"
                   [ "breadcrumbTrail"; "visibleBreadcrumbsExample" ]
                   (themedSurface visibleBreadcrumbsExample)
-              |> note "The full trail stays visible while it fits. Resize the preview to collapse older ancestors into the ellipsis; they return when space is available. Width, not item count or viewport breakpoints, owns this behavior." ]
+              |> note (p { "Resize the preview to see older links move into the ellipsis menu." }) ]
 
 
     let private galleryContent : Content =

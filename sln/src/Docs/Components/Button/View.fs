@@ -48,6 +48,7 @@ module View =
         fveButton {
             _color Color.Primary
             _variant ButtonVariant.Solid
+            _padding Padding.Uniform
             _ariaLabel "Create"
             plusIcon
         }
@@ -93,51 +94,6 @@ module View =
             _dataIndicator ("_basic_sync_pending", ["root"])
             _dataOn ("click", "@get('/components/button/settled', {filterSignals: {exclude: /.*/}, retry: 'never'})")
             "Sync"
-        }
-
-    let linkIconVariants =
-        div {
-            _class "flex flex-wrap items-center justify-center gap-6"
-            for label, variant in [ "Text", LinkVariant.Text; "Solid", LinkVariant.Solid; "Soft", LinkVariant.Soft; "Outline", LinkVariant.Outline; "Ghost", LinkVariant.Ghost ] do
-                div {
-                    _class "grid justify-items-center gap-3"
-                    fveLink {
-                        _href "/examples/application/settings"
-                        _native true
-                        _variant variant; _color Color.Neutral; _size Size.Medium
-                        _ariaLabel (label + " settings")
-                        fveIcon { _name IconName.Cog6Tooth; _variant IconVariant.Mini }
-                    }
-                    span { _class "text-sm"; label }
-                }
-        }
-
-    let linkIconSizes =
-        div {
-            _class "flex flex-wrap items-center justify-center gap-6"
-            for size, label in [ Size.ExtraSmall, "Extra small"; Size.Small, "Small"; Size.Medium, "Medium"; Size.Large, "Large"; Size.ExtraLarge, "Extra large" ] do
-                div {
-                    _class "grid justify-items-center gap-3"
-                    fveLink {
-                        _href "/examples/application/settings"; _native true; _variant LinkVariant.Outline; _size size
-                        _ariaLabel (label + " settings")
-                        fveIcon { _name IconName.Cog6Tooth; _variant IconVariant.Micro }
-                    }
-                    span { _class "text-sm"; label }
-                }
-        }
-
-    let buttonVisibilityExample =
-        div {
-            _class "flex flex-wrap items-center justify-center gap-4"
-            _attr ("data-signals__root__ifmissing", "{actionVisible: false}")
-            fveButton { _dataOn("click", "$actionVisible = !$actionVisible"); "Toggle action visibility" }
-            fveButton {
-                _dataShow "$actionVisible"
-                _ariaLabel "Refresh visible action"
-                _dataOn("click", "$actionVisible = false")
-                fveIcon { _name IconName.ArrowPath; _variant IconVariant.Mini }
-            }
         }
 
     let buttonSizeExamples =
@@ -279,6 +235,7 @@ module View =
     let iconOnlyButtonVariantExamples =
         div {
             _class "flex flex-wrap items-center justify-center gap-3"
+            createIconOnlyButton
 
             for label, treatment in
                 [ "Solid", ButtonVariant.Solid
@@ -286,6 +243,7 @@ module View =
                   "Outline", ButtonVariant.Outline
                   "Ghost", ButtonVariant.Ghost ] do
                 fveButton {
+                    _padding Padding.Uniform
                     _color Color.Secondary
                     _variant treatment
                     _ariaLabel (label + " refresh")
@@ -298,12 +256,6 @@ module View =
 
         div {
             _class "flex flex-wrap items-center justify-center gap-3"
-            fveButton { "Text" }
-
-            fveButton {
-                _ariaLabel "Refresh"
-                refreshIcon
-            }
 
             fveButton {
                 plusIcon
@@ -315,145 +267,59 @@ module View =
                 continueIcon
             }
 
-            fveButton {
-                strong { "Custom" }
-                span { " content" }
-            }
         }
 
-    let primaryButtons =
-        div {
-            _class "flex flex-wrap items-center justify-center gap-4"
-
-            for size in [ Size.Small; Size.Medium; Size.Large ] do
-                fveButton {
-                    _color Color.Primary
-                    _variant ButtonVariant.Solid
-                    _size size
-                    "Create"
-                }
-        }
-
-    let secondaryButtons =
-        div {
-            _class "flex flex-wrap items-center justify-center gap-4"
-
-            for size in [ Size.Small; Size.Medium; Size.Large ] do
-                fveButton {
-                    _color Color.Secondary
-                    _variant ButtonVariant.Soft
-                    _size size
-                    "View reports"
-                }
-        }
-
-    let ghostButtons =
-        div {
-            _class "flex flex-wrap items-center justify-center gap-4"
-
-            for size in [ Size.Small; Size.Medium; Size.Large ] do
-                fveButton {
-                    _variant ButtonVariant.Ghost
-                    _size size
-                    "Cancel"
-                }
-        }
-
-    let nativeGhostReset =
+    let formActions =
         form {
+            _method "get"
+            _action "/components/icon"
             _class "flex flex-wrap items-end justify-center gap-3"
             div {
                 _class "grid gap-2"
-                label { _for "ghost-reset-name"; _class "text-sm font-medium"; "Example name" }
-                fveInput { _id "ghost-reset-name"; _name "name"; _value "Example" }
+                label { _for "icon-query"; _class "text-sm font-medium"; "Icon name" }
+                fveInput { _id "icon-query"; _name "search"; _value "Arrow" }
             }
-            fveButton {
-                _type "reset"
-                _variant ButtonVariant.Ghost
-                _size Size.Medium
-                "Reset"
-            }
+            fveButton { _type "submit"; _variant ButtonVariant.Solid; _color Color.Primary; "Search" }
+            fveButton { _type "reset"; _variant ButtonVariant.Ghost; "Reset" }
         }
 
-    let destructiveButtons =
+    let pendingButtons =
         div {
-            _class "flex flex-wrap items-center justify-center gap-4"
+            _class "flex flex-wrap items-center justify-center gap-3"
+            pendingSyncButton
+            pendingErrorButton
+            refreshingIconOnlyButton
+        }
 
-            for size in [ Size.Small; Size.Medium; Size.Large ] do
-                fveButton {
-                    _color Color.Error
-                    _variant ButtonVariant.Solid
-                    _size size
-                    "Delete"
-                }
+    let disabledButtons =
+        div {
+            _class "flex flex-wrap items-center justify-center gap-3"
+            disabledDeleteButton
+            disabledRemoveIconOnlyButton
         }
 
     let examples () =
             [ sample "button-basic" "Default" [ "basicButton" ] (centered basicButton)
-              |> note "Every Button renders a styled native control before JavaScript loads. Rocket adds pending and interaction behavior."
               sample "button-sizes" "Sizes" [ "refreshIcon"; "buttonSizeExamples" ] (centered buttonSizeExamples)
-              |> note "Extra small, Small, Medium, Large and Extra large are 24, 28, 32, 36 and 40px at the default root size. Horizontal and vertical padding follow the shared size tokens independently, with borders included in the insets. Content determines width; icon-only controls do not need to be square. Supply an accessible name for icon-only controls. Medium is the 32px application default."
+              |> note (p { "Medium is the default at 32px. Sizes range from 24px to 40px." })
               sample "button-colors" "Colors" [ "buttonColorExamples" ] (centered buttonColorExamples)
               sample "button-variants" "Variants" [ "buttonVariantExamples" ] (centered buttonVariantExamples)
-              |> note "Ghost buttons stay flat, without a decorative shadow at rest, on hover or while pressed. Subtle state backgrounds and the keyboard focus ring remain visible, including native submit/reset controls."
-              sample "button-padding" "Uniform padding" [ "refreshIcon"; "uniformPaddingButtons" ] (centered uniformPaddingButtons)
-              |> note "Padding.Uniform uses the size’s vertical inset on every side. A square child produces a square control, including native submit/reset controls. Omit padding or use Padding.Default for ordinary text padding. Minimum dimensions and border compensation still apply."
-              sample "button-color-variants" "All color variants" [ "actionColors"; "actionPaletteGrid"; "buttonPaletteExamples" ] (fieldSurface buttonPaletteExamples)
-              |> note "Compare each variant’s idle, hover and pressed state. Built-in Soft actions use a visible resting tint in light mode. Custom palettes and soft-color token overrides retain their authored values. Solid and tinted fills retain their color identity; text/icons stay opaque. Focus, selected and unavailable states remain independent."
-              sample "button-pending" "Pending" [ "pendingSyncButton" ] (centered pendingSyncButton)
-              |> note "Click Sync to see its loading state."
-              sample
-                  "button-content"
-                  "Children"
-                  [ "plusIcon"; "refreshIcon"; "buttonContentExamples" ]
-                  (centered buttonContentExamples)
-              |> note
-                  "SVG icons follow the control size: 12px for Extra small, 16px for Small and Medium, and 20px for Large and Extra large at the default root size."
-              sample
-                  "button-icon-variants"
-                  "Icon-only variants"
-                  [ "refreshIcon"; "iconOnlyButtonVariantExamples" ]
-                  (centered iconOnlyButtonVariantExamples)
-              sample
-                  "button-custom"
-                  "Custom palette"
-                  [ "customButtonPalette"; "customPaletteButtons" ]
-                  (centered customPaletteButtons)
-              sample "button" "Primary buttons" [ "primaryButtons" ] (centered primaryButtons)
-              sample "button-secondary" "Secondary buttons" [ "secondaryButtons" ] (centered secondaryButtons)
-              sample "button-ghost" "Ghost buttons" [ "ghostButtons" ] (centered ghostButtons)
-              sample "button-native-reset" "Native Ghost reset" [ "nativeGhostReset" ] (centered nativeGhostReset)
-              |> note "Change the name, then Reset to restore its initial value. The flat native reset button retains its control sizing during enhancement."
-              sample "button-destructive" "Destructive buttons" [ "destructiveButtons" ] (centered destructiveButtons)
-              sample "button-error-pending" "Destructive pending" [ "pendingErrorButton" ] (centered pendingErrorButton)
-              |> note "Click Delete to see its loading state."
-              sample "button-disabled" "Disabled buttons" [ "disabledDeleteButton" ] (centered disabledDeleteButton)
-              sample
-                  "button-icon-primary"
-                  "Primary icon-only"
-                  [ "plusIcon"; "createIconOnlyButton" ]
-                  (centered createIconOnlyButton)
-              sample
-                  "button-icon-pending"
-                  "Pending icon-only"
-                  [ "refreshIcon"; "refreshingIconOnlyButton" ]
-                  (centered refreshingIconOnlyButton)
-              |> note "Click the button to see its loading state."
-              sample
-                  "button-icon-disabled"
-                  "Disabled icon-only"
-                  [ "removeIcon"; "disabledRemoveIconOnlyButton" ]
-                  (centered disabledRemoveIconOnlyButton)
-              sample "button-visibility" "Datastar visibility" [ "buttonVisibilityExample" ] (centered buttonVisibilityExample)
-              |> note "The caller owns data-show. Toggle visibility without changing Button presentation or its native control."
+              sample "button-content" "With icons" [ "plusIcon"; "buttonContentExamples" ] (centered buttonContentExamples)
+              sample "button-icon-variants" "Icon only" [ "plusIcon"; "refreshIcon"; "createIconOnlyButton"; "iconOnlyButtonVariantExamples" ] (centered iconOnlyButtonVariantExamples)
+              |> note (p { "Use "; Html.code { "Padding.Uniform" }; " for a square button and "; Html.code { "_ariaLabel" }; " for its accessible name." })
+              sample "button-disabled" "Disabled" [ "removeIcon"; "disabledDeleteButton"; "disabledRemoveIconOnlyButton"; "disabledButtons" ] (centered disabledButtons)
+              sample "button-pending" "Pending" [ "refreshIcon"; "pendingSyncButton"; "pendingErrorButton"; "refreshingIconOnlyButton"; "pendingButtons" ] (centered pendingButtons)
+              |> note (p { "Click Sync to see its loading state." })
+              sample "button-form" "Form actions" [ "formActions" ] (centered formActions)
+              sample "button-custom" "Custom palette" [ "customButtonPalette"; "customPaletteButtons" ] (centered customPaletteButtons)
               sample "button-row-actions" "Row actions"
                   [ "RowActionAccount"; "rowActionAccounts"; "moreActionsIcon"; "rowActionMenu"; "rowActionButtons" ]
                   (connectedGallerySurface (div { _class "p-3 sm:p-6"; rowActionButtons }))
-              |> note "Use a 28px-high Small ghost button with a horizontal-ellipsis icon child and the default control padding. Name it for its record; preserve hover contrast on hovered and selected backgrounds. Open, Edit and Delete navigate to the working Application example." ]
+              |> note (p { "Include the record name in the action button’s accessible label." }) ]
 
 
     let private galleryContent : Content =
-        { description = "Trigger actions and submit forms with explicit text, icon, color, variant, size, and pending content."
+        { description = "Run an action or submit a form."
           usage = []
           sections = [
               titledSection "server-actions" "Server actions"
@@ -463,8 +329,14 @@ module View =
                         "."
                     } ]
               titledSection "accessibility" "Labels and focus"
-                  [ prose "Text content names the button. For icon-only actions, provide _ariaLabel; see the icon-only examples above." ]
+                  [ p { "Give icon-only buttons an "; Html.code { "_ariaLabel" }; "." } ]
           ]
           apiCategory = Some "button" }
 
     let buttonPage = gallery buttonRegistration galleryContent (examples ())
+
+    let buttonFixturePage =
+        gallery buttonRegistration galleryContent
+            (examples () @
+                [ sample "button-padding" "Uniform padding" [ "refreshIcon"; "uniformPaddingButtons" ] (centered uniformPaddingButtons)
+                  sample "button-color-variants" "All color variants" [ "actionColors"; "actionPaletteGrid"; "buttonPaletteExamples" ] (centered buttonPaletteExamples) ])

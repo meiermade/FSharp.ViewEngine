@@ -35,7 +35,7 @@ test('Rocket releases light and shadow roots, bindings and removed DOM', async (
   page.on('pageerror', error => errors.push(error.message))
   // Reuse the Example's existing module, rather than loading another Datastar runtime.
   await page.goto('/examples/application/accounts')
-  await page.waitForFunction(() => customElements.get('fve-button'))
+  await page.waitForFunction(() => customElements.get('fve-side-nav'))
   const lifecycle = await page.evaluate(async () => {
     const { rocket, mergePatch, getPath } = await import('/examples/js/datastar-rocket.1.0.5.js')
     mergePatch({ runtimeRootProbe: 0 })

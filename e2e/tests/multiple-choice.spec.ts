@@ -116,13 +116,11 @@ test('composed Select children preserve grouped icon items, selection, and focus
   await expect(trigger).toBeFocused()
 })
 
-test('remote Select instances isolate queries and resume a cancelled search without reopening after Escape', crossBrowser, async ({ page }) => {
+test('remote Select instances isolate queries and cancel a dismissed search without reopening after Escape', crossBrowser, async ({ page }) => {
   await page.goto('/components/select?fixtures=1')
   const example = page.locator('#components-select-search-isolation')
-  const first = example.getByRole('button', { name: 'First item', exact: true })
-  const second = example.getByRole('button', { name: 'Second item', exact: true })
-  const firstSearch = example.locator('#fve-select-firstitem-search')
-  const secondSearch = example.locator('#fve-select-seconditem-search')
+  const first = example.getByRole('combobox', { name: 'First item', exact: true })
+  const second = example.getByRole('combobox', { name: 'Second item', exact: true })
   const firstPopup = example.locator('#fve-select-firstitem-popup')
   const secondPopup = example.locator('#fve-select-seconditem-popup')
   const query = (url: string, key: string, value: string) => {
@@ -133,12 +131,12 @@ test('remote Select instances isolate queries and resume a cancelled search with
   const held = new Promise<void>(resolve => { releaseFirst = resolve })
   await page.route(url => query(url.href, 'firstitem_query', 'proj'), async route => {
     await held
-    await route.continue().catch(() => {}) // The component may already have aborted it.
+    await route.continue().catch(() => {}) // The input handler may already have aborted it.
   }, { times: 1 })
   try {
     await first.click()
     const firstRequest = page.waitForRequest(request => query(request.url(), 'firstitem_query', 'proj'))
-    await firstSearch.fill('proj')
+    await first.fill('proj')
     await expect(firstPopup.getByRole('status')).toHaveText('Loading items')
     const pending = await firstRequest
     const cancelled = page.waitForEvent('requestfailed', { predicate: request => request === pending })
@@ -149,7 +147,7 @@ test('remote Select instances isolate queries and resume a cancelled search with
     releaseFirst()
   }
   const secondRequest = page.waitForRequest(request => query(request.url(), 'seconditem_query', 'shared'))
-  await secondSearch.fill('shared')
+  await second.fill('shared')
   const outgoing = new URL((await secondRequest).url())
   const signals = JSON.parse(outgoing.searchParams.get('datastar')!)
   expect(signals.seconditem_query).toBe('shared')
@@ -158,29 +156,30 @@ test('remote Select instances isolate queries and resume a cancelled search with
   await expect.poll(() => values(example, 'seconditem')).toEqual(['102'])
   await expect.poll(() => values(example, 'firstitem')).toEqual([''])
   await first.click()
-  await expect(firstSearch).toHaveValue('proj')
+  await expect(first).toHaveValue('')
+  await first.fill('proj')
   await firstPopup.getByRole('option', { name: 'Project notes', exact: true }).click()
   await expect.poll(() => values(example, 'firstitem')).toEqual(['101'])
   await expect.poll(() => values(example, 'seconditem')).toEqual(['102'])
   await first.click()
-  await firstSearch.fill('arch')
-  await firstSearch.press('Escape')
-  // Wait beyond the documented input debounce: its delayed action must not reopen the popup.
+  await first.fill('arch')
+  await first.press('Escape')
+  await expect(first).toHaveValue('Project notes')
+  // Wait beyond the example's debounce: its delayed action must not reopen the popup.
   await page.waitForTimeout(400)
   await expect(first).toHaveAttribute('aria-expanded', 'false')
   await expect(first).toBeFocused()
 })
 
-test('multiple searchable Select keeps search separate, toggles with Enter, and clears from its popup', crossBrowser, async ({ page }) => {
+test('multiple searchable Select filters inline, toggles with Enter, and clears from its popup', crossBrowser, async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/components/select?fixtures=1')
   const example = page.locator('#components-select-search-multiple')
-  const trigger = example.getByRole('button', { name: 'Search members', exact: true })
+  const input = example.getByRole('combobox', { name: 'Search members', exact: true })
   const list = example.getByRole('listbox', { name: 'Search members', exact: true })
   await expect.poll(() => values(example, 'searchMemberIds')).toEqual(['alex', 'jamie'])
-  await trigger.click()
-  const input = example.getByRole('searchbox', { name: 'Search Search members', exact: true })
+  await input.click()
   const selectAll = example.getByRole('button', { name: 'Select all Search members', exact: true })
   await expect(input).toBeFocused()
   await input.press('Tab')
@@ -219,7 +218,7 @@ for (const kind of ['select', 'combobox']) {
   test(`multiple ${kind} validates native POST values and preserves edits through form morphs`, crossBrowser, async ({ page }) => {
     await page.goto('/components/select?fixtures=1')
     const form = page.getByRole('form', { name: kind === 'select' ? 'Project reviewers' : 'Project assignees', exact: true })
-    const control = form.getByRole('button', { name: kind === 'select' ? 'Reviewers' : 'Assignees', exact: true })
+    const control = form.getByRole(kind === 'select' ? 'button' : 'combobox', { name: kind === 'select' ? 'Reviewers' : 'Assignees', exact: true })
     const submit = form.getByRole('button', { name: kind === 'select' ? 'Validate reviewers' : 'Validate assignees' })
     await submit.click()
     await expect(form.getByRole('alert')).toHaveText('Choose one to three available members.')
@@ -257,8 +256,8 @@ for (const remote of [false, true]) {
     await page.goto('/components/select?fixtures=1')
     const example = page.locator(remote ? '#components-select-search-multiple-remote' : '#components-select-search-multiple')
     const label = remote ? 'Remote members' : 'Search members'
-    await example.getByRole('button', { name: label, exact: true }).click()
-    const input = example.getByRole('searchbox')
+    const input = example.getByRole('combobox', { name: label, exact: true })
+    await input.click()
     const all = example.getByRole('button', { name: `${remote ? 'Select all results' : 'Select all'} ${label}`, exact: true })
     await example.getByRole('button', { name: `Clear ${label}`, exact: true }).click()
     await input.fill('Jamie')
@@ -292,9 +291,8 @@ test('remote multiple searchable Select retains selected labels across result, e
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/components/select?fixtures=1')
   const example = page.locator('#components-select-search-multiple-remote')
-  const trigger = example.getByRole('button', { name: 'Remote members', exact: true })
-  await trigger.click()
-  const input = example.getByRole('searchbox', { name: 'Search Remote members', exact: true })
+  const input = example.getByRole('combobox', { name: 'Remote members', exact: true })
+  await input.click()
   const selectAll = example.getByRole('button', { name: 'Select all results Remote members', exact: true })
   await input.fill('Jamie')
   await expect(example.getByRole('option', { name: 'Jamie Lee' })).toBeVisible()
@@ -335,9 +333,8 @@ test('remote multiple searchable Select cancels stale results immediately and pr
   })
   await page.goto('/components/select?fixtures=1')
   const example = page.locator('#components-select-search-multiple-remote')
-  const trigger = example.getByRole('button', { name: 'Remote members', exact: true })
-  await trigger.click()
-  const input = example.getByRole('searchbox', { name: 'Search Remote members', exact: true })
+  const input = example.getByRole('combobox', { name: 'Remote members', exact: true })
+  await input.click()
   await input.fill('Jamie')
   await held
   await expect(input).toHaveAttribute('aria-busy', 'true')
@@ -369,9 +366,8 @@ test('remote whole-field morph preserves query, focus, and selections absent fro
   })
   await page.goto('/components/select?fixtures=1')
   const example = page.locator('#components-select-search-multiple-remote')
-  const trigger = example.getByRole('button', { name: 'Remote members', exact: true })
-  await trigger.click()
-  const input = example.getByRole('searchbox', { name: 'Search Remote members', exact: true })
+  const input = example.getByRole('combobox', { name: 'Remote members', exact: true })
+  await input.click()
   await input.fill('Jamie')
   await example.getByRole('option', { name: 'Jamie Lee' }).click()
   await example.getByRole('button', { name: 'Refresh members' }).click()
@@ -379,10 +375,9 @@ test('remote whole-field morph preserves query, focus, and selections absent fro
   const response = page.waitForResponse(r => new URL(r.url()).pathname === '/components/members/field')
   release()
   await response
-  await example.getByRole('button', { name: 'Remote members', exact: true }).click()
-  const refreshedInput = example.getByRole('searchbox', { name: 'Search Remote members', exact: true })
-  await expect(refreshedInput).toBeFocused()
-  await expect(refreshedInput).toHaveValue('Jamie')
+  await input.click()
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue('Jamie')
   await expect.poll(() => values(example, 'remoteMemberIds')).toEqual(['alex', 'jamie'])
   await expect(example.getByRole('button', { name: 'Clear Remote members', exact: true })).toBeEnabled()
   await input.click()
@@ -408,26 +403,25 @@ test('a late remote response cannot update a new document', crossBrowser, async 
   })
   await page.goto('/components/select?fixtures=1')
   await page.evaluate(() => { (window as any).multipleChoiceSession = 'retained' })
-  const trigger = page.getByRole('button', { name: 'Remote members', exact: true })
-  await trigger.click()
-  const input = page.getByRole('searchbox', { name: 'Search Remote members', exact: true })
+  const input = page.getByRole('combobox', { name: 'Remote members', exact: true })
+  await input.click()
   await input.fill('Jamie')
   await held
   try {
-    // The open search popup owns focus, so navigate without dismissing it first.
+    // Navigate without dismissing the input first.
     const destination = await page.goto('/components/select')
     expect(destination?.request().isNavigationRequest()).toBe(true)
   } finally { release() }
   await delivered
   expect(await page.evaluate(() => (window as any).multipleChoiceSession)).toBeUndefined()
-  await expect(page.getByRole('searchbox', { name: 'Search Remote members', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('combobox', { name: 'Remote members', exact: true })).toHaveCount(0)
 })
 
 for (const [width, scale] of [[1440, 1], [390, 1], [320, 2]]) {
   test(`multiple Select modes and composed single Select remain accessible without overflow at ${width}px ${scale}x`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.goto('/components/select?fixtures=1')
-    for (const [id, label, role] of [['components-select-multiple', 'Team members', 'button'], ['components-select-search-multiple', 'Search members', 'button'], ['components-select-composed', 'Composed status', 'combobox']] as const) {
+    for (const [id, label, role] of [['components-select-multiple', 'Team members', 'button'], ['components-select-search-multiple', 'Search members', 'combobox'], ['components-select-composed', 'Composed status', 'combobox']] as const) {
       const example = page.locator(`#${id}`)
       for (const dark of [false, true]) {
         await page.evaluate(({ dark, scale }) => {

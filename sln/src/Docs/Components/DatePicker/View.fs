@@ -21,19 +21,6 @@ module View =
     let datePickerRegistration =
         registration "components-date-picker" "/components/date-picker" "Date picker" "Date picker"
 
-    let defaultDatePicker =
-        fveField {
-            fveLabel {
-                _for "default-selected-date"
-                "Date"
-            }
-
-            fveDatePicker {
-                _id "default-selected-date"
-                _name "defaultSelectedDate"
-            }
-        }
-
     let readOnlyDatePicker =
         fveField {
             fveLabel {
@@ -283,16 +270,23 @@ module View =
             }
         }
 
+    let datePickerStates =
+        div {
+            _class "grid w-full min-w-0 gap-5"
+            pendingDatePicker
+            disabledDatePicker
+            readOnlyDatePicker
+        }
+
     let examples () =
-            [ sample "date-picker-default" "Default" [ "defaultDatePicker" ] (fieldSurface defaultDatePicker)
-              sample "date-picker" "Clearable single date" [ "basicDatePicker" ] (fieldSurface basicDatePicker)
+            [ sample "date-picker" "Clearable date" [ "basicDatePicker" ] (fieldSurface basicDatePicker)
               sample "date-picker-current-date" "Current date" [ "currentDateDatePicker" ] (fieldSurface currentDateDatePicker)
-              |> note "Today is subtly highlighted without being selected or adding a footer shortcut. _currentDate overrides the local rendering date for application timezones. This example fixes today to November 5, 2026; November 12 is selected."
+              |> note (p { "Set "; Html.code { "_currentDate" }; " to highlight today in your time zone without selecting it." })
 
               sample "date-picker-today" "Today shortcut" [ "todayDatePicker" ] (fieldSurface todayDatePicker)
-              |> note "Pass _today using the application's date and timezone. Today selects the date and closes the picker; Reset restores the original value. Clear is configured separately."
+              |> note (p { "Set "; Html.code { "_today" }; " to add a Today shortcut. Reset restores the initial date." })
               sample "date-picker-range" "Date range" [ "rangeDatePicker" ] (fieldSurface rangeDatePicker)
-              |> note "In range mode, Today selects a complete one-day range (today–today). Bounds, unavailable dates, readonly and disabled still apply."
+              |> note (p { "In range mode, Today sets both dates to today." })
               sample
                   "date-picker-caption"
                   "Month and year selectors"
@@ -304,13 +298,11 @@ module View =
                   [ "boundedDatePicker" ]
                   (fieldSurface boundedDatePicker)
               sample "date-picker-validation" "Validation" [ "invalidDatePicker" ] (fieldSurface invalidDatePicker)
-              sample "date-picker-pending" "Pending" [ "pendingDatePicker" ] (fieldSurface pendingDatePicker)
-              sample "date-picker-disabled" "Disabled" [ "disabledDatePicker" ] (fieldSurface disabledDatePicker)
-              sample "date-picker-readonly" "Read-only" [ "readOnlyDatePicker" ] (fieldSurface readOnlyDatePicker) ]
+              sample "date-picker-states" "States" [ "pendingDatePicker"; "disabledDatePicker"; "readOnlyDatePicker"; "datePickerStates" ] (fieldSurface datePickerStates) ]
 
 
     let private galleryContent : Content =
-        { description = "Compose a native labelled date control with popover selection and caller-owned feedback."
+        { description = "Type a date or choose one from a calendar."
           usage = []
           sections = []
           apiCategory = Some "date-picker" }

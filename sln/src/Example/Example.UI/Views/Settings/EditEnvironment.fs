@@ -32,7 +32,7 @@ module internal EditEnvironment =
                     _ariaLabel (title query page)
                     _dataIndicator (requestSignal, ["root"])
                     _dataOn ("submit", query.submitAction requestSignal)
-                    _class "grid gap-5 [--fve-control-min-height:2.5rem] [--fve-control-font-size:1rem]"
+                    _class "grid gap-5"
                     contextFields query
 
                     let request = environmentRequest query id

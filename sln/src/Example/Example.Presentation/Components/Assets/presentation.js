@@ -7,7 +7,7 @@ rocket('fve-presentation', {
     const events = new AbortController(), options = { signal: events.signal };
     const stage = () => host.querySelector(':scope > [data-fve-presentation-stage]');
     const slides = () => [...(stage()?.children || [])].filter(el => el.hasAttribute('data-fve-slide-viewport'));
-    const button = action => host.querySelector(`[data-fve-presentation-action="${action}"] button`);
+    const button = action => host.querySelector(`[data-fve-presentation-action="${action}"]`);
     $$('index', 0); $$('expanded', false);
     let background = [], scrolling = [], printView;
     const visibleIndex = () => slides().map((el, index) => {
@@ -48,7 +48,6 @@ rocket('fve-presentation', {
       if ($$.expanded && focusedSlide && items.includes(focusedSlide) && focusedSlide !== items[index]) button('restore')?.focus({ preventScroll: true });
       for (const [action, disabled] of [['previous', index === 0], ['next', index === items.length - 1]]) {
         if ($$.expanded && disabled && document.activeElement === button(action)) button('restore')?.focus({ preventScroll: true });
-        host.querySelector(`[data-fve-presentation-action="${action}"]`).toggleAttribute('disabled', disabled);
         if (button(action)) button(action).disabled = disabled;
       }
       items.forEach((slide, position) => { slide.hidden = $$.expanded && position !== index; });

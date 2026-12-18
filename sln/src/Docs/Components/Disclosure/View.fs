@@ -29,7 +29,7 @@ module View =
 
     let examples () =
             [ sample "disclosure-default" "Independent or grouped questions" [ "disclosureExample" ] (detailsSurface disclosureExample)
-              |> note "Use _name to group questions so opening one closes its peers, or omit it for independent disclosures. The native control needs no JavaScript asset." ]
+              |> note (p { "Give disclosures the same "; Html.code { "_name" }; " to keep just one open at a time." }) ]
 
 
     let private galleryContent : Content =

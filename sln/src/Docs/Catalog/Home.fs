@@ -1,51 +1,79 @@
 namespace Docs.Pages
 
 open Docs.Common
-open FSharp.ViewEngine
-open type Html
 
 module Home =
-    let private quickExampleSource = """open FSharp.ViewEngine
-open type Html
+    // docs-example:start transactions
+    open System.Globalization
+    open FSharp.ViewEngine
+    open type Html
 
-let view =
-    details {
-        _id "about-fve"
-        summary { "About FSharp.ViewEngine" }
-        p { "Write HTML with F# computation expressions." }
-    }
+    let transactions =
+        [ "Sep 18", "Client payment", 3200m
+          "Sep 17", "Cloud hosting", -89m
+          "Sep 16", "Team lunch", -42m
+          "Sep 14", "Design software", -79m ]
 
-let markup = Render.toString view"""
+    let netChange = transactions |> List.sumBy (fun (_, _, amount) -> amount)
 
-    let private quickExamplePreview =
-        details {
-            _id "about-fve"
-            summary { "About FSharp.ViewEngine" }
-            p { "Write HTML with F# computation expressions." }
+    let money (amount: decimal) =
+        amount.ToString("+$#,0.00;−$#,0.00;$0.00", CultureInfo.InvariantCulture)
+
+    let view =
+        section {
+            _class "mx-auto max-w-lg text-sm tabular-nums"
+            h3 { _class "mb-3 text-lg font-semibold"; "Operating checking" }
+            dl {
+                _class "divide-y divide-gray-200 dark:divide-gray-700"
+                for date, description, amount in transactions do
+                    div {
+                        _class "flex flex-wrap justify-between gap-x-4 py-3"
+                        dt {
+                            span { _class "mr-3 text-gray-600 dark:text-gray-400"; date + " " }
+                            description
+                        }
+                        dd {
+                            if amount > 0m then _class "text-emerald-700 dark:text-emerald-400"
+                            money amount
+                        }
+                    }
+                div {
+                    _class "flex flex-wrap justify-between gap-x-4 pt-3 font-semibold"
+                    dt { "Net change" }
+                    dd { money netChange }
+                }
+            }
         }
+
+    let markup = Render.toString view
+    // docs-example:end transactions
+
+    let private quickExampleSource =
+        SourceRegion.readEmbedded typeof<DocPage>.Assembly "Docs.Pages.Home.fs"
+        |> SourceRegion.extract "transactions"
 
     let page =
         { id = "home"
           path = "/"
-          aliases = [  ]
+          aliases = []
           navLabel = "Introduction"
           category = "Getting started"
           title = "FSharp.ViewEngine"
           browserTitle = "FSharp.ViewEngine Documentation"
           nodes = [
-            Paragraph [ Text "A minimal, fast view engine for F# that combines the best ideas from several F# view engines. Inspired by "; Link("Giraffe.ViewEngine", "https://github.com/giraffe-fsharp/Giraffe.ViewEngine"); Text ", "; Link("Feliz.ViewEngine", "https://github.com/dbrattli/Feliz.ViewEngine"); Text ", "; Link("Oxpecker.ViewEngine", "https://github.com/Lanayx/Oxpecker"); Text ", and "; Link("Bolero", "https://github.com/fsbolero/Bolero"); Text "." ];
-            Heading { id = "design"; title = "Design"; level = 2 };
-            Paragraph [ Text "FSharp.ViewEngine uses "; Strong [ Text "computation expressions" ]; Text " (like Oxpecker.ViewEngine and Bolero) to build elements. Each element takes a "; Strong [ Text "Feliz-style single sequence" ]; Text " of attributes and children — there are no separate attribute and children lists. Attributes are "; Strong [ Text "prefixed with underscore" ]; Text " by convention (like Giraffe.ViewEngine, e.g. "; InlineContent.Code "_class"; Text ", "; InlineContent.Code "_id"; Text ", "; InlineContent.Code "_dataOn"; Text "), which produces clean syntax with nice syntax highlighting. The computation expression allows "; Strong [ Text "mixed yielding" ]; Text " of strings, elements, and attributes in any order, so there is no need for a special "; InlineContent.Code "_children"; Text " attribute." ];
-            Heading { id = "key-features"; title = "Key Features"; level = 2 };
+            Paragraph [ Text "A minimal, fast view engine for F#. Inspired by "; Link("Giraffe.ViewEngine", "https://github.com/giraffe-fsharp/Giraffe.ViewEngine"); Text ", "; Link("Feliz.ViewEngine", "https://github.com/dbrattli/Feliz.ViewEngine"); Text ", "; Link("Oxpecker.ViewEngine", "https://github.com/Lanayx/Oxpecker"); Text ", and "; Link("Bolero", "https://github.com/fsbolero/Bolero"); Text "." ]
+            Heading { id = "quick-example"; title = "Quick Example"; level = 2 }
+            Example("intro-quick-example", "Transactions", "fsharp", quickExampleSource, view)
+            Paragraph [ Text "This example uses core F# views and Tailwind CSS. Explore the "; Link("ready-to-use components", "/components"); Text " or see the "; Link("complete example application", "/examples/application"); Text "." ]
+            Heading { id = "design"; title = "Design"; level = 2 }
+            Paragraph [ Text "FSharp.ViewEngine uses "; Strong [ Text "computation expressions" ]; Text " to build HTML. Mix attributes, text and child elements in a single sequence. Attribute names start with an underscore, like "; InlineContent.Code "_class"; Text " and "; InlineContent.Code "_id"; Text ". Use ordinary F# loops and conditions to decide what to render." ]
+            Heading { id = "key-features"; title = "Key Features"; level = 2 }
             UnorderedList [
-                [ Strong [ Text "Minimal and fast" ]; Text " — as lean as possible while remaining expressive and type-safe" ];
-                [ Strong [ Text "Type-safe HTML generation" ]; Text " with F#" ];
-                [ Strong [ Text "Built-in support for Datastar, HTMX, Alpine.js, Tailwind CSS, and SVG" ] ];
-                [ Strong [ Text "Composable and functional approach" ] ];
-                [ Strong [ Text "No runtime dependencies" ] ]
-            ];
-            Heading { id = "quick-example"; title = "Quick Example"; level = 2 };
-            Example("intro-quick-example", "Quick Example", "fsharp", quickExampleSource, quickExamplePreview);
-            Heading { id = "getting-started"; title = "Getting Started"; level = 2 };
-            Paragraph [ Text "To get started with FSharp.ViewEngine, check out the "; Link("Installation", "/installation"); Text " guide and then "; Link("build your first view", "/getting-started/first-view"); Text "." ];
+                [ Strong [ Text "Type-safe HTML and SVG" ]; Text " written in F#" ]
+                [ Strong [ Text "Composable views" ]; Text " built from ordinary functions" ]
+                [ Strong [ Text "Built-in support for Datastar, HTMX, Alpine.js and Tailwind CSS" ] ]
+                [ Strong [ Text "No JavaScript required" ]; Text " to render core HTML views" ]
+            ]
+            Heading { id = "getting-started"; title = "Getting Started"; level = 2 }
+            Paragraph [ Text "Start with the "; Link("Installation", "/installation"); Text " guide, then "; Link("build your first view", "/getting-started/first-view"); Text "." ]
           ] }

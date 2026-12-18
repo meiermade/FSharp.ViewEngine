@@ -51,7 +51,7 @@ module View =
 
             fveFieldDescription {
                 _id "package-weight-description"
-                "Whole numbers or decimals are accepted."
+                "Approximate weight in kilograms."
             }
         }
 
@@ -239,10 +239,7 @@ module View =
         }
 
     let examples () =
-            [ sample "input-group-default" "Prefix" [ "inputWithPrefix" ] (fieldSurface inputWithPrefix)
-              sample "input-group-icon" "Icon" [ "emailIcon"; "inputWithIcon" ] (fieldSurface inputWithIcon)
-              sample "input-group-suffix" "Suffix" [ "inputWithSuffix" ] (fieldSurface inputWithSuffix)
-              sample "input-group" "Text addons" [ "weightInputGroup" ] (fieldSurface weightInputGroup)
+            [ sample "input-group" "Prefix and suffix" [ "weightInputGroup" ] (fieldSurface weightInputGroup)
               sample
                   "input-group-search"
                   "Icon and keyboard hint"
@@ -250,22 +247,20 @@ module View =
                   (fieldSurface searchInputGroup)
               sample
                   "input-group-help"
-                  "Addon popup keeps its own controls"
+                  "With a popover"
                   [ "inputGroupWithHelp" ]
                   (fieldSurface inputGroupWithHelp)
               sample "input-group-textarea" "Textarea header and footer" [ "textareaInputGroup" ] (fieldSurface textareaInputGroup)
               sample "input-group-validation" "Validation error" [ "nativeValidationAttributes"; "invalidInputGroup" ] (fieldSurface invalidInputGroup)
-              serverSample "input-group-check" "Checking with visible feedback"
+              serverSample "input-group-check" "Async validation"
                   [ "emailCheckResult"; "checkEmailInputGroup"; "checkEmailHandler"; "checkEmailRoutes" ]
                   (fieldSurface checkEmailInputGroup)
-              |> note "The server checks email format after a one-second demonstration delay. The request indicator owns temporary busy/readonly feedback, then restores editing. Register checkEmailRoutes and services.AddDatastar() in your application." ]
+              |> note (p { "Register "; Html.code { "checkEmailRoutes" }; " and call "; Html.code { "services.AddDatastar()" }; " to run the email check." }) ]
 
 
     let private galleryContent : Content =
-        { description = "One shared frame around an Input or Textarea, with icons, text, actions or content above and below. Field owns the external label and feedback."
-          usage = [
-              prose "Compose ordinary fveInput or fveTextarea with fveInputGroupAddon. _position selects InlineStart (default), InlineEnd, BlockStart or BlockEnd. The control renders before addons in the DOM so Tab reaches the input before addon actions; logical positions follow the writing direction. Give meaningful text an ID and connect it with _ariaDescribedby; mark decorative icons _ariaHidden. Reuse ordinary buttons and menus—there are no group-specific control wrappers. Use Button Group instead to join separately bordered controls."
-          ]
+        { description = "Group a text field and its controls inside one border."
+          usage = [ p { "Use "; Html.code { "fveInputGroupAddon" }; " to add text, icons or actions inside an input or textarea." } ]
           sections = []
           apiCategory = Some "input-group" }
 

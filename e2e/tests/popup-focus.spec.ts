@@ -33,7 +33,7 @@ for (const fixture of [
     page.on('pageerror', error => errors.push(error.message))
     await page.goto('/components/select?fixtures=1')
     const example = page.locator(`#${fixture.id}`)
-    await example.getByRole('button', { name: fixture.label, exact: true }).click()
+    await example.getByRole(fixture.searchable ? 'combobox' : 'button', { name: fixture.label, exact: true }).click()
     const active = example.locator('[role="option"][data-active="true"]')
     const riley = example.getByRole('option', { name: 'Riley Chen', exact: true })
     const jamie = example.getByRole('option', { name: 'Jamie Lee', exact: true })
@@ -59,7 +59,7 @@ for (const fixture of [
     await page.mouse.move(0, 0)
     await expect(active).toHaveCount(0)
     if (fixture.searchable) {
-      const search = example.getByRole('searchbox')
+      const search = example.getByRole('combobox')
       await expect(search).toBeFocused()
       await search.fill('Jamie')
       await expect(jamie).toBeVisible()
@@ -70,7 +70,7 @@ for (const fixture of [
       await expect(search).toBeFocused()
     }
     await page.keyboard.press('Escape')
-    await example.getByRole('button', { name: fixture.label, exact: true }).click()
+    await example.getByRole(fixture.searchable ? 'combobox' : 'button', { name: fixture.label, exact: true }).click()
     await expect(active).toHaveCount(0)
     expect(errors).toEqual([])
   })
@@ -96,12 +96,10 @@ test('focused Dropdown menu recipes keep menu semantics and working local state 
   await radio.getByRole('button', { name: 'Sort preview', exact: true }).click()
   await expect(page.getByRole('menuitemradio', { checked: true })).toHaveText('Status')
   await page.keyboard.press('Escape')
-  await page.locator('#components-dropdown-menu-disabled').getByRole('button', { name: 'Available actions', exact: true }).click()
-  await expect(page.getByRole('menuitem', { name: 'Export report Choose a saved report first.', exact: true })).toBeDisabled()
-  await page.keyboard.press('Escape')
   const draft = page.locator('#components-dropdown-menu-destructive')
   const note = draft.getByRole('textbox', { name: 'Draft note', exact: true })
   await draft.getByRole('button', { name: 'Draft actions', exact: true }).click()
+  await expect(page.getByRole('menuitem', { name: 'Export draft Save the draft first.', exact: true })).toBeDisabled()
   await page.getByRole('menuitem', { name: 'Clear draft', exact: true }).click()
   await expect(note).toHaveValue('')
   await draft.getByRole('button', { name: 'Draft actions', exact: true }).click()
@@ -142,15 +140,15 @@ test('dropdown uses one focus target across pointer, keyboard and pointer leave'
   await expect(items.nth(0)).toBeFocused()
 })
 
-test('composed dropdown triggers use the supplied native or Rocket control and preserve caller cancellation', { tag: '@cross-browser' }, async ({ page }) => {
+test('composed dropdown triggers use the supplied native or styled control and preserve caller cancellation', { tag: '@cross-browser' }, async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/components/dropdown-menu')
-  const rocket = page.getByRole('button', { name: 'More page actions', exact: true })
-  await expect(rocket).toHaveAttribute('id', 'components-menu-outline-trigger')
+  const rocket = page.getByRole('button', { name: 'Find documentation', exact: true })
+  await expect(rocket).toHaveAttribute('id', 'components-menu-shortcuts-trigger')
   await expect(rocket.locator('button')).toHaveCount(0)
   await rocket.press('ArrowDown')
-  const rocketMenu = page.getByRole('menu', { name: 'More page actions', exact: true })
+  const rocketMenu = page.getByRole('menu', { name: 'Find documentation', exact: true })
   await expect(rocketMenu.getByRole('menuitem').first()).toBeFocused()
   await expect(rocket).toHaveAttribute('aria-expanded', 'true')
   const triggerBox = await rocket.boundingBox()
@@ -227,7 +225,7 @@ test('popup focus retains system-color boundaries and active-target outlines in 
   for (const kind of ['select', 'searchable-select', 'dropdown-menu']) {
     await page.goto(kind === 'dropdown-menu' ? '/components/dropdown-menu' : '/components/select?fixtures=1')
     const example = page.locator(kind === 'dropdown-menu' ? '#components-dropdown-menu-panel-preview' : kind === 'searchable-select' ? '#components-select-search-multiple' : '#components-select-multiple')
-    const control = kind === 'dropdown-menu' ? example.getByRole('button', { name: 'Actions', exact: true }) : example.getByRole('button', { name: kind === 'select' ? 'Team members' : 'Search members', exact: true })
+    const control = kind === 'dropdown-menu' ? example.getByRole('button', { name: 'Actions', exact: true }) : example.getByRole(kind === 'select' ? 'button' : 'combobox', { name: kind === 'select' ? 'Team members' : 'Search members', exact: true })
     if (kind !== 'dropdown-menu') {
       await page.keyboard.press('Tab')
       await control.focus()
@@ -265,7 +263,7 @@ for (const dark of [false, true]) {
           document.documentElement.style.fontSize = `${scale * 100}%`
         }, { dark, scale: viewport.scale })
         const example = page.locator(kind === 'dropdown-menu' ? '#components-dropdown-menu-panel-preview' : kind === 'searchable-select' ? '#components-select-search-multiple' : '#components-select-multiple')
-        const control = kind === 'dropdown-menu' ? example.getByRole('button', { name: 'Actions', exact: true }) : example.getByRole('button', { name: kind === 'select' ? 'Team members' : 'Search members', exact: true })
+        const control = kind === 'dropdown-menu' ? example.getByRole('button', { name: 'Actions', exact: true }) : example.getByRole(kind === 'select' ? 'button' : 'combobox', { name: kind === 'select' ? 'Team members' : 'Search members', exact: true })
         if (kind !== 'dropdown-menu') {
           await page.keyboard.press('Tab')
           await control.focus()
@@ -314,7 +312,7 @@ for (const dark of [false, true]) {
         }
         if (kind !== 'dropdown-menu') {
           // Compare unselected rows: persistent selection has its own independent checked paint.
-          if (kind === 'searchable-select') await page.keyboard.press('End')
+          if (kind === 'searchable-select') await page.keyboard.press('ArrowUp')
           // Pointer and keyboard update the same active row; leaving clears it.
           const riley = popup.getByRole('option', { name: 'Riley Chen', exact: true })
           const rest = await paint(riley)

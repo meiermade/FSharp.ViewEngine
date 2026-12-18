@@ -119,8 +119,7 @@ module View =
                     "progressExampleHandler"
                     "progressExampleRoutes" ]
                   (fieldSurface operationalProgressExample)
-              |> note
-                  "Run a short example task. One SSE response updates the native progress bar through completion. The copied view, handler and routes use services.AddDatastar(); the delay simulates work."
+              |> note (p { "Call "; Html.code { "services.AddDatastar()" }; " to stream progress updates from the example handler." })
               sample
                   "progress-indeterminate"
                   "Indeterminate"

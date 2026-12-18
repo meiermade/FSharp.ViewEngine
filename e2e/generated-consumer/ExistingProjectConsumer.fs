@@ -196,6 +196,10 @@ module ExistingProjectConsumer =
                     _required true
                     _value "Operating account"
                     _ariaDescribedby "accountName-description"
+                    fveInputSuggestions {
+                        fveInputSuggestion { _value "Operating account"; "Operating account" }
+                        fveInputSuggestion { _value "Reserve account"; "Reserve account" }
+                    }
                 }
 
                 fveFieldDescription {
@@ -239,7 +243,7 @@ module ExistingProjectConsumer =
                     _id "reviewers"
                     _name "reviewers"
                     _values [ "alex" ]
-                    _search SelectSearch.Static
+                    _searchable true
 
                     fveSelectContent {
                         fveSelectItem {

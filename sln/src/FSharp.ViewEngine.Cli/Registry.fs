@@ -87,6 +87,7 @@ module Registry =
                     for dependency in item.Dependencies do visit (Set.add name visiting) dependency
                     selected <- Set.add name selected
                     ordered.Add item
+            visit Set.empty "rocket-runtime"
             for name in requested do visit Set.empty name
             Ok (List.ofSeq ordered)
 

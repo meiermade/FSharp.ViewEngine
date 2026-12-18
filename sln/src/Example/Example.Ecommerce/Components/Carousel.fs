@@ -36,6 +36,7 @@ module internal Carousel =
                                 button {
                                     _type "button"; _ariaLabel $"Show slide {index+1}"
                                     _class "grid place-items-center rounded-md aria-current:ring-2 aria-current:ring-[var(--fve-brand-ring)]"
+                                    Datastar._dataPreserveAttr "aria-current"
                                     if index = 0 then _attr("aria-current", "true")
                                     if thumbnails.IsEmpty then
                                         span { _class "m-2 size-2 rounded-full bg-current" }

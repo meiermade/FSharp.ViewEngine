@@ -39,6 +39,19 @@ module ComponentGuideExamples =
             }
         }
 
+    let actionVisibility =
+        div {
+            _class "flex flex-wrap items-center justify-center gap-4"
+            _attr ("data-signals__root__ifmissing", "{actionVisible: false}")
+            fveButton { _dataOn("click", "$actionVisible = !$actionVisible"); "Toggle action visibility" }
+            fveButton {
+                _dataShow "$actionVisible"
+                _ariaLabel "Refresh visible action"
+                _dataOn("click", "$actionVisible = false")
+                fveIcon { _name IconName.ArrowPath; _variant IconVariant.Mini }
+            }
+        }
+
     let themedControls =
         let theme =
             ComponentsTheme.emerald
@@ -126,6 +139,7 @@ module ComponentGuideExamples =
     let copiedSources () =
         [ for name in
               [ "usingSignals"
+                "actionVisibility"
                 "themedControls"
                 "customRadius"
                 "scopedTokens"
@@ -184,6 +198,10 @@ module ComponentGuideExamples =
                         link "/components/installation" "Installation"
                         " first; its shared runtime already includes Datastar."
                     } ]
+              DocumentationSection.create
+                  "visibility"
+                  "Button visibility"
+                  [ example "actionVisibility" "Show and hide a button" actionVisibility ]
               DocumentationSection.create
                   "next"
                   "Related examples"
@@ -268,7 +286,7 @@ module ComponentGuideExamples =
                 _class "min-w-0"
                 fveLabel { _for id; text caption }
                 fveSelect {
-                    _id id; _name name; _value current; _nativeFallback true
+                    _id id; _name name; _value current
                     fveSelectContent { for option:string in names do fveSelectItem { _value option; option } }
                 }
             }
@@ -347,21 +365,20 @@ module ComponentGuideExamples =
               DocumentationSection.create
                   "appearance"
                   "Add an appearance picker"
-                  [ prose "After Installation, add the initializer and radio controls:"
-                    code "shell" "dotnet fve add color-mode radio-group --config src/Acme.Components/fve.json"
-                    prose
-                        "Add the initializer before the stylesheet in your existing head. The key identifies the browser-local preference shared by the controls in that document."
+                  [ code "shell" "dotnet fve add color-mode radio-group --config src/Acme.Components/fve.json"
+                    p { "Load "; Html.code { "ColorMode.assets" }; " before your stylesheet. Use the same storage key across pages to share the preference." }
                     code "fsharp" (source "appearanceHead")
                     example "appearancePicker" "Appearance" appearancePicker
-                    prose
-                        "The radios bind to the saved preference and follow changes from other controls. System stays selected while the operating system decides the resolved appearance. This preview uses the catalog's existing preference."
+                    prose "Choose System to follow your device’s appearance. This preview changes the Docs theme."
                     p {
                         _class "[overflow-wrap:anywhere]"
-                        "For a nonce-enabled host, use ColorMode.assetsWithNonce and the existing "
+                        "If your site requires a nonce, use "
+                        Html.code { "ColorMode.assetsWithNonce" }
+                        " with your "
                         link "/extensions/datastar#content-security-policy" "CSP setup"
-                        ". The "
+                        ". See the "
                         link "/examples/application/profile" "Profile example"
-                        " shows the appearance picker in a working app. It uses the regular application script; no separate appearance bundle is needed."
+                        " for a working picker."
                     } ]
               DocumentationSection.create
                   "api-reference"

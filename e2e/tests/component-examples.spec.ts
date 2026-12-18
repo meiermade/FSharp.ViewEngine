@@ -416,16 +416,16 @@ test('denied gallery copying reports failure without losing the source @cross-br
   await page.evaluate(() => {
     navigator.clipboard.writeText = async () => { throw new DOMException('Permission denied', 'NotAllowedError') }
   })
-  const example = page.locator('#components-button')
+  const example = page.locator('#components-button-variants')
   await example.getByRole('tab', { name: 'Code', exact: true }).click()
-  const copy = example.getByRole('button', { name: 'Copy Primary buttons code' })
+  const copy = example.getByRole('button', { name: 'Copy Variants code' })
   await copy.click()
   await expect(copy).toHaveAttribute('data-copy-error', 'true')
   await expect(copy).toHaveText('Copy failed')
   await example.getByRole('tab', { name: 'Code', exact: true }).click()
   await expect(example.locator('[data-docs-copy-source]')).toContainText('fveButton {')
   await example.getByRole('tab', { name: 'Preview', exact: true }).click()
-  await expect(example.getByRole('button', { name: 'Create', exact: true })).toHaveCount(3)
+  await expect(example.getByRole('button', { name: 'Solid', exact: true })).toBeVisible()
 })
 
 test('gallery code switches preserve independent edited previews @cross-browser', async ({ page }) => {

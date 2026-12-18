@@ -17,7 +17,7 @@ let selectField (name:string) caption values (current:string) =
             text caption
         }
         fveSelect {
-            _id id; _name name; _value current; _nativeFallback true; _ariaLabel caption
+            _id id; _name name; _value current; _ariaLabel caption
             fveSelectContent {
                 for value, label in values do fveSelectItem { _value value; text label }
             }
@@ -74,7 +74,7 @@ let private pill get f =
                     span {
                         _class "inline-flex max-w-[45vw] items-center gap-1"
                         span { _class "truncate"; if selected.IsEmpty then "All" else String.concat ", " selected }
-                        fveIcon { _name IconName.ChevronDown; _variant IconVariant.Micro }
+                        fveIcon { _name IconName.ChevronDown; _variant IconVariant.Mini }
                     }
                 }
             }
@@ -93,7 +93,7 @@ let private pill get f =
         fveButton {
             _type "button"; _ariaLabel ("Remove " + f.label + " filter"); _padding Padding.Uniform
             _dataOn("click",apply f.key "field.disabled = true")
-            fveIcon { _name IconName.XMark; _variant IconVariant.Micro }
+            fveIcon { _name IconName.XMark; _variant IconVariant.Mini }
         }
     }
 
@@ -116,7 +116,7 @@ let bar (get:string -> string) =
                 _class "w-full min-w-0 sm:max-w-80 sm:flex-1"
                 fveInputGroup {
                     fveInput { _id "shop-search"; _ariaLabel "Search products"; _type InputType.Search; _name "q"; _value (get "q"); _placeholder "Search products" }
-                    fveInputGroupAddon { _ariaHidden true; fveIcon { _name IconName.MagnifyingGlass; _size Size.Small } }
+                    fveInputGroupAddon { _ariaHidden true; fveIcon { _name IconName.MagnifyingGlass; _variant IconVariant.Mini } }
                 }
             }
             if remaining.IsEmpty then fveButton { _disabled true; "Add filter" }
@@ -126,7 +126,7 @@ let bar (get:string -> string) =
                     fveDropdownMenuTrigger {
                         fveButton {
                             _variant ButtonVariant.Outline
-                            span { _class "inline-flex items-center gap-2"; fveIcon { _name IconName.Plus; _variant IconVariant.Micro }; "Add filter" }
+                            span { _class "inline-flex items-center gap-2"; fveIcon { _name IconName.Plus; _variant IconVariant.Mini }; "Add filter" }
                         }
                     }
                     for f in remaining do
@@ -137,13 +137,14 @@ let bar (get:string -> string) =
                 selectField "sort" "Sort by" ["featured","Featured"; "low","Price: low to high"; "high","Price: high to low"] sort
             }
         }
-        if not applied.IsEmpty || get "q" <> "" || sort <> "featured" then
+        if not applied.IsEmpty || get "q" <> "" then
+            let clearUrl = root + "/shop" + (if sort = "featured" then "" else "?sort=" + sort)
             div {
                 _class "flex min-w-0 flex-wrap items-center gap-2"
                 for f in applied do pill get f
                 fveButton {
                     _type "button"; _variant ButtonVariant.Ghost
-                    _dataOn("click", "document.getElementById('shop-filters').pending?.abort(); @get('/examples/ecommerce/shop', {headers:{'X-FVE-Search':'1'},filterSignals:{exclude:/.*/},retry:'never'})")
+                    _dataOn("click", "document.getElementById('shop-filters').pending?.abort(); @get('" + clearUrl + "', {headers:{'X-FVE-Search':'1'},filterSignals:{exclude:/.*/},retry:'never'})")
                     "Clear all"
                 }
             }

@@ -154,7 +154,7 @@ module private ViewHelpers =
 module private ViewStyles =
     let iconControl = [ _size Size.Medium; _padding Padding.Uniform; _color Color.Neutral ]
 
-    let sectionContent = "flex flex-col gap-4 text-[var(--fve-text)]"
+    let sectionContent = "flex flex-col gap-4 text-[var(--fve-text)] [&>p]:wrap-anywhere"
 
     let codeSurface =
         "bg-[var(--fve-docs-code-surface,var(--fve-background))] text-[var(--fve-text)]"
@@ -399,7 +399,7 @@ module private NavigationView =
              else "relative hidden h-full w-full flex-col border-r border-[var(--fve-border)] bg-[var(--fve-background)] lg:flex")
             [ _ariaLabel "Documentation navigation"
               if not mobile then _data ("docs-side-nav", "true") ]
-            close None id config
+            close None config
 
     let sideNav site items activeId = sideNavFor false site items activeId
 

@@ -105,7 +105,9 @@ test('packed fve output renders a styled accessible generated consumer', async (
   expect(currentDayColor).not.toBe(selectedDateColor)
   expect(currentDayColor).not.toBe(await datePanel.getByRole('gridcell', { name: 'Wednesday, November 4, 2026', exact: true }).evaluate(e => getComputedStyle(e).backgroundColor))
   await page.keyboard.press('Escape')
-  for (const selector of ['#generated-breadcrumbs-host', '#generated-table', 'fve-tag-input']) {
+  await expect(page.locator('#generated-table table')).toBeVisible()
+  expect(await page.evaluate(() => customElements.get('fve-table') === undefined)).toBe(true)
+  for (const selector of ['#generated-breadcrumbs-host', 'fve-tag-input']) {
     expect(await page.locator(selector).evaluate((el: any) => typeof el.rocketInstanceId)).toBe('string')
   }
   const crumbs = page.getByRole('navigation', { name: 'Generated breadcrumb', exact: true })

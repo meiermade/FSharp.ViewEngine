@@ -70,8 +70,7 @@ module View =
               "week-calendar-controls"
               "Shared controls and event details"
               ["CalendarDemoSelection"; "calendarDemoDate"; "defaultCalendarSelection"; "calendarReviewHref"; "calendarAvailableRanges"; "calendarAvailabilityEvents"; "calendarReviewControls"; "calendarControlsExample"]
-              (connectedCalendarSurface (weekControlsPreview selection))
-          |> note "The same native controls, bounds, density and rounded event previews work in a week. The consumer owns Day/Week navigation and panel content. Import Assets/popover.js once." ]
+              (connectedCalendarSurface (weekControlsPreview selection)) ]
 
     let weekCalendarExamples = weekCalendarExamplesFor defaultCalendarSelection
 

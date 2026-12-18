@@ -64,7 +64,9 @@
     <Compile Include="Components/Pagination/Handler.fs" />
     <Compile Include="Components/FormLayouts/View.fs" />
     <Compile Include="Components/FormLayouts/Handler.fs" />
+    <Compile Include="Components/Input/Places.fs" />
     <Compile Include="Components/Input/View.fs" />
+    <Compile Include="Components/Input/Handler.fs" />
     <Compile Include="Components/TagInput/View.fs" />
     <Compile Include="Components/TagInput/Handler.fs" />
     <Compile Include="Components/Textarea/View.fs" />
@@ -186,6 +188,7 @@
     <EmbeddedResource Include="Components/Mermaid/View.fs" LogicalName="Docs.BlockSources.005.fs" Visible="false" />
     <EmbeddedResource Include="Components/Example/View.fs" LogicalName="Docs.BlockSources.006.fs" Visible="false" />
     <EmbeddedResource Include="Components/FSharpApiReference/View.fs" LogicalName="Docs.BlockSources.007.fs" Visible="false" />
+    <EmbeddedResource Include="Catalog/Home.fs" LogicalName="Docs.Pages.Home.fs" Visible="false" />
     <EmbeddedResource Include="Examples/Showcase.fs" LogicalName="Docs.Pages.Showcase.fs" Visible="false" />
     <EmbeddedResource Include="Guides/ComponentExamples.fs" LogicalName="Docs.Pages.ComponentGuideExamples.fs" Visible="false" />
     <EmbeddedResource Include="Common/SharedExamples.fs" LogicalName="Docs.ComponentSources.000.Shared.fs" Visible="false" />
@@ -215,6 +218,7 @@
     <EmbeddedResource Include="Components/Shared/ChoicesExamples.fs" LogicalName="Docs.ComponentSources.021.Choices.fs" Visible="false" />
     <EmbeddedResource Include="Components/FormLayouts/View.fs" LogicalName="Docs.ComponentSources.022.FormLayouts.fs" Visible="false" />
     <EmbeddedResource Include="Components/Input/View.fs" LogicalName="Docs.ComponentSources.023.Input.fs" Visible="false" />
+    <EmbeddedResource Include="Components/Input/Handler.fs" LogicalName="Docs.ComponentSources.023.InputHandler.fs" Visible="false" />
     <EmbeddedResource Include="Components/TagInput/View.fs" LogicalName="Docs.ComponentSources.024.TagInput.fs" Visible="false" />
     <EmbeddedResource Include="Components/Textarea/View.fs" LogicalName="Docs.ComponentSources.025.Textarea.fs" Visible="false" />
     <EmbeddedResource Include="Components/ErrorSummary/View.fs" LogicalName="Docs.ComponentSources.026.ErrorSummary.fs" Visible="false" />

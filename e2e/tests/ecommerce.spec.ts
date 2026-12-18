@@ -19,6 +19,15 @@ test('shopper can recover from a decline and reopen the matching order @cross-br
   await expect(page.getByAltText('Race Team Tee', { exact: true }).filter({ visible: true })).toHaveAttribute('src', /race-bone.webp$/)
   await expect(page.getByRole('radio', { name: '2XL' })).toBeDisabled()
   await page.getByText('M', { exact: true }).click()
+  for (const control of [
+    page.getByRole('radio', { name: 'Bone' }),
+    page.getByText('M', { exact: true }),
+    page.getByRole('spinbutton'),
+    page.getByRole('button', { name: 'Increase' }),
+    page.getByRole('button', { name: 'Add to cart' }),
+  ]) {
+    await expect(control).toHaveCSS('height', '40px')
+  }
   await page.getByRole('button', { name: 'Increase' }).click()
   requests.length = 0
   await page.getByRole('button', { name: 'Add to cart' }).click()
@@ -43,7 +52,18 @@ test('shopper can recover from a decline and reopen the matching order @cross-br
   await main.getByRole('link', { name: 'Checkout' }).click()
   await page.getByLabel('Full name').fill('Demo Shopper')
   await page.getByLabel('Email').fill('shopper@example.org')
+  const street = page.getByRole('combobox', { name: 'Street address' })
+  await street.fill('demo')
+  await page.getByRole('option', { name: /12 Demo Lane/ }).click()
+  await expect(street).toHaveValue('12 Demo Lane')
+  await expect(page.getByLabel('City')).toHaveValue('Nantucket')
+  await expect(page.getByLabel('State', { exact: true })).toHaveValue('MA')
+  await expect(page.getByLabel('ZIP code')).toHaveValue('02554')
+  await expect(page.getByLabel('Full name')).toHaveValue('Demo Shopper')
+  await expect(page).toHaveURL(`${root}/checkout`)
   await page.getByLabel('Free track pickup').check()
+  await expect(street).toBeHidden()
+  expect(await main.locator('form').evaluate(form => new FormData(form).has('street'))).toBe(false)
   await page.getByRole('combobox', { name: 'Simulated payment' }).click()
   await page.getByRole('option', { name: 'Demo card · Decline' }).click()
   const place = page.getByRole('button', { name: 'Place demo order' })
@@ -158,7 +178,7 @@ test('mobile shopper clears an empty filter, removes a line and checks out with 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   await page.getByLabel('Full name').fill('Example Shopper')
   await page.getByLabel('Email').fill('shopper@example.org')
-  await page.getByLabel('Street address').fill('10 Example Street')
+  await page.getByRole('combobox', { name: 'Street address' }).fill('10 Example Street')
   await page.getByLabel('City').fill('Nantucket')
   await page.getByLabel('State').fill('MA')
   await page.getByLabel('ZIP code').fill('02554')
@@ -203,6 +223,12 @@ test('filter chips, sorting and search share a reloadable shop URL @cross-browse
   await page.getByRole('button', { name: 'Remove Color filter' }).click()
   await expect(page.getByRole('status')).toContainText('28 results')
   await expect(page.getByRole('main').getByRole('link').first()).toContainText('Bell Moto-9S')
+  const clear = page.getByRole('button', { name: 'Clear all' })
+  await expect(clear).toHaveCount(0)
+  await page.getByRole('searchbox', { name: 'Search products' }).fill('snapback')
+  await clear.click()
+  await expect(page).toHaveURL(/\/shop\?sort=high$/)
+  await expect(clear).toHaveCount(0)
 })
 
 test('gallery primitives support native input and keyboard selection @cross-browser', async ({ page }) => {

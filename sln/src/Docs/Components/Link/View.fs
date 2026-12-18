@@ -104,6 +104,39 @@ module View =
             }
         }
 
+    let linkIconVariants =
+        div {
+            _class "flex flex-wrap items-center justify-center gap-6"
+            for label, variant in [ "Text", LinkVariant.Text; "Solid", LinkVariant.Solid; "Soft", LinkVariant.Soft; "Outline", LinkVariant.Outline; "Ghost", LinkVariant.Ghost ] do
+                div {
+                    _class "grid justify-items-center gap-3"
+                    fveLink {
+                        _href "/examples/application/settings"
+                        _native true
+                        _variant variant; _color Color.Neutral; _size Size.Medium
+                        if variant <> LinkVariant.Text then _padding Padding.Uniform
+                        _ariaLabel (label + " settings")
+                        fveIcon { _name IconName.Cog6Tooth; _variant IconVariant.Mini }
+                    }
+                    span { _class "text-sm"; label }
+                }
+        }
+
+    let linkIconSizes =
+        div {
+            _class "flex flex-wrap items-center justify-center gap-6"
+            for size, label in [ Size.ExtraSmall, "Extra small"; Size.Small, "Small"; Size.Medium, "Medium"; Size.Large, "Large"; Size.ExtraLarge, "Extra large" ] do
+                div {
+                    _class "grid justify-items-center gap-3"
+                    fveLink {
+                        _href "/examples/application/settings"; _native true; _variant LinkVariant.Outline; _size size
+                        _ariaLabel (label + " settings")
+                        fveIcon { _name IconName.Cog6Tooth; _variant IconVariant.Micro }
+                    }
+                    span { _class "text-sm"; label }
+                }
+        }
+
     let uniformPaddingLinks =
         div {
             _class "flex flex-wrap items-center justify-center gap-4"
@@ -135,6 +168,7 @@ module View =
             fveLink { _href "/components/input"; "Navigate in place" }
             fveLink { _href "/components/button"; "Open Button docs" }
             fveLink { _href "/components"; _native true; "Load a new page" }
+            newTabLink
         }
 
     let linkPaletteExamples =
@@ -153,27 +187,20 @@ module View =
     let examples () =
             [ sample "link-basic" "Default" [ "basicLink" ] (connectedCentered basicLink)
               sample "link-underline" "Text underline" [ "textUnderlineExamples" ] (connectedCentered textUnderlineExamples)
-              |> note "Text links default to LinkUnderline.OnInteraction: no underline at rest, with an underline on hover or keyboard focus. Use _underline LinkUnderline.Always for a resting underline. Both use the same 1px underline and keyboard focus ring. Use Always for links inside prose."
-              sample "link-plain" "Inherited presentation" [ "plainLink" ] (connectedCentered plainLink)
-              |> note "Plain keeps the same navigation behavior and a current-color keyboard outline without imposing typography, color or control geometry. Use it for branded/card links and links inside an already colored surface; the consumer owns that composition."
+              |> note (p { "Use "; Html.code { "_underline LinkUnderline.Always" }; " for links in prose." })
+              sample "link-plain" "Inherited styles" [ "plainLink" ] (connectedCentered plainLink)
+              |> note (p { "Use "; Html.code { "Plain" }; " to inherit the surrounding text style." })
               sample "link-sizes" "Sizes" [ "linkSizeExamples" ] (connectedCentered linkSizeExamples)
-              sample "link-padding" "Uniform padding" [ "uniformPaddingLinks" ] (connectedCentered uniformPaddingLinks)
-              |> note "Padding.Uniform uses the size’s vertical inset on every side, producing a square control around a square child. Default padding is unchanged. Uniform applies to control variants; Text remains an inline link without control padding."
               sample "link-colors" "Colors" [ "linkColorExamples" ] (connectedCentered linkColorExamples)
               sample "link-variants" "Variants" [ "linkVariantExamples" ] (connectedCentered linkVariantExamples)
-              |> note "Ghost links stay flat, without a decorative shadow at rest, on hover or while pressed. They use the same navigation behavior and keyboard focus ring as other variants."
-              sample "link-color-variants" "All color variants" [ "actionColors"; "actionPaletteGrid"; "linkPaletteExamples" ] (connectedCentered linkPaletteExamples)
-              |> note "Hover and press retain native link behavior. Text links strengthen their foreground/underline; control-like variants use the same action palette as Button, including visibly tinted built-in light-mode Soft fills. Custom palettes and soft-color token overrides retain their authored values."
-              sample "link-icon-variants" "Icon-only variants" [ "linkIconVariants" ] (connectedCentered linkIconVariants)
-              sample "link-icon-sizes" "Icon-only sizes" [ "linkIconSizes" ] (connectedCentered linkIconSizes)
-              |> note "Use an ordinary Link with a square Icon child and an accessible name. Control variants use the same horizontal/vertical padding and minimum height as Button; Text keeps the icon's own dimensions without control padding. Icon-only links use the same navigation rules as text links."
-              sample "link-new-tab" "Native new-tab navigation" [ "newTabLink" ] (connectedCentered newTabLink)
-              sample "link-navigation" "Navigation modes" [ "navigationModes" ] (connectedCentered navigationModes) ]
+              sample "link-icon-variants" "Icon only" [ "linkIconVariants" ] (connectedCentered linkIconVariants)
+              |> note (p { "Give icon-only links an "; Html.code { "_ariaLabel" }; "." })
+              sample "link-navigation" "Navigation modes" [ "newTabLink"; "navigationModes" ] (connectedCentered navigationModes) ]
 
 
     let private galleryContent : Content =
-        { description = "A real anchor with in-place navigation, browser history, and optional link styling."
-          usage = [ prose "fveLink uses Datastar @get() on the real href by default. Use _native true for a normal browser page load. Plain anchors, external links, modified clicks, new tabs, downloads, and fragment links stay native." ]
+        { description = "Navigate to a page, a section or an external site."
+          usage = [ p { Html.code { "fveLink" }; " uses Datastar for internal navigation. Set "; Html.code { "_native true" }; " for a full page load." } ]
           sections = [
               titledSection "page-navigation" "Server responses"
                   [ p {
@@ -185,3 +212,10 @@ module View =
           apiCategory = Some "link" }
 
     let linkPage = gallery linkRegistration galleryContent (examples ())
+
+    let linkFixturePage =
+        gallery linkRegistration galleryContent
+            (examples () @
+                [ sample "link-padding" "Uniform padding" [ "uniformPaddingLinks" ] (connectedCentered uniformPaddingLinks)
+                  sample "link-color-variants" "All color variants" [ "actionColors"; "actionPaletteGrid"; "linkPaletteExamples" ] (connectedCentered linkPaletteExamples)
+                  sample "link-icon-sizes" "Icon sizes" [ "linkIconSizes" ] (connectedCentered linkIconSizes) ])

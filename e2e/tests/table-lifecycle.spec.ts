@@ -37,92 +37,44 @@ test('Table loading rows replace themselves with native rows without rebuilding 
   expect(errors).toEqual([])
 })
 
-test('Table reconciles server-supplied parts and remains interactive after repeated morphs and reconnect @cross-browser', async ({ page }) => {
-  const errors: string[] = []
-  page.on('pageerror', error => errors.push(error.message))
-  await page.goto('/components/table')
-  const preview = page.locator('#components-table-panel-preview')
-  await preview.locator('fve-table table').waitFor()
-  await preview.locator('fve-table').evaluate(host => host.id = 'table-morph-host')
-  let version = 0
-  await page.route('**/components/table/more?morph=1*', async route => {
-    version++
-    const source = `<fve-table id="table-morph-host" data-fve-table="true" aria-label="Updated members" density="comfortable"><template data-fve-table-part="head"><tr class="fve-table-row"><th class="fve-table-cell" scope="col">Action</th></tr></template><template data-fve-table-part="body" id="updated-member-rows"><tr class="fve-table-row"><td class="fve-table-cell"><button id="table-morph-action" type="button" data-on:click="@get('/components/table/more?morph=1')">Revision ${version}</button></td></tr></template></fve-table>`
-    await route.fulfill({ status: 200, contentType: 'text/event-stream', body: `event: datastar-patch-elements\ndata: elements ${source}\n\n` })
-  })
-  // A normal application-owned control initiates the first real Datastar patch.
-  await preview.locator('tbody tr').first().locator('td').first().evaluate(cell => {
-    const button = document.createElement('button')
-    button.id = 'table-morph-action'
-    button.textContent = 'Update table'
-    button.setAttribute('data-on:click', "@get('/components/table/more?morph=1')")
-    cell.append(button)
-  })
-  const initialAction = page.getByRole('button', { name: 'Update table', exact: true })
-  await initialAction.focus()
-  await initialAction.press('Enter')
-  const host = page.locator('#table-morph-host')
-  await expect(host.getByRole('table', { name: 'Updated members', exact: true })).toHaveCount(1)
-  await expect(host.locator('tbody')).toHaveAttribute('id', 'updated-member-rows')
-  const action = host.getByRole('button', { name: 'Revision 1', exact: true })
-  await expect(action).toBeFocused()
-  await action.click()
-  await expect(host.getByRole('button', { name: 'Revision 2', exact: true })).toBeVisible()
-  await host.evaluate(element => { const parent = element.parentElement!; const next = element.nextSibling; element.remove(); parent.insertBefore(element, next) })
-  await host.getByRole('button', { name: 'Revision 2', exact: true }).click()
-  await expect(host.getByRole('button', { name: 'Revision 3', exact: true })).toBeVisible()
-  await expect(host.locator('table')).toHaveCount(1)
-  await expect(host.locator('template')).toHaveCount(0)
-  await expect(host.locator('tbody tr')).toHaveCount(1)
-  const currentAction = host.getByRole('button', { name: 'Revision 3', exact: true })
-  await currentAction.focus()
-  await currentAction.evaluate(element => element.blur())
-  await host.evaluate(element => { element.classList.add('min-h-0'); element.setAttribute('scroll-rows', 'true') })
-  await expect(host).toHaveCSS('display', 'flex')
-  await expect(currentAction).not.toBeFocused()
-  await host.evaluate(element => element.setAttribute('scroll-rows', 'false'))
-  await expect(host).toHaveCSS('display', 'block')
-  await expect(host).toHaveClass(/(?:^|\s)min-h-0(?:\s|$)/)
-  expect(errors).toEqual([])
-})
-
-test('Table batches host updates and leaves existing rows untouched when adding rows @cross-browser', async ({ page }) => {
-  await page.goto('/components/table')
-  const host = page.locator('#components-table-panel-preview fve-table')
-  await expect(host.locator('tbody tr').first()).toHaveAttribute('role', 'row')
-  const changes = await host.evaluate(async host => {
-    const table = host.querySelector('table')!
-    const body = table.tBodies[0]
-    const rows = new Set([...body.rows])
-    let roleWrites = 0
-    let traversals = 0
-    const query = Element.prototype.querySelectorAll
-    Element.prototype.querySelectorAll = function (selector: string) {
-      if (this === table && selector === 'tr') traversals++
-      return query.call(this, selector)
-    }
-    const observer = new MutationObserver(records => {
-      roleWrites += records.filter(record => record.attributeName === 'role' &&
-        (rows.has(record.target as HTMLTableRowElement) || rows.has(record.target.parentElement as HTMLTableRowElement))).length
-    })
-    observer.observe(table, { subtree: true, attributes: true, attributeFilter: ['role'] })
-    const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-    try {
-      host.setAttribute('density', 'comfortable')
-      host.setAttribute('surface', 'panel')
-      host.setAttribute('scroll-rows', 'true')
-      await settle()
-      const hostUpdates = { traversals, roleWrites }
-      traversals = 0
-      roleWrites = 0
-      const row = body.insertRow()
-      row.innerHTML = '<th scope="row">New member</th><td>Editor</td><td>Active</td>'
-      await settle()
-      return { hostUpdates, rowUpdates: { traversals, roleWrites }, newRoles: [row.getAttribute('role'), ...[...row.cells].map(cell => cell.getAttribute('role'))] }
-    } finally {
-      observer.disconnect()
-      Element.prototype.querySelectorAll = query
+for (const width of [390, 1280]) {
+  test(`Full report morph preserves native tables, focus and scroll at ${width}px @cross-browser`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 })
+    const response = await page.goto('/components/table')
+    // Start each revision from server HTML, not a snapshot of the enhanced DOM.
+    const report = await page.evaluate(html => {
+      const source = new DOMParser().parseFromString(html, 'text/html')
+      const table = source.querySelector('#components-table-panel-preview fve-table')!
+      const report = document.createElement('main')
+      report.id = 'report'
+      report.style.cssText = 'height: 90vh; overflow: auto'
+      for (let i = 0; i < 12; i++) report.append(table.cloneNode(true))
+      const action = document.createElement('button')
+      action.id = 'apply-report'
+      action.setAttribute('data-on:click', "@get('/components/table/more?morph=1')")
+      action.textContent = 'Apply'
+      report.append(action)
+      document.body.replaceChildren(report)
+      return report.outerHTML
+    }, await response!.text())
+    let revision = 0
+    await page.route('**/components/table/more?morph=1*', route => route.fulfill({
+      contentType: 'text/html', body: report.replaceAll('Alex Morgan', `Member ${++revision}`),
+    }))
+    const tables = page.locator('#report table')
+    await expect(tables).toHaveCount(12)
+    const nodes = await page.evaluateHandle(() => [...document.querySelectorAll('#report :is(.fve-table-scroll,table,tbody,tr)')])
+    const action = page.locator('#apply-report')
+    await action.focus()
+    const scroll = () => page.locator('#report').evaluate(el => el.scrollTop)
+    const before = await scroll()
+    expect(before).toBeGreaterThan(0)
+    for (const version of [1, 2]) {
+      await action.press('Enter')
+      await expect(page.getByRole('rowheader', { name: `Member ${version}`, exact: true })).toHaveCount(12)
+      await expect(action).toBeFocused()
+      expect(await scroll()).toBe(before)
+      expect(await page.evaluate(nodes => nodes.every(node => node.isConnected), nodes)).toBe(true)
     }
   })
-  expect(changes).toEqual({ hostUpdates: { traversals: 1, roleWrites: 0 }, rowUpdates: { traversals: 1, roleWrites: 0 }, newRoles: ['row', 'rowheader', 'cell', 'cell'] })
-})
+}

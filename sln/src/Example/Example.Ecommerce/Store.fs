@@ -79,6 +79,13 @@ let changeCart action (get:string -> string) (state:Session) =
         else Ok { state with cart={ photo=photo; size=size; quantity=count } :: rest }
     | _ -> Error "Choose an available size and a quantity between 1 and 9."
 
+type Address = { street:string; city:string; region:string; zip:string }
+
+let sampleAddresses =
+    [ "island", { street="12 Demo Lane"; city="Nantucket"; region="MA"; zip="02554" }
+      "harbor", { street="18 Demo Drive"; city="Newport"; region="RI"; zip="02840" }
+      "trail", { street="24 Demo Trail"; city="Portland"; region="ME"; zip="04101" } ]
+
 let checkout (get:string -> string) (state:Session) =
     let pickup = get "delivery" = "pickup"
     let blank key = String.IsNullOrWhiteSpace(get key)

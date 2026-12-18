@@ -44,7 +44,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Communicate indeterminate work with a labelled, reusable loading indicator."
+        { description = "Show that work is in progress when the duration is unknown."
           usage = []
           sections = []
           apiCategory = Some "loading-indicator" }

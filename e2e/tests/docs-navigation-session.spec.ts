@@ -118,21 +118,26 @@ test('Overflow breadcrumb destinations retain native modified clicks and enhance
   await expect(page.locator('html')).toHaveAttribute('data-home-navigation', 'same-document')
 })
 
-test('Introduction Quick Example shows core F# code and a working native preview', async ({ page }) => {
+test('Introduction opens on core F# code and previews the transaction total', async ({ page }) => {
   await page.goto('/')
-  const tabs = page.getByRole('tablist', { name: 'Quick Example' })
+  const main = page.getByRole('main')
+  await expect(main.getByText('Quick Example', { exact: true }).filter({ visible: true })).toHaveCount(1)
+  const tabs = page.getByRole('tablist', { name: 'Transactions' })
   await expect(tabs.getByRole('tab', { name: 'Code' })).toHaveAttribute('aria-selected', 'true')
   const code = page.getByRole('tabpanel', { name: 'Code', exact: true })
   await expect(code).toContainText('open FSharp.ViewEngine')
-  await expect(code).not.toContainText(/Tailwind|Datastar/)
-  await expect(code.getByRole('button', { name: 'Copy Quick Example code' })).toBeVisible()
+  await expect(code).toContainText('List.sumBy')
+  await expect(code).toContainText('Render.toString view')
+  await expect(code).not.toContainText(/Datastar|fve[A-Z]|\.Components/)
+  await expect(code.getByRole('button', { name: 'Copy Transactions code' })).toBeVisible()
 
   await tabs.getByRole('tab', { name: 'Preview' }).click()
   const preview = page.getByRole('tabpanel', { name: 'Preview', exact: true })
-  const description = preview.getByText('Write HTML with F# computation expressions.')
-  await expect(description).toBeHidden()
-  await preview.getByText('About FSharp.ViewEngine', { exact: true }).press('Enter')
-  await expect(description).toBeVisible()
+  await expect(preview.getByRole('heading', { name: 'Operating checking' })).toBeVisible()
+  await expect(preview.locator('dd')).toHaveText(['+$3,200.00', '−$89.00', '−$42.00', '−$79.00', '+$2,990.00'])
+  await expect(main.getByRole('link', { name: 'complete example application' })).toHaveAttribute('href', '/examples/application')
+  await main.getByRole('link', { name: 'ready-to-use components' }).click()
+  await expect(page).toHaveURL('/components')
 })
 
 test('Docs navigation keeps Preview and Copy working across pages @cross-browser', async ({ page }) => {
@@ -192,7 +197,7 @@ test('Docs navigation preserves exact highlighted and copied source whitespace @
     return (await code.textContent())!
   }
   const apiSelector = '#api-reference [data-docs-copy-source="true"]'
-  const exampleSelector = '#components-button [data-docs-copy-source="true"]'
+  const exampleSelector = '#components-button-variants [data-docs-copy-source="true"]'
 
   await page.goto('/components/button')
   const canonicalApi = await source(apiSelector)
@@ -213,7 +218,7 @@ test('Docs navigation preserves exact highlighted and copied source whitespace @
   await apiBlock.getByRole('button', { name: /^Copy / }).click()
   expect(await page.evaluate(() => (window as any).__copiedSource)).toBe(canonicalApi)
 
-  const example = page.locator('#components-button')
+  const example = page.locator('#components-button-variants')
   await example.getByRole('tab', { name: 'Code', exact: true }).click()
   await example.getByRole('button', { name: /^Copy / }).click()
   expect(await page.evaluate(() => (window as any).__copiedSource)).toBe(canonicalExample)

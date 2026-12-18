@@ -126,7 +126,8 @@ module Gallery =
                       "usage"
                       "Usage"
                       [ code "fsharp" lead.source
-                        yield! content.usage ]
+                        yield! content.usage
+                        yield! Option.toList lead.note ]
                   for item in variants do
                       DocumentationSection.create
                           item.id
@@ -140,7 +141,7 @@ module Gallery =
                                  item.preview
                              } ]
                            @ ComponentInstallation.exampleSetup (componentKey registration) item.source
-                           @ (item.note |> Option.map prose |> Option.toList))
+                           @ (item.note |> Option.toList))
                   yield! content.sections
                   match content.apiCategory with
                   | Some owner ->
@@ -176,7 +177,7 @@ module Gallery =
                              fveExampleCode { item.source }
                              item.preview
                          } ]
-                       @ (item.note |> Option.map prose |> Option.toList))
+                       @ (item.note |> Option.toList))
               yield! content.sections ]
 
     let gallery (registration: DocPage) content examples =

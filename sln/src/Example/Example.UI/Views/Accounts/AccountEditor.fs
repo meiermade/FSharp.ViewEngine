@@ -120,8 +120,8 @@ module internal AccountEditor =
                 fveSelect {
                     _id (elementId query ("template-editor-" + name))
                     _name name
+                    if name = "parentId" then _searchable true
                     _value selected
-                    _nativeFallback true
                     _ariaInvalid (Option.isSome validation)
 
                     _ariaDescribedby (
@@ -169,7 +169,7 @@ module internal AccountEditor =
                 _method "post"
                 _action (collectionHref query page)
                 _ariaLabel (if existing.IsSome then "Edit account" else "Create account")
-                _class "grid gap-5 [--fve-control-min-height:2.5rem] [--fve-control-font-size:1rem]"
+                _class "grid gap-5"
                 editorContextFields query
                 name
 

@@ -21,6 +21,10 @@ let withTemp action =
 let projectPath root = Path.Combine(root,"Acme.Components.fsproj")
 let configPath root = Path.Combine(root,ConsumerProject.ConfigFileName)
 let componentPath root name = Path.Combine(root,ConsumerProject.ComponentsDirectory,name)
+let installedSources root =
+    Directory.GetFiles(componentPath root "", "*", SearchOption.AllDirectories)
+    |> Array.map (fun path -> path, Text.checksum (File.ReadAllText path))
+    |> Map.ofArray
 let configuration root =
     match ConsumerProject.readConfiguration (configPath root) with
     | Ok value -> value
@@ -76,11 +80,18 @@ let tests = testList "fve" [
             Expect.stringContains (File.ReadAllText package) "@tailwindcss/cli" "CLI tool dependencies are configured"
             Expect.equal (File.ReadAllText css) "/* consumer CSS */" "authored styles are preserved"
             let app = File.ReadAllText entry
+            let imports () = File.ReadAllText(Path.Combine(root, "js", "fve-imports.js"))
+            Expect.stringContains (imports ()) "/Assets/datastar.js" "init loads Datastar before any components are selected"
             add root ["link"]
+            let installed = installedSources root
+            initialize root
+            Expect.equal (installedSources root) installed "repeat init preserves the installed components"
             let wrong,_,_ = invoke ["add"; "navigate"; "--config"; configPath root]
             Expect.equal wrong 2 "Link owns navigation"
             Expect.equal (File.ReadAllText entry) app "only the generated module changes when adding Link"
-            Expect.stringContains (File.ReadAllText(Path.Combine(root,"js","fve-imports.js"))) "/Assets/link.js" "Link imports its navigation behavior"
+            let runtimeImports = File.ReadAllLines(Path.Combine(root, "js", "fve-imports.js")) |> Array.filter (fun line -> line.Contains "/Assets/datastar.js")
+            Expect.hasLength runtimeImports 1 "one runtime import after add and repeat init"
+            Expect.stringContains (imports ()) "/Assets/link.js" "Link imports its navigation behavior"
 
     testCase "new projects default to net11.0 and retain explicit framework choices" <| fun _ ->
         for framework in [None; Some "net10.0"; Some "net11.0"] do
@@ -122,38 +133,39 @@ let tests = testList "fve" [
 
     testCase "independent controls install complete narrow file boundaries" <| fun _ ->
         let common = "ComponentBuilder.fs Foundation.fs"
-        let runtime = "Assets/datastar-LICENSE.txt Assets/datastar-rocket.1.0.5.js"
+        let runtime = "Assets/datastar-LICENSE.txt Assets/datastar-rocket.1.0.5.js Assets/datastar.js"
+        let suggestions = "ChoiceSelection.fs Suggestions.fs Assets/select.js"
         let masking = "MaskedValue.fs Assets/masked-value.js"
         let icons = "IconNames.fs IconData.fs Icon.fs Assets/heroicons-LICENSE.txt Assets/heroicons.2.2.0.provenance.json Assets/bootstrap-icons-LICENSE.txt Assets/bootstrap-icons.1.13.1.provenance.json"
         for requested,source in [
             "card", $"{common} Card.fs"
-            "input", $"{common} {runtime} {masking} FieldFoundation.fs Input.fs"
-            "description-list", $"{common} {runtime} {masking} DescriptionList.fs"
+            "input", $"{common} {masking} {suggestions} FieldFoundation.fs Input.fs"
+            "description-list", $"{common} {masking} DescriptionList.fs"
             "icon", $"{common} {icons}"
-            "button", $"{common} {runtime} Button.fs Assets/button.js"
-            "select", $"{common} {runtime} ChoiceSelection.fs Select.fs Assets/select.js"
-            "button-group", $"{common} {runtime} ButtonGroup.fs Assets/scroll-region.js"
-            "checkbox", $"{common} {runtime} Checkbox.fs Assets/checkbox.js Assets/native-control.js"
-            "radio-group", $"{common} {runtime} Field.fs FieldGroup.fs RadioGroup.fs Assets/radio.js Assets/native-control.js"
-            "file-selection", $"{common} {runtime} FileSelection.fs Assets/file-selection.js Assets/native-control.js"
-            "code-block", $"{common} {runtime} CodeBlock.fs Assets/code-block.js Assets/prism-highlight.js"
-            "mermaid", $"{common} {runtime} Mermaid.fs Assets/mermaid.js Assets/mermaid-renderer.js"
-            "chart", $"{common} {runtime} Chart.fs Assets/chart.js Assets/echarts-renderer.js Assets/echarts-LICENSE.txt Assets/echarts-NOTICE.txt"
-            "command", $"{common} {runtime} Button.fs Assets/button.js NativeOverlay.fs Assets/native-overlay.js Dialog.fs Assets/dialog.js Command.fs Assets/command.js"
+            "button", $"{common} Button.fs Assets/button.js"
+            "select", $"{common} {suggestions} Select.fs"
+            "button-group", $"{common} ButtonGroup.fs Assets/scroll-region.js"
+            "checkbox", $"{common} Checkbox.fs Assets/checkbox.js Assets/native-control.js"
+            "radio-group", $"{common} Field.fs FieldGroup.fs RadioGroup.fs Assets/radio.js Assets/native-control.js"
+            "file-selection", $"{common} FileSelection.fs Assets/file-selection.js Assets/native-control.js"
+            "code-block", $"{common} CodeBlock.fs Assets/code-block.js Assets/prism-highlight.js"
+            "mermaid", $"{common} Mermaid.fs Assets/mermaid.js Assets/mermaid-renderer.js"
+            "chart", $"{common} Chart.fs Assets/chart.js Assets/echarts-renderer.js Assets/echarts-LICENSE.txt Assets/echarts-NOTICE.txt"
+            "command", $"{common} Button.fs Assets/button.js NativeOverlay.fs Assets/native-overlay.js Dialog.fs Assets/dialog.js Command.fs Assets/command.js"
             "section", $"{common} SectionHeader.fs Section.fs"
             "disclosure", $"{common} Disclosure.fs"
             "slide", $"{common} Slide.fs"
-            "presentation", $"{common} {runtime} {icons} Button.fs Assets/button.js Slide.fs Presentation.fs Assets/presentation.js"
-            "time-picker", $"{common} {runtime} {masking} FieldFoundation.fs Input.fs InputGroup.fs Popover.fs Assets/popover.js TimePicker.fs Assets/time-picker.js"
-            "day-calendar", $"{common} {runtime} {masking} FieldFoundation.fs Input.fs InputGroup.fs TimePicker.fs Assets/time-picker.js Popover.fs Assets/popover.js ChoiceSelection.fs Select.fs Assets/select.js CalendarRendering.fs Assets/scroll-region.js Assets/calendar-range.js DayCalendar.fs"
-            "date-picker", $"{common} {runtime} {masking} CalendarRendering.fs Assets/scroll-region.js Assets/calendar-range.js FieldFoundation.fs Input.fs InputGroup.fs TimePicker.fs Assets/time-picker.js Popover.fs Assets/popover.js ChoiceSelection.fs Select.fs Assets/select.js MonthCalendar.fs Assets/calendar-selection.js DatePicker.fs Assets/date-picker.js"
+            "presentation", $"{common} {icons} Button.fs Assets/button.js Slide.fs Presentation.fs Assets/presentation.js"
+            "time-picker", $"{common} FieldFoundation.fs InputGroup.fs Popover.fs Assets/popover.js TimePicker.fs Assets/time-picker.js"
+            "day-calendar", $"{common} {suggestions} FieldFoundation.fs InputGroup.fs TimePicker.fs Assets/time-picker.js Popover.fs Assets/popover.js Select.fs CalendarRendering.fs Assets/scroll-region.js Assets/calendar-range.js DayCalendar.fs"
+            "date-picker", $"{common} CalendarRendering.fs Assets/scroll-region.js FieldFoundation.fs Popover.fs Assets/popover.js MonthCalendar.fs Assets/calendar-selection.js DatePicker.fs Assets/date-picker.js"
             "color-mode", "ColorMode.fs" ] do
             withTemp <| fun root ->
                 initialize root
                 add root [requested]
                 let componentsRoot = Path.Combine(root,"Components")
                 let actual = Directory.GetFiles(componentsRoot,"*",SearchOption.AllDirectories) |> Array.map (fun path -> Path.GetRelativePath(componentsRoot,path).Replace('\\','/')) |> Array.sort
-                let expected = source.Split(' ',StringSplitOptions.RemoveEmptyEntries) |> Array.sort
+                let expected = (runtime + " " + source).Split(' ',StringSplitOptions.RemoveEmptyEntries) |> Array.sort
                 Expect.sequenceEqual actual expected $"{requested} file boundary"
 
     testCase "multiple components create ordered owned source without framework assets" <| fun _ ->
@@ -206,9 +218,8 @@ let tests = testList "fve" [
             Expect.stringContains initialized "<None Include=\"Components/Assets/button.js\" />" "editable JavaScript"
             Expect.isFalse (initialized.Contains "<Compile Include=\"Components/Assets/") "assets are not compiled"
             let script = File.ReadAllText(componentPath root "Assets/button.js")
-            Expect.stringContains script "import { rocket } from './datastar-rocket.1.0.5.js'" "shared pinned runtime"
-            Expect.stringContains script "rocket('fve-button'" "owned custom element"
-            Expect.isTrue (File.Exists(componentPath root "Assets/datastar-LICENSE.txt")) "license accompanies runtime"
+            Expect.stringContains script "data-fve-button-control" "keyboard enhancement targets native buttons"
+            Expect.isTrue (File.Exists(componentPath root "Assets/datastar-rocket.1.0.5.js")) "standalone buttons retain the project runtime"
             Expect.isLessThan (initialized.IndexOf("Components/Button.fs")) (initialized.IndexOf("FinanceComponents.fs")) "definitions precede consumer"
             let startIndex = initialized.IndexOf("  <!-- fve:components:start -->")
             let endMarker = "  <!-- fve:components:end -->"
@@ -265,6 +276,7 @@ let tests = testList "fve" [
             Directory.CreateDirectory root |> ignore
             initialize root
             let before = configuration root
+            let sources = installedSources root
             let originalProject = File.ReadAllText(projectPath root)
             let victim = Path.Combine(sandbox, "Avatar.fs")
             let content = "keep this outside the consumer\n"
@@ -288,7 +300,7 @@ let tests = testList "fve" [
                     Expect.equal (File.ReadAllText victim) content "outside file survives even explicit overwrite"
                     Expect.equal (File.ReadAllText(projectPath root)) originalProject "project is unchanged"
                     Expect.equal (File.ReadAllText(configPath root)) config "manifest is unchanged"
-                    Expect.isFalse (Directory.Exists(Path.Combine(root, "Components"))) "no partial source writes"
+                    Expect.equal (installedSources root) sources "no partial source writes"
 
     testCase "installation rejects directory, file and configuration symlink escapes" <| fun _ ->
         let kinds = ["directory"; "file"; "project"; "configuration"] @ (if OperatingSystem.IsWindows() then [] else ["backslash-directory"])
@@ -302,7 +314,9 @@ let tests = testList "fve" [
                 let victim = Path.Combine(outside, "Avatar.fs")
                 File.WriteAllText(victim, "outside content")
                 match kind with
-                | "directory" -> Directory.CreateSymbolicLink(Path.Combine(root, "Components"), outside) |> ignore
+                | "directory" ->
+                    Directory.Move(componentPath root "", Path.Combine(root, "original"))
+                    Directory.CreateSymbolicLink(componentPath root "", outside) |> ignore
                 | "backslash-directory" ->
                     Directory.CreateSymbolicLink(Path.Combine(root, "Components\\Legacy"), outside) |> ignore
                     let before = configuration root
@@ -365,12 +379,13 @@ let tests = testList "fve" [
             Expect.equal code 0 error
             Expect.isTrue ((File.ReadAllText script).StartsWith("#!/usr/bin/env -S dotnet fsi\n")) "a shebang stays first"
             let initialized = File.ReadAllText script
+            let sources = installedSources root
             File.WriteAllText(script, original)
             let code,_,error = invoke ["add"; "presentation"; "--config"; configPath root]
             Expect.equal code 2 "even the first installation protects a removed managed block"
             Expect.stringContains error "managed script block is missing" "the repair is explicit"
             Expect.equal (File.ReadAllText script) original "a missing block does not silently reappear"
-            Expect.isFalse (Directory.Exists(Path.Combine(root, "Components"))) "no partial component writes"
+            Expect.equal (installedSources root) sources "no partial component writes"
             File.WriteAllText(script, initialized)
             add root ["presentation"]
             let consumer = """

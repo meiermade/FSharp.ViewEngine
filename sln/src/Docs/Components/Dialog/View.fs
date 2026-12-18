@@ -230,16 +230,15 @@ module View =
                   "App-contained dialog"
                   [ "containedDialogConfig"; "containedDialogExample" ]
                   (themedSurface containedDialogExample)
-              |> note
-                  "_container keeps the dialog in a positioned app viewport rather than the document top layer. The component owns the backdrop, app-background inertness, Escape and focus return; review chrome remains usable. _open true supports server-rendered open states; mark the background inert in that native state too." ]
+              |> note (p { "Use "; Html.code { "_container" }; " to limit the dialog to one part of the page. If you render it open, mark that area’s background "; Html.code { "inert" }; "." }) ]
 
 
     let private galleryContent : Content =
-        { description = "Present modal content with labelled structure, focus management, dismissal, and form composition."
+        { description = "Ask for input or confirmation before returning to the page."
           usage = []
           sections = [
               titledSection "accessibility" "Labels and focus"
-                  [ prose "Use the title part to name the dialog. Set _initialFocus to a control ID when the default first focus target is not appropriate; Escape dismisses the overlay and restores its opener." ]
+                  [ p { "Set "; Html.code { "_initialFocus" }; " to the ID of the control that should receive focus when the panel opens." } ]
           ]
           apiCategory = Some "dialog" }
 

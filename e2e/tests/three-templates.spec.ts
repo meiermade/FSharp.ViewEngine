@@ -101,7 +101,7 @@ test('gallery opens isolated consumer templates with GitHub source and native hi
   await expect(source).toHaveAttribute('href', /^https:\/\/github\.com\/meiermade\/FSharp\.ViewEngine(?:\/tree\/[^/]+\/sln\/src\/Example)?$/)
   await expect(source).toHaveAttribute('target', '_blank')
   await expect(app.locator('script[type="module"][src*="/js/app"][src$=".js"]')).toHaveCount(1)
-  await expect(app.locator('fve-button[data-rocket-host]').first()).toBeAttached()
+  await expect(app.locator('button[data-fve-button-control]').first()).toBeAttached()
   await expect(app.locator('script[src$="/datastar.1.0.5.js"]')).toHaveCount(0)
   await expect(source).toHaveText('')
   await app.getByRole('link', { name: 'Profile', exact: true }).click()

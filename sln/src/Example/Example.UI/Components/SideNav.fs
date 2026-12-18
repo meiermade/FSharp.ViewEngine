@@ -30,24 +30,18 @@ module internal SideNavHeader =
           compactContent = None
           attributes = [] }
 
-    let withContent content (config: SideNavHeaderConfig) = { config with content = content }
-
-    let withCompactContent content (config: SideNavHeaderConfig) =
-        { config with
-            compactContent = Some content }
-
 [<NoEquality; NoComparison>]
-type private SideNavRowDestination<'destination> =
-    | Link of 'destination
+type private SideNavRowDestination =
+    | Link of string
     | Menu of HtmlElement
 
 /// <category>side-nav</category>
 [<NoEquality; NoComparison>]
-type internal SideNavRowConfig<'destination> =
+type internal SideNavRowConfig =
     private
         { label: string
           body: HtmlElement option
-          destination: SideNavRowDestination<'destination>
+          destination: SideNavRowDestination
           leading: HtmlElement option
           description: string option
           trailing: HtmlElement option
@@ -73,17 +67,8 @@ module internal SideNavRow =
 
     let link destination label = create label (Link destination)
     let menu menu label = create label (Menu menu)
-    let withLeading leading (row: SideNavRowConfig<'destination>) = { row with leading = Some leading }
 
-    let withDescription description (row: SideNavRowConfig<'destination>) =
-        { row with
-            description = Some description }
-
-    let withTrailing trailing (row: SideNavRowConfig<'destination>) = { row with trailing = Some trailing }
-    let current (row: SideNavRowConfig<'destination>) = { row with current = true }
-    let withAttributes attributes (row: SideNavRowConfig<'destination>) = { row with attributes = attributes }
-
-    let render resolve (row: SideNavRowConfig<'destination>) =
+    let render (row: SideNavRowConfig) =
         let body menu =
             span {
                 _class "flex min-w-0 w-full items-center gap-3"
@@ -135,7 +120,7 @@ module internal SideNavRow =
         match row.destination with
         | Link destination ->
             a {
-                _href (resolve destination)
+                _href destination
 
                 if row.current then
                     _ariaCurrent "page"
@@ -160,11 +145,10 @@ module internal SideNavRow =
             match menu with
             | :? DropdownMenuElement as menu ->
                 menu.Config
-                |> DropdownMenu.withTrigger (
+                |> DropdownMenu.withRowTrigger (
                     DropdownMenuTrigger.create
                         row.attributes
                         [ ComponentControlElement(
-                              "button",
                               [],
                               (fun attributes ->
                                   ComponentElement.render
@@ -176,8 +160,7 @@ module internal SideNavRow =
                               NoopElement()
                           ) ]
                 )
-                |> DropdownMenu.dslAttributes [ _class "w-full" ]
-                |> DropdownMenu.render (fun href -> href)
+                |> DropdownMenu.render
             | _ -> invalidArg "menu" "A navigation menu row requires fveDropdownMenu content."
 
 type internal SideNavNodeKind =
@@ -188,17 +171,17 @@ type internal SideNavNodeKind =
 /// <summary>A typed navigation link, static section, or collapsible group.</summary>
 /// <category>side-nav</category>
 [<NoEquality; NoComparison>]
-type internal SideNavNode<'destination> =
+type internal SideNavNode =
     private
         { kind: SideNavNodeKind
           id: string option
           label: string
           body: HtmlElement option
-          destination: 'destination option
+          destination: string option
           leading: HtmlElement option
           badge: HtmlElement option
           action: HtmlElement option
-          children: SideNavNode<'destination> list
+          children: SideNavNode list
           expanded: bool
           expandedSignal: string option
           attributes: HtmlAttribute list }
@@ -224,62 +207,13 @@ module internal SideNavNodes =
           expandedSignal = None
           attributes = [] }
 
-    let withId id (node: SideNavNode<'destination>) =
-        if String.IsNullOrWhiteSpace id then
-            invalidArg (nameof id) "A navigation ID is required."
-
-        { node with id = Some id }
-
-/// <summary>Individual navigation destinations, without child guides.</summary>
-/// <category>side-nav</category>
-[<RequireQualifiedAccess>]
-module internal SideNavItem =
-    let create destination label =
-        SideNavNodes.create SideNavNodeKind.Item label (Some destination) []
-
-    let unavailable<'destination> label : SideNavNode<'destination> =
-        SideNavNodes.create SideNavNodeKind.Item label None []
-
-    let withId id node = SideNavNodes.withId id node
-    let withLeading leading (node: SideNavNode<'destination>) = { node with leading = Some leading }
-    let withBadge badge (node: SideNavNode<'destination>) = { node with badge = Some badge }
-    let withAction action (node: SideNavNode<'destination>) = { node with action = Some action }
-    let withAttributes attributes (node: SideNavNode<'destination>) = { node with attributes = attributes }
-
-/// <summary>A small, non-collapsible label above unindented navigation children.</summary>
-/// <category>side-nav</category>
-[<RequireQualifiedAccess>]
-module internal SideNavSection =
-    let create label children =
-        SideNavNodes.create SideNavNodeKind.Section label None children
-
-    let withId id node = SideNavNodes.withId id node
-
-/// <summary>A collapsible group with its child guide centered below the chevron.</summary>
-/// <category>side-nav</category>
-[<RequireQualifiedAccess>]
-module internal SideNavGroup =
-    let create label children =
-        SideNavNodes.create SideNavNodeKind.Group label None children
-
-    let withId id node = SideNavNodes.withId id node
-
     /// An existing host-owned expansion signal, without a leading dollar sign.
-    let withExpandedSignal (signal: string) (node: SideNavNode<'destination>) =
+    let withExpandedSignal (signal: string) (node: SideNavNode) =
         if not (System.Text.RegularExpressions.Regex.IsMatch(signal, "^[a-zA-Z_][a-zA-Z0-9_]*$")) then
             invalidArg (nameof signal) "An expansion signal must be a valid Datastar identifier."
 
         { node with
             expandedSignal = Some signal }
-
-    let withLeading leading node = SideNavItem.withLeading leading node
-    let withBadge badge node = SideNavItem.withBadge badge node
-    let withAction action node = SideNavItem.withAction action node
-
-    let withAttributes attributes node =
-        SideNavItem.withAttributes attributes node
-
-    let expanded (node: SideNavNode<'destination>) = { node with expanded = true }
 
 /// <category>side-nav</category>
 [<RequireQualifiedAccess>]
@@ -290,22 +224,25 @@ type SideNavWidth =
 
 /// <category>side-nav</category>
 [<NoEquality; NoComparison>]
-type internal SideNavContentConfig<'destination> =
+type internal SideNavContentConfig =
     private
-        { items: SideNavNode<'destination> list
+        { items: SideNavNode list
           attributes: HtmlAttribute list }
 
 /// <summary>Ordered links, sections, and groups for the independently scrolling content slot.</summary>
 /// <category>side-nav</category>
 [<RequireQualifiedAccess>]
 module internal SideNavContent =
-    let create (items: SideNavNode<'destination> list) =
-        let rec destinationsFor (item: SideNavNode<'destination>) =
+    let destinations items =
+        let rec destinationsFor (item: SideNavNode) =
             [ yield! item.destination |> Option.toList
               for child in item.children do
                   yield! destinationsFor child ]
 
-        let destinations = items |> List.collect destinationsFor
+        items |> List.collect destinationsFor
+
+    let create items =
+        let destinations = destinations items
 
         if destinations.Length <> (destinations |> List.distinct |> List.length) then
             invalidArg (nameof items) "Side-navigation destinations must be unique."
@@ -314,43 +251,37 @@ module internal SideNavContent =
 
 /// <category>side-nav</category>
 [<NoEquality; NoComparison>]
-type internal SideNavConfig<'destination when 'destination: equality> =
+type internal SideNavConfig =
     private
         { id: string
           label: string
           persistenceKey: string
           header: SideNavHeaderConfig option
-          current: 'destination option
-          content: SideNavContentConfig<'destination> option
+          current: string option
+          content: SideNavContentConfig option
           width: SideNavWidth
           context: HtmlElement option
           mobileContext: HtmlElement option
           attributes: HtmlAttribute list }
 
 module internal SideNavView =
-    let id (config: SideNavConfig<'destination>) = config.id
-    let label (config: SideNavConfig<'destination>) = config.label
+    let id (config: SideNavConfig) = config.id
+    let label (config: SideNavConfig) = config.label
 
-    let headerLabel (config: SideNavConfig<'destination>) =
+    let headerLabel (config: SideNavConfig) =
         config.header |> Option.map _.label |> Option.defaultValue config.label
 
-    let items (config: SideNavConfig<'destination>) =
+    let items (config: SideNavConfig) =
         config.content |> Option.map _.items |> Option.defaultValue []
 
-    let current (config: SideNavConfig<'destination>) = config.current
+    let current (config: SideNavConfig) = config.current
 
-    let destinations (config: SideNavConfig<'destination>) =
-        let rec collect item =
-            [ yield! item.destination |> Option.toList
-              for child in item.children do
-                  yield! collect child ]
+    let destinations config = items config |> SideNavContent.destinations
 
-        items config |> List.collect collect
+    let width (config: SideNavConfig) = config.width
+    let mobileContext (config: SideNavConfig) = config.mobileContext
 
-    let width (config: SideNavConfig<'destination>) = config.width
-    let mobileContext (config: SideNavConfig<'destination>) = config.mobileContext
-
-    let standaloneWidthClass (config: SideNavConfig<'destination>) =
+    let standaloneWidthClass (config: SideNavConfig) =
         match config.width with
         | SideNavWidth.Narrow -> "w-48"
         | SideNavWidth.Standard -> "w-60"
@@ -361,15 +292,14 @@ module internal SideNavView =
         (attributes: HtmlAttribute list)
         (closeControl: HtmlElement option)
         (collapsedExpression: string option)
-        (resolve: 'destination -> string)
-        (config: SideNavConfig<'destination>)
+        (config: SideNavConfig)
         =
         let hiddenWhenCollapsed =
             match collapsedExpression with
             | Some expression -> [ _dataClass ("hidden", expression) ]
             | None -> []
 
-        let rec containsCurrent (item: SideNavNode<'destination>) =
+        let rec containsCurrent (item: SideNavNode) =
             (match config.current, item.destination with
              | Some current, Some destination -> destination = current
              | _ ->
@@ -377,12 +307,12 @@ module internal SideNavView =
                  && ComponentElement.value "aria-current" item.attributes = Some "page")
             || List.exists containsCurrent item.children
 
-        let rec hasLeading (item: SideNavNode<'destination>) =
+        let rec hasLeading (item: SideNavNode) =
             item.leading.IsSome || List.exists hasLeading item.children
 
         let reserveLeading = items config |> List.exists hasLeading
 
-        let leading (item: SideNavNode<'destination>) =
+        let leading (item: SideNavNode) =
             match item.leading with
             | Some content ->
                 span {
@@ -400,7 +330,7 @@ module internal SideNavView =
                 }
             | None -> empty
 
-        let label (item: SideNavNode<'destination>) =
+        let label (item: SideNavNode) =
             span {
                 for attribute in hiddenWhenCollapsed do
                     attribute
@@ -409,7 +339,7 @@ module internal SideNavView =
                 item.body |> Option.defaultWith (fun () -> Html.text item.label)
             }
 
-        let badge (item: SideNavNode<'destination>) =
+        let badge (item: SideNavNode) =
             match item.badge with
             | Some content ->
                 span {
@@ -421,7 +351,7 @@ module internal SideNavView =
                 }
             | None -> empty
 
-        let action (item: SideNavNode<'destination>) =
+        let action (item: SideNavNode) =
             match item.action with
             | Some content ->
                 span {
@@ -445,7 +375,7 @@ module internal SideNavView =
                   else
                       "text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] hover:text-[var(--fve-text)] " ]
 
-        let rec renderItem path (item: SideNavNode<'destination>) =
+        let rec renderItem path (item: SideNavNode) =
             let itemId = item.id |> Option.defaultValue (config.id + "-item-" + path)
 
             let current =
@@ -469,7 +399,7 @@ module internal SideNavView =
                             fveLink {
                                 _variant LinkVariant.Plain
                                 _id itemId
-                                _href (resolve destination)
+                                _href destination
                                 _ariaLabel item.label
                                 _title item.label
 
@@ -757,48 +687,13 @@ module internal SideNav =
           mobileContext = None
           attributes = [] }
 
-    /// Per-tab preference scope. Defaults to the stable navigation ID; use a distinct key
-    /// for unrelated trees, or the same key for responsive presentations of one tree.
-    let withPersistenceKey key (config: SideNavConfig<'destination>) =
-        if String.IsNullOrWhiteSpace key then
-            invalidArg (nameof key) "A navigation persistence key is required."
-
-        { config with persistenceKey = key }
-
-    let withHeader header (config: SideNavConfig<'destination>) = { config with header = Some header }
-    let withContent content (config: SideNavConfig<'destination>) = { config with content = Some content }
-
-    let withCurrent current (config: SideNavConfig<'destination>) =
-        let rec contains item =
-            item.destination = Some current || List.exists contains item.children
-
-        let represented = SideNavView.items config |> List.exists contains
-
-        if not represented then
+    let withCurrent current (config: SideNavConfig) =
+        if not (SideNavView.destinations config |> List.contains current) then
             invalidArg (nameof current) "The current destination must exist in the side navigation."
 
         { config with current = Some current }
 
-    let withWidth width (config: SideNavConfig<'destination>) = { config with width = width }
-
-    let withContext (rows: HtmlElement list) (config: SideNavConfig<'destination>) =
-        { config with
-            context =
-                if List.isEmpty rows then
-                    None
-                else
-                    Some(
-                        fragment {
-                            for row in rows do
-                                yield row
-                        }
-                    ) }
-
-    let withMobileContext context (config: SideNavConfig<'destination>) =
-        { config with
-            mobileContext = Some context }
-
-    let render resolve config =
+    let render config =
         SideNavView.render
             (ComponentHtml.classes
                 [ "flex h-full min-h-0 flex-col border-r border-[var(--fve-border)] bg-[var(--fve-background)] text-[var(--fve-text)]"
@@ -806,10 +701,9 @@ module internal SideNav =
             []
             None
             None
-            resolve
             config
 
-type internal SideNavNodeElement(node: SideNavNode<string>) =
+type internal SideNavNodeElement(node: SideNavNode) =
     inherit HtmlElement()
     member _.Node = node
 
@@ -825,12 +719,12 @@ type internal SideNavPartElement(kind: string, attributes: HtmlAttribute list, c
     override _.Render _ =
         invalidOp "Side-navigation parts belong inside fveSideNav."
 
-type internal SideNavElement(config: SideNavConfig<string>) =
+type internal SideNavElement(config: SideNavConfig) =
     inherit HtmlElement()
     member _.Config = config
 
     override _.Render output =
-        (SideNav.render id config).Render output
+        (SideNav.render config).Render output
 
 /// <category>side-nav</category>
 [<AutoOpen>]
@@ -926,7 +820,7 @@ module internal SideNavElements =
 
         let node =
             ComponentElement.value "expanded-signal" attributes
-            |> Option.map (fun signal -> SideNavGroup.withExpandedSignal signal node)
+            |> Option.map (fun signal -> SideNavNodes.withExpandedSignal signal node)
             |> Option.defaultValue node
 
         SideNavNodeElement(node) :> HtmlElement
@@ -963,7 +857,7 @@ module internal SideNavElements =
             description = ComponentElement.value "description" attributes
             current = ComponentElement.value "aria-current" attributes = Some "page"
             attributes = ComponentHtml.safeAttributes [ "label"; "description"; "href" ] attributes }
-        |> SideNavRow.render id
+        |> SideNavRow.render
 
     let render attributes (children: HtmlElement list) =
         let id = ComponentElement.required "id" attributes

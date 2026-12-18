@@ -21,7 +21,7 @@ module SamplesExamples =
           title: string
           source: string
           preview: HtmlElement
-          note: string option }
+          note: HtmlElement option }
 
     let exampleImports =
         "open System\nopen FSharp.ViewEngine\nopen Acme.Components\nopen type Html\nopen type Svg\nopen type Datastar"
@@ -39,10 +39,7 @@ module SamplesExamples =
         { example with
             source =
                 "open Giraffe\nopen Microsoft.Extensions.DependencyInjection\nopen StarFederation.Datastar\nopen StarFederation.Datastar.DependencyInjection\n"
-                + example.source
-            note =
-                Some
-                    "Includes the running demo's Giraffe handler and routes. Mount the routes in your existing application with services.AddDatastar(); the short delay makes request loading visible." }
+                + example.source }
 
     let note message example = { example with note = Some message }
 

@@ -103,7 +103,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Toggle a pressed action with typed presentation, size, and availability states."
+        { description = "Toggle an action between pressed and unpressed states."
           usage = []
           sections = []
           apiCategory = Some "toggle-button" }

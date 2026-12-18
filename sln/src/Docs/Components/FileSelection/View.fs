@@ -105,6 +105,7 @@ module View =
                   "Validation"
                   [ "pdfSelectionValidation"; "invalidFileSelectionExample" ]
                   (fieldSurface invalidFileSelectionExample)
+              |> note (p { Html.code { "accept" }; " guides the picker. Validate file type, content and size on the server." })
               sample
                   "file-selection-disabled"
                   "Disabled"
@@ -113,12 +114,8 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Collect one or more files with accessible native selection and validation."
-          usage = [
-              prose "FileSelection keeps a native chooser and always provides a quiet Clear action when files are selected. Clear is hidden while empty or unavailable for editing; required fields can still be cleared. Clearing returns focus to the chooser and emits native input/change events. Its accessible name identifies the field and, for a single selection, the filename. The native control owns the filename or multiple-file count—there is no automatic duplicate list. Field owns the label, help and error."
-              prose "Validate a selection on change, or a missing required file when submitting—not when the file picker takes focus or is cancelled. accept only guides the picker. The validation example checks the filename extension for local feedback and uses setCustomValidity; your server validates the actual upload, including content, type and size. Selection alone does not upload anything."
-              prose "A richer multi-file list can offer per-file Remove actions and, when useful, Clear all. Keep that upload/queue composition in your application rather than adding it to every file input."
-          ]
+        { description = "Choose one or more files from your device."
+          usage = [ p { "Choosing a file does not upload it. Submit the form to send it to your server." } ]
           sections = []
           apiCategory = Some "file-selection" }
 

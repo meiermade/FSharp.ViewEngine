@@ -66,13 +66,12 @@ module View =
     let examples () =
             [ sample "badge" "Default" [ "badgeExample" ] (centered badgeExample)
               sample "badge-colors" "Colors" [ "badgeColorExamples" ] (centered badgeColorExamples)
-              |> note
-                  "Soft semantic badges blend their fill and text with the surrounding theme for quieter status cues. Neutral and Custom palettes retain their supplied colors; Solid, Outline and Ghost are unchanged."
+              |> note (p { "Use soft colors for low-priority status labels." })
               sample "badge-variants" "Variants" [ "badgeVariantExamples" ] (centered badgeVariantExamples) ]
 
 
     let private galleryContent : Content =
-        { description = "Label compact metadata and semantic states with typed colors and presentation variants."
+        { description = "Label a status or category."
           usage = []
           sections = []
           apiCategory = Some "badge" }
