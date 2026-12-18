@@ -39,11 +39,17 @@ test('manual entry points retain PR previews without a release-time preview phas
     assert.equal(docs.jobs.preview, undefined)
     assert.equal(docs.on.workflow_call.inputs['preview-only'], undefined)
     assert.equal(release.on.release, undefined, 'separate Core/CLI GitHub Releases must not trigger duplicate deployments')
-    const prSteps = validation.jobs.preview.steps
+    assert.equal(validation.jobs.preview.uses, './.github/workflows/pulumi-preview.yml')
+    const prSteps = workflow('pulumi-preview').jobs.preview.steps
     assert.ok(prSteps.some((step: any) => step.with?.['stack-name'] === 'meiermade/fsharp-view-engine/dev'))
     const transaction = docs.jobs.candidate.steps.find((step: any) => step.id === 'transaction')
     assert.equal(transaction.env.PACKAGE_SELECTION, 'docs', 'manual production cannot allocate or publish package versions')
     assert.ok(!Object.values(docs.jobs).some((job: any) => job.steps.some((step: any) => step.uses?.startsWith('NuGet/login@'))))
+})
+
+test('release rejects non-main refs before the credentialed candidate job starts', () => {
+    assert.equal(evaluate(release.jobs.candidate.if, { github: github('release') }), true)
+    assert.equal(evaluate(release.jobs.candidate.if, { github: github('release', 'refs/heads/topic') }), false)
 })
 
 test('production updates preserve delivery serialization without locking out their caller', () => {

@@ -1,0 +1,57 @@
+name: Pulumi preview
+on:
+  workflow_call:
+
+jobs:
+  preview:
+    # The PR token does not attest the source repository. Trust only our three
+    # maintainers as both author and event actor, never caller-supplied inputs.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.repository_id == '636657393' &&
+      github.base_ref == 'main' &&
+      github.event.pull_request.head.repo.id == github.repository_id &&
+      contains(fromJSON('[11416908,265048005,271762040]'), github.actor_id) &&
+      contains(fromJSON('[11416908,265048005,271762040]'), github.event.pull_request.user.id)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: pulumi/package-lock.json
+      # Pulumi ESC supplies CLOUDSDK_AUTH_ACCESS_TOKEN to the Pulumi process.
+      # setup-gcloud cannot detect token overrides: https://github.com/google-github-actions/setup-gcloud/issues/731
+      - name: Install GKE auth plugin
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        with:
+          install_components: gke-gcloud-auth-plugin
+      - name: Install Packages
+        run: npm ci
+        working-directory: ./pulumi
+      - name: Authenticate Pulumi
+        uses: pulumi/auth-actions@273044cc19e63ea565285da8edd4e059126a0bdb # v2.1.2
+        with:
+          organization: meiermade
+          requested-token-type: urn:pulumi:token-type:access_token:personal
+          scope: user:meiermade
+      - name: Preview isolated staging stack
+        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
+        env:
+          RELEASE_COMMIT: ${{ github.event.pull_request.head.sha }}
+        with:
+          work-dir: ./pulumi
+          pulumi-version: 3.276.0
+          command: preview
+          stack-name: meiermade/fsharp-view-engine/dev
+          diff: true
+          comment-on-pr: true
