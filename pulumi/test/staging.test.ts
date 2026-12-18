@@ -21,6 +21,8 @@ process.env.PULUMI_CONFIG = JSON.stringify({
     'fsharpviewengine:origin': 'https://fve.meiermade.net',
     'docker:registryUri': 'us-east1-docker.pkg.dev/meiermade/fsharpviewengine',
     'docker:registryAccessToken': 'registry-token',
+    'googleCloud:runnerServiceAccountEmail': 'dev-runner@meiermade-fsharpviewengine.iam.gserviceaccount.com',
+    'googleMaps:quotaProject': 'meiermade-fsharpviewengine',
     'k8s:namespace': 'fsharpviewengine-dev',
     'cloudflare:accountId': 'account-id',
     'cloudflare:apiToken': 'api-token',
@@ -170,6 +172,9 @@ test('creates isolated Access, DNS, and tunnel resources for staging', () => {
 
 test('deploys staging in place with a zero-unavailable rollout and exact identity', () => {
     const deployment = resource('kubernetes:apps/v1:Deployment', 'fsharpviewengine-dev')
+    const account = resource('kubernetes:core/v1:ServiceAccount', 'fve-docs')
+    assert.equal(account.inputs.metadata.annotations['iam.gke.io/gcp-service-account'], 'dev-runner@meiermade-fsharpviewengine.iam.gserviceaccount.com')
+    assert.equal(deployment.inputs.spec.template.spec.serviceAccountName, 'fve-docs')
     assert.equal(deployment.inputs.metadata.namespace, 'fsharpviewengine-dev')
     assert.equal(deployment.inputs.spec.strategy.type, 'RollingUpdate')
     assert.equal(deployment.inputs.spec.strategy.rollingUpdate.maxUnavailable, 0)

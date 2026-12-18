@@ -45,9 +45,9 @@ type private MenuItemContent =
 
 /// <category>dropdown-menu</category>
 [<NoEquality; NoComparison>]
-type internal DropdownMenuItem<'destination> =
+type internal DropdownMenuItem =
     private
-    | Link of content: MenuItemContent * destination: 'destination
+    | Link of content: MenuItemContent * destination: string
     | Action of content: MenuItemContent * datastarExpression: string
     | Radio of
         content: MenuItemContent *
@@ -60,21 +60,20 @@ type internal DropdownMenuItem<'destination> =
         isChecked: bool *
         checkedExpression: string option
     | Separator of attributes: HtmlAttribute list
-    | Group of label: string * items: DropdownMenuItem<'destination> list * attributes: HtmlAttribute list
+    | Group of label: string * items: DropdownMenuItem list * attributes: HtmlAttribute list
 
 /// <category>dropdown-menu</category>
 [<NoEquality; NoComparison>]
-type internal DropdownMenuConfig<'destination> =
+type internal DropdownMenuConfig =
     private
         { id: string
           label: string
-          items: DropdownMenuItem<'destination> list
+          items: DropdownMenuItem list
           alignment: DropdownMenuAlignment
-          trigger: DropdownMenuTrigger option
-          containerClass: string option
+          trigger: DropdownMenuTrigger
           attributes: HtmlAttribute list }
 
-type internal DropdownMenuItemElement(item: DropdownMenuItem<string>) =
+type internal DropdownMenuItemElement(item: DropdownMenuItem) =
     inherit HtmlElement()
     member _.Item = item
 
@@ -216,25 +215,11 @@ module internal DropdownMenuItem =
 /// <category>dropdown-menu</category>
 [<RequireQualifiedAccess>]
 module internal DropdownMenu =
-    let internal empty: DropdownMenuConfig<'destination> =
-        { id = ""
-          label = ""
-          items = []
-          alignment = DropdownMenuAlignment.End
-          trigger = None
-          containerClass = None
-          attributes = [] }
+    let withRowTrigger trigger (config: DropdownMenuConfig) =
+        { config with trigger = trigger; attributes = _class "w-full" :: config.attributes }
 
-    let withTrigger trigger (config: DropdownMenuConfig<'destination>) = { config with trigger = Some trigger }
-
-    let render resolve config =
-        let trigger =
-            config.trigger
-            |> Option.defaultWith (fun () -> invalidOp "DropdownMenu.withTrigger is required before rendering.")
-
-        if List.isEmpty config.items then
-            invalidOp "DropdownMenu.withContent is required before rendering."
-
+    let render (config: DropdownMenuConfig) =
+        let trigger = config.trigger
         let readOnly =
             DropdownMenuItem.flag "readonly" trigger.attributes
             || DropdownMenuItem.flag "aria-disabled" trigger.attributes
@@ -261,7 +246,7 @@ module internal DropdownMenu =
 
         let itemContent (content: MenuItemContent) =
             [ if content.pending then
-                  ComponentHtml.loadingGlyph Size.Small
+                  ComponentHtml.loadingGlyph (Some Size.Small)
               else
                   match content.leading with
                   | Some leading ->
@@ -355,7 +340,7 @@ module internal DropdownMenu =
                     _id entryId
 
                     if unavailable |> not then
-                        _href (resolve destination)
+                        _href destination
 
                     _role "menuitem"
                     _tabindex -1
@@ -471,7 +456,7 @@ module internal DropdownMenu =
                           yield renderEntry $"{path}-{index}" child ]
 
         (Html.el "fve-dropdown-menu") {
-            _class (ComponentHtml.classes [ "relative inline-flex"; config.containerClass |> Option.defaultValue "" ])
+            _class (ComponentHtml.classes [ "relative inline-flex"; ComponentContent.classes config.attributes ])
             _attr ("alignment", if config.alignment = DropdownMenuAlignment.Start then "start" else "end")
             _style $"anchor-name:{anchor}"
 
@@ -528,31 +513,12 @@ module internal DropdownMenu =
             }
         }
 
-    let internal dslAttributes attributes (config: DropdownMenuConfig<'destination>) =
-        let config =
-            (config, attributes)
-            ||> List.fold (fun config attribute ->
-                match attribute.Name, attribute.Value with
-                | "id", ValueSome id ->
-                    if String.IsNullOrWhiteSpace id || (id |> Seq.exists Char.IsWhiteSpace) then
-                        invalidArg (nameof attributes) "A stable menu ID without whitespace is required."
-
-                    { config with id = id }
-                | "class", ValueSome value ->
-                    { config with
-                        containerClass =
-                            Some(ComponentHtml.classes [ config.containerClass |> Option.defaultValue ""; value ]) }
-                | _ -> config)
-
-        { config with
-            attributes = config.attributes @ attributes }
-
-type internal DropdownMenuElement(config: DropdownMenuConfig<string>) =
+type internal DropdownMenuElement(config: DropdownMenuConfig) =
     inherit HtmlElement()
     member _.Config = config
 
     override _.Render output =
-        (DropdownMenu.render id config).Render output
+        (DropdownMenu.render config).Render output
 
 /// <category>dropdown-menu</category>
 [<AutoOpen>]
@@ -618,22 +584,15 @@ module internal DropdownMenuElements =
             @ (labelledby |> Option.map Html._ariaLabelledby |> Option.toList)
 
         let config =
-            { DropdownMenu.empty with
-                id = id
-                label = label |> Option.defaultValue ""
-                trigger =
-                    Some
-                        { trigger with
-                            attributes = triggerAttributes }
-                items = List.rev items
-                alignment =
-                    if ComponentElement.choice "alignment" "end" [ "start"; "end" ] attributes = "start" then
-                        DropdownMenuAlignment.Start
-                    else
-                        DropdownMenuAlignment.End }
-            |> DropdownMenu.dslAttributes (
-                ComponentHtml.safeAttributes [ "aria-label"; "aria-labelledby"; "alignment" ] attributes
-            )
+            { id = id
+              label = label |> Option.defaultValue ""
+              trigger = { trigger with attributes = triggerAttributes }
+              items = List.rev items
+              alignment =
+                  match ComponentElement.choice "alignment" "end" [ "start"; "end" ] attributes with
+                  | "start" -> DropdownMenuAlignment.Start
+                  | _ -> DropdownMenuAlignment.End
+              attributes = ComponentHtml.safeAttributes [ "aria-label"; "aria-labelledby"; "alignment" ] attributes }
 
         DropdownMenuElement(config) :> HtmlElement
 

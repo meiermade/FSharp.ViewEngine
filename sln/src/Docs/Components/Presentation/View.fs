@@ -31,12 +31,12 @@ module View =
 
     let examples () =
             [ sample "presentation-default" "Separated slides and presentation mode" [ "defaultSlide"; "coverSlide"; "presentationExample" ] presentationExample
-              |> note "Presentation accepts Slide children and numbers them in source order. Each slide owns its branding and footer; use an ordinary F# function for repeated configuration. Import the installed Assets/presentation.js module for the viewer. The stacked view shows only Expand; previous/next, position and Restore appear in expanded mode. Expanded mode fits one slide to the viewport, with controls aligned to the canvas’s right edge above a consistent gap; use Left/Right, Home/End and Escape. Reused slides do not retain their previous deck position."
-              |> note "Use the Presentations guide at /guides/presentations for deck composition, standalone authoring and printing. Choose Print or Save as PDF in your browser for one 16:9 page per slide, without the viewer controls or surrounding host chrome. The active theme is preserved. Printing from the expanded viewer restores its current slide and focus afterward. No PowerPoint or separate PDF converter is required." ]
+              |> note (p { "Use the arrow keys to change slides in expanded view and Escape to exit." })
+              |> note (p { "Print or save as PDF for one 16:9 page per slide." }) ]
 
 
     let private galleryContent : Content =
-        { description = "Separate and number slides, with an expand/restore viewer and keyboard navigation."
+        { description = "Present a sequence of numbered slides."
           usage = []
           sections = []
           apiCategory = Some "presentation" }

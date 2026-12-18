@@ -148,6 +148,8 @@ for (const [coreVersion, cliVersion] of [
             'docker:registryUri': 'registry', 'docker:registryAccessToken': 'test-token',
             'cloudflare:accountId': 'test-account', 'cloudflare:apiToken': 'test-token',
             'cloudflare:zoneId': 'test-zone', 'cloudflare:zoneName': 'meiermade.com',
+            'googleCloud:runnerServiceAccountEmail': 'prod-runner@meiermade-fsharpviewengine.iam.gserviceaccount.com',
+            'googleMaps:quotaProject': 'meiermade-fsharpviewengine',
             'k8s:namespace': 'fsharpviewengine', 'openTelemetry:endpoint': 'http://otel-collector:4318',
         })
         const config = spawnSync(process.execPath, ['-e', `

@@ -26,7 +26,7 @@ module internal TextField =
     let classes attributes =
         ComponentHtml.classes [
             ComponentHtml.controlSizeClass (size attributes)
-            "block w-full min-w-0 min-h-[var(--fve-control-min-height)] rounded-[var(--fve-radius-control)] border border-[var(--fve-border)] bg-[var(--fve-surface)] px-3 py-[max(0px,calc((var(--fve-control-min-height)-var(--fve-control-line-height)-2px)/2))] text-[length:var(--fve-control-font-size)] leading-[var(--fve-control-line-height)] text-[var(--fve-text)] placeholder:text-[var(--fve-muted-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:cursor-not-allowed disabled:opacity-50 read-only:bg-[var(--fve-neutral-subtle)] aria-invalid:border-[var(--fve-critical-ring)] aria-invalid:focus-visible:outline-[var(--fve-critical-ring)] user-invalid:border-[var(--fve-critical-ring)] user-invalid:focus-visible:outline-[var(--fve-critical-ring)]" ]
+            "block w-full min-w-0 min-h-[var(--fve-control-min-height)] rounded-[var(--fve-radius-control)] border border-[var(--fve-border)] bg-[var(--fve-surface)] font-normal px-[calc(var(--fve-control-padding-inline)-1px)] py-[max(0px,calc((var(--fve-control-min-height)-var(--fve-control-line-height)-2px)/2))] text-[length:var(--fve-control-font-size)] leading-[var(--fve-control-line-height)] text-[var(--fve-text)] placeholder:text-[var(--fve-muted-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:cursor-not-allowed disabled:opacity-50 read-only:bg-[var(--fve-neutral-subtle)] aria-invalid:border-[var(--fve-critical-ring)] aria-invalid:focus-visible:outline-[var(--fve-critical-ring)] user-invalid:border-[var(--fve-critical-ring)] user-invalid:focus-visible:outline-[var(--fve-critical-ring)]" ]
 
     let attributes defaults authored =
         let authored =
@@ -36,3 +36,11 @@ module internal TextField =
             if size authored |> Option.isSome then ComponentHtml.safeAttributes ["size"] authored
             else authored
         ComponentElement.attributes (defaults @ authored)
+
+    // Compound controls reuse the native field without installing masking or suggestions.
+    let renderInput (kind:string) authored =
+        input {
+            for attribute in attributes
+                [_type kind; _attr("data-fve-input-control", ""); _class (classes authored)] authored do
+                attribute
+        }

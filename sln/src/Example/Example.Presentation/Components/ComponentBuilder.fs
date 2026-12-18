@@ -69,9 +69,8 @@ type ComponentExpressionBuilder() =
         config |> attributes (List.ofSeq state.Attributes) |> render
 
 type internal ComponentControlElement
-    (tagName: string, attributes: HtmlAttribute list, render: HtmlAttribute list -> HtmlElement, element: HtmlElement) =
+    (attributes: HtmlAttribute list, render: HtmlAttribute list -> HtmlElement, element: HtmlElement) =
     inherit HtmlElement()
-    member _.TagName = tagName
     member _.Attributes = attributes
     member _.WithAttributes attributes = render attributes
     override _.Render(writer) = element.Render writer
@@ -114,7 +113,7 @@ type ComponentTriggerBuilder internal (render: HtmlAttribute list -> HtmlElement
     inherit ComponentElementBuilder(render)
 
     member _.Yield(renderer: HtmlAttribute list -> HtmlElement) : ComponentCode<unit> =
-        fun state -> state.Children.Add(ComponentControlElement("button", [], renderer, NoopElement()))
+        fun state -> state.Children.Add(ComponentControlElement([], renderer, NoopElement()))
 
 module internal ComponentContent =
     let fragment children : HtmlElement = FragmentElement(children)

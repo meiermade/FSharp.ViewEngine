@@ -25,7 +25,6 @@ module View =
     let private cta (href:string) (label:string) =
         fveLink {
             _href href; _variant LinkVariant.Solid; _size Size.ExtraLarge
-            _style "--fve-control-min-height:2.75rem;--fve-control-font-size:1rem"
             _class "px-5"
             label
         }
@@ -181,7 +180,7 @@ module View =
                             div {
                                 _class "mt-auto pt-2"
                                 if href = signup then cta href action
-                                else fveLink { _href href; _variant LinkVariant.Outline; _size Size.ExtraLarge; _style "--fve-control-min-height:2.75rem;--fve-control-font-size:1rem"; action }
+                                else fveLink { _href href; _variant LinkVariant.Outline; _size Size.ExtraLarge; action }
                             }
                         }
                 }

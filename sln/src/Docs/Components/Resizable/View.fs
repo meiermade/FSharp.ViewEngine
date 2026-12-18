@@ -116,7 +116,7 @@ module View =
                   "Vertical split panels"
                   [ "verticalResizablePanels" ]
                   (detailsSurface verticalResizablePanels)
-              |> note "Use _persistenceKey with a stable, unique key to remember the panel size on this browser, including after navigation or expansion/restoration. Omit it for transient sizing. Stored values outside the current bounds are ignored; resizing still works when browser storage is unavailable." ]
+              |> note (p { "Set a unique "; Html.code { "_persistenceKey" }; " to remember the panel size in this browser." }) ]
 
 
     let private galleryContent : Content =

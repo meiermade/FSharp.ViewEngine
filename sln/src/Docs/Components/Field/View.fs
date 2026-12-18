@@ -157,11 +157,11 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Own labels, descriptions, validation, orientation, and custom form-control composition."
+        { description = "Group a form control with its label, help text and errors."
           usage = []
           sections = [
               titledSection "accessibility" "Labels and focus"
-                  [ prose "Connect fveLabel's _for to the control's _id. Connect descriptions and errors with _ariaDescribedby, and set _ariaInvalid when the field is invalid; the examples show those relationships explicitly." ]
+                  [ p { "Match the label’s "; Html.code { "_for" }; " to the control’s "; Html.code { "_id" }; ". Link help and errors with "; Html.code { "_ariaDescribedby" }; "." } ]
           ]
           apiCategory = Some "field" }
 

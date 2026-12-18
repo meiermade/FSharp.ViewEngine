@@ -182,41 +182,17 @@ module View =
                     "chartTypeControl"
                     "interactiveChart" ]
                   interactiveChart
+              |> note (p { "Use "; Html.code { "_events" }; " to listen for chart events. See the "; fveLink { _href "/examples/application"; _native true; _underline LinkUnderline.Always; "Application template" }; " for date filtering." })
               sample "chart-empty" "Empty data" [ "emptyChart" ] emptyChart ]
 
 
     let private galleryContent : Content =
-        { description = "Create line, column, bar, Sankey and other ECharts charts with ordinary F# options. The host handles lazy loading, theme, resizing and cleanup; your application owns the data and interactions."
+        { description = "Plot data with Apache ECharts."
           usage = [
-              prose
-                  "_options accepts JSON-compatible F# records or anonymous records using ECharts option names. Column and horizontal-bar charts both use type = \"bar\"; the category axis chooses their direction. Sankey uses nodes and links instead of axes. --fve-chart-height controls height. The default palette and text follow the owning theme; explicit ECharts colors remain caller-owned."
-
               p {
-                  "The value passed to "
-                  Html.code { "_options" }
-                  " follows the "
-                  fveLink {
-                      _href "https://echarts.apache.org/en/option.html"
-                      _underline LinkUnderline.Always
-                      "ECharts options API"
-                  }
+                  "Pass an F# record to "; Html.code { "_options" }; " using the "
+                  fveLink { _href "https://echarts.apache.org/en/option.html"; _underline LinkUnderline.Always; "ECharts options API" }
                   "."
-              }
-
-              prose
-                  "Use _events to opt into ECharts events: click becomes chart-click, brushend becomes chart-brushend. evt.detail contains the original payload. After each options/theme update, chart-render exposes evt.detail.chart for application-owned JavaScript formatters or actions. _empty true displays the empty state without interpreting your datasets."
-
-              p {
-                  "See the "
-
-                  fveLink {
-                      _href "/examples/application"
-                      _native true
-                      _underline LinkUnderline.Always
-                      "Application template"
-                  }
-
-                  " for currency formatting, date-range brushing and server-owned filtering."
               }
           ]
           sections = []

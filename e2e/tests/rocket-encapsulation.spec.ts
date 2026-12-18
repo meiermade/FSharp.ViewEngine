@@ -31,11 +31,11 @@ test('Rocket enhancement keeps caller bindings outside private per-instance stat
   await expect(page.locator('#scope-first')).toHaveAttribute('data-open', 'true')
 })
 
-test('Button and Chart retain application bindings in projected content @cross-browser', async ({ page }) => {
+test('Native buttons and Chart retain application bindings in their content @cross-browser', async ({ page }) => {
   await page.goto('/components/button')
   await page.evaluate(() => {
     const region = document.createElement('section')
-    region.innerHTML = ['button', 'chart'].map(kind => `<fve-${kind} id="${kind}-caller-binding" ${kind === 'chart' ? 'aria-label="Bound chart fallback" options="{}" empty="true"' : ''}><span data-signals__root="{${kind}Draft: 'Caller draft'}"><span data-text="$${kind}Draft"></span></span></fve-${kind}><input aria-label="Projected ${kind} draft" data-bind="${kind}Draft"><output aria-label="Shared ${kind} draft" data-text="$${kind}Draft"></output>`).join('')
+    region.innerHTML = ['button', 'chart'].map(kind => `<${kind === 'chart' ? 'fve-chart' : 'button'} id="${kind}-caller-binding" ${kind === 'chart' ? 'aria-label="Bound chart fallback" options="{}" empty="true"' : ''}><span data-signals__root="{${kind}Draft: 'Caller draft'}"><span data-text="$${kind}Draft"></span></span></${kind === 'chart' ? 'fve-chart' : 'button'}><input aria-label="Projected ${kind} draft" data-bind="${kind}Draft"><output aria-label="Shared ${kind} draft" data-text="$${kind}Draft"></output>`).join('')
     document.querySelector('main')!.prepend(region)
   })
   for (const kind of ['button', 'chart']) {
@@ -157,57 +157,51 @@ for (const multiple of [false, true]) {
   })
 }
 
-test('native-fallback Select retains pre-enhancement edits and reconnected values with a separate reset baseline @cross-browser', async ({ page }) => {
-  let release!: () => void
-  const enhance = new Promise<void>(resolve => { release = resolve })
-  await page.route(/\/js\/app(?:-[A-Z0-9]{8})?\.js$/, async route => { await enhance; await route.continue() })
-  try {
-    await page.goto('/components/select?fixtures=1', { waitUntil: 'commit' })
-    const native = page.locator('select[name="nativeFrequency"]')
-    await native.selectOption('monthly')
-    await native.evaluate(el => {
-      const owner = el.closest('fve-select')!
-      const form = document.createElement('form')
-      form.id = 'native-fallback-reconnect'
-      owner.before(form)
-      form.append(owner)
-    })
-    const form = page.locator('#native-fallback-reconnect')
-    const values = () => form.evaluate(el => new FormData(el as HTMLFormElement).getAll('nativeFrequency'))
-    await expect.poll(values).toEqual(['monthly'])
-    release()
-    const trigger = page.getByRole('combobox', { name: 'Update frequency', exact: true }).and(page.locator('#nativeFrequency'))
-    await expect(trigger).toHaveJSProperty('tagName', 'BUTTON')
-    await expect(trigger).toContainText('Monthly')
-    await expect.poll(values).toEqual(['monthly'])
-    await trigger.click()
-    await form.getByRole('option', { name: 'Daily', exact: true }).click()
-    await expect.poll(values).toEqual(['daily'])
-    for (let reconnect = 0; reconnect < 2; reconnect++) {
-      await form.locator('fve-select').evaluate(owner => {
-        const parent = owner.parentNode!, next = owner.nextSibling
-        owner.remove()
-        parent.insertBefore(owner, next)
-      })
-      await expect.poll(values).toEqual(['daily'])
-      await expect(trigger).toContainText('Daily')
-      await trigger.click()
-      await expect(form.getByRole('option', { name: 'Daily', exact: true })).toHaveAttribute('aria-selected', 'true')
-      await trigger.press('Escape')
+for (const component of ['select', 'time-picker', 'number-input', 'carousel']) {
+  test(`${component} retains interactive state when the server repeats the preview @cross-browser`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const response = await page.goto(`/components/${component}`)
+    const id = `components-${component}-default-panel-preview`
+    const preview = page.locator(`#${id}`)
+    const html = await page.evaluate(({ id, source }) => {
+      const original = new DOMParser().parseFromString(source, 'text/html').getElementById(id)!
+      original.dataset.repeated = 'true'
+      const refresh = document.createElement('button')
+      refresh.id = 'repeat-preview'
+      refresh.setAttribute('data-on:click', `@get('${location.pathname}?repeat=1')`)
+      document.body.append(refresh)
+      return original.outerHTML
+    }, { id, source: await response!.text() })
+    await page.route(`**/components/${component}?repeat=1*`, route => route.fulfill({ contentType: 'text/html', body: html }))
+    const refresh = async () => {
+      await page.locator('#repeat-preview').evaluate(button => button.click())
+      await expect(preview).toHaveAttribute('data-repeated', 'true')
     }
-    await form.evaluate(el => {
-      el.addEventListener('reset', event => event.preventDefault(), { once: true })
-      ;(el as HTMLFormElement).reset()
-    })
-    await expect.poll(values).toEqual(['daily'])
-    await expect(trigger).toContainText('Daily')
-    await form.evaluate(el => (el as HTMLFormElement).reset())
-    await expect.poll(values).toEqual(['weekly'])
-    await expect(trigger).toContainText('Weekly')
-  } finally {
-    release()
-  }
-})
+    if (component === 'carousel') {
+      await preview.getByRole('button', { name: 'Next slide' }).click()
+      const current = preview.getByRole('button', { name: 'Show slide 2' })
+      await expect(current).toHaveAttribute('aria-current', 'true')
+      await refresh()
+      await expect(current).toHaveAttribute('aria-current', 'true')
+      await expect(preview.locator('[aria-current=true]')).toHaveCount(1)
+    } else if (component === 'number-input') {
+      const field = preview.getByRole('spinbutton')
+      const increase = preview.getByRole('button', { name: 'Increase' })
+      await field.fill('8')
+      await expect(increase).toBeDisabled()
+      await refresh()
+      await expect(field).toHaveValue('8')
+      await expect(increase).toBeDisabled()
+    } else {
+      const control = preview.getByRole('combobox')
+      const initial = await control.elementHandle()
+      await control.focus()
+      await refresh()
+      await expect(control).toBeFocused()
+      expect(await control.evaluate((el, before) => el === before, initial)).toBe(true)
+    }
+  })
+}
 
 test('nested Examples keep their own tabs and panels @cross-browser', async ({ page }) => {
   await page.goto('/components/button')

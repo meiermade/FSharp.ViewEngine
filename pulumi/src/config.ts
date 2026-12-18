@@ -106,6 +106,12 @@ if (namespace !== expectedNamespace) {
 }
 export const k8sConfig = { namespace }
 
+export const quotaProject = new pulumi.Config('googleMaps').require('quotaProject')
+export const runnerEmail = new pulumi.Config('googleCloud').require('runnerServiceAccountEmail')
+if (quotaProject !== 'meiermade-fsharpviewengine' || runnerEmail !== `${stack}-runner@${quotaProject}.iam.gserviceaccount.com`) {
+    throw new Error(`Expected the FVE Docs ${stack} runner and quota project`)
+}
+
 const rawOpenTelemetryConfig = new pulumi.Config('openTelemetry')
 export const openTelemetryConfig = {
     endpoint: rawOpenTelemetryConfig.require('endpoint'),

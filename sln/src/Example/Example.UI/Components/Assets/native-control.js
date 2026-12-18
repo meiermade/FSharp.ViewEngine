@@ -3,17 +3,19 @@ export function enhanceNativeControl({ host, cleanup }, keys = [], mixed = false
   const events = new AbortController();
   const options = { signal: events.signal, capture: true };
   const field = () => host.querySelector('input');
-  let disposed = false;
-  const synchronize = () => {
-    const input = field();
-    if (input && mixed) input.indeterminate = host.getAttribute('indeterminate') === 'true';
-  };
   host.addEventListener('click', event => {
     if (event.target === field() && field().readOnly) event.preventDefault();
   }, options);
   host.addEventListener('keydown', event => {
     if (event.target === field() && field().readOnly && keys.includes(event.key)) event.preventDefault();
   }, options);
+  cleanup(() => events.abort());
+  if (!mixed) return;
+  let disposed = false;
+  const synchronize = () => {
+    const input = field();
+    if (input) input.indeterminate = host.getAttribute('indeterminate') === 'true';
+  };
   host.addEventListener('datastar-scope-children', synchronize, { signal: events.signal });
   const observer = new MutationObserver(synchronize);
   observer.observe(host, { childList: true, attributes: true, attributeFilter: ['indeterminate'] });
@@ -23,5 +25,5 @@ export function enhanceNativeControl({ host, cleanup }, keys = [], mixed = false
     });
   }, { signal: events.signal });
   synchronize();
-  cleanup(() => { disposed = true; events.abort(); observer.disconnect(); });
+  cleanup(() => { disposed = true; observer.disconnect(); });
 }

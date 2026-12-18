@@ -32,7 +32,7 @@ module View =
           sample "carousel-thumbnails" "Thumbnails" ["thumbnailCarousel"] (centered thumbnailCarousel) ]
 
     let private galleryContent : Content =
-        { description = "Swipe, select a preview or use the arrow keys on the controls. Each direct child is a slide."
+        { description = "Browse slides by swiping, using the arrow keys or selecting a preview."
           usage = []; sections = []; apiCategory = Some "carousel" }
 
     let carouselPage = gallery carouselRegistration galleryContent (examples ())

@@ -6,6 +6,7 @@ nuget Fake.Tools.Git 6.1.4
 nuget Giraffe 8.3.0
 nuget Expecto 11.1.0
 nuget FSharp.Core 10.0.102
+nuget Google.Apis.Auth 1.76.0
 nuget Serilog 4.4.0
 nuget Serilog.AspNetCore
 nuget Serilog.Sinks.Console

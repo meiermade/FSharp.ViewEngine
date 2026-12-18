@@ -30,7 +30,7 @@ type AppShellContentLandmark =
 type AppShellConfig =
     private
         { id:string
-          navigation:SideNavConfig<string>
+          navigation:SideNavConfig
           content:HtmlElement
           theme:ComponentsTheme
           breakpoint:AppShellBreakpoint
@@ -203,7 +203,6 @@ module AppShell =
                 navigationAttributes
                 (Some navigationControls)
                 collapsedExpression
-                id
                 config.navigation
             div {
                 _attr ("data-fve-app-shell-content", "true")

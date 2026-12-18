@@ -10,7 +10,7 @@ const examples = [
 
 test('description lists show full-width detail grids with shared label and value typography', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
-  await page.goto('/components/description-list')
+  await page.goto('/components/description-list?fixtures=1')
   await expect(page.locator('#components-description-list-default-panel-preview dl dt')).toHaveText(['Name', 'Format'])
   for (const [id, fields, columns] of examples) {
     const example = page.locator(`#${id}`)
@@ -51,7 +51,7 @@ test('description lists show full-width detail grids with shared label and value
 for (const [width, scale] of [[1440, 1], [800, 1], [390, 1], [320, 2]]) {
   test(`description lists retain readable fields across themes at ${width}px and ${scale}x text`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 1000 })
-    await page.goto('/components/description-list')
+    await page.goto('/components/description-list?fixtures=1')
     if (scale === 2) await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
     for (const theme of ['Light', 'Dark']) {
       await page.getByRole('button', { name: 'Choose color theme' }).click()

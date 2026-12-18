@@ -8,7 +8,7 @@ module internal LoadingIndicator =
         let label =
             if List.isEmpty children then ComponentElement.required "aria-label" attributes
             else ComponentElement.value "aria-label" attributes |> Option.defaultValue ""
-        let size = ComponentElement.size (Some Size.Medium) attributes |> Option.get
+        let size = ComponentElement.size None attributes
         ComponentElement.render "span"
             [_role "status"; _ariaLive "polite"; _class "inline-flex items-center gap-2 text-sm text-[var(--fve-muted-text)]"]
             (ComponentHtml.safeAttributes ["role"; "aria-live"; "size"] attributes)

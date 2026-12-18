@@ -61,8 +61,8 @@ module internal EditTransaction =
             field name label (fun common ->
                 fveSelect {
                     yield! common
+                    if name = "fromAccountId" || name = "toAccountId" then _searchable true
                     _value selected
-                    _nativeFallback true
                     fveSelectContent {
                         if not (options |> List.exists (fst >> (=) selected)) then
                             fveSelectItem { _value selected; _label "Unavailable value" }
@@ -80,7 +80,7 @@ module internal EditTransaction =
                 _ariaLabel (title query page)
                 _dataIndicator (pending, ["root"])
                 _dataOn ("submit", query.submitAction pending)
-                _class "grid gap-5 [--fve-control-min-height:2.5rem] [--fve-control-font-size:1rem]"
+                _class "grid gap-5"
                 editorContextFields query
 
                 if query.state = "session-full" then

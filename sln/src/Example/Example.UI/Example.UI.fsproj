@@ -36,9 +36,10 @@
       <Compile Include="Components/SideNav.fs" />
       <Compile Include="Components/ColorMode.fs" />
       <Compile Include="Components/FieldFoundation.fs" />
+      <Compile Include="Components/ChoiceSelection.fs" />
+      <Compile Include="Components/Suggestions.fs" />
       <Compile Include="Components/Input.fs" />
       <Compile Include="Components/InputGroup.fs" />
-      <Compile Include="Components/ChoiceSelection.fs" />
       <Compile Include="Components/Select.fs" />
       <Compile Include="Components/ButtonGroup.fs" />
       <Compile Include="Components/Breadcrumbs.fs" />
@@ -64,13 +65,13 @@
       <Compile Include="Components/DatePicker.fs" />
       <None Include="Components/Assets/datastar-LICENSE.txt" />
       <None Include="Components/Assets/datastar-rocket.1.0.5.js" />
+      <None Include="Components/Assets/datastar.js" />
       <None Include="Components/Assets/code-block.js" />
       <None Include="Components/Assets/prism-highlight.js" />
       <None Include="Components/Assets/mermaid.js" />
       <None Include="Components/Assets/mermaid-renderer.js" />
       <None Include="Components/Assets/button.js" />
       <None Include="Components/Assets/link.js" />
-      <None Include="Components/Assets/table.js" />
       <None Include="Components/Assets/echarts-LICENSE.txt" />
       <None Include="Components/Assets/echarts-NOTICE.txt" />
       <None Include="Components/Assets/echarts-renderer.js" />
@@ -99,7 +100,6 @@
       <None Include="Components/Assets/bootstrap-icons.1.13.1.provenance.json" />
       <None Include="Components/Assets/presentation.js" />
       <None Include="Components/Assets/radio.js" />
-      <None Include="Components/Assets/calendar-range.js" />
       <None Include="Components/Assets/calendar-selection.js" />
       <None Include="Components/Assets/date-picker.js" />
       <None Include="fve.json" />

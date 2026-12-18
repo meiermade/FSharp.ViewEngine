@@ -61,15 +61,16 @@
       <Compile Include="Components/FloatingPanel.fs" />
       <Compile Include="Components/Tooltip.fs" />
       <Compile Include="Components/Popover.fs" />
+      <Compile Include="Components/CalendarRendering.fs" />
+      <Compile Include="Components/Suggestions.fs" />
       <Compile Include="Components/Select.fs" />
-      <Compile Include="Components/Input.fs" />
       <Compile Include="Components/InputGroup.fs" />
       <Compile Include="Components/TimePicker.fs" />
-      <Compile Include="Components/CalendarRendering.fs" />
       <Compile Include="Components/DayCalendar.fs" />
       <Compile Include="Components/WeekCalendar.fs" />
       <Compile Include="Components/MonthCalendar.fs" />
       <Compile Include="Components/Message.fs" />
+      <Compile Include="Components/Input.fs" />
       <Compile Include="Components/Textarea.fs" />
       <Compile Include="Components/ErrorSummary.fs" />
       <Compile Include="Components/ButtonGroup.fs" />
@@ -92,6 +93,7 @@
       <Compile Include="Components/Carousel.fs" />
       <None Include="Components/Assets/datastar-LICENSE.txt" />
       <None Include="Components/Assets/datastar-rocket.1.0.5.js" />
+      <None Include="Components/Assets/datastar.js" />
       <None Include="Components/Assets/code-block.js" />
       <None Include="Components/Assets/prism-highlight.js" />
       <None Include="Components/Assets/mermaid.js" />
@@ -100,7 +102,6 @@
       <None Include="Components/Assets/file-selection.js" />
       <None Include="Components/Assets/button.js" />
       <None Include="Components/Assets/link.js" />
-      <None Include="Components/Assets/table.js" />
       <None Include="Components/Assets/echarts-LICENSE.txt" />
       <None Include="Components/Assets/echarts-NOTICE.txt" />
       <None Include="Components/Assets/echarts-renderer.js" />

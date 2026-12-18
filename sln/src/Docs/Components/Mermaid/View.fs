@@ -32,8 +32,6 @@ module View =
 
 
     let private usage =
-        [ p {
-              "Sequence constructors belong to this component. Only render trusted diagrams; CSP does not sanitize source or authorize arbitrary URLs."
-          } ]
+        [ p { "Render diagrams only from trusted sources." } ]
 
     let page = pageWithExamples mermaidRegistration usage (examples ())

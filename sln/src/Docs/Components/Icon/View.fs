@@ -69,10 +69,10 @@ module View =
             [ sample "icon-default" "Default" [ "iconExample" ] (centered iconExample)
               sample "icon-families" "Heroicons families" [ "iconFamilies" ] (centered iconFamilies)
               sample "icon-brands" "Brand logos" [ "brandIcons" ] (centered brandIcons)
-              |> note "Logos default to Solid at 24px and retain their original silhouettes and viewBoxes; _size changes their displayed size. X uses the current logo and is also searchable as Twitter."
-              |> note "Heroicons Outline and Solid use 24×24 artwork; Mini uses 20×20 and Micro 16×16. Each family has purpose-drawn paths, not just a different rendered size. Icons inherit currentColor and are decorative by default. Name an icon-only control with _ariaLabel on its Button or Link."
+              |> note (p { "Logos default to 24px." })
+              |> note (p { "Icons inherit the text color. Give icon-only buttons and links an "; Html.code { "_ariaLabel" }; "." })
               sample "icon-sizes" "Rendered-size overrides" [ "iconSizes" ] (centered iconSizes)
-              |> note "Size changes the rendered square, not the selected artwork: Extra small 12px, Small 16px, Medium 20px, Large 24px, Extra large 32px. Omit it to use the family's natural size. The bundled MIT-licensed Heroicons artwork needs no JavaScript or external request." ]
+              |> note (p { "Use "; Html.code { "_size" }; " to resize an icon without changing its artwork." }) ]
 
 
     let private galleryContent : Content =

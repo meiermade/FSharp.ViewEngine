@@ -43,7 +43,7 @@ for (const kind of ['button', 'link'] as const) for (const mode of ['light', 'da
     // Each journey measures rest, hover and press for 28–35 controls (about 65s locally).
     test.setTimeout(90_000)
     await page.emulateMedia({ colorScheme: mode })
-    await page.goto('/components/' + kind)
+    await page.goto('/components/' + kind + '?fixtures=1')
     const panel = page.locator(`#components-${kind}-color-variants-panel-preview`)
     const controls = panel.getByRole(kind === 'button' ? 'button' : 'link')
     await expect(controls).toHaveCount(kind === 'button' ? 28 : 35)

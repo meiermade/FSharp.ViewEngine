@@ -65,61 +65,55 @@ module internal TimePicker =
             _attr("settings", System.Text.Json.JsonSerializer.Serialize settings)
             for attribute in attributes do
                 if attribute.Name.StartsWith("data-", StringComparison.OrdinalIgnoreCase) then attribute
-            fveInput {
-                _id id; _type "time"; _name name; _value value
+            input {
+                _id (id + "-value"); _type "hidden"; _name name; _value value; _disabled disabled
                 _min (clock minimum); _max (clock maximum); _step (string (interval * 60))
-                _required required; _disabled disabled; _readonly readOnly
                 _data("time-value", "")
-                yield! nativeAttributes
             }
-            div {
-                _hidden true
-                _data("time-enhanced", "")
-                fveInputGroup {
-                    _class "gap-x-1! px-2! [&>[data-fve-input-control]]:flex-[1_1_0%]!"
-                    fveInput {
-                        _id (id + "-text"); _type "text"
-                        _value (initial |> Option.map (display format) |> Option.defaultValue "")
-                        _placeholder (if format = "12" then "h:mm AM" else "HH:mm")
-                        _autocomplete "off"; _role "combobox"
-                        _attr("aria-autocomplete", "list")
-                        _ariaHaspopup "listbox"; _ariaExpanded false; _ariaControls (id + "-options")
-                        _required required; _disabled true; _readonly readOnly
-                        _data("time-input", "")
-                        yield! ComponentHtml.safeAttributes ["aria-label"; "aria-labelledby"] nativeAttributes
-                    }
-                    fveInputGroupAddon {
-                        _position InputGroupPosition.InlineEnd
-                        fvePopover {
-                            _id (id + "-times")
-                            _ariaLabel (label + " options")
-                            _alignment PopoverAlignment.End
-                            fvePopoverTrigger {
-                                fun (forwarded:HtmlAttribute list) -> button {
-                                    for attribute in forwarded do attribute
-                                    _ariaLabel ("Choose " + label.ToLowerInvariant())
-                                    _disabled (disabled || readOnly)
-                                    _class "grid size-[calc(var(--fve-control-min-height)-2px)] shrink-0 place-items-center rounded-[var(--fve-radius-control)] text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:opacity-50"
-                                    _data("time-toggle", "")
-                                    raw """<svg viewBox="0 0 20 20" fill="currentColor" class="size-[var(--fve-control-icon-size)]" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-12.5a.75.75 0 0 0-1.5 0v4.75c0 .199.079.39.22.53l2.5 2.5a.75.75 0 1 0 1.06-1.06l-2.28-2.28V5.5Z" clip-rule="evenodd"/></svg>"""
-                                }
+            fveInputGroup {
+                _class "gap-x-1! [&>[data-fve-input-control]]:flex-[1_1_0%]!"
+                TextField.renderInput "text" [
+                    _id id
+                    _value (initial |> Option.map (display format) |> Option.defaultValue "")
+                    _placeholder (if format = "12" then "h:mm AM" else "HH:mm")
+                    _autocomplete "off"; _role "combobox"
+                    _attr("aria-autocomplete", "list")
+                    _ariaHaspopup "listbox"; _ariaExpanded false; _ariaControls (id + "-options")
+                    _required required; _disabled disabled; _readonly readOnly
+                    _data("time-input", "")
+                    yield! nativeAttributes
+                ]
+                fveInputGroupAddon {
+                    _position InputGroupPosition.InlineEnd
+                    fvePopover {
+                        _id (id + "-times")
+                        _ariaLabel (label + " options")
+                        _alignment PopoverAlignment.End
+                        fvePopoverTrigger {
+                            fun (forwarded:HtmlAttribute list) -> button {
+                                for attribute in forwarded do attribute
+                                _ariaLabel ("Choose " + label.ToLowerInvariant())
+                                _disabled (disabled || readOnly)
+                                _class "grid size-[calc(var(--fve-control-min-height)-2px)] shrink-0 place-items-center rounded-[var(--fve-radius-control)] text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:opacity-50"
+                                _data("time-toggle", "")
+                                raw """<svg viewBox="0 0 20 20" fill="currentColor" class="size-[var(--fve-control-icon-size)]" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-12.5a.75.75 0 0 0-1.5 0v4.75c0 .199.079.39.22.53l2.5 2.5a.75.75 0 1 0 1.06-1.06l-2.28-2.28V5.5Z" clip-rule="evenodd"/></svg>"""
                             }
-                            fvePopoverContent {
-                                _style "width:min(16rem,calc(100vw - 2rem));max-width:100%;max-height:min(18rem,calc(100dvh - 2rem));padding:0.25rem"
-                                div {
-                                    _id (id + "-options"); _role "listbox"; _ariaLabel label
-                                    for minutes in 0 .. 1439 do
-                                        if (minutes - minimum) % interval = 0 then
-                                            button {
-                                                _id (id + "-option-" + string minutes)
-                                                _type "button"; _role "option"; _tabindex -1
-                                                _hidden (minutes < minimum || minutes > maximum)
-                                                _ariaSelected (Option.contains minutes initial)
-                                                _data("time-option", clock minutes)
-                                                _class "block min-h-8 w-full rounded-[var(--fve-radius-control)] px-2 py-1 text-left text-sm text-[var(--fve-text)] hover:bg-[var(--fve-brand-subtle)] aria-selected:bg-[var(--fve-brand-subtle)] aria-selected:font-semibold data-[active=true]:outline-2 data-[active=true]:-outline-offset-2 data-[active=true]:outline-[var(--fve-brand-ring)]"
-                                                display format minutes
-                                            }
-                                }
+                        }
+                        fvePopoverContent {
+                            _style "width:min(16rem,calc(100vw - 2rem));max-width:100%;max-height:min(18rem,calc(100dvh - 2rem));padding:0.25rem"
+                            div {
+                                _id (id + "-options"); _role "listbox"; _ariaLabel label
+                                for minutes in 0 .. 1439 do
+                                    if (minutes - minimum) % interval = 0 then
+                                        button {
+                                            _id (id + "-option-" + string minutes)
+                                            _type "button"; _role "option"; _tabindex -1
+                                            _hidden (minutes < minimum || minutes > maximum)
+                                            _ariaSelected (Option.contains minutes initial)
+                                            _data("time-option", clock minutes)
+                                            _class "block min-h-8 w-full rounded-[var(--fve-radius-control)] px-2 py-1 text-left text-sm text-[var(--fve-text)] hover:bg-[var(--fve-brand-subtle)] aria-selected:bg-[var(--fve-brand-subtle)] aria-selected:font-semibold data-[active=true]:outline-2 data-[active=true]:-outline-offset-2 data-[active=true]:outline-[var(--fve-brand-ring)]"
+                                            display format minutes
+                                        }
                             }
                         }
                     }
@@ -127,7 +121,7 @@ module internal TimePicker =
             }
         }
 
-/// <summary>A local, minute-resolution time field. Import Assets/time-picker.js once. A native time input supplies the initial value.</summary>
+/// <summary>A local, minute-resolution time field. Import Assets/time-picker.js once. A hidden field submits the canonical time.</summary>
 /// <category>time-picker</category>
 [<AutoOpen>]
 module TimePickerDsl =

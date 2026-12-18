@@ -5,6 +5,8 @@
 - Core HTML rendering is independent of JavaScript. Interactive components, Docs and Examples require JavaScript. Do not maintain parallel no-script workflows or JavaScript-disabled test suites.
 - Render a correct first paint, including initial visibility and layout before enhancement. Preserve semantic controls, real links and form actions, keyboard access, modified clicks, browser history and server-side validation. Test delayed initialization where it matters.
 
+- Use Rocket for web component registration and lifecycle, not direct `customElements.define` calls. Prefer light DOM with `setup` and `cleanup` to enhance server-rendered HTML. Use signals and effects only when needed. Keep document-level behavior in ordinary JavaScript rather than wrapping native controls in custom elements.
+
 ## Local Docs development
 
 - For local Docs development and review, run `./fake.sh WatchDocs` from the active worktree's `sln` directory. Use its single watcher at `http://127.0.0.1:5054`; do not start separate manual Docs hosts or use alternate ports. The target safely replaces the previous Docs watcher across worktrees.
@@ -13,6 +15,7 @@
 
 - Give every consumer-facing reusable component a dedicated documentation route and navigation entry.
 - A component page owns that component's focused variants, states, interactions, and copyable F# examples.
+- Each example should teach a distinct capability or composition. Use short, consumer-facing titles and realistic content. Group related states, avoid exhaustive permutations and repeated coverage of other components, and keep regression-only cases out of the public gallery. Put brief guidance beside the relevant example.
 - Composition pages may demonstrate several components together, but must never be the only documentation location for a component.
 - Keep supporting data constructors and tightly coupled helpers on their owning component page; do not create pages for internal implementation modules.
 - Keep layout-component galleries focused on structure and behavior with minimal illustrative content, not complete application workflows.

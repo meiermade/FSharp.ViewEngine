@@ -18,6 +18,8 @@ process.env.CLI_PACKAGE_VERSION = '2026.9.0'
 process.env.PULUMI_CONFIG = JSON.stringify({
     'docker:registryUri': 'us-east1-docker.pkg.dev/meiermade/fsharpviewengine',
     'docker:registryAccessToken': 'registry-token',
+    'googleCloud:runnerServiceAccountEmail': 'prod-runner@meiermade-fsharpviewengine.iam.gserviceaccount.com',
+    'googleMaps:quotaProject': 'meiermade-fsharpviewengine',
     'k8s:namespace': 'fsharpviewengine',
     'cloudflare:accountId': 'account-id',
     'cloudflare:apiToken': 'api-token',
@@ -67,6 +69,9 @@ const resourcesOfType = (type: string): RegisteredResource[] =>
 test('retains the established production identities and public hostname', () => {
     const deployment = resource('kubernetes:apps/v1:Deployment', 'fsharpviewengine')
     assert.equal(deployment.inputs.metadata.name, 'fsharpviewengine')
+    const account = resource('kubernetes:core/v1:ServiceAccount', 'fve-docs')
+    assert.equal(account.inputs.metadata.annotations['iam.gke.io/gcp-service-account'], 'prod-runner@meiermade-fsharpviewengine.iam.gserviceaccount.com')
+    assert.equal(deployment.inputs.spec.template.spec.serviceAccountName, 'fve-docs')
     assert.equal(deployment.inputs.metadata.namespace, 'fsharpviewengine')
     assert.deepEqual(deployment.inputs.spec.selector.matchLabels, {
         'app.kubernetes.io/name': 'fsharpviewengine',

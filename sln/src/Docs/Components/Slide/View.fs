@@ -52,8 +52,8 @@ module View =
     let examples () =
             [ sample "slide-default" "Content slide" [ "defaultSlide" ] defaultSlide
               sample "slide-cover" "Cover" [ "coverSlide" ] coverSlide
-              |> note "Slides keep a 16:9 canvas, up to 1280px wide at the default root size. Below 768px, the frame scrolls horizontally instead of making text unreadably small. Body content scrolls when it exceeds the reserved region; it is not automatically shrunk. Printing gives each slide a full-bleed 1280×720 page with its backgrounds and metadata. Split overflowing content across slides before printing; paper cannot scroll. Use relative sizing for child layouts."
-              |> note "SlideHeader owns the title/subtitle composition. SlideFooter supplies footer copy; SlideBranding supplies the slide’s logo or wordmark. Numbering is automatic inside Presentation. To style the number, place fveSlideNumber as a direct slide child. A standalone slide is numbered 01." ]
+              |> note (p { "Split overflowing content across slides before printing." })
+              |> note (p { "Presentations number slides automatically. Use "; Html.code { "fveSlideNumber" }; " to style the number." }) ]
 
     let scriptGuideLink =
         p {
@@ -65,7 +65,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Compose a 16:9 HTML canvas with reusable title, subtitle, content, footer and numbering regions."
+        { description = "Build a 16:9 slide with a title, body and footer."
           usage = []
           sections = []
           apiCategory = Some "slide" }

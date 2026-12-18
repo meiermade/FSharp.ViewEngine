@@ -14,7 +14,7 @@ test('Chart lazily renders line, column, horizontal bar and Sankey options acros
   page.on('pageerror', error => errors.push(error.message))
   page.on('request', request => { if (request.resourceType() === 'script') scripts.push(request.url()) })
   await page.goto('/components/button')
-  await expect(page.locator('fve-button button').first()).toBeAttached()
+  await expect(page.locator('button[data-fve-button-control]').first()).toBeAttached()
   expect(scripts.filter(url => /(?:\/chart-|\/echarts)/.test(url))).toEqual([])
 
   await page.goto('/components/chart')

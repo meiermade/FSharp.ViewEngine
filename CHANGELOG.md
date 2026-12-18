@@ -4,6 +4,14 @@ See [GitHub releases](https://github.com/meiermade/FSharp.ViewEngine/releases) f
 
 ## Unreleased
 
+- Table now renders native sections and a scroll region on the server. Remove manual `Assets/table.js` imports and use `fveTableHeader`, `fveTableBody` and `fveTableFooter` directly, without a custom scroll wrapper or attribute preservation. Mobile records use the original sort links. Render live status messages alongside `fveTable`, not inside the native table.
+- `fveButton` renders a native `<button>` without a `<fve-button>` wrapper. Target the button directly by ID. Use server-rendered `_color`, `_variant`, `_size`, `_padding` and `_palette` instead of dynamic appearance attributes. Native Datastar bindings still work. Keep `Assets/button.js` for keyboard press feedback and focus recovery.
+- `dotnet fve init` now includes Datastar in the generated entry point, even before you add components. Remove separate Datastar imports when upgrading. The pinned distribution includes Rocket, which now manages Carousel, Number Input and Scroll Region.
+- Only Day Calendar installs timed range controls. Add `day-calendar` for `fveCalendarRange`, or install `select` and `time-picker` explicitly if you used them through another calendar.
+- Remove `_nativeFallback` from Select. Select and Time Picker now render their final controls on the server. The visible control keeps the supplied ID; a hidden field submits the selected value. Number Input and Time Picker no longer install Input or its optional enhancements. Add `input` explicitly if your views use `fveInput`.
+
+- Searchable Select and Multi Select now use the field itself. Replace `_search SelectSearch.Static` with `_searchable true`. Replace `SelectSearch.Remote` with `_searchable true`, `_filter false` and a caller-owned Datastar `input` handler. Return `fveSelectContent` with the same ID and `_query` to replace results. Move `_retry` actions into `fveSelectFooter`. Select submits only option identities. For editable text, add `fveInputSuggestions` with `fveInputSuggestion` children to `fveInput`. Typing highlights the first enabled result; Enter accepts it.
+
 - Removed `fveSideNavFooter` and `fveSideNavCompactFooter`. Put a profile link or workspace selector in `fveSideNavContext` using `fveSideNavRow`, and place Settings alongside the other links in `fveSideNavContent`.
 
 - Install controls with `fve add link button`. `fveLink` uses Datastar’s `@get()` by default; use `_native true` for native navigation. The server owns URL changes. See the Giraffe guide for `pushUrl` and Back/Forward.

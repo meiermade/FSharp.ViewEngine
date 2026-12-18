@@ -153,12 +153,12 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Present ephemeral, optionally actionable feedback in an accessible bottom-end stack."
+        { description = "Show a temporary message with an optional action."
           usage = []
           sections = [
               titledSection "accessibility" "Announcements"
                   [ p {
-                        "Use _announcement to choose Static, Polite or Assertive announcements. See "
+                        "Set "; Html.code { "_announcement" }; " to control when screen readers announce updates. See "
                         fveLink {
                             _href "/components/notice#components-notice-announcement"
                             _underline LinkUnderline.Always

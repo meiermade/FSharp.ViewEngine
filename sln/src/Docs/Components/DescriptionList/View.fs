@@ -168,25 +168,27 @@ module View =
                   "Default"
                   [ "defaultDescriptionList" ]
                   (detailsSurface defaultDescriptionList)
-              sample "description-list" "Three-column details" [ "itemDetails" ] (detailsSurface itemDetails)
-              sample
-                  "description-list-four-columns"
-                  "Four-column details"
-                  [ "itemOverview" ]
-                  (detailsSurface itemOverview)
+              sample "description-list" "Multiple columns" [ "itemDetails" ] (detailsSurface itemDetails)
+              |> note (p { "Use "; Html.code { "_columns" }; " to show two, three or four columns when space allows." })
               sample
                   "description-list-supporting-text"
                   "With supporting text"
                   [ "itemDetailsWithDescriptions" ]
                   (detailsSurface itemDetailsWithDescriptions)
-              sample "description-list-masked" "Masked values" [ "maskedDetails" ] (detailsSurface maskedDetails) ]
+              sample "description-list-masked" "Masked values" [ "maskedDetails" ] (detailsSurface maskedDetails)
+              |> note (p { "With "; Html.code { "_masked true" }; ", Copy still copies the full value. Only send values the viewer may access." }) ]
 
 
     let private galleryContent : Content =
-        { description = "Present labelled record details and semantic values as a responsive description list."
-          usage = [ prose "Set _masked true and supply the displayed text using _value. Show and Hide change its on-screen visibility; Copy always uses the full value. Supporting content remains visible. Use this only for values the viewer is allowed to receive." ]
+        { description = "Display record details as label and value pairs."
+          usage = [ p { "Use "; Html.code { "fveDescriptionListItem" }; " for each label and value." } ]
           sections = []
           apiCategory = Some "description-list" }
 
     let descriptionListPage =
         gallery descriptionListRegistration galleryContent (examples ())
+
+    let descriptionListFixturePage =
+        gallery descriptionListRegistration galleryContent
+            (examples () @
+                [ sample "description-list-four-columns" "Four columns" [ "itemOverview" ] (detailsSurface itemOverview) ])

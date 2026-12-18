@@ -74,7 +74,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Provide delayed supplementary text for a labelled control without replacing its accessible name."
+        { description = "Show a short hint on hover or focus."
           usage = []
           sections = []
           apiCategory = Some "tooltip" }

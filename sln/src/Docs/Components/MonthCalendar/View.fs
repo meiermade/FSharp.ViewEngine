@@ -23,42 +23,20 @@ module View =
     let monthCalendarRegistration =
         registration "components-month-calendar" "/components/month-calendar" "Month calendar" "Month calendar"
 
-    let monthSelection =
-        fveMonthCalendarSelection {
-            _id "month-selection"
-            _name "selectedDate"
-            _ariaLabel "Date"
-        }
-
     let monthSelectionSingle =
         fveMonthCalendarSelection {
             _id "selected-month-calendar"
             _name "selectedDate"
             _ariaLabel "Selected date"
-
-            _value (
-                ((DateOnly(2026, 9, 18)): System.DateOnly)
-                    .ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
-            )
-
-            _displayMonth (DateOnly(2026, 9, 1))
-            _clearable true
-        }
-
-    let currentDateMonthSelection =
-        fveMonthCalendarSelection {
-            _id "current-date-month-calendar"
-            _name "currentDateSelection"
-            _ariaLabel "Date with current-day highlight"
-            _value "2026-11-12"
-            _currentDate (DateOnly(2026, 11, 5))
+            _value "2026-09-18"
+            _currentDate (DateOnly(2026, 9, 5))
             _clearable true
         }
 
     let todayMonthSelection =
         form {
             _id "today-month-form"
-            _class "grid justify-items-start gap-3"
+            _class "grid grid-cols-1 justify-items-start gap-3"
             fveMonthCalendarSelection {
                 _id "today-month-calendar"
                 _name "shortcutDate"
@@ -261,6 +239,17 @@ module View =
                      }))
         }
 
+    let monthCalendarStates =
+        div {
+            _class "grid grid-cols-1 gap-5 @3xl:grid-cols-2"
+            for label, calendar in [ "Checking availability", pendingMonthSelection; "Read-only", readOnlyMonthSelection ] do
+                div {
+                    _class "grid grid-cols-1 gap-2"
+                    p { _class "text-sm font-medium"; label }
+                    calendar
+                }
+        }
+
     let examples () =
             [ sample
                   "month-calendar-default"
@@ -282,25 +271,15 @@ module View =
                   "Compact month"
                   (calendarExampleSource "compactMonthCalendar")
                   (calendarSurface compactMonthCalendar)
-              sample
-                  "month-calendar-selection"
-                  "Single-date selection"
-                  [ "monthSelection" ]
-                  (calendarSurface monthSelection)
-              sample
-                  "month-calendar-single"
-                  "Clearable single date"
-                  [ "monthSelectionSingle" ]
-                  (calendarSurface monthSelectionSingle)
-              sample "month-calendar-current-date" "Current date" [ "currentDateMonthSelection" ] (calendarSurface currentDateMonthSelection)
-              |> note "Today has a subtle highlight by default, separate from selection. Use _currentDate for the application's date/timezone without adding a shortcut. This example fixes today to November 5, 2026; November 12 is selected."
+              sample "month-calendar-single" "Single date" [ "monthSelectionSingle" ] (calendarSurface monthSelectionSingle)
+              |> note (p { "Set "; Html.code { "_currentDate" }; " to highlight today without selecting it." })
 
               sample "month-calendar-today" "Today shortcut" [ "todayMonthSelection" ] (calendarSurface todayMonthSelection)
-              |> note "_today supplies the application's current DateOnly and opts into the shortcut, independently of _clearable. This example uses the host's current date. Clear stays at the start; Today stays at the end."
+              |> note (p { "Set "; Html.code { "_today" }; " to add a Today shortcut independently of "; Html.code { "_clearable" }; "." })
               sample "month-calendar-range" "Date range" [ "monthSelectionRange" ] (calendarSurface monthSelectionRange)
               sample
                   "month-calendar-bounds"
-                  "Bounds, unavailable dates and Monday start"
+                  "Bounds and unavailable dates"
                   [ "boundedMonthSelection" ]
                   (calendarSurface boundedMonthSelection)
               sample
@@ -308,16 +287,7 @@ module View =
                   "Month and year selectors"
                   [ "captionMonthSelection" ]
                   (calendarSurface captionMonthSelection)
-              sample
-                  "month-calendar-pending"
-                  "Busy availability"
-                  [ "pendingMonthSelection" ]
-                  (calendarSurface pendingMonthSelection)
-              sample
-                  "month-calendar-readonly"
-                  "Read-only selection"
-                  [ "readOnlyMonthSelection" ]
-                  (calendarSurface readOnlyMonthSelection) ]
+              sample "month-calendar-states" "States" [ "pendingMonthSelection"; "readOnlyMonthSelection"; "monthCalendarStates" ] (calendarSurface monthCalendarStates) ]
 
 
     let private galleryContent : Content =

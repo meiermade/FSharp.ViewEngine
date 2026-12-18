@@ -30,12 +30,11 @@ module internal NumberInput =
                 _ariaLabel (ComponentElement.value "aria-label" attributes |> Option.defaultValue "Number input")
                 _class ("w-36 p-0! overflow-visible! " + ComponentHtml.controlSizeClass (TextField.size attributes))
                 step "Decrease" IconName.Minus "min" (<=)
-                fveInput {
-                    _type InputType.Number
+                TextField.renderInput "number" [
                     _data ("fve-group-control", "outline")
                     _class "flex-1! px-1! text-center tabular-nums focus-visible:-outline-offset-2! appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                    for item in ComponentHtml.safeAttributes ["type"; "masked"; "size"] attributes do item
-                }
+                    yield! ComponentHtml.safeAttributes ["type"; "masked"; "size"] attributes
+                ]
                 step "Increase" IconName.Plus "max" (>=)
             }
         }

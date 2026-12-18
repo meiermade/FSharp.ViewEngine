@@ -254,7 +254,6 @@ module internal ComponentShowcase =
                     _id "overview-delivery"
                     _name "delivery"
                     _value "Email"
-                    _nativeFallback true
                     fveSelectContent {
                         for channel in [ "Email"; "Text message"; "Push notification" ] do
                             fveSelectItem { _value channel; _label channel }

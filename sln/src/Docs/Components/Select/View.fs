@@ -222,12 +222,10 @@ module View =
             }
 
             fveMultiSelect {
-
-
-
-                _search SelectSearch.Static
-                _values ([ "alex"; "jamie" ])
+                _id "searchMemberIds"
                 _name "searchMemberIds"
+                _searchable true
+                _values [ "alex"; "jamie" ]
 
                 fveSelectContent {
                     for choice in memberOptions do
@@ -238,8 +236,6 @@ module View =
                             _disabled disabled
                         }
                 }
-
-                _id "searchMemberIds"
             }
         }
 
@@ -254,7 +250,7 @@ module View =
 
 
 
-                _search SelectSearch.Static
+                _searchable true
                 _values ([ "alex"; "jamie" ])
                 _name "disabledSearchIds"
                 _disabled true
@@ -284,7 +280,7 @@ module View =
 
 
 
-                _search SelectSearch.Static
+                _searchable true
                 _values ([ "alex"; "jamie" ])
                 _readonly true
                 _ariaBusy true
@@ -315,7 +311,7 @@ module View =
 
 
 
-                _search SelectSearch.Static
+                _searchable true
                 _values ([ "alex" ])
                 _name "loadingSearchIds"
 
@@ -335,12 +331,45 @@ module View =
             }
         }
 
+    let searchEvents endpoint key =
+        let request = $"@get('{endpoint}', {{payload:{{{key}:field.value}}, requestCancellation:field.lookup, retry:'never'}})"
+        [ _searchable true
+          _filter false
+          _data ("query-key", key)
+          _dataOn ("input", "el.lookup?.abort(); el.lookup = new AbortController()")
+          _dataOn ("input", ["debounce.250ms"], $"const field = el; if (field.isConnected && !field.lookup.signal.aborted) {{ {request} }}")
+          _dataOn ("fve-select-close", "el.querySelector('[role=combobox]').lookup?.abort()")
+          _dataOn ("fve-select-open", $"""
+const field = el.querySelector('[role=combobox]');
+if (field.lookup?.signal.aborted && field.getAttribute('aria-busy') === 'true') {{
+    field.lookup = new AbortController();
+    {request}
+}}
+          """) ]
+
+    let retrySearch endpoint =
+        fveSelectFooter {
+            button {
+                _type "button"
+                _class "w-full font-semibold text-[var(--fve-brand-text)]"
+                _dataOn ("click", $"""
+const select = el.closest('fve-select');
+const field = select.querySelector('[role=combobox]');
+field.focus();
+field.lookup?.abort();
+field.lookup = new AbortController();
+@get('{endpoint}?retry=true', {{payload:{{[select.dataset.queryKey]:field.value}}, requestCancellation:field.lookup, retry:'never'}})
+                """)
+                "Retry"
+            }
+        }
+
     let remoteMembersContent searchText choices (failure: string option) =
         fveSelectContent {
             _id "fve-select-components_remote_members-popup"
             _query searchText
             _error failure
-            _retry "/components/members/search?retry=true"
+            if failure.IsSome then retrySearch "/components/members/search"
 
             for choice in choices do
                 fveSelectItem {
@@ -373,14 +402,7 @@ module View =
 
                 _placeholder "Search members"
 
-                _search (
-                    SelectSearch.Remote(
-                        if Option.isSome failure then
-                            "/components/members/search?retry=true"
-                        else
-                            "/components/members/search"
-                    )
-                )
+                yield! searchEvents "/components/members/search" "components_remote_members_query"
 
                 _query searchText
                 remoteMembersContent searchText choices failure
@@ -403,7 +425,7 @@ module View =
 
             button {
                 _type "button"
-                _dataOn ("click", "document.getElementById('fve-select-components_remote_members-field').dispatchEvent(new CustomEvent('fve-select-refresh', {detail:{endpoint:'/components/members/field'}}))")
+                _dataOn ("click", "@get('/components/members/field', {payload:{components_remote_members_query:document.getElementById('fve-select-components_remote_members-popup').dataset.fveSelectQuery},retry:'never'})")
                 _class "min-h-8 text-sm text-[var(--fve-brand-text)] underline underline-offset-2"
                 "Refresh members"
             }
@@ -458,7 +480,7 @@ module View =
 
 
 
-                        _search SelectSearch.Static
+                        _searchable true
                         _values selection
 
 
@@ -533,38 +555,6 @@ module View =
                             label
                         }
                 }
-            }
-        }
-
-    let nativeFallbackSelect =
-        fveField {
-            fveLabel {
-                _for "nativeFrequency"
-                "Update frequency"
-            }
-
-            fveSelect {
-
-
-
-                _value "weekly"
-                _nativeFallback true
-                _name "nativeFrequency"
-
-                fveSelectContent {
-                    for choice in
-                        ([ ("daily", "Daily", false)
-                           ("weekly", "Weekly", false)
-                           ("monthly", "Monthly", false) ]) do
-                        fveSelectItem {
-                            let value, label, disabled = choice
-                            _value value
-                            _label label
-                            _disabled disabled
-                        }
-                }
-
-                _id "nativeFrequency"
             }
         }
 
@@ -810,12 +800,8 @@ module View =
             }
 
             fveSelect {
-
-
-
-                _search SelectSearch.Static
+                _searchable true
                 _value "101"
-
                 _name "staticItem"
                 _id "components-static-item"
 
@@ -838,12 +824,12 @@ module View =
             }
         }
 
-    let itemContent contentId searchText (failure: string option) (choices: (string * string * bool) list) =
+    let itemContent (contentId:string) searchText (failure: string option) (choices: (string * string * bool) list) =
         fveSelectContent {
             _id contentId
             _query searchText
             _error failure
-            _retry "/components/items/search?retry=true"
+            if failure.IsSome then retrySearch "/components/items/search"
             _emptyMessage "No matching items"
             _loadingMessage "Loading items"
 
@@ -868,7 +854,7 @@ module View =
 
                 _placeholder "Search items"
 
-                _search (SelectSearch.Remote "/components/items/search")
+                yield! searchEvents "/components/items/search" (fieldName + "_query")
                 itemContent ("fve-select-" + fieldName + "-popup") "" None choices
                 _name fieldName
 
@@ -892,11 +878,8 @@ module View =
             }
 
             fveSelect {
-
-
                 _placeholder "Search items"
-
-                _search (SelectSearch.Remote "/components/items/search")
+                yield! searchEvents "/components/items/search" "item_query"
                 _name "item"
                 itemContent "fve-select-item-popup" "" None choices
 
@@ -906,7 +889,7 @@ module View =
 
             fveFieldDescription {
                 _id ("item" + "-description")
-                "Search for Project notes, or type error to try the retry action."
+                "Search by name or ID (try 102), or type error to try the retry action."
             }
         }
 
@@ -927,8 +910,9 @@ module View =
                 []
             else
                 searchItems
-                |> List.filter (fun (_, label) ->
+                |> List.filter (fun (id, label) ->
                     String.IsNullOrWhiteSpace searchText
+                    || id = searchText
                     || label.Contains(searchText, StringComparison.OrdinalIgnoreCase))
                 |> itemOptions
 
@@ -1040,7 +1024,8 @@ module View =
 
 
 
-                _search (SelectSearch.Remote "/components/items/search")
+                _searchable true
+                _filter false
                 _name "loadingItem"
                 _id "components-loading-item"
 
@@ -1062,7 +1047,7 @@ module View =
 
 
 
-                _search SelectSearch.Static
+                _searchable true
 
 
                 _name "validatedItem"
@@ -1114,7 +1099,7 @@ module View =
 
 
 
-                _search SelectSearch.Static
+                _searchable true
                 _value "101"
                 _name "disabledItem"
                 _id "components-disabled-item"
@@ -1143,7 +1128,7 @@ module View =
 
 
 
-                _search SelectSearch.Static
+                _searchable true
                 _value "102"
                 _readonly true
                 _ariaBusy true
@@ -1164,6 +1149,7 @@ module View =
 
     let private selectSource = [ "selectStatusOptions" ]
     let private comboboxSource = [ "searchItems"; "itemOptions" ]
+    let private remoteSource = comboboxSource @ [ "searchEvents"; "retrySearch" ]
 
     let examples () =
             [ sample "select-default" "Basic" [ "frequencyOptions"; "defaultSelect" ] (fieldSurface defaultSelect)
@@ -1182,10 +1168,16 @@ module View =
                   "Local search"
                   (comboboxSource @ [ "staticItemCombobox" ])
                   (fieldSurface staticItemCombobox)
+              |> note (p { "Set "; Html.code { "_searchable true" }; " to filter options as you type." })
+              sample
+                  "select-search-multiple"
+                  "Searchable multiple selection"
+                  [ "memberOptions"; "multipleMembersCombobox" ]
+                  (fieldSurface multipleMembersCombobox)
               serverSample
                   "select-search-remote"
                   "Remote search"
-                  (comboboxSource
+                  (remoteSource
                    @ [ "itemContent"
                        "itemCombobox"
                        "itemComboboxOptions"
@@ -1193,6 +1185,7 @@ module View =
                        "itemSearchHandler"
                        "itemSearchRoutes" ])
                   (fieldSurface itemCombobox)
+              |> note (p { "Set "; Html.code { "_filter false" }; " to show server results without filtering them again." })
               sample
                   "select-validation"
                   "Form validation"
@@ -1211,11 +1204,6 @@ module View =
 
     let fixtureExamples () =
             [ sample "select-default" "Default" [ "frequencyOptions"; "defaultSelect" ] (fieldSurface defaultSelect)
-              sample
-                  "select-native-fallback"
-                  "Native fallback"
-                  [ "nativeFallbackSelect" ]
-                  (fieldSurface nativeFallbackSelect)
               sample "select" "Selected-item alignment (default)" [ "basicSelect" ] (fieldSurface basicSelect)
               sample "select-help" "With help text" [ "selectWithHelp" ] (fieldSurface selectWithHelp)
               sample
@@ -1276,7 +1264,7 @@ module View =
               serverSample
                   "select-search-remote"
                   "Searchable with remote results"
-                  (comboboxSource
+                  (remoteSource
                    @ [ "itemContent"
                        "itemComboboxView"
                        "itemCombobox"
@@ -1289,7 +1277,7 @@ module View =
               serverSample
                   "select-search-isolation"
                   "Independent searches sharing one endpoint"
-                  (comboboxSource
+                  (remoteSource
                    @ [ "itemContent"
                        "itemComboboxView"
                        "isolatedItemComboboxes"
@@ -1329,6 +1317,8 @@ module View =
                   "select-search-multiple-remote"
                   "Searchable multiple selection with remote results"
                   [ "memberOptions"
+                    "searchEvents"
+                    "retrySearch"
                     "remoteMembersContent"
                     "remoteMembersView"
                     "remoteMembersCombobox"
@@ -1362,13 +1352,13 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Choose single or multiple string values with search, keyboard, form and positioning behavior. Single selections update their named value input and emit a bubbling change event. Ordinary single selects can opt into a styled native fallback before Datastar initializes; only the active control submits a value."
+        { description = "Choose one or more options from a list."
           usage = [
-              prose
-                  "Compose fveSelectContent and fveSelectItem inside fveSelect or fveMultiSelect. The Select supplies its trigger and manages selection/form values; customize items with ordinary HTML."
-
-              prose
-                  "Give remote content a stable ID and render it with the same helper for initial results and responses. The remote example includes the running handlers and routes. Items supply their own string values and labels; serialize domain values explicitly at the HTML boundary."
+              p {
+                  "Use "; Html.code { "fveSelect" }; " for one option or "; Html.code { "fveMultiSelect" }; " for several. For free-form text with suggestions, use "
+                  fveLink { _href "/components/input#components-input-suggestions"; _underline LinkUnderline.Always; "Input" }
+                  "."
+              }
           ]
           sections = []
           apiCategory = Some "select" }

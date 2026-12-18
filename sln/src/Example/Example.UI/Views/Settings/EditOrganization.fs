@@ -31,7 +31,7 @@ module internal EditOrganization =
                     _ariaLabel (title query page)
                     _dataIndicator (requestSignal, ["root"])
                     _dataOn ("submit", query.submitAction requestSignal)
-                    _class "grid gap-5 [--fve-control-min-height:2.5rem] [--fve-control-font-size:1rem]"
+                    _class "grid gap-5"
                     contextFields query
 
                     let request = organizationRequest query
@@ -108,7 +108,6 @@ module internal EditOrganization =
                             _id (elementId query "template-organization-currency")
                             _name "currency"
                             _value request.currency
-                            _nativeFallback true
 
                             _ariaInvalid (
                                 Option.isSome (

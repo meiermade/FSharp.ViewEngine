@@ -112,7 +112,7 @@ module SharedExamples =
         | AccountsPage page -> $"/components/page-examples/account-management?destination=ledger-accounts&page={page}"
         | Account id -> $"/components/page-examples/account-management?destination=ledger-account-{id}"
         | Settings -> "/components/page-examples/account-management?destination=ledger-settings"
-        | DropdownMenuGuide -> "/components/dropdown-menu#components-dropdown-menu"
+        | DropdownMenuGuide -> "/components/dropdown-menu#usage"
 
     let private shellDestinationKey =
         function

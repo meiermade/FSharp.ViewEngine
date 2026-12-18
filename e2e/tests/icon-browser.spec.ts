@@ -1,6 +1,6 @@
 import { test, expect } from '../fixture'
 
-test('grouped icon frames render before the button bundle initializes @cross-browser', async ({ page }) => {
+test('grouped icon frames render before JavaScript initializes @cross-browser', async ({ page }) => {
   let release!: () => void
   const gate = new Promise<void>(resolve => { release = resolve })
   await page.route(/\/js\/app(?:-[A-Z0-9]{8})?\.js$/, async route => { await gate; await route.continue() })
@@ -8,15 +8,13 @@ test('grouped icon frames render before the button bundle initializes @cross-bro
     await page.goto('/components/icon', { waitUntil: 'commit' })
     const card = page.locator('[data-icon-entry="AcademicCap"]')
     await expect(card).toBeVisible()
-    const enhanced = card.locator('fve-button[data-rocket-host]')
-    await expect(enhanced).toHaveCount(0)
     await expect(card.getByRole('button')).toHaveCount(4)
     for (const side of ['top', 'right', 'bottom', 'left']) {
       await expect(card).toHaveCSS(`border-${side}-width`, '1px')
       await expect(card).toHaveCSS(`border-${side}-style`, 'solid')
     }
     release()
-    await expect(enhanced).toHaveCount(4)
+    await page.waitForLoadState('domcontentloaded')
     await expect(card.getByRole('button')).toHaveCount(4)
     await expect(card.getByRole('button', { name: 'Copy AcademicCap Outline icon', exact: true })).toBeVisible()
   } finally { release() }

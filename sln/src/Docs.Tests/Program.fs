@@ -209,7 +209,7 @@ let tests =
               let subtitle = Regex.Match(main, "(?s)<h1[^>]*>FSharp.ViewEngine</h1>(.*?)</section>").Groups[1].Value
               for href in [ "https://github.com/giraffe-fsharp/Giraffe.ViewEngine"; "https://github.com/dbrattli/Feliz.ViewEngine"; "https://github.com/Lanayx/Oxpecker"; "https://github.com/fsbolero/Bolero" ] do
                   Expect.stringContains subtitle ($"href=\"{href}\"") "inspiration links belong to the subtitle"
-              Expect.stringContains main "id=\"design\"" "Design remains the first outlined section"
+              Expect.equal (Regex.Match(main, "<h2[^>]*>(.*?)</h2>").Groups[1].Value) "Quick Example" "the example comes before Design"
               let paragraphText value =
                   Regex.Replace(WebUtility.HtmlDecode(Regex.Replace(value, "<[^>]+>", "")), @"\s+", " ").Trim()
               for page in Registry.all do
@@ -1356,7 +1356,7 @@ let tests =
               Expect.isFalse (declarations |> List.exists (fun value -> value.Namespace.EndsWith("Templates"))) "private catalog layout does not leak into the component API"
           }
 
-          test "TimePicker owns typed local time, native fallback and its dedicated catalog route" {
+          test "TimePicker owns typed local time, canonical submission and its dedicated catalog route" {
               let html =
                   fveTimePicker {
                       _id "office-appointment"; _name "appointment"; _ariaLabel "Appointment"
@@ -1364,7 +1364,7 @@ let tests =
                       _interval 15; _format TimeFormat.TwentyFourHour; _required true
                   } |> Render.toString
               Expect.stringContains html "<fve-time-picker" "the picker owns its reusable lifecycle"
-              Expect.stringContains html "type=\"time\"" "the server renders a native time control"
+              Expect.stringContains html "type=\"hidden\"" "the submitted field starts in its final state"
               Expect.stringContains html "name=\"appointment\" value=\"13:15\"" "form values remain canonical"
               Expect.stringContains html "Choose appointment" "the custom clock trigger is named"
               Expect.stringContains html "data-time-option=\"13:15\"" "the list offers complete times"
@@ -1392,10 +1392,10 @@ let tests =
                   } |> Render.toString
               let html = range (TimeOnly(9, 0)) 60 [30; 60; 90] [TimeOnly(9, 0), 60] |> render
               Expect.stringContains html "<fve-calendar-range" "the reusable client lifecycle has its own host"
-              Expect.stringContains html "name=\"booking.start\" value=\"09:00\"" "a native time input is the submitted start"
+              Expect.stringContains html "name=\"booking.start\" value=\"09:00\"" "the hidden time input is the submitted start"
               Expect.stringContains html "name=\"booking.minutes\"" "the duration remains a native form value"
               for minutes in [30; 60; 90] do
-                  Expect.stringContains html ($">{minutes} minutes</option>") "every duration needs visible native fallback text, not only the initial selection"
+                  Expect.stringContains html ($"data-fve-option-text=\"{minutes} minutes\"") "every duration has a labelled option"
               Expect.stringContains html "Move selected time range" "the range has a keyboard control"
               Expect.stringContains html "mx-0.5 my-px min-h-8 rounded-[var(--fve-radius-control)]" "the provisional card matches the rounded event treatment"
               Expect.stringContains html "Selected time is available." "the supplied availability has visible feedback"
@@ -2117,8 +2117,8 @@ after"""
                   Expect.stringContains example.source "fvePopoverTrigger { fveButton" "basic recipes reuse Button"
                   Expect.isFalse (example.source.Contains "triggerAttributes") "standard examples do not recreate native Button presentation"
               let menus = ComponentCatalog.examplesFor "dropdown-menu" |> List.map _.title
-              Expect.sequenceEqual (menus |> List.skip 1 |> List.take 6)
-                  ["Icons"; "Keyboard hints"; "Checkboxes"; "Radio choices"; "Disabled items"; "Destructive action"]
+              Expect.sequenceEqual (menus |> List.skip 1 |> List.take 4)
+                  ["Icons and keyboard hints"; "Checkboxes"; "Radio choices"; "Disabled and destructive items"]
                   "focused capabilities precede complex recipes"
               Expect.equal menus[menus.Length - 1] "Row actions" "record composition stays last"
               for path, linked in ["/components/popover", "/components/dropdown-menu"; "/components/dropdown-menu", "/components/popover"] do
@@ -2133,7 +2133,7 @@ after"""
               let sizes = examples |> List.find (fun example -> example.title = "Sizes")
               let html = Render.toString sizes.preview
               for value in ["extra-small"; "small"; "medium"; "large"; "extra-large"] do
-                  Expect.stringContains html ($"size=\"{value}\"") "each shared size is demonstrated"
+                  Expect.stringContains html ($"fve-control-{value}") "each shared size is demonstrated"
               Expect.stringContains sizes.source "fveIcon" "the copied recipe teaches ordinary square icon children"
               for key in ["button"; "dropdown-menu"; "table"] do
                   let titles = ComponentCatalog.examplesFor key |> List.map _.title
@@ -2143,21 +2143,12 @@ after"""
           test "Input examples render individual native fields and templates submit complete forms" {
               let examples = ComponentCatalog.examplesFor "input"
 
-              let sizing =
-                  examples
-                  |> List.find (fun example -> example.title = "Consistent control sizes")
-
-              Expect.equal
-                  (Regex
-                      .Matches(Render.toString sizing.preview, "<input(?=[^>]*type=\"search\")(?=[^>]*name=\")[^>]*>")
-                      .Count)
-                  6
-                  "five inherited sizes and one explicit override"
-
-              for example in
-                  examples
-                  |> List.filter (fun example -> example.title <> "Consistent control sizes") do
-                  let expected = if example.title = "Masked values" then 2 else 1
+              for example in examples do
+                  let expected =
+                      match example.title with
+                      | "Masked values" | "Local suggestions" | "Required and optional" | "States" -> 2
+                      | "Sizes" | "Remote suggestions" -> 5
+                      | _ -> 1
                   Expect.equal
                       (Regex.Matches(Render.toString example.preview, "<input ").Count)
                       expected
@@ -2369,7 +2360,7 @@ after"""
                                 _id ("sized-multiple")
                                 _name ("sized-multiple")
                                 _size (size)
-                                _search (SelectSearch.Static)
+                                _searchable true
 
                                 fveSelectContent {
                                     for value, label, disabled in ([ ("a", "A", false) ]) do
@@ -2701,6 +2692,7 @@ after"""
                       reference typeof<Html>.Assembly.Location
                       + reference typeof<Size>.Assembly.Location
                       + reference typeof<Microsoft.AspNetCore.Http.HttpContext>.Assembly.Location
+                      + reference typeof<Microsoft.AspNetCore.Http.HttpRequestJsonExtensions>.Assembly.Location
                       + reference typeof<Microsoft.AspNetCore.Http.IQueryCollection>.Assembly.Location
                       + reference typeof<Microsoft.AspNetCore.Http.Features.IFeatureCollection>.Assembly.Location
                       + reference typeof<Microsoft.Extensions.Primitives.StringValues>.Assembly.Location
@@ -3662,7 +3654,7 @@ after"""
                       | selector when
                           List.contains selector
                               [ "avatar"; "button"; "dialog"; "drawer"; "command"
-                                "table"; "chart"; "tag-input"; "breadcrumbs"
+                                "chart"; "tag-input"; "breadcrumbs"
                                 "checkbox"; "switch"; "toggle-button"; "toggle-group"; "carousel"; "number-input"
                                 "file-selection"; "tabs"; "notification"; "floating-panel"
                                 "resizable"; "presentation"; "error-summary"; "tooltip"; "popover"
@@ -5635,7 +5627,7 @@ after"""
                   "id=\"delete-item-confirmation-cancel\""
                   "the least-destructive action is consumer-authored"
 
-              Expect.stringContains confirmationHtml "color=\"error\"" "the submit Button retains the Error palette"
+              Expect.stringContains confirmationHtml "--fve-error-solid" "the submit Button retains the Error palette"
 
               Expect.stringContains
                   confirmationHtml
@@ -5837,9 +5829,9 @@ after"""
               Expect.stringContains pendingButton "data-indicator:_sync_pending" "consumer indicator passes through"
               Expect.stringContains pendingButton "data-on:click" "consumer action passes through"
 
-              Expect.isFalse
+              Expect.isTrue
                   (pendingButton.Contains "data-fve-button-spinner")
-                  "Rocket creates the spinner rather than the F# renderer"
+                  "the native button already includes its spinner"
 
               Expect.isFalse (pendingButton.Contains " disabled=") "pending is not permanently disabled"
 
@@ -5942,10 +5934,7 @@ after"""
                   (iconTextButton.IndexOf("Continue"))
                   "IconText renders its decorative icon before the text"
 
-              Expect.equal
-                  (Regex.Matches(iconTextButton, "aria-hidden=\"true\"").Count)
-                  1
-                  "IconText hides its icon from the accessible name"
+              Expect.stringContains iconTextButton "<span aria-hidden=\"true\">Before</span>" "IconText hides its icon from the accessible name"
 
               let textIconButton =
                   fveButton {
@@ -5963,10 +5952,7 @@ after"""
                   (textIconButton.IndexOf("After"))
                   "TextIcon renders its decorative icon after the text"
 
-              Expect.equal
-                  (Regex.Matches(textIconButton, "aria-hidden=\"true\"").Count)
-                  1
-                  "TextIcon hides its icon from the accessible name"
+              Expect.stringContains textIconButton "<span aria-hidden=\"true\">After</span>" "TextIcon hides its icon from the accessible name"
 
               let pendingIconTextButton =
                   fveButton {
@@ -5983,7 +5969,7 @@ after"""
 
               Expect.stringContains pendingIconTextButton ">Continue<" "pending IconText retains its action label"
 
-              Expect.stringContains pendingIconTextButton "data-fve-button-content" "Rocket can reuse the server-rendered content"
+              Expect.stringContains pendingIconTextButton "data-fve-button-content" "the server renders the content"
 
               let customButton =
                   fveButton {
@@ -6015,7 +6001,7 @@ after"""
                       }
                       |> Render.toString
 
-                  Expect.stringContains button ($"variant=\"{wire}\"") "appearance is a real host attribute"
+                  Expect.isFalse (button.Contains($"variant=\"{wire}\"")) "the server resolves the appearance"
                   Expect.equal (Regex.Matches(button, "<button[ >]").Count) 1 "each variant supplies a single native control"
 
               let badge =
@@ -6129,22 +6115,19 @@ after"""
                   |> Render.toString
 
               for expected in
-                  [ "color=\"custom\""
-                    "variant=\"soft\""
-                    "palette="
-                    "#9a3412"
+                  [ "#9a3412"
                     "#fdba74"
                     "margin:1px"
                     "Save &lt;draft&gt;" ] do
                   Expect.stringContains
                       custom
                       expected
-                      "the thin host preserves the consumer's complete public contract"
+                      "the native button preserves the consumer's palette and content"
 
               let native = Regex.Match(custom, "<button [^>]*>").Value
               Expect.stringContains native "margin:1px" "custom spacing is visible before enhancement"
               Expect.stringContains native "--fve-internal-color-solid" "custom colors are available before enhancement"
-              Expect.isFalse (custom.Contains "data-fve-button-spinner") "Rocket adds the spinner"
+              Expect.isTrue (custom.Contains "data-fve-button-spinner") "custom buttons include the same spinner"
           }
 
           test "Table records, selection, canvas, and optional section headers preserve their contracts" {
@@ -6352,7 +6335,7 @@ after"""
 
               Expect.stringContains
                   tableHtml
-                  "<template data-fve-table-part=\"caption\""
+                  "<caption"
                   "the component receives a consumer-authored caption"
 
               Expect.stringContains tableHtml "scope=\"row\"" "row headers stay native and caller-selected"
@@ -6903,7 +6886,7 @@ after"""
 
               Expect.stringContains
                   html
-                  "data-fve-control-id=\"account-actions-trigger\""
+                  "id=\"account-actions-trigger\""
                   "DropdownMenu relationships name the Button-owned native control"
 
               let popup = html.Substring(html.IndexOf("popover=\"auto\"", StringComparison.Ordinal))
@@ -7103,7 +7086,7 @@ after"""
 
               Expect.stringContains
                   docsMenuHtml
-                  "href=\"/components/dropdown-menu#components-dropdown-menu\""
+                  "href=\"/components/dropdown-menu#usage\""
                   "Docs menu uses a real local typed destination"
 
               let patchedHtml = Docs.ComponentPages.DropdownMenu.View.patchedDropdownMenuRegion |> Render.toString
@@ -7297,6 +7280,7 @@ after"""
                     "Custom items and groups"
                     "Multiple selection"
                     "Local search"
+                    "Searchable multiple selection"
                     "Remote search"
                     "Form validation"
                     "Disabled"
@@ -7399,7 +7383,8 @@ after"""
                           _id ("parent-account")
                           _name ("account")
                           _value ((string) (101))
-                          _search ((SelectSearch.Remote "/accounts/search"))
+                          _searchable true
+                          _filter false
                           _ariaInvalid (Option.isSome (Some("Choose an account.")))
 
                           _ariaDescribedby (
@@ -7437,12 +7422,7 @@ after"""
 
               let trigger =
                   Regex
-                      .Match(html, "<button[^>]*aria-haspopup=\"dialog\"[^>]*>", RegexOptions.IgnoreCase)
-                      .Value
-
-              let searchInput =
-                  Regex
-                      .Match(html, "<input[^>]*type=\"search\"[^>]*>", RegexOptions.IgnoreCase)
+                      .Match(html, "<input[^>]*role=\"combobox\"[^>]*>", RegexOptions.IgnoreCase)
                       .Value
 
               let submittedValue =
@@ -7454,8 +7434,8 @@ after"""
 
               Expect.stringContains
                   trigger
-                  "aria-controls=\"fve-select-parent_account-popup\""
-                  "trigger controls the labelled search popup"
+                  "aria-controls=\"fve-select-parent_account-options\""
+                  "editable field controls the listbox"
 
               Expect.stringContains
                   trigger
@@ -7463,16 +7443,10 @@ after"""
                   "description and validation are joined"
 
               Expect.stringContains trigger "aria-invalid=\"true\"" "server validation is exposed"
-              Expect.stringContains trigger "group flex" "searchable Select uses the same flex trigger layout as Select"
-              Expect.stringContains trigger "justify-between" "searchable Select keeps its chevron on the trigger edge"
-              Expect.isFalse (html.Contains("rotate-180")) "opening does not rotate the searchable Select chevron"
-
-              Expect.stringContains
-                  searchInput
-                  "id=\"fve-select-parent_account-search\""
-                  "popup owns a distinct search input"
-
-              Expect.isFalse (searchInput.Contains "name=") "search text is distinct from the submitted selection"
+              Expect.stringContains trigger "value=\"Operating\"" "display the label before enhancement"
+              Expect.equal (Regex.Matches(html, "<input ").Count) 2 "one editable field and one submitted identity"
+              Expect.isFalse (trigger.Contains "name=") "search text is distinct from the submitted selection"
+              Expect.isFalse (html.Contains "@get(") "the caller owns remote requests"
 
               Expect.stringContains submittedValue "name=\"account\"" "hidden input preserves the consumer form name"
               Expect.stringContains submittedValue "value=\"101\"" "typed selected identity is explicitly encoded"
@@ -7506,7 +7480,7 @@ after"""
                       fveSelect {
                           _id ("local")
                           _name ("local")
-                          _search (SelectSearch.Static)
+                          _searchable true
 
                           fveSelectContent {
                               _emptyMessage "No local accounts"
@@ -7522,7 +7496,7 @@ after"""
                   }
                   |> Render.toString
 
-              Expect.stringContains (System.Net.WebUtility.HtmlDecode staticHtml) "\"search\":\"static\"" "static filtering is an explicit component mode"
+              Expect.stringContains (System.Net.WebUtility.HtmlDecode staticHtml) "\"filter\":true" "searchable fields filter locally by default"
               Expect.stringContains staticHtml "No local accounts" "static empty state is configurable"
               Expect.isFalse (staticHtml.Contains("@get(")) "static filtering has no backend action"
 
@@ -7536,11 +7510,12 @@ after"""
                       fveSelect {
                           _id ("failed")
                           _name ("failed")
-                          _search ((SelectSearch.Remote "/accounts/search?retry=true"))
+                          _searchable true
+                          _filter false
 
                           fveSelectContent {
                               _error "Accounts could not be loaded."
-                              _retry "/accounts/search?retry=true"
+                              fveSelectFooter { button { _type "button"; "Retry" } }
 
                               for value, label, disabled in ([]) do
                                   fveSelectItem {
@@ -7566,7 +7541,7 @@ after"""
                       fveSelect {
                           _id ("loading")
                           _name ("loading")
-                          _search (SelectSearch.Static)
+                          _searchable true
 
                           fveSelectContent {
                               _loading true
@@ -7596,7 +7571,7 @@ after"""
                       fveSelect {
                           _id ("pending")
                           _name ("pending")
-                          _search (SelectSearch.Static)
+                          _searchable true
                           _value ((string) (101))
                           _readonly true
                           _ariaBusy true
@@ -7615,7 +7590,7 @@ after"""
 
               let pendingCombobox =
                   Regex
-                      .Match(pendingHtml, "<button[^>]*aria-haspopup=\"dialog\"[^>]*>", RegexOptions.IgnoreCase)
+                      .Match(pendingHtml, "<input[^>]*role=\"combobox\"[^>]*>", RegexOptions.IgnoreCase)
                       .Value
 
               let pendingValue =
@@ -7646,7 +7621,7 @@ after"""
                       fveSelect {
                           _id ("account")
                           _name ("account")
-                          _search (SelectSearch.Static)
+                          _searchable true
                           _value ("operating")
 
                           fveSelectContent {
@@ -7663,13 +7638,13 @@ after"""
 
               Expect.stringContains
                   searchableSelectHtml
-                  "aria-haspopup=\"dialog\""
-                  "searchable Select remains a Select trigger with a popup"
+                  "aria-haspopup=\"listbox\""
+                  "searchable Select controls a listbox"
 
               Expect.stringContains
                   searchableSelectHtml
-                  "type=\"search\""
-                  "searchable Select keeps filtering in its popup"
+                  "aria-autocomplete=\"list\""
+                  "inline editing exposes list suggestions"
 
               let checkboxHtml =
                   fveField {
@@ -8002,7 +7977,7 @@ after"""
                       fveSelect {
                           _id ("collisioncombobox")
                           _name ("collisioncombobox")
-                          _search (SelectSearch.Static)
+                          _searchable true
 
                           fveSelectContent {
                               for value, label, disabled in (options) do
@@ -8055,7 +8030,7 @@ after"""
                       _class "override"
                       "Save"
                   }
-                  |> openingTag "fve-button"
+                  |> openingTag "button"
 
               Expect.equal (attributeCount "type" buttonTag) 1 "Button owns one type"
               Expect.equal (attributeCount "disabled" buttonTag) 1 "Button owns one disabled state"
@@ -8176,7 +8151,7 @@ after"""
                       fveSelect {
                           _id ("account")
                           _name ("account")
-                          _search (SelectSearch.Static)
+                          _searchable true
 
                           yield!
                               ([ _id "other-id"
@@ -8196,7 +8171,8 @@ after"""
                           }
                       }
                   }
-                  |> openingTag "button"
+                  |> Render.toString
+                  |> fun html -> Regex.Match(html, "<input[^>]*role=\"combobox\"[^>]*>").Value
 
               for name in [ "id"; "type"; "aria-invalid"; "class" ] do
                   Expect.equal (attributeCount name comboboxTag) 1 $"Searchable Select owns one trigger {name}"

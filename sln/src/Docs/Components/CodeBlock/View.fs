@@ -15,58 +15,20 @@ module View =
             "Build succeeded.\n0 warnings\n0 errors"
         }
 
-    let codeBlock =
-        fveCodeBlock {
-            _language "fsharp"
-
-            """let balances = [125.50M; 84.25M]
-let total = balances |> List.sum
-printfn "Total: %M" total"""
-        }
-
-    let pythonCodeBlock =
-        fveCodeBlock {
-            _language "python"
-
-            """from decimal import Decimal
-
-balances = [Decimal("125.50"), Decimal("84.25")]
-total = sum(balances)
-print(f"Total: {total}")"""
-        }
-
-    let typescriptCodeBlock =
-        fveCodeBlock {
-            _language "typescript"
-
-            """type Account = { id: string; balance: number };
-
-const accounts: Account[] = [{ id: "treasury", balance: 125.50 }];
-const total = accounts.reduce((sum, account) => sum + account.balance, 0);
-console.log(`Total: ${total}`);"""
-        }
-
-    let bashCodeBlock =
-        fveCodeBlock {
-            _language "bash"
-
-            """#!/usr/bin/env bash
-set -euo pipefail
-
-for project in Domain Application Server; do
-    dotnet build "src/$project/$project.fsproj"
-done"""
-        }
-
-    let sqlCodeBlock =
-        fveCodeBlock {
-            _language "sql"
-
-            """select
-    account_id,
-    balance
-from accounts
-where currency = 'USD' and balance > 0;"""
+    let syntaxExamples =
+        div {
+            _class "grid min-w-0 gap-3"
+            for label, language, source in
+                [ "F#", "fsharp", "let total = 42"
+                  "Python", "python", "def total():\n    return 42"
+                  "TypeScript", "typescript", "const total = 42"
+                  "Bash", "bash", "if [ -f data ]; then\n  wc -l data\nfi"
+                  "SQL", "sql", "SELECT 42 AS total;" ] do
+                div {
+                    _class "grid min-w-0 gap-2"
+                    p { _class "text-sm font-medium"; label }
+                    fveCodeBlock { _language language; source }
+                }
         }
 
     let downloadableCodeBlock =
@@ -95,13 +57,9 @@ printfn "Total: %M" total"""
 
     let examples () =
             [ sample "plainCodeBlock" "Without highlighting" plainCodeBlock
-              sample "codeBlock" "F#" codeBlock
-              sample "pythonCodeBlock" "Python" pythonCodeBlock
-              sample "typescriptCodeBlock" "TypeScript" typescriptCodeBlock
-              sample "bashCodeBlock" "Bash" bashCodeBlock
-              sample "sqlCodeBlock" "SQL" sqlCodeBlock
-              sample "downloadableCodeBlock" "Named file with line numbers and download" downloadableCodeBlock
-              sample "highlightedCodeBlock" "Highlighted lines without numbers" highlightedCodeBlock ]
+              sample "syntaxExamples" "Syntax highlighting" syntaxExamples
+              sample "downloadableCodeBlock" "File download" downloadableCodeBlock
+              sample "highlightedCodeBlock" "Highlighted lines" highlightedCodeBlock ]
 
     let private codeBlockPage (registration: DocPage) =
         let items = examples ()
@@ -145,15 +103,15 @@ printfn "Total: %M" total"""
     "let total = 125.50M + 84.25M"
 }"""
                     }
-                    p { "Set _language for syntax highlighting, or use \"text\" for plain output." } ]
+                    p { "Set "; Html.code { "_language" }; " for syntax highlighting or use "; Html.code { "text" }; " for plain output." } ]
               guideSection
                   "file-and-lines"
                   "Files and line annotations"
                   [ p {
-                        "Use _fileName to show a filename or path above the code. Add _download true for complete files; it saves the source using the last part of the path (or snippet.txt without a filename). Copy and Download omit all visual annotations."
+                        "Set "; Html.code { "_fileName" }; " to show a path and "; Html.code { "_download true" }; " to let readers save the source."
                     }
                     p {
-                        "Use _lineNumbers true to show a gutter and _highlightLines with 1-based line numbers to emphasize specific lines. Highlighted lines work without the gutter or Prism."
+                        "Set "; Html.code { "_lineNumbers true" }; " to show line numbers. "; Html.code { "_highlightLines" }; " counts from 1, even when numbers are hidden."
                     } ]
               for item in items.Tail do
                   DocumentationSection.create

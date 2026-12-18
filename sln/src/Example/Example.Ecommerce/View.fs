@@ -11,12 +11,13 @@ let private wrap = "mx-auto w-full max-w-7xl px-4 sm:px-8"
 let private area = wrap + " py-10 sm:py-16"
 let private title = "text-4xl font-black tracking-tight sm:text-5xl"
 let private muted = "text-[var(--fve-muted-text)]"
-let private buttonStyle = "inline-flex min-h-11 items-center justify-center rounded-full bg-mist-950 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-mist-800 dark:bg-mist-50 dark:text-mist-950 dark:hover:bg-mist-200"
+let private theme = ComponentsTheme.create BaseColor.Mist PrimaryColor.Mist |> ComponentsTheme.withControlSize Size.ExtraLarge
+let private buttonStyle = "rounded-full! font-semibold!"
 let private split = "mt-8 grid min-w-0 gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
 let private nav (path:string) (label:string) = fveLink { _variant LinkVariant.Plain; _href (root + path); _class "font-semibold hover:underline underline-offset-4"; label }
-let private action path (label:string) = fveLink { _variant LinkVariant.Plain; _href (root + path); _class buttonStyle; label }
+let private action path (label:string) = fveLink { _variant LinkVariant.Solid; _color Color.Primary; _href (root + path); _class buttonStyle; label }
 let private post = _dataOn("submit", "evt.preventDefault(); if (!el.sending) { el.sending = true; @post(el.getAttribute('action'), {contentType:'form', retry:'never'}).finally(() => { el.sending = false }) }")
-let private submit (label:string) = button { _type "submit"; _class buttonStyle; label }
+let private submit (label:string) = fveButton { _type "submit"; _variant ButtonVariant.Solid; _color Color.Primary; _class buttonStyle; label }
 let private hidden (key:string) (value:string) = input { _type "hidden"; _name key; _value value }
 let private photo key altText (classes:string) = img { _src (image key); _alt altText; _class classes; _attr("loading", "lazy") }
 let private itemPath (product:Product) = "/products/" + product.slug
@@ -53,7 +54,7 @@ let home =
                 h1 { _class "mt-4 text-5xl font-black uppercase italic leading-[.95] tracking-tight sm:text-7xl"; "Trackside"; br {}; "supply" }
                 div {
                     _class "mt-8 flex flex-wrap items-center gap-5"
-                    fveLink { _variant LinkVariant.Plain; _href (root + categoryUrl "Apparel"); _class "rounded-full bg-white px-6 py-3 font-semibold text-mist-950 hover:bg-mist-100"; "Shop apparel" }
+                    fveLink { _variant LinkVariant.Solid; _href (root + categoryUrl "Apparel"); _class (buttonStyle + " bg-white! text-mist-950! hover:bg-mist-100!"); "Shop apparel" }
                     nav (categoryUrl "Riding gear") "Riding gear →"
                 }
             }
@@ -150,7 +151,7 @@ let productPage (product:Product) color selectedSize =
                     legend { _class "mb-3 font-semibold"; "Size" }
                     for size in product.sizes do
                         label {
-                            _class "relative grid min-h-11 min-w-12 cursor-pointer place-items-center rounded-md border border-[var(--fve-border)] px-3 has-checked:border-current has-checked:bg-[var(--fve-brand-subtle)] has-focus-visible:outline-2 has-disabled:cursor-not-allowed has-disabled:line-through has-disabled:opacity-50"
+                            _class "relative grid min-h-[var(--fve-control-min-height)] min-w-12 cursor-pointer place-items-center rounded-md border border-[var(--fve-border)] px-[var(--fve-control-padding-inline)] has-checked:border-current has-checked:bg-[var(--fve-brand-subtle)] has-focus-visible:outline-2 has-disabled:cursor-not-allowed has-disabled:line-through has-disabled:opacity-50"
                             input { _class "sr-only"; _type "radio"; _name "size"; _value size; _checked (size.Equals currentSize); _disabled (not (available product size)) }
                             size
                         }
@@ -258,10 +259,46 @@ let cartPage (state:Session) =
         }
     }
 
+let private checkoutField key caption kind (value:string) =
+    label {
+        _class "grid min-w-0 gap-2 font-semibold"
+        text caption
+        fveInput { _type (kind:InputType); _name key; _value value; _required true; _maxlength 120 }
+    }
+
+let shippingLocation city region zip =
+    div {
+        _id "shipping-location"
+        _class "grid min-w-0 gap-4"
+        checkoutField "city" "City" InputType.Text city
+        checkoutField "region" "State" InputType.Text region
+        checkoutField "zip" "ZIP code" InputType.Text zip
+    }
+
+let private shippingStreet (street:string) =
+    div {
+        _class "grid min-w-0 gap-2"
+        label { _for "shipping-street"; _class "font-semibold"; "Street address" }
+        fveInput {
+            _id "shipping-street"; _name "street"; _value street; _required true; _maxlength 120
+            _placeholder "Type Demo or enter an address"
+            fveInputSuggestions {
+                for key, address in sampleAddresses do
+                    let locality = $"{address.city}, {address.region} {address.zip}"
+                    fveInputSuggestion {
+                        _value address.street
+                        _label (address.street + ", " + locality)
+                        _data ("address", key)
+                        strong { address.street }
+                        span { _class ("block text-sm " + muted); locality }
+                    }
+                fveInputSuggestionsFooter { "Sample addresses" }
+            }
+        }
+    }
+
 let checkoutPage (state:Session) (get:string -> string) =
     let pickup = get "delivery" = "pickup"
-    let field key caption kind =
-        label { _class "grid min-w-0 gap-2 font-semibold"; text caption; fveInput { _type (kind:InputType); _name key; _value (get key); _required true; _attr("maxlength","120") } }
     section {
         _class area
         h1 { _class title; "Guest checkout" }
@@ -274,8 +311,8 @@ let checkoutPage (state:Session) (get:string -> string) =
                 div {
                     _class "grid min-w-0 content-start gap-5"
                     p { "Demo only. Use fictional contact details. No payment is taken and nothing will be sent." }
-                    field "name" "Full name" InputType.Text
-                    field "email" "Email" InputType.Email
+                    checkoutField "name" "Full name" InputType.Text (get "name")
+                    checkoutField "email" "Email" InputType.Email (get "email")
                     fieldset {
                         _class "flex flex-wrap gap-5"
                         legend { _class "mb-3 font-bold"; "Delivery" }
@@ -287,10 +324,10 @@ let checkoutPage (state:Session) (get:string -> string) =
                     }
                     fieldset {
                         _class "grid min-w-0 gap-4"; _dataShow "!$_pickup"; _dataAttr("disabled", "$_pickup"); _disabled pickup
-                        field "street" "Street address" InputType.Text
-                        field "city" "City" InputType.Text
-                        field "region" "State" InputType.Text
-                        field "zip" "ZIP code" InputType.Text
+                        _dataOn ("input", "el.lookup?.abort()")
+                        _dataOn ("fve-input-suggestion", $"el.lookup?.abort(); @get('{root}/checkout/address/' + evt.detail.option.dataset.address, {{filterSignals:{{exclude:/.*/}}, requestCancellation:el.lookup = new AbortController(), retry:'never'}})")
+                        shippingStreet (get "street")
+                        shippingLocation (get "city") (get "region") (get "zip")
                     }
                     Filters.selectField "payment" "Simulated payment" ["approved","Demo card · Approve"; "declined","Demo card · Decline"] (if get "payment" = "declined" then "declined" else "approved")
                 }
@@ -383,7 +420,7 @@ let document canonical stylesheet appScript nonce (state:Session) (heading:strin
             script { _type "module"; _src appScript }
         }
         body {
-            _class (ComponentsTheme.className (ComponentsTheme.create BaseColor.Mist PrimaryColor.Mist) + " flex min-h-dvh flex-col bg-white font-sans text-sm text-[var(--fve-text)] antialiased dark:bg-mist-950 [overflow-wrap:anywhere]")
+            _class (ComponentsTheme.className theme + " flex min-h-dvh flex-col bg-white font-sans text-sm text-[var(--fve-text)] antialiased dark:bg-mist-950 [overflow-wrap:anywhere]")
             _attr ("data-example-viewer", "true")
             _dataInit "history.scrollRestoration = 'manual'; window.renderedPageUrl = location.pathname + location.search"
             // A shorter page can clamp scroll between the content patch and its history commit.

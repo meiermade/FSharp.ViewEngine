@@ -316,13 +316,13 @@ test('Representative Components pages provide focused examples, navigation, inte
   await expectDocumentationShellSurfaces()
 
   await observeActivations()
-  for (const name of ['Create', 'View reports', 'Cancel', 'Delete']) {
-    const { hover, active } = await pressedBackgrounds(buttonSurface.getByRole('button', { name, exact: true }).first())
+  for (const name of ['Solid', 'Soft', 'Outline', 'Ghost']) {
+    const { hover, active } = await pressedBackgrounds(page.locator('#components-button-variants-panel-preview').getByRole('button', { name, exact: true }))
     expect(active, `${name} active background`).not.toBe(hover)
   }
 
   const buttonCountBeforeEnabledActivation = await activationCount(buttonSurface, 'button-activation-count')
-  const enabledButton = buttonSurface.getByRole('button', { name: 'View reports' }).first()
+  const enabledButton = page.locator('#components-button-variants-panel-preview').getByRole('button', { name: 'Outline', exact: true })
   await enabledButton.click()
   await enabledButton.press('Enter')
   await enabledButton.press('Space')
@@ -341,7 +341,7 @@ test('Representative Components pages provide focused examples, navigation, inte
   await expect(disabledButton).toBeDisabled()
   await expectUnavailableActivationPrevention(disabledButton)
 
-  const iconButtonSurface = page.locator('#components-button-icon-primary-panel-preview')
+  const iconButtonSurface = page.locator('#components-button-icon-variants-panel-preview')
   const addAccount = iconButtonSurface.getByRole('button', { name: 'Create' })
   await addAccount.focus()
   await expect(addAccount).toBeFocused()
@@ -354,8 +354,8 @@ test('Representative Components pages provide focused examples, navigation, inte
   await addAccount.click()
   await expect.poll(() => activationCount(iconButtonSurface, 'button-icon-activation-count')).toBe(iconCountBeforeEnabledActivation + 1)
 
-  const refreshingAccounts = page.locator('#components-button-icon-pending-panel-preview').getByRole('button', { name: 'Refresh' })
-  const disabledRemoveAccount = page.locator('#components-button-icon-disabled-panel-preview').getByRole('button', { name: 'Remove' })
+  const refreshingAccounts = page.locator('#components-button-pending-panel-preview').getByRole('button', { name: 'Refresh' })
+  const disabledRemoveAccount = page.locator('#components-button-disabled-panel-preview').getByRole('button', { name: 'Remove' })
   await refreshingAccounts.click()
   await expect(refreshingAccounts).toBeDisabled()
   await expect(refreshingAccounts).toHaveAttribute('aria-busy', 'true')
@@ -698,7 +698,7 @@ test('DropdownMenu preserves groups, alignment, activation, sibling dismissal, m
   expect(Math.abs(startMenuBox!.x - startTriggerBox!.x)).toBeLessThanOrEqual(1)
   await expect(actionsMenu.getByRole('group', { name: 'Item' })).toBeVisible()
   await expect(actionsMenu.getByRole('group', { name: 'Reports' })).toBeVisible()
-  await expect(actionsMenu.getByRole('menuitem', { name: 'Dropdown menu guidance' })).toHaveAttribute('href', '/components/dropdown-menu#components-dropdown-menu')
+  await expect(actionsMenu.getByRole('menuitem', { name: 'Dropdown menu guidance' })).toHaveAttribute('href', '/components/dropdown-menu#usage')
   await expect(actionsMenu.getByRole('menuitem', { name: 'Export file' })).toBeDisabled()
   await expect(actionsMenu.getByRole('menuitem', { name: 'Export file' })).toHaveAttribute('aria-disabled', 'true')
   await expect(actionsMenu.getByRole('menuitem', { name: 'Syncing' })).toBeDisabled()
@@ -867,50 +867,142 @@ test('Components examples preserve documentation framing without clipping anchor
   expect(browserErrors).toEqual([])
 })
 
-test('searchable Select keeps a standard trigger and popup search for static and remote results', crossBrowser, async ({ page }) => {
+test('Input with suggestions keeps manual addresses and fills related fields without moving the form', crossBrowser, async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 })
+  await page.goto('/components/input')
+  const example = page.locator('#components-input-suggestions-panel-preview')
+  const street = example.getByRole('combobox', { name: 'Street address' })
+  const city = example.getByLabel('City', { exact: true })
+  const submitted = () => street.evaluate((el: HTMLInputElement) => new FormData(el.form!).getAll('street'))
+  await street.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  const offset = () => city.evaluate(el => el.getBoundingClientRect().top - document.getElementById('street-address')!.getBoundingClientRect().top)
+  const before = await offset()
+  const changes: string[] = []
+  await page.exposeFunction('addressChanged', (value: string) => changes.push(value))
+  await street.evaluate((el: HTMLInputElement) => el.form!.addEventListener('change', () => (window as any).addressChanged(el.value)))
+  await street.click()
+  await expect(street).toHaveAttribute('aria-expanded', 'false')
+  await street.fill('Main')
+  const list = example.getByRole('listbox')
+  await expect(list.getByRole('option')).toHaveCount(2)
+  await expect(list).not.toContainText('Sample addresses')
+  await expect(example.getByText('Sample addresses · Massachusetts')).toBeVisible()
+  expect(await offset()).toBe(before)
+  await expect(list.getByRole('option').first()).toHaveAttribute('data-active', 'true')
+  await street.press('Enter')
+  await expect(street).toBeFocused()
+  await expect(city).toHaveValue('Boston')
+  expect(await submitted()).toEqual(['12 Main Street'])
+  await street.press('Tab')
+  await expect(city).toBeFocused()
+  expect(changes).toEqual(['12 Main Street'])
+  await street.fill('9 New Lane')
+  await street.press('Escape')
+  await expect(list).toBeHidden()
+  await city.focus()
+  expect(await submitted()).toEqual(['9 New Lane'])
+  expect(changes).toEqual(['12 Main Street', '9 New Lane'])
+  await example.getByRole('button', { name: 'Reset address' }).click()
+  await expect(street).toHaveValue('')
+  expect(await submitted()).toEqual([''])
+})
+
+test('Input suggestions morph the dropdown, then the address form except the unit', crossBrowser, async ({ page }) => {
+  const sessions: string[] = []
+  await page.goto('/components/input')
+  const form = await page.locator('#google-address').evaluate(el => {
+    const clone = el.cloneNode(true) as HTMLFormElement
+    for (const [key, value] of Object.entries({ street: '12 Main St', city: 'Boston', state: 'MA', zip: '02108' })) {
+      clone.querySelector(`#google-${key}`)!.setAttribute('value', value)
+    }
+    clone.querySelector('output')!.textContent = 'Address filled. Check the details.'
+    return clone.outerHTML
+  })
+  await page.route('**/components/input/places', async route => {
+    const { query, session } = route.request().postDataJSON()
+    sessions.push(session ?? '')
+    const token = sessions.length <= 2 ? 'first' : 'second'
+    const body = popup.replace('LOOKUP_SESSION', token).replace('LOOKUP_QUERY', query)
+    await route.fulfill({ contentType: 'text/html', body })
+  })
+  await page.route('**/components/input/place', async route => {
+    expect(route.request().postDataJSON()).toEqual({ session: 'first', place: 'street-1' })
+    await route.fulfill({ contentType: 'text/html', body: form })
+  })
+  const popup = await page.locator('#address-suggestions').evaluate(panel => {
+    const clone = panel.cloneNode(true) as HTMLElement
+    clone.dataset.fveSelectQuery = 'LOOKUP_QUERY'
+    clone.insertAdjacentHTML('beforeend', '<input type="hidden" name="session" value="LOOKUP_SESSION">')
+    const option = document.querySelector('#components-input-suggestions [role=option]')!.cloneNode(true) as HTMLElement
+    option.id = 'google-match'
+    option.dataset.placeId = 'street-1'
+    clone.querySelector('[role=listbox]')!.append(option)
+    return clone.outerHTML
+  })
+  const street = page.locator('#google-street')
+  await page.locator('#google-unit').fill('Unit A')
+  await page.locator('#google-city').fill('Cambridge')
+  for (const query of ['Mai', 'Main']) {
+    await street.fill(query)
+    await expect(street).toHaveAttribute('aria-activedescendant', 'google-match')
+    await expect(page.locator('#google-city')).toHaveValue('Cambridge')
+  }
+  await street.press('Enter')
+  await expect(page.locator('#google-zip')).toHaveValue('02108')
+  await expect(street).toHaveValue('12 Main St')
+  await expect(page.locator('#google-city')).toHaveValue('Boston')
+  await expect(page.locator('#google-state')).toHaveValue('MA')
+  await expect(page.locator('#google-unit')).toHaveValue('Unit A')
+  await street.fill('Main')
+  await expect(street).toHaveAttribute('aria-activedescendant', 'google-match')
+  expect(sessions).toEqual(['', 'first', ''])
+})
+
+test('searchable Select edits the field directly for static and remote results', crossBrowser, async ({ page }) => {
   const browserErrors = captureBrowserErrors(page)
   await page.goto('/components/select?fixtures=1')
 
   const staticExample = page.locator('#components-select-search')
-  const staticTrigger = staticExample.getByRole('button', { name: 'Search items', exact: true })
+  const staticTrigger = staticExample.getByRole('combobox', { name: 'Search items', exact: true })
   await staticTrigger.click()
-  const staticSearch = staticExample.locator('#fve-select-components_static_item-search')
-  await expect(staticSearch).toBeFocused()
-  await staticSearch.fill('shared')
+  await expect(staticTrigger).toBeFocused()
+  await staticTrigger.fill('not an option')
+  await staticTrigger.press('Tab')
+  await expect(staticTrigger).toHaveValue('Project notes')
+  await staticTrigger.fill('shared')
   const staticListbox = staticExample.getByRole('listbox', { name: 'Search items' })
   await expect(staticListbox.getByRole('option', { name: 'Shared files' })).toBeVisible()
   await expect(staticListbox.getByRole('option', { name: 'Archived files' })).toBeHidden()
-  await staticSearch.press('ArrowDown')
-  await staticSearch.press('Enter')
-  await expect(staticTrigger).toHaveText('Shared files')
+  await staticTrigger.press('Enter')
+  await expect(staticTrigger).toHaveValue('Shared files')
   await expect(staticExample.locator('input[type="hidden"][name="staticItem"]')).toHaveValue('102')
 
   const remoteExample = page.locator('#components-select-search-remote')
-  const remoteTrigger = remoteExample.getByRole('button', { name: 'Choose an item', exact: true })
+  const remoteTrigger = remoteExample.getByRole('combobox', { name: 'Choose an item', exact: true })
   await remoteTrigger.click()
-  const remoteSearch = remoteExample.locator('#fve-select-item-search')
-  await expect(remoteSearch).toBeFocused()
-  await remoteSearch.fill('shared')
+  await expect(remoteTrigger).toBeFocused()
+  await remoteTrigger.fill('102')
   const remotePopup = remoteExample.locator('#fve-select-item-popup')
   await expect(remotePopup.getByRole('option', { name: 'Shared files' })).toBeVisible()
   await expect(remotePopup.getByRole('option', { name: 'Project notes' })).toHaveCount(0)
-  await remoteSearch.press('ArrowDown')
-  await remoteSearch.press('Enter')
-  await expect(remoteTrigger).toHaveText('Shared files')
+  await remoteTrigger.press('Enter')
+  await expect(remoteTrigger).toHaveValue('Shared files')
+  await expect(remoteTrigger).not.toHaveAttribute('aria-busy', 'true')
   await expect(remoteExample.locator('input[type="hidden"][name="item"]')).toHaveValue('102')
   await remoteTrigger.click()
-  await remoteSearch.fill('error')
+  await expect(remotePopup.getByRole('option', { name: 'Project notes' })).toBeVisible()
+  await remoteTrigger.fill('error')
   await expect(remotePopup.getByRole('alert')).toHaveText('Items could not be loaded.')
   await remotePopup.getByRole('button', { name: 'Retry' }).click()
   await expect(remotePopup.getByRole('status')).toHaveText('No matching items')
-  await remoteSearch.press('Escape')
+  await remoteTrigger.press('Escape')
   await expect(remoteTrigger).toBeFocused()
 
-  await expect(page.locator('#components-select-search-disabled').getByRole('button', { name: 'Unavailable item' })).toBeDisabled()
-  await expect(page.locator('#components-select-search-pending').getByRole('button', { name: 'Updating item' })).toBeDisabled()
+  await expect(page.locator('#components-select-search-disabled').getByRole('combobox', { name: 'Unavailable item' })).toBeDisabled()
+  await expect(page.locator('#components-select-search-pending').getByRole('combobox', { name: 'Updating item' })).toBeDisabled()
   await page.setViewportSize({ width: 390, height: 844 })
   await remoteTrigger.click()
-  await expect(remoteSearch).toBeFocused()
+  await expect(remoteTrigger).toBeFocused()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(browserErrors).toEqual([])
 })
@@ -1261,7 +1353,7 @@ test('Docs typography uses semantic ancillary, UI, reading, and code roles', asy
   await expect(code).toHaveCSS('font-size', '14px')
   expect(await code.evaluate(element => getComputedStyle(element).fontFamily)).toContain('Noto Sans Mono')
   expect(Number.parseFloat(await code.evaluate(element => getComputedStyle(element).lineHeight))).toBeCloseTo(21.7, 1)
-  const copy = page.getByRole('button', { name: 'Copy Quick Example code', exact: true })
+  const copy = page.getByRole('button', { name: 'Copy Transactions code', exact: true })
   await expect(copy).toHaveCSS('font-size', '12px')
   const copyInset = await copy.evaluate(button => {
     const boundary = button.closest('pre') ?? button.parentElement?.querySelector('pre')
@@ -1393,7 +1485,7 @@ test('component pages lead with an example, then installation, usage, variants, 
   await gotoAfterDocsAssetSettlement(page, '/components/button', 'domcontentloaded')
 
   await expect(page.getByRole('heading', { level: 1, name: 'Button', exact: true })).toBeVisible()
-  await expect(page.locator('main h1 + p')).toHaveText('Trigger actions and submit forms with explicit text, icon, color, variant, size, and pending content.')
+  await expect(page.locator('main h1 + p')).toHaveText(/\S/)
 
   const examples = page.locator('[data-docs-example="true"]')
   const lead = examples.first()

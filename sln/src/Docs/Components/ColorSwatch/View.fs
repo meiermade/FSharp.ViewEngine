@@ -36,7 +36,7 @@ module View =
           sample "color-swatch-disabled" "Unavailable option" ["unavailableSwatches"] (centered unavailableSwatches) ]
 
     let private galleryContent : Content =
-        { description = "Choose one named color with native radio buttons. Use a shared name and a distinct value for each option."
+        { description = "Choose one color from a set of named swatches."
           usage = []; sections = []; apiCategory = Some "color-swatch" }
 
     let colorSwatchPage = gallery colorSwatchRegistration galleryContent (examples ())

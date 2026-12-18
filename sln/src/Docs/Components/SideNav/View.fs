@@ -539,21 +539,16 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Place a workspace selector or profile link below the header with fveSideNavContext and fveSideNavRow. Keep destinations, including Settings, together in fveSideNavContent. Use fveSideNavSection for static headings and fveSideNavGroup for collapsible groups. Section labels align with the leading icons or, for text-only navigation, the item labels."
+        { description = "Organize navigation links into sections and collapsible groups."
           usage = []
           sections = [
               titledSection
                   "expansion-and-scroll"
                   "Expansion and scroll"
-                  [ prose
-                        "Groups stay independently open or closed during navigation, history and refresh. Their initial state opens the active branch; remembered choices take precedence, including an explicit collapse of that branch. Content scroll is also remembered for the current browser tab."
-                    prose
-                        "Preferences use sessionStorage and default to the stable SideNav ID. Use _persistenceKey to separate unrelated navigation trees that reuse an ID, or to share preferences between responsive presentations of one tree. Give groups stable _id values when their order changes; otherwise their structural position and label identify them."
-                    prose
-                        "Include SideNavPreferences.assetsWithNonce once in the document head before the application module to restore saved disclosures before the first paint. Pass the host's CSP nonce, or use SideNavPreferences.assets() when no nonce is required. The initializer also preserves native toggles made while the application module is loading."
+                  [ p { "The browser remembers open groups and scroll position per tab. Set "; Html.code { "_persistenceKey" }; " to share preferences between layouts." }
+                    p { "Give reordered groups stable "; Html.code { "_id" }; " values. Load preferences before the app module to avoid a flicker." }
                     code "fsharp" "head {\n    SideNavPreferences.assetsWithNonce (Some nonce)\n    // Your stylesheet and application module follow.\n}"
-                    prose
-                        "_expandedSignal keeps the host responsible for initializing and persisting that group's state. When storage is unavailable, toggles still work in the current document." ]
+                    p { "With "; Html.code { "_expandedSignal" }; ", your app saves and restores the group’s state." } ]
           ]
           apiCategory = Some "side-nav" }
 

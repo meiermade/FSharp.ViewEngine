@@ -12,7 +12,7 @@ module internal ColorSwatch =
             _type "radio"
             _title label
             _style ("background-color:" + color)
-            _class "m-1 size-8 shrink-0 cursor-pointer appearance-none rounded-full border border-black/20 outline-offset-2 checked:outline-2 checked:outline-[var(--fve-text)] focus-visible:ring-2 focus-visible:ring-[var(--fve-brand-ring)] disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[linear-gradient(135deg,transparent_46%,white_46%_50%,black_50%_54%,transparent_54%)] forced-colors:appearance-auto"
+            _class "m-1 size-[var(--fve-control-min-height,2rem)] shrink-0 cursor-pointer appearance-none rounded-full border border-black/20 outline-offset-2 checked:outline-2 checked:outline-[var(--fve-text)] focus-visible:ring-2 focus-visible:ring-[var(--fve-brand-ring)] disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[linear-gradient(135deg,transparent_46%,white_46%_50%,black_50%_54%,transparent_54%)] forced-colors:appearance-auto"
             for attribute in ComponentHtml.safeAttributes ["type"; "swatch"] attributes do attribute
         }
 

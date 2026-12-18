@@ -52,13 +52,13 @@ module View =
         [ sample "time-picker-default" "Default" ["defaultTimePicker"] (fieldSurface defaultTimePicker)
           sample "time-picker-bounds" "24-hour display and bounds" ["boundedTimePicker"] (fieldSurface boundedTimePicker)
           sample "time-picker-states" "Disabled and read-only" ["timePickerStates"] (fieldSurface timePickerStates)
-          |> note "Import Assets/time-picker.js and Assets/popover.js. TimeOnly values submit as HH:mm. Availability and time zones belong to the application." ]
+          |> note (p { Html.code { "TimeOnly" }; " values submit as "; Html.code { "HH:mm" }; " regardless of the display format." }) ]
 
     let examples () = timePickerExamples ()
 
 
     let private galleryContent : Content =
-        { description = "Type or choose a local time with configurable intervals, bounds and 12/24-hour display."
+        { description = "Type a time or choose one from a list."
           usage = []
           sections = []
           apiCategory = Some "time-picker" }

@@ -179,10 +179,10 @@ module ConsumerProject =
             updateScript projectPath namespaceName (Some previousComponents) nextComponents overwrite
         else updateProject projectPath previousComponents nextComponents overwrite
 
-    let initializeConsumer (projectPath:string) namespaceName =
+    let initializeConsumer (projectPath:string) namespaceName files =
         if String.Equals(Path.GetExtension projectPath, ".fsx", StringComparison.OrdinalIgnoreCase) then
-            updateScript projectPath namespaceName None [] false
-        else updateProject projectPath [] [] false
+            updateScript projectPath namespaceName None files false
+        else updateProject projectPath [] files false
 
     let createProject (projectPath:string) (namespaceName:string) (framework:string) =
         let content =

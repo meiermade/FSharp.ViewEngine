@@ -87,15 +87,11 @@ module Frontend =
                     Text.writeAtomic package (json.ToJsonString(JsonSerializerOptions(WriteIndented = true)) + "\n"))
         with error -> Error error.Message
 
-    let initialize configRoot config modules =
-        match preparePackages configRoot config true modules with
-        | Ok write -> write ()
-        | Error message -> invalidOp message
+    let initialize configRoot config =
         let _, path = directories configRoot config
         let css = path config.InputCss
         let components = relative (Path.GetDirectoryName css) (Path.Combine(configRoot, "Components"))
         create css ($"@import \"tailwindcss\";\n@source \"{components}/**/*.fs\";\n@source \"{components}/Assets/*.js\";\n")
-        refreshImports configRoot config modules
 
     let compile configRoot config watch =
         let root, path = directories configRoot config

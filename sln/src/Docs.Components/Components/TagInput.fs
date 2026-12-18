@@ -32,6 +32,14 @@ module internal TagInput =
         let disabled = flag "disabled"
         let readOnly = flag "readonly"
         let unavailable = disabled || readOnly
+        let tag (value:string) =
+            li {
+                _attr("data-fve-tag-value", value)
+                _class tagClasses
+                span { _attr("data-fve-tag-label", ""); _class "min-w-0 [overflow-wrap:anywhere]"; value }
+                input { _type "hidden"; _name name; _value value; _disabled disabled }
+                button { _type "button"; _attr("data-fve-tag-remove", ""); _ariaLabel ("Remove " + value); _disabled unavailable; _class removeClasses; "×" }
+            }
         (Html.el "fve-tag-input") {
             _id (id + "-field")
             _name name
@@ -39,17 +47,11 @@ module internal TagInput =
             _disabled disabled
             _readonly readOnly
             _class "grid min-w-0 content-start gap-2"
+            template { tag "" }
             ul {
                 _attr("data-fve-tag-list", "")
                 _class "flex min-w-0 flex-wrap gap-2"
-                for value in values do
-                    li {
-                        _attr("data-fve-tag-value", value)
-                        _class tagClasses
-                        span { _attr("data-fve-tag-label", ""); _class "min-w-0 [overflow-wrap:anywhere]"; value }
-                        input { _type "hidden"; _name name; _value value; _disabled disabled }
-                        button { _type "button"; _attr("data-fve-tag-remove", ""); _ariaLabel ("Remove " + value); _disabled unavailable; _class removeClasses; "×" }
-                    }
+                for value in values do tag value
             }
             div {
                 _class "flex min-w-0 flex-wrap gap-2"
@@ -58,14 +60,14 @@ module internal TagInput =
                     _id id
                     _attr("data-fve-tag-entry", "")
                     _autocomplete "off"
-                    _class ("min-h-[var(--fve-control-min-height)] min-w-0 basis-40 flex-1 rounded-[var(--fve-radius-control)] bg-[var(--fve-surface)] px-3 text-[length:var(--fve-control-font-size)] leading-[var(--fve-control-line-height)] text-[var(--fve-text)] border border-[var(--fve-border)] aria-invalid:border-[var(--fve-critical-ring)] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:cursor-not-allowed disabled:opacity-50 " + ComponentContent.classes attributes)
+                    _class ("min-h-[var(--fve-control-min-height)] min-w-0 basis-40 flex-1 rounded-[var(--fve-radius-control)] bg-[var(--fve-surface)] px-[calc(var(--fve-control-padding-inline)-1px)] text-[length:var(--fve-control-font-size)] leading-[var(--fve-control-line-height)] text-[var(--fve-text)] border border-[var(--fve-border)] aria-invalid:border-[var(--fve-critical-ring)] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:cursor-not-allowed disabled:opacity-50 " + ComponentContent.classes attributes)
                     for attribute in ComponentHtml.safeAttributes ["type"; "id"; "name"; "values"; "class"] attributes |> ComponentHtml.outerSignals do attribute
                 }
                 button {
                     _type "button"
                     _attr("data-fve-tag-add", "")
                     _disabled unavailable
-                    _class "min-h-[var(--fve-control-min-height)] rounded-[var(--fve-radius-control)] bg-[var(--fve-surface)] px-3 text-sm font-semibold border border-[var(--fve-border)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:opacity-50"
+                    _class "min-h-[var(--fve-control-min-height)] rounded-[var(--fve-radius-control)] bg-[var(--fve-surface)] px-[calc(var(--fve-control-padding-inline)-1px)] text-[length:var(--fve-control-font-size)] leading-[var(--fve-control-line-height)] font-semibold border border-[var(--fve-border)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:opacity-50"
                     "Add tag"
                 }
             }

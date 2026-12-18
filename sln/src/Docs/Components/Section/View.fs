@@ -46,11 +46,11 @@ module View =
     let examples () =
             [ sample "section-default" "Default" [ "defaultSection" ] (detailsSurface defaultSection)
               sample "section-stack" "Section spacing" [ "sectionStackExample" ] (detailsSurface sectionStackExample)
-              |> note "fveSection uses 16px between its header and content. fveSectionStack uses 48px between sections, increasing to 64px inside a wide fve-shell container. Actions belong in fveSectionActions; use SectionHeadingLevel.H3 when nesting sections." ]
+              |> note (p { "Use "; Html.code { "fveSectionStack" }; " to space sections and "; Html.code { "SectionHeadingLevel.H3" }; " for nested headings." }) ]
 
 
     let private galleryContent : Content =
-        { description = "Compose borderless sections with consistent heading, action and content spacing."
+        { description = "Group related content under a heading with optional actions."
           usage = []
           sections = []
           apiCategory = Some "section" }

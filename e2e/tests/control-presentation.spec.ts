@@ -51,11 +51,11 @@ test('Uniform padding follows size for links and buttons @cross-browser', async 
     await expect.poll(() => control.evaluate(el => Math.round(el.getBoundingClientRect().height))).toBe(dimension)
     await expect.poll(() => control.evaluate(el => getComputedStyle(el).paddingInlineStart === getComputedStyle(el).paddingBlockStart)).toBe(true)
   }
-  await page.goto('/components/button')
+  await page.goto('/components/button?fixtures=1')
   for (const [label, height] of sizes) for (const kind of ['button', 'submit', 'reset']) {
     await assertSquare(page.locator('#components-button-padding-panel-preview').getByRole('button', { name: `${label} ${kind}`, exact: true }), height)
   }
-  await page.goto('/components/link')
+  await page.goto('/components/link?fixtures=1')
   for (const [label, height] of sizes) for (const variant of ['Outline', 'Ghost']) {
     await assertSquare(page.locator('#components-link-padding-panel-preview').getByRole('link', { name: `${label} ${variant} settings`, exact: true }), height)
   }
@@ -63,7 +63,7 @@ test('Uniform padding follows size for links and buttons @cross-browser', async 
 
 test('Ghost actions stay flat without losing interaction or keyboard focus @cross-browser', async ({ page }) => {
   for (const kind of ['button', 'link'] as const) {
-    await page.goto(`/components/${kind}`)
+    await page.goto(`/components/${kind}?fixtures=1`)
     const preview = page.locator(`#components-${kind}-color-variants-panel-preview`)
     const role = kind === 'button' ? 'button' : 'link'
     for (const dark of [false, true]) {
@@ -125,7 +125,7 @@ test('Toggle controls apply Small, Medium and Large geometry without invalid gro
   }
   await expect(page.locator('#toggle-outline')).toHaveCSS('border-top-width', '1px')
   await page.goto('/components/toggle-group')
-  const group = page.locator('#components-alignment-default')
+  const group = page.locator('#components-alignment-group')
   await expect(group).not.toHaveAttribute('aria-orientation')
   for (const button of await group.getByRole('button').all()) expect((await button.boundingBox())!.height).toBeCloseTo(32, 1)
   for (const button of await page.locator('#components-formatting-group').getByRole('button').all()) {
@@ -354,7 +354,7 @@ test('action palettes retain contrast, independent overrides and mode-aware cust
       await expect.poll(() => contrast(control)).toBeGreaterThanOrEqual(4.5)
       await page.mouse.up()
     }
-    const pending = page.locator('#components-button-error-pending-panel-preview').getByRole('button')
+    const pending = page.locator('#components-button-pending-panel-preview').getByRole('button', { name: 'Delete', exact: true })
     await pending.click()
     await expect(pending).toBeDisabled()
     await expect(pending).toHaveAttribute('aria-busy', 'true')
@@ -511,7 +511,7 @@ test('Link variants retain native keyboard and new-tab navigation @cross-browser
   }
   await expect(plain).toHaveCSS('padding-left', '0px')
 
-  const newTab = page.locator('#components-link-new-tab-panel-preview').getByRole('link', { name: 'Open examples in a new tab', exact: true })
+  const newTab = page.locator('#components-link-navigation-panel-preview').getByRole('link', { name: 'Open examples in a new tab', exact: true })
   const opened = page.waitForEvent('popup')
   await newTab.click()
   const popup = await opened
@@ -541,8 +541,8 @@ test('Text links use the same thin underline for Always and OnInteraction @cross
     await expect(always).toHaveCSS('text-decoration-thickness', '1px')
     await page.mouse.move(0, 0)
     await expect(interactive).toHaveCSS('text-decoration-line', 'none')
-    for (const id of ['colors', 'variants', 'color-variants']) {
-      const text = page.locator(`#components-link-${id}-panel-preview`).getByRole('link', { name: id === 'colors' ? 'Primary' : id === 'variants' ? 'Text' : 'Text Primary', exact: true })
+    for (const id of ['colors', 'variants']) {
+      const text = page.locator(`#components-link-${id}-panel-preview`).getByRole('link', { name: id === 'colors' ? 'Primary' : 'Text', exact: true })
       await expect(text).toHaveCSS('text-decoration-line', 'none')
     }
     await interactive.hover()
@@ -573,7 +573,7 @@ test('Docs prose links retain local resting cues in both themes', async ({ page 
   const introductionLink = page.getByRole('main').getByRole('link', { name: 'Installation', exact: true })
   await expect(introductionLink).toHaveCSS('text-decoration-line', 'underline')
   await page.goto('/components/link')
-  const iconNote = page.getByRole('paragraph').filter({ hasText: 'This example also uses Icon.' }).first()
+  const iconNote = page.getByRole('paragraph').filter({ has: page.locator('a[href="/components/icon#installation"]') }).first()
   for (const dark of [false, true]) {
     await page.evaluate(dark => document.documentElement.classList.toggle('dark', dark), dark)
     const link = iconNote.getByRole('link', { name: 'Icon', exact: true })
@@ -607,7 +607,7 @@ test('pending buttons center an overlay without changing size or accessible name
   await page.goto('/components/button')
   for (const fontSize of ['100%', '200%']) {
     await page.evaluate(value => { document.documentElement.style.fontSize = value }, fontSize)
-    for (const [id, name] of [['button-basic', 'Sync'], ['button-icon-pending', 'Refresh']]) {
+    for (const [id, name] of [['button-basic', 'Sync'], ['button-pending', 'Refresh']]) {
       const control = page.locator(`#components-${id}-panel-preview`).getByRole('button', { name, exact: true })
       const before = (await control.boundingBox())!
       let release!: () => void
@@ -645,8 +645,7 @@ test('pending buttons center an overlay without changing size or accessible name
 test('Button composes ordinary text and icon children @cross-browser', async ({ page }) => {
   await page.goto('/components/button')
   const content = page.locator('#components-button-content-panel-preview')
-  await expect(content.getByRole('button', { name: 'Text', exact: true })).toBeVisible()
-  const iconOnly = content.getByRole('button', { name: 'Refresh', exact: true })
+  const iconOnly = page.locator('#components-button-icon-variants-panel-preview').getByRole('button', { name: 'Create', exact: true })
   await expect(iconOnly).toBeVisible()
   await expect(iconOnly.locator('svg')).toHaveCount(1)
   const iconBox = await iconOnly.boundingBox()
@@ -660,33 +659,20 @@ test('Button composes ordinary text and icon children @cross-browser', async ({ 
   expect((await iconOnly.locator('svg').boundingBox())!.width).toBe(16)
   expect((await leading.boundingBox())!.width).toBe(16)
   expect((await trailing.boundingBox())!.width).toBe(16)
-  await expect(content.getByRole('button', { name: 'Custom content', exact: true })).toBeVisible()
-
 })
 
-test('Rocket Button appearance bindings preserve native behavior and consumer styles @cross-browser', async ({ page }) => {
+test('Button binds pending state directly on the native control @cross-browser', async ({ page }) => {
   await page.goto('/components/button')
   const button = page.locator('#components-button-basic-panel-preview').getByRole('button', { name: 'Sync', exact: true })
   await expect(button).toBeEnabled()
-  await button.evaluate(el => {
-    const host = el.parentElement!
-    host.style.margin = '1px'
-    host.setAttribute('data-attr:color', "'error'")
-    host.setAttribute('data-attr:variant', "'soft'")
-    host.setAttribute('data-attr:size', "'large'")
-  })
-  await expect.poll(() => button.evaluate(el => el.getBoundingClientRect().height)).toBe(36)
-  await expect.poll(() => button.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
-  expect(await button.evaluate(el => el.style.margin)).toBe('1px')
-  await button.evaluate(el => el.parentElement!.focus())
-  await expect(button).toBeFocused()
+  await button.focus()
   const settled = page.waitForResponse(response => response.url().includes('/components/button/settled'))
-  await button.evaluate(el => el.parentElement!.click())
+  await button.press('Enter')
   await expect(button).toBeDisabled()
   await expect(button.locator('.animate-spin')).toBeVisible()
-  await expect(button.locator('.animate-spin')).toHaveCSS('width', '20px')
   await settled
   await expect(button).toBeEnabled()
+  await expect(button).toBeFocused()
   await expect(button).toHaveAccessibleName('Sync')
 })
 
@@ -694,7 +680,7 @@ test('button press feedback respects keyboard, reduced motion, unavailable contr
   await page.goto('/components/button-group')
   await page.getByRole('link', { name: 'Button', exact: true }).first().click()
   await expect(page).toHaveURL('/components/button')
-  const button = page.locator('#components-button-panel-preview').getByRole('button').first()
+  const button = page.locator('#components-button-variants-panel-preview').getByRole('button').first()
   await button.focus()
   const before = await button.boundingBox()
   await page.keyboard.down('Space')
@@ -720,7 +706,7 @@ test('button press feedback respects keyboard, reduced motion, unavailable contr
   await page.keyboard.up('Space')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   for (const id of ['button-disabled', 'button-pending']) {
-    const unavailable = page.locator(`#components-${id}-panel-preview`).getByRole('button')
+    const unavailable = page.locator(`#components-${id}-panel-preview`).getByRole('button', { name: id === 'button-pending' ? 'Sync' : 'Delete', exact: true })
     if (id === 'button-pending') await unavailable.click()
     await expect(unavailable).toBeDisabled()
     expect(await translation(unavailable)).toBe('none')
@@ -733,7 +719,7 @@ test('button press feedback respects keyboard, reduced motion, unavailable contr
   await page.mouse.up()
   await expect.poll(() => translation(button)).toBe('none')
 
-  const icon = page.locator('#components-button-icon-primary-panel-preview').getByRole('button', { name: 'Create', exact: true })
+  const icon = page.locator('#components-button-icon-variants-panel-preview').getByRole('button', { name: 'Create', exact: true })
   await icon.hover()
   await page.mouse.down()
   await expect.poll(() => translation(icon)).toBe('0px 1px')

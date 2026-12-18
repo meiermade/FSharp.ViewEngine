@@ -23,6 +23,7 @@ module internal Home =
             fveSelect {
                 _id (elementId query ("template-" + name))
                 _name name
+                if name = "account" then _searchable true
                 _value selected
 
                 fveSelectContent {

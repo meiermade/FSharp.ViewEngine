@@ -223,7 +223,7 @@ if (link && !evt.defaultPrevented && evt.button === 0 && !evt.ctrlKey && !evt.me
                                 |> List.filter (fun attribute -> not unavailable || not (attribute.Name.StartsWith("data-on:click", StringComparison.OrdinalIgnoreCase) || attribute.Name.StartsWith("data-on:keydown", StringComparison.OrdinalIgnoreCase)))
                             let attributes = ComponentElement.attributes (defaults @ authored)
                             let body = fragment {
-                                if ComponentElement.value "aria-busy" content.attributes = Some "true" then ComponentHtml.loadingGlyph Size.Small
+                                if ComponentElement.value "aria-busy" content.attributes = Some "true" then ComponentHtml.loadingGlyph (Some Size.Small)
                                 else
                                     match content.leading with
                                     | Some leading -> span { _ariaHidden true; _class "inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4"; leading }

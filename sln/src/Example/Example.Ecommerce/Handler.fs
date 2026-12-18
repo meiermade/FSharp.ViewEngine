@@ -109,6 +109,10 @@ let routes (provider:IDataProtectionProvider) stylesheet script nonce (form:IFor
                 patch context [View.shop query] (Some $"history.replaceState(history.state, '', {target}); window.renderedPageUrl = location.pathname + location.search; sessionStorage.setItem('ackmx-shop', location.search)")
             | None, ["shop"] -> ok "Shop" (View.shop query)
             | None, ["cart"] -> ok "Cart" (View.cartPage state)
+            | None, ["checkout"; "address"; key] when enhanced ->
+                match List.tryFind (fun (id, _) -> id = key) sampleAddresses with
+                | Some (_, address) -> htmlString (Render.toString (View.shippingLocation address.city address.region address.zip)) next context
+                | None -> skipPipeline
             | None, ["checkout"] -> ok "Checkout" (View.checkoutPage state field)
             | None, ["orders"] -> ok "Orders" (View.orders state)
             | None, ["orders";id] ->

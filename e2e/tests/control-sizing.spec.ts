@@ -4,8 +4,8 @@ for (const width of [1440, 390]) {
   test(`size inheritance and explicit overrides align controls at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' })
-    await page.goto('/components/input', { waitUntil: 'domcontentloaded' })
-    const example = page.locator('#components-input-sizes')
+    await page.goto('/components/input?fixtures=1', { waitUntil: 'domcontentloaded' })
+    const example = page.locator('#components-control-sizing-panel-preview')
     for (const [name, height] of [['Extra small', 24], ['Compact', 28], ['Standard', 32], ['Large', 36], ['Extra large', 40], ['Larger', 36]] as const) {
       const searchName = name === 'Larger' ? 'Larger search in a compact region' : `${name} search`
       for (const control of [example.getByRole('searchbox', { name: searchName, exact: true }), example.getByRole('combobox', { name: `${name} type`, exact: true }), example.getByRole('button', { name: `${name} action`, exact: true }), example.getByRole('button', { name: `${name} refresh`, exact: true })]) {
@@ -18,6 +18,9 @@ for (const width of [1440, 390]) {
           }
         })
         expect(actual.height, `${name}: ${await control.getAttribute('id')}`).toBe(height)
+        if (await control.getAttribute('role') === 'combobox') {
+          await expect(control.locator('svg')).toHaveCSS('width', height === 24 ? '12px' : height >= 36 ? '20px' : '16px')
+        }
         if (!actual.iconOnly) {
           expect(actual.size).toBe(name === 'Extra small' ? '12px' : '14px')
           expect(actual.lineHeight).toBe(name === 'Extra small' ? '16px' : '20px')
@@ -49,8 +52,7 @@ test('Button sizes give text and icons independent comfortable horizontal and ve
     }
     await expect(iconOnly.locator('svg')).toHaveCSS('width', '16px')
   }
-  const iconOnly = example.getByRole('button', { name: 'Small refresh', exact: true })
-  await iconOnly.evaluate(el => el.parentElement!.setAttribute('size', 'extra-large'))
+  const iconOnly = example.getByRole('button', { name: 'Extra large refresh', exact: true })
   await expect(iconOnly).toHaveCSS('height', '40px')
   await expect(iconOnly).toHaveCSS('padding-left', '13px')
   await expect(iconOnly.locator('svg')).toHaveCSS('width', '16px') // Content keeps its own size; geometry does not inspect it.
@@ -80,7 +82,7 @@ test('row-action recipes retain compact height, comfortable content and working 
   }
 })
 
-test('application page and section headers keep a clear hierarchy without crowding actions', async ({ page }) => {
+test('account page and editor share medium controls without crowding header actions', async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 })
     await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' })
@@ -97,6 +99,17 @@ test('application page and section headers keep a clear hierarchy without crowdi
       await expect(action).toHaveCSS('height', '32px')
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await header.getByRole('link', { name: 'Edit account' }).click()
+    const editor = page.getByRole('dialog', { name: 'Edit account' })
+    for (const control of [
+      editor.getByRole('textbox', { name: /^Name/ }),
+      editor.getByRole('combobox', { name: 'Parent account' }),
+      editor.getByRole('combobox', { name: 'Account type' }),
+      editor.getByRole('button', { name: 'Update' }),
+    ]) {
+      await expect(control).toHaveCSS('height', '32px')
+      await expect(control).toHaveCSS('font-size', '14px')
+    }
   }
 })
 

@@ -25,28 +25,6 @@ module View =
     let toggleGroupRegistration =
         registration "components-toggle-group" "/components/toggle-group" "Toggle group" "Toggle group"
 
-    let defaultToggleGroup =
-        fveToggleGroup {
-            _id "components-alignment-default"
-            _name "alignment-default"
-            _ariaLabel "Text alignment"
-
-            fveToggleGroupItem {
-                _value "left"
-                "Left"
-            }
-
-            fveToggleGroupItem {
-                _value "center"
-                "Center"
-            }
-
-            fveToggleGroupItem {
-                _value "right"
-                "Right"
-            }
-        }
-
     let singleToggleGroup =
         fveToggleGroup {
             _id "components-alignment-group"
@@ -198,16 +176,15 @@ module View =
         }
 
     let examples () =
-            [ sample "toggle-group-default" "Default" [ "defaultToggleGroup" ] (centered defaultToggleGroup)
-              sample "toggle-group-single" "Single selection" [ "singleToggleGroup" ] (centered singleToggleGroup)
+            [ sample "toggle-group-default" "Single selection" [ "singleToggleGroup" ] (centered singleToggleGroup)
               sample
                   "toggle-group-connected"
-                  "Connected multiple and single-item groups"
+                  "Connected groups"
                   [ "connectedToggleGroups" ]
                   (centered connectedToggleGroups)
               sample
                   "toggle-group-multiple"
-                  "Multiple, spaced and unavailable"
+                  "Multiple selection"
                   [ "plusIcon"; "refreshIcon"; "multipleToggleGroup" ]
                   (centered multipleToggleGroup)
               sample

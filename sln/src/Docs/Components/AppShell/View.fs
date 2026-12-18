@@ -198,7 +198,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Frame application navigation, responsive chrome, content, and optional mobile destinations."
+        { description = "Arrange navigation and page content for desktop and mobile."
           usage = []
           sections = [
               titledSection

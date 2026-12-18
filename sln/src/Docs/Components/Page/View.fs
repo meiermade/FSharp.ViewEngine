@@ -103,7 +103,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Compose application content from page chrome, headings, sections, and bounded layouts."
+        { description = "Arrange a page header, sections and content."
           usage = []
           sections = []
           apiCategory = Some "page" }

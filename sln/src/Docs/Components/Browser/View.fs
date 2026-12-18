@@ -151,12 +151,11 @@ module View =
                     "browserReviewFrame"
                     "browserWithControls" ]
                   (connectedGallerySurface (div { _class "p-3 sm:p-6"; browserReviewPreview false "summary" }))
-              |> note
-                  "Back/Forward links and the state menu navigate between real server-rendered states. The address and selected state remain accurate when expanded or restored. The fixed-width navigation group keeps the state selector between Back and Forward without shifting the arrows. Browser inherits its host’s theme. Install button, link, icon and dropdown-menu; import Assets/button.js and Assets/dropdown-menu.js. fveBrowserWindowControls and fveBrowserToolbarActions accept host-owned controls; _expanded fills the viewport. The host reads the state and expanded query parameters and renders browserReviewFrame; Browser itself does not own routes or history." ]
+              |> note (p { "Use "; Html.code { "_expanded" }; " to fill the viewport. Your app supplies the address and navigation history." }) ]
 
 
     let private galleryContent : Content =
-        { description = "Frame rendered content with a truthful browser title and address."
+        { description = "Preview a page in a browser frame with a title and address."
           usage = []
           sections = []
           apiCategory = Some "browser" }

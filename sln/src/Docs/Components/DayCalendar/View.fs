@@ -114,19 +114,18 @@ module View =
               "Overlapping sessions"
               (calendarExampleSource "calendarDayExample")
               (connectedCalendarSurface calendarDayExample)
-          |> note "CalendarEvent.withPreview supplies consumer-authored details using Popover. Cards overlap without moving; pointer/keyboard activation raises a card and opens its details. Escape closes the panel and returns focus. Import Assets/popover.js once."
+          |> note (p { "Use "; Html.code { "CalendarEvent.withPreview" }; " to open event details in a popover." })
           sample
               "day-calendar-controls"
               "Compact controls"
               ["CalendarDemoSelection"; "calendarDemoDate"; "defaultCalendarSelection"; "calendarReviewHref"; "calendarAvailableRanges"; "calendarAvailabilityEvents"; "calendarReviewControls"; "calendarControlsExample"]
               (connectedCalendarSurface (dayControlsPreview selection))
-          |> note "Valid date changes submit the native GET form automatically. Rounded event cards keep their meaning in visible text; optional details reuse Popover."
           sample
               "day-calendar-range"
-              "Provisional time selection"
+              "Time range selection"
               ["CalendarDemoSelection"; "calendarDemoDate"; "defaultCalendarSelection"; "calendarReviewHref"; "calendarAvailableRanges"; "calendarAvailabilityEvents"; "calendarRangeExample"]
               (connectedCalendarSurface (dayRangePreview selection))
-          |> note "Import Assets/calendar-range.js, Assets/time-picker.js, Assets/select.js and Assets/popover.js. fveCalendarRange stays on the Day calendar page: native selection.start and selection.minutes fields submit a draft, never a booking. Duration uses FVE Select with a native fallback. fve-calendar-range-change reports date, time, end, minutes and valid; the server remains authoritative." ]
+          |> note (p { "Submit "; Html.code { "selection.start" }; " and "; Html.code { "selection.minutes" }; " to check availability before booking." }) ]
 
     let dayCalendarExamples = dayCalendarExamplesFor defaultCalendarSelection
 

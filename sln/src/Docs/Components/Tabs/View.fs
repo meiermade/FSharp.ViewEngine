@@ -231,7 +231,7 @@ module View =
                   "Server-owned selection"
                   [ "serverTabsExampleFor"; "serverTabsExample" ]
                   (connectedCentered (serverTabsPreview "summary"))
-              |> note "_selection TabsSelection.Server submits the trigger's native form. Only the accepted panel is rendered, with one stable panel ID; the current panel stays visible until the server responds. Use ordinary GET forms or your application's Datastar form enhancement."
+              |> note (p { "Use "; Html.code { "_selection TabsSelection.Server" }; " to keep the current panel visible until the server returns the next one." })
               sample
                   "tabs-underlined"
                   "Underlined tabs with refresh"
@@ -245,7 +245,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Switch between labelled local or server-selected panels with orientation-aware keyboard navigation."
+        { description = "Switch between panels of related content."
           usage = []
           sections = []
           apiCategory = Some "tabs" }

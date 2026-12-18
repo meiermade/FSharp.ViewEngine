@@ -5,7 +5,7 @@ rocket('fve-calendar-range', {
   setup: ({ host, $$, effect, cleanup }) => {
     const events = new AbortController(), options = { signal: events.signal };
     const read = () => JSON.parse(host.getAttribute('settings'));
-    const field = name => host.querySelector(name === 'duration' ? 'fve-select[data-range-field=duration] [data-fve-select-native]' : 'fve-time-picker[data-range-field=start] [data-time-value]');
+    const field = name => host.querySelector(name === 'duration' ? 'fve-select[data-range-field=duration] [data-fve-select-values] input' : 'fve-time-picker[data-range-field=start] [data-time-value]');
     const grid = () => host.querySelector('.fve-calendar-events');
     const minute = time => /^\d{2}:\d{2}$/.test(time) ? Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) : null;
     const clock = value => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
@@ -72,10 +72,6 @@ rocket('fve-calendar-range', {
       else if (event.target === field('duration')) apply(minute($$.time), Number(event.target.value));
       else return;
       notify();
-    }, options);
-    host.addEventListener('fve-select-change', event => {
-      if (event.target !== field('duration')?.closest('fve-select')) return;
-      apply(minute($$.time), Number(event.detail.value)); notify();
     }, options);
     host.addEventListener('pointerdown', event => {
       const surface = grid(), part = event.target.closest('[data-range-part]')?.dataset.rangePart;

@@ -31,7 +31,7 @@ module internal EditProfile =
                     _ariaLabel (title query page)
                     _dataIndicator (requestSignal, ["root"])
                     _dataOn ("submit", query.submitAction requestSignal)
-                    _class "grid gap-5 [--fve-control-min-height:2.5rem] [--fve-control-font-size:1rem]"
+                    _class "grid gap-5"
                     contextFields query
 
                     let request = profileRequest query
@@ -169,7 +169,6 @@ module internal EditProfile =
                             _id (elementId query "template-profile-timezone")
                             _name "timezone"
                             _value request.timeZone
-                            _nativeFallback true
 
                             _ariaInvalid (
                                 Option.isSome (

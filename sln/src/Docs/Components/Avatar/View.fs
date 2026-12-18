@@ -72,6 +72,13 @@ module View =
             "AM"
         }
 
+    let avatarImages =
+        div {
+            _class "flex flex-wrap items-center justify-center gap-3"
+            avatarImageExample
+            failedAvatarImageExample
+        }
+
     let examples () =
             [ sample "avatar-default" "Default" [ "defaultAvatar" ] (centered defaultAvatar)
               sample
@@ -79,14 +86,13 @@ module View =
                   "Fallbacks and sizes"
                   [ "avatarFallbackExample" ]
                   (centered avatarFallbackExample)
-              sample "avatar-image" "Image" [ "avatarImageExample" ] (centered avatarImageExample)
-              |> note "Import Assets/avatar.js to display successfully loaded images. The supplied fallback remains visible while loading, after failure, or when JavaScript is unavailable. _referrerpolicy is forwarded to the image; the caller chooses the policy. The wrapper supplies one accessible name."
-              sample "avatar-image-failed" "Image unavailable" [ "failedAvatarImageExample" ] (centered failedAvatarImageExample)
+              sample "avatar-image" "Image and fallback" [ "avatarImageExample"; "failedAvatarImageExample"; "avatarImages" ] (centered avatarImages)
+              |> note (p { "Initials stay visible if the image fails to load." })
               sample "avatar-decorative" "Decorative" [ "decorativeAvatarExample" ] (centered decorativeAvatarExample) ]
 
 
     let private galleryContent : Content =
-        { description = "Represent a person or entity with an image, initials fallback, size, and accessible name."
+        { description = "Show a profile image or initials."
           usage = []
           sections = []
           apiCategory = Some "avatar" }

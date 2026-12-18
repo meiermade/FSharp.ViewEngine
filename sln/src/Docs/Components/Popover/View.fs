@@ -120,17 +120,17 @@ module View =
     let examples () =
             [ sample "popover" "Content panel" [ "profilePopover" ] (centered profilePopover)
               sample "popover-focus" "With form" [ "previewSizePopover" ] (detailsSurface previewSizePopover)
-              |> note "Tab moves through ordinary fields and buttons; Escape returns to the trigger. The preview size is local UI state, not a saved profile."
+              |> note (p { "Press Escape to return focus to the trigger." })
               sample "popover-alignment" "Side and alignment" [ "alignedPopover" ] (centered alignedPopover)
               sample "popover-native-trigger" "Custom native trigger" [ "nativeTriggerPopover" ] (centered nativeTriggerPopover)
-              |> note "Use this factory only when authoring a custom native control. Apply the supplied attributes; Popover retains its relationships, positioning and dismissal." ]
+              |> note (p { "Apply the supplied attributes to your custom trigger so it opens and positions the popover." }) ]
 
 
     let private galleryContent : Content =
-        { description = "Present labelled interactive content adjacent to a trigger with focus and dismissal ownership."
+        { description = "Open a small panel beside a control without blocking the page."
           usage = [
               p {
-                  "Use Popover for contextual content and forms with normal Tab navigation. It does not block the rest of the page. For a list of commands or compact choices, use "
+                  "Use a popover for forms and other interactive content. For a list of commands, use "
                   fveLink { _href "/components/dropdown-menu"; _underline LinkUnderline.Always; "Dropdown menu" }
                   "."
               }

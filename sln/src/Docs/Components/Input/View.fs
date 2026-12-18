@@ -36,28 +36,6 @@ module View =
             }
         }
 
-    let inputWithHelp =
-        fveField {
-            fveLabel {
-                _for "helpEmail"
-                "Email"
-            }
-
-            fveInput {
-                _id "helpEmail"
-                _name "helpEmail"
-                _type InputType.Email
-                _placeholder "you@fve.meiermade.com"
-                _autocomplete "email"
-                _ariaDescribedby "helpEmail-description"
-            }
-
-            fveFieldDescription {
-                _id "helpEmail-description"
-                "We will use this address for updates."
-            }
-        }
-
     let nativeValidationAttributes key initiallyShown (message: string) =
         let checkedState = "$" + key + "_checked"
         let error = "$" + key + "_error"
@@ -128,73 +106,11 @@ module View =
             }
         }
 
-    let emailIcon = fveIcon { _name IconName.Envelope; _size Size.Medium }
-
-    let inputWithIcon =
-        fveField {
-            fveLabel {
-                _for "iconEmail"
-                "Email"
-            }
-
-            fveInputGroup {
-                fveInput {
-                    _id "iconEmail"
-                    _name "iconEmail"
-                    _type InputType.Email
-                    _placeholder "you@fve.meiermade.com"
-                }
-                fveInputGroupAddon { _ariaHidden true; emailIcon }
-            }
-        }
-
-    let inputWithPrefix =
-        fveField {
-            fveLabel {
-                _for "website"
-                "Website"
-            }
-
-            fveInputGroup {
-                fveInput {
-                    _id "website"
-                    _name "website"
-                    _placeholder "fve.meiermade.com"
-                    _autocomplete "off"
-                    _ariaDescribedby "website-scheme"
-                }
-                fveInputGroupAddon { _id "website-scheme"; "https://" }
-            }
-        }
-
-    let inputWithSuffix =
-        fveField {
-            fveLabel {
-                _for "distance"
-                "Distance"
-            }
-
-            fveInputGroup {
-                fveInput {
-                    _id "distance"
-                    _name "distance"
-                    _inputmode "decimal"
-                    _placeholder "0.00"
-                    _ariaDescribedby "distance-unit"
-                }
-                fveInputGroupAddon {
-                    _position InputGroupPosition.InlineEnd
-                    _id "distance-unit"
-                    "km"
-                }
-            }
-        }
-
     let disabledInput =
         fveField {
             fveLabel {
                 _for "disabledEmail"
-                "Email"
+                "Disabled email"
             }
 
             fveInput {
@@ -236,6 +152,17 @@ module View =
         }
 
     let inputSizeExamples =
+        div {
+            _class "grid gap-4"
+            for size, label in [ Size.ExtraSmall, "Extra small"; Size.Small, "Small"; Size.Medium, "Medium"; Size.Large, "Large"; Size.ExtraLarge, "Extra large" ] do
+                let id = "size-" + label.ToLowerInvariant().Replace(" ", "-")
+                fveField {
+                    fveLabel { _for id; label }
+                    fveInput { _id id; _size size; _placeholder "Search" }
+                }
+        }
+
+    let controlSizingFixture =
         div {
             _class "grid min-w-0 gap-6"
 
@@ -387,40 +314,158 @@ module View =
             }
         }
 
+    let streetInput =
+        fveField {
+            fveLabel { _for "street-address"; "Street address" }
+            fveInput {
+                _id "street-address"
+                _name "street"
+                _placeholder "Start typing an address"
+                _dataOn ("fve-input-suggestion", "document.getElementById('address-city').value = evt.detail.option.dataset.city")
+                fveInputSuggestions {
+                    for street, city in [ "12 Main Street", "Boston"; "18 Main Street", "Cambridge"; "24 Park Avenue", "Somerville" ] do
+                        fveInputSuggestion {
+                            _value street
+                            _label (street + ", " + city)
+                            _data ("city", city)
+                            strong { street }
+                            span { _class "block text-sm text-[var(--fve-muted-text)]"; city }
+                        }
+                    fveInputSuggestionsFooter { "Sample addresses · Massachusetts" }
+                }
+            }
+        }
+
+    let addressExample =
+        form {
+            _class "grid gap-4"
+            streetInput
+            fveField {
+                fveLabel { _for "address-city"; "City" }
+                fveInput { _id "address-city"; _name "city" }
+            }
+            fveButton { _type "reset"; _variant ButtonVariant.Outline; "Reset address" }
+        }
+
+    let addressResults (session:Guid) (query:string) (results:(string * string) list option) =
+        fveInputSuggestions {
+            _id "address-suggestions"
+            _query query
+            if results.IsNone then _error "Suggestions unavailable. Enter your address manually."
+            for placeId, description in results |> Option.defaultValue [] |> List.distinctBy snd do
+                fveInputSuggestion {
+                    _value description
+                    _data ("place-id", placeId)
+                    Html.text description
+                }
+            fveInputSuggestionsFooter {
+                _class (if results |> Option.exists (not << List.isEmpty) then "text-right" else "hidden")
+                input { _type "hidden"; _name "session"; _value (string session) }
+                "Google Maps"
+            }
+        }
+
+    let addressPost path payload =
+        $"@post('/components/input/{path}', {{payload:{payload}, requestCancellation:el.form.request = new AbortController(), retry:'never'}})"
+
+    let addressStatus message =
+        output { _id "address-status"; _class "text-sm text-[var(--fve-muted-text)]"; Html.text message }
+
+    let googleAddress street city state zip status =
+        let search = addressPost "places" "{query:el.value, session:el.form.elements.session?.value}"
+        let select = addressPost "place" "{session:el.form.elements.session.value, place:evt.detail.option.dataset.placeId}"
+        form {
+            _id "google-address"
+            _class "grid gap-4"
+            _dataOn ("submit", "evt.preventDefault()")
+            fveField {
+                fveLabel { _for "google-street"; "Street address" }
+                fveInput {
+                    _id "google-street"; _name "street"; _maxlength 160; _filter false
+                    _placeholder "Type a US address"
+                    _value street
+                    _dataOn ("input", "el.form.request?.abort()")
+                    _dataOn ("input", ["debounce.300ms"],
+                        $"if (el.matches(':focus') && el.value.trim().length >= 3) {{ {search} }}")
+                    _dataOn ("fve-input-suggestion", select)
+                    fveInputSuggestions { _id "address-suggestions"; _query "" }
+                }
+            }
+            fveField {
+                fveLabel { _for "google-unit"; "Apartment or suite" }
+                fveInput { _id "google-unit"; _name "unit"; _dataIgnoreMorph }
+            }
+            for key, label, value in [ "city", "City", city; "state", "State", state; "zip", "ZIP code", zip ] do
+                fveField {
+                    fveLabel { _for ("google-" + key); Html.text label }
+                    fveInput { _id ("google-" + key); _name key; _value value }
+                }
+            addressStatus status
+        }
+
+    let private remoteSuggestions () =
+        let example =
+            sample "input-suggestions-remote" "Remote suggestions"
+                [ "addressResults"; "addressPost"; "addressStatus"; "googleAddress" ] (fieldSurface (googleAddress "" "" "" "" ""))
+        { example with
+            source =
+                String.concat "\n\n" [
+                    "// View"
+                    example.source
+                    "// HTTP handlers"
+                    "open Giraffe\nopen Microsoft.AspNetCore.Http\nopen System.Text.Json\nopen System.Threading\nopen System.Threading.Tasks"
+                    SourceRegion.declarations [ "AddressSearchRequest"; "AddressSelectionRequest"; "addressRoutes" ] sourceText.Value
+                    "// Google Places service: register addressRoutes origin Places.lookup Places.details in your Giraffe routes."
+                ] }
+
+    let requiredAndOptional =
+        div {
+            _class "grid w-full min-w-0 gap-5"
+            requiredInput
+            optionalInput
+        }
+
+    let inputStates =
+        div {
+            _class "grid w-full min-w-0 gap-5"
+            disabledInput
+            readOnlyInput
+        }
+
     let examples () =
             [ sample "input" "Default" [ "labelledInput" ] (fieldSurface labelledInput)
-              sample
-                  "input-sizes"
-                  "Consistent control sizes"
-                  [ "refreshIcon"; "inputSizeExamples" ]
-                  (detailsSurface inputSizeExamples)
-              sample "input-help" "With help text" [ "inputWithHelp" ] (fieldSurface inputWithHelp)
-              sample "input-required" "Required" [ "nativeValidationAttributes"; "requiredInput" ] (fieldSurface requiredInput)
-              sample "input-optional" "Optional" [ "optionalInput" ] (fieldSurface optionalInput)
+              sample "input-sizes" "Sizes" [ "inputSizeExamples" ] (fieldSurface inputSizeExamples)
+              sample "input-required" "Required and optional" [ "nativeValidationAttributes"; "requiredInput"; "optionalInput"; "requiredAndOptional" ] (fieldSurface requiredAndOptional)
               sample "input-validation" "Validation error" [ "nativeValidationAttributes"; "invalidInput" ] (fieldSurface invalidInput)
+              |> note (p { "Show errors on blur or submit. Recheck the value on the server." })
               sample
                   "search-input"
-                  "Native search"
+                  "Search"
                   [ "searchInputExample" ]
                   (fieldSurface searchInputExample)
+              sample "input-suggestions" "Local suggestions" [ "streetInput"; "addressExample" ] (fieldSurface addressExample)
+              |> note (p { "Press Enter to accept the highlighted suggestion or Escape to keep your text." })
+              remoteSuggestions ()
+              |> note (p { "Type at least three characters to search Google Places, or enter the address manually." })
               sample "input-masked" "Masked values" [ "maskedInputs" ] (fieldSurface maskedInputs)
-              sample "input-disabled" "Disabled" [ "disabledInput" ] (fieldSurface disabledInput)
-              sample "input-readonly" "Read-only" [ "readOnlyInput" ] (fieldSurface readOnlyInput) ]
+              |> note (p { Html.code { "_masked true" }; " hides the text on screen, not the submitted value." })
+              sample "input-states" "States" [ "disabledInput"; "readOnlyInput"; "inputStates" ] (fieldSurface inputStates) ]
 
 
     let private galleryContent : Content =
-        { description = "One native input. Use Field for labels and feedback, and Input Group for icons, text and actions inside a shared frame."
+        { description = "Enter a single line of text, with optional suggestions."
           usage = [
-              prose "Use _masked true for an editable value that should start hidden. Show and Hide change visibility without changing the value. Use _inputmode for the keyboard layout, such as numeric for bank coordinates. Masking controls on-screen visibility, not access to the value."
-              prose "required, type, pattern and length constraints use the browser's validity rules. :invalid matches any currently invalid value; :user-invalid delays native error styling until interaction/submission. These examples use Datastar to show inline errors after blur or invalid submission, then recheck on input so the border, aria-invalid, associated message and summary clear together as soon as the value is valid. Form reset clears this temporary feedback."
-              prose "The nativeValidationAttributes helper is example-owned presentation, not an Input API or a second value model. Always validate submissions on the server. For server-only rules, recheck on the server and render _ariaInvalid with an associated Field error; a syntactically valid email does not prove that a server-only error is resolved. Read-only values remain submitted; disabled values do not."
               p {
-                  "Use "
+                  "Use "; Html.code { "fveField" }; " for labels and validation messages. For icons or actions inside the field, use "
                   fveLink { _href "/components/input-group"; _underline LinkUnderline.Always; "Input Group" }
-                  " for icons, prefixes, suffixes and actions inside the control frame."
+                  "."
               }
           ]
           sections = []
           apiCategory = Some "input" }
 
     let inputPage = gallery inputRegistration galleryContent (examples ())
+
+    let inputFixturePage =
+        gallery inputRegistration galleryContent
+            [ sample "control-sizing" "Size inheritance" [ "refreshIcon"; "controlSizingFixture" ] (detailsSurface controlSizingFixture) ]

@@ -82,8 +82,6 @@ module View =
 
 
     let private usage =
-        [ p {
-              "Use _size for the standard padding scale. For a custom inset, put _style \"--fve-card-inset:1rem\" on fveCard; the header, body and footer share it. The Card supplies its own local default, so set this override on the Card rather than an ancestor."
-          } ]
+        [ p { "Use "; Html.code { "_size" }; " for standard padding or set "; Html.code { "--fve-card-inset" }; " on "; Html.code { "fveCard" }; " for a custom inset." } ]
 
     let page = pageWithExamples cardRegistration usage (examples ())

@@ -95,11 +95,6 @@ module Handler =
                     let selection = calendarSelection context
                     if preview then PreviewUpdate.respondWithHistory [Docs.ComponentPages.WeekCalendar.View.weekControlsPreview selection] ""
                     else respondWithPage context page (Docs.ComponentPages.WeekCalendar.View.weekCalendarPageFor selection)
-                elif
-                    page.id = Docs.ComponentPages.Select.View.selectRegistration.id
-                    && context.Request.Query["fixtures"].ToString() = "1"
-                then
-                    respondWithPage context page Docs.ComponentPages.Select.View.selectFixturePage
                 elif page.id = Docs.ComponentPages.Table.View.tableRegistration.id then
                     let sort =
                         Docs.ComponentPages.Table.View.teamMemberSortFromQuery
@@ -107,6 +102,14 @@ module Handler =
                             (context.Request.Query["direction"].ToString())
 
                     respondWithPage context page (Docs.ComponentPages.Table.View.tablePageFor sort)
+                elif context.Request.Query["fixtures"].ToString() = "1" then
+                    match page.path with
+                    | "/components/button" -> respondWithPage context page Docs.ComponentPages.Button.View.buttonFixturePage
+                    | "/components/link" -> respondWithPage context page Docs.ComponentPages.Link.View.linkFixturePage
+                    | "/components/description-list" -> respondWithPage context page Docs.ComponentPages.DescriptionList.View.descriptionListFixturePage
+                    | "/components/input" -> respondWithPage context page Docs.ComponentPages.Input.View.inputFixturePage
+                    | "/components/select" -> respondWithPage context page Docs.ComponentPages.Select.View.selectFixturePage
+                    | _ -> respondFor context page
                 else
                     respondFor context page
 
@@ -162,6 +165,7 @@ module Handler =
             Docs.ComponentPages.Compositions.Handler.post Response.exampleResult Docs.ComponentPages.Compositions.Page.pageExamplePageFor
             Docs.ComponentPages.Dialog.Handler.post
             Docs.ComponentPages.FormLayouts.Handler.post
+            Docs.ComponentPages.Input.Handler.post
             Docs.ComponentPages.Select.Handler.post
             Docs.ComponentPages.Checkbox.Handler.post
             Docs.ComponentPages.Switch.Handler.post

@@ -458,10 +458,10 @@ module View =
                   [ "defaultDrawer"; "defaultDrawerExample" ]
                   (centered defaultDrawerExample)
               sample "drawer-navigation" "Navigation" [ "navigationDrawerExample" ] (centered navigationDrawerExample)
-              |> note "DrawerVariant.Navigation provides a flush body without the standard visible header and a compact navigation width. Supply a close control and initial focus in the navigation content; Drawer retains native modality, dismissal and focus restoration."
+              |> note (p { "For "; Html.code { "DrawerVariant.Navigation" }; ", provide a close button and set initial focus." })
               sample
                   "drawer"
-                  "Standard detail drawer"
+                  "Details"
                   [ "itemDrawerContent"; "itemDrawerConfig"; "itemDrawerExample" ]
                   (centered itemDrawerExample)
               sample
@@ -472,7 +472,7 @@ module View =
                     "itemEditorDrawerConfig"
                     "itemEditorDrawerExample" ]
                   (centered itemEditorDrawerExample)
-              |> note "DrawerFooterPlacement.AfterContent keeps actions below the fields when they fit. If the body needs to scroll, the footer remains visible. Omit _footerPlacement to keep the footer at the bottom of the drawer."
+              |> note (p { "Use "; Html.code { "DrawerFooterPlacement.AfterContent" }; " to place actions right after the fields. They stay visible when the body scrolls." })
               sample
                   "drawer-start"
                   "Start-side filters"
@@ -488,8 +488,7 @@ module View =
                   "App-contained drawer"
                   [ "containedDrawerConfig"; "containedDrawerExample" ]
                   (themedSurface containedDrawerExample)
-              |> note
-                  "Render beside the named app background in a relative, bounded viewport. _container uses show(), not showModal(): only that app background becomes inert. _open true supports route-owned native open states; mark the background inert in that native state too. The default standalone Drawer remains document-modal." ]
+              |> note (p { "Use "; Html.code { "_container" }; " to limit the drawer to one part of the page. If you render it open, mark that area’s background "; Html.code { "inert" }; "." }) ]
 
 
     let private galleryContent : Content =
@@ -497,7 +496,7 @@ module View =
           usage = []
           sections = [
               titledSection "accessibility" "Labels and focus"
-                  [ prose "Use the title part to name the dialog. Set _initialFocus to a control ID when the default first focus target is not appropriate; Escape dismisses the overlay and restores its opener." ]
+                  [ p { "Set "; Html.code { "_initialFocus" }; " to the ID of the control that should receive focus when the panel opens." } ]
           ]
           apiCategory = Some "drawer" }
 
