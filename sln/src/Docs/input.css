@@ -44,41 +44,35 @@ html { background-color: Canvas; }
   display: none !important;
 }
 
-.docs-home-logo {
-  width: 5rem;
-  height: 5rem;
-  margin-bottom: 1.5rem;
-}
-
-.docs-home-logo img {
-  width: 100%;
-  height: 100%;
-}
-
-section:has(> .docs-integration-logo) {
+section:has(> :is(.docs-home-logo, .docs-integration-logo)) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   column-gap: 0.875rem;
 }
 
+.docs-home-logo,
 .docs-integration-logo {
   width: 2.5rem;
   height: 2.5rem;
 }
 
-.docs-integration-logo img {
+:is(.docs-home-logo, .docs-integration-logo) img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   color-scheme: light;
 }
 
+.docs-home-logo + h1 {
+  font-size: clamp(1.5rem, 8vw, 2.25rem);
+}
+
 .dark .docs-integration-logo img {
   color-scheme: dark;
 }
 
-.docs-integration-logo ~ p {
+:is(.docs-home-logo, .docs-integration-logo) ~ p {
   grid-column: 1 / -1;
   max-width: none;
 }
