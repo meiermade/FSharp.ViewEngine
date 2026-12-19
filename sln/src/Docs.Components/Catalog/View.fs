@@ -648,8 +648,8 @@ module DocsView =
 
                     if not (String.IsNullOrWhiteSpace page.description) then
                         p {
-                            _class "mt-4 leading-7 text-[var(--fve-text)]"
-                            if page.layout <> Gallery then _class "max-w-3xl"
+                            _class [ "mt-4 leading-7 text-[var(--fve-text)]"
+                                     if page.layout <> Gallery then "max-w-3xl" ]
                             page.descriptionContent |> Option.defaultWith (fun () -> text page.description)
                         }
 
