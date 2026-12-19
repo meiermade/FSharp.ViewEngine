@@ -57,8 +57,7 @@ module internal RecordSelection =
                     if name <> "" then
                         _name name
 
-                    _class "fve-table-checkbox"
-                    _style "inline-size:1rem;block-size:1rem;margin:0"
+                    _class "fve-table-checkbox mt-0!"
                     _dataEffect effect
                     _dataOn ("change", change)
                 }

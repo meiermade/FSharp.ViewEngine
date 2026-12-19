@@ -131,14 +131,13 @@ module View =
 
             aside {
                 _ariaLabel "Request and response examples"
-                _style "--fve-docs-code-surface:var(--fve-surface-subtle)"
 
                 _class (
                     (Layout.theme
                      |> ComponentsTheme.withDensity Density.Compact
                      |> ComponentsTheme.withControlSize Size.Small
                      |> ComponentsTheme.className)
-                    + " min-w-0 border-t border-[var(--fve-border)] bg-[var(--fve-background)] px-4 py-8 text-[var(--fve-text)] sm:px-6 lg:px-8 xl:border-t-0 xl:border-l xl:py-10"
+                    + " min-w-0 border-t border-[var(--fve-border)] bg-[var(--fve-background)] px-4 py-8 text-[var(--fve-text)] [--fve-docs-code-surface:var(--fve-surface-subtle)] sm:px-6 lg:px-8 xl:border-t-0 xl:border-l xl:py-10"
                 )
 
                 div {

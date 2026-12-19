@@ -208,101 +208,11 @@ module Showcase =
         }
 
     let private catalogLink (href: string) (eyebrow: string) (title: string) (description: string) =
-        a {
-            _href href
-            _class "docs-catalog-card"
-
-            span {
-                _class "docs-catalog-eyebrow"
-                eyebrow
-            }
-
+        SharedExamples.catalogCard href "Browse →" (fragment {
+            span { _class "text-[0.6875rem] font-bold tracking-[0.08em] text-(--fve-brand-text)"; eyebrow }
             strong { title }
-
-            span {
-                _class "docs-catalog-description"
-                description
-            }
-
-            span {
-                _class "docs-catalog-action"
-                "Browse "
-                raw "&rarr;"
-            }
-        }
-
-    let private miniatureArticle () =
-        previewSurface (
-            div {
-                _class "docs-mini-shell"
-
-                aside {
-                    div {
-                        _class "docs-mini-brand"
-                        "Acme Docs"
-                    }
-
-                    div {
-                        _class "docs-mini-nav-active"
-                        "Getting started"
-                    }
-
-                    div { "Installation" }
-                    div { "Configuration" }
-                }
-
-                div {
-                    _class "docs-mini-main"
-
-                    div {
-                        _class "docs-mini-breadcrumb"
-                        "Guides / Getting started"
-                    }
-
-                    h3 { "Build your first integration" }
-                    p { "Compose a focused guide with navigation and an on-this-page rail." }
-
-                    div {
-                        _class "docs-mini-code"
-                        "dotnet add package Acme"
-                    }
-                }
-
-                nav {
-                    _ariaLabel "Example table of contents"
-                    small { "ON THIS PAGE" }
-                    div { "Install" }
-                    div { "Configure" }
-                }
-            }
-        )
-
-    let private miniatureReference () =
-        previewSurface (
-            div {
-                _class "docs-showcase-reference"
-
-                div {
-                    h3 { "Create a customer" }
-
-                    ApiEndpoint.create POST "/v1/customers"
-                    |> ApiEndpoint.withDescription "Creates a customer and returns its identifier."
-                    |> ApiEndpoint.render
-
-                    div {
-                        _style "margin-top:1rem"
-
-                        ApiReference.parameters
-                            [ ApiReference.parameter "email" "string" true "Customer email address." ]
-                    }
-                }
-
-                div {
-                    ApiReference.codeExample "Request" "curl" "curl -X POST $API_ORIGIN/v1/customers"
-                    ApiReference.responseExample "201" "json" "{ \"id\": \"cus_123\" }"
-                }
-            }
-        )
+            span { _class "text-sm leading-[1.55] text-(--fve-muted-text)"; description }
+        })
 
     let private exampleSite: DocsSite<string> =
         { name = "Acme Docs"
@@ -586,7 +496,7 @@ module Showcase =
                   "browse"
                   "Browse the toolkit"
                   [ div {
-                        _class "docs-catalog-grid"
+                        _class "grid grid-cols-1 gap-4 min-[701px]:grid-cols-2"
 
                         catalogLink
                             "/docs/components/layouts"
@@ -843,7 +753,7 @@ module Showcase =
                             "div { _class \"notice\"; \"Saved\" }"
                         }
                         div {
-                            _class "docs-notice-preview"
+                            _class "flex min-h-40 items-center justify-center text-(--fve-text)"
                             "Rendered output"
                         } ] ]
         // docs-example:end code-and-custom
@@ -1321,7 +1231,7 @@ module Showcase =
 
         let requestResponse =
             div {
-                _class "docs-showcase-panels"
+                _class "flex min-w-0 flex-col gap-4"
                 ApiReference.codeExample "Create customer" "curl" requestSource
                 ApiReference.responseExample "201" "json" responseSource
             }

@@ -27,7 +27,7 @@ module Svg =
     let private previewSurface (content:HtmlElement) =
         div {
             _data("example-surface", "true")
-            _style "display:grid;min-height:16rem;place-items:center;border-radius:.65rem;background:#f8fafc;padding:1.5rem;color:#0f172a"
+            _class "grid min-h-64 place-items-center rounded-[0.65rem] bg-[#f8fafc] p-6 text-[#0f172a]"
             content
         }
 
@@ -80,7 +80,7 @@ module Svg =
                 _viewBox "0 0 400 200"
                 _role "img"
                 _ariaLabel "Revenue trend rising across five periods"
-                _style "width:100%;max-width:40rem;height:auto"
+                _class "h-auto w-full max-w-[40rem]"
                 g {
                     _transform "translate(40 10)"
                     rect { _x 0; _y 0; Svg._width 320; Svg._height 160; _rx 8; _fill "#ffffff"; _stroke "#cbd5e1" }
@@ -141,7 +141,7 @@ module Svg =
                 _viewBox "0 0 400 180"
                 _role "img"
                 _ariaLabel "Gradient card with clipped and masked reusable circles"
-                _style "width:100%;max-width:40rem;height:auto"
+                _class "h-auto w-full max-w-[40rem]"
                 defs {
                     linearGradient { _id "svg-brand-gradient-preview"; _x1 "0%"; _y1 "0%"; _x2 "100%"; _y2 "100%"; stop { _offset "0%"; _stopColor "#0ea5e9" }; stop { _offset "100%"; _stopColor "#6366f1" } }
                     radialGradient { _id "svg-spotlight-preview"; stop { _offset "35%"; _stopColor "white" }; stop { _offset "100%"; _stopColor "black" } }

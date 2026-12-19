@@ -7,7 +7,7 @@ test('flat component catalog supports Datastar navigation and history', crossBro
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/components')
-  const cards = page.locator('#page-content .docs-catalog-grid')
+  const cards = page.locator('#page-content section')
   for (const [name, path] of [['Button', '/components/button'], ['Page top bar', '/components/page-top-bar'], ['Field group', '/components/field-group']]) {
     await expect(cards.locator(`a[href="${path}"]`)).toHaveAccessibleName(new RegExp(`^${name} `))
   }

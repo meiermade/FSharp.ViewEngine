@@ -601,27 +601,25 @@ module DocsView =
 
     let content (page: DocumentationPageConfig) =
         div {
-            _class (
-                match page.layout with
-                | Gallery -> "flex flex-col gap-8"
-                | Article
-                | Reference
-                | Canvas -> "flex flex-col gap-12"
-            )
+            _class [ "flex flex-col"
+                     if page.layout = Gallery then "gap-8" else "gap-12"
+                     "inline-code:rounded inline-code:bg-(--fve-text)/8 inline-code:box-decoration-clone inline-code:px-1 inline-code:py-0.5"
+                     "inline-code:font-mono inline-code:text-[0.9em] inline-code:wrap-anywhere" ]
 
             match page.heading with
             | Visible ->
                 section {
+                    let title =
+                        h1 {
+                            _class [ "m-0 min-w-0 max-w-3xl wrap-anywhere leading-[1.1] font-semibold tracking-tight text-[var(--fve-text)]"
+                                     if page.headingAdornment.IsSome && page.activeId = "home" then "text-[clamp(1.5rem,8vw,2.25rem)]"
+                                     else "text-4xl" ]
+                            page.title
+                        }
+
                     match page.headingAdornment with
-                    | Some adornment -> adornment
-                    | None -> ()
-
-                    h1 {
-                        _class
-                            "m-0 max-w-3xl [overflow-wrap:anywhere] text-4xl leading-[1.1] font-semibold tracking-tight text-[var(--fve-text)]"
-
-                        page.title
-                    }
+                    | Some adornment -> div { _class "flex items-center gap-3.5"; adornment; title }
+                    | None -> title
 
                     if page.metadata.version.IsSome || page.metadata.deprecated then
                         div {
@@ -649,7 +647,7 @@ module DocsView =
                     if not (String.IsNullOrWhiteSpace page.description) then
                         p {
                             _class [ "mt-4 leading-7 text-[var(--fve-text)]"
-                                     if page.layout <> Gallery then "max-w-3xl" ]
+                                     if page.layout <> Gallery && page.headingAdornment.IsNone then "max-w-3xl" ]
                             page.descriptionContent |> Option.defaultWith (fun () -> text page.description)
                         }
 

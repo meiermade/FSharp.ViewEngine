@@ -7,6 +7,11 @@
 
 - Use Rocket for web component registration and lifecycle, not direct `customElements.define` calls. Prefer light DOM with `setup` and `cleanup` to enhance server-rendered HTML. Use signals and effects only when needed. Keep document-level behavior in ordinary JavaScript rather than wrapping native controls in custom elements.
 
+## Styling
+
+- Prefer Tailwind utilities on the elements they style. Extract repeated markup when it represents a reusable component, not just to name a list of classes. Avoid `@apply`.
+- Keep global defaults, fonts, theme tokens and rules that utilities cannot reasonably express in CSS. Use inline styles for values calculated at runtime.
+
 ## Local Docs development
 
 - For local Docs development and review, run `./fake.sh WatchDocs` from the active worktree's `sln` directory. Use its single watcher at `http://127.0.0.1:5054`; do not start separate manual Docs hosts or use alternate ports. The target safely replaces the previous Docs watcher across worktrees.

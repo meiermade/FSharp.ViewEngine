@@ -1,8 +1,6 @@
 namespace Docs.Pages
 
 open Docs.Common
-open FSharp.ViewEngine
-open type Html
 
 module Usage =
     let private minimalExampleSource = """open Microsoft.AspNetCore.Builder
@@ -43,13 +41,6 @@ let main args =
     app.UseGiraffe(webApp)
     app.Run()
     0"""
-
-    let private minimalExamplePreview =
-        div {
-            _style "min-height:12rem;border-radius:.65rem;background:white;padding:2rem;color:#111827;box-shadow:inset 0 0 0 1px #e5e7eb"
-            h2 { _style "margin:0;font-size:1.5rem"; "Hello from FSharp.ViewEngine!" }
-            p { _style "margin:.75rem 0 0;color:#4b5563"; "Served by Giraffe." }
-        }
 
     let page =
         { id = "usage"
