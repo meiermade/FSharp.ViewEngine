@@ -1,5 +1,15 @@
 # Third-party notices
 
+## Integration logos
+
+The Docs guides identify each integration with its project artwork:
+
+- [SVG logo](https://www.w3.org/Icons/SVG/svg-logo.svg) by Harvey Rayner, adopted by W3C ([usage policy](https://www.w3.org/2009/08/svg-logos.html)).
+- [Datastar rocket](https://data-star.dev/static/images/rocket-512x512.png), also used for Datastar Pro.
+- [HTMX favicon](https://htmx.org/favicon.svg), with light-mode brackets.
+- [Alpine.js mark](https://alpinejs.dev/alpine_long.svg), cropped from the wordmark with a dark-mode color adjustment.
+- [Tailwind CSS mark](https://tailwindcss.com/brand).
+
 ## PrismJS
 
 PrismJS 1.30.0 and its language grammars/theme are vendored from the `prismjs@1.30.0` npm package under the MIT license. The default `prism.js` bundle is minified with esbuild 0.28.2; language modules and the theme are unmodified.

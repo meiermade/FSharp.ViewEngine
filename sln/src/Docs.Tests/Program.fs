@@ -231,6 +231,19 @@ let tests =
               Expect.stringContains scripting "id=\"prerequisites\"" "script setup information has its own meaningful section"
               Expect.isFalse (scripting.Contains "id=\"overview\"") "script prerequisites do not become a generic Overview"
 
+          testCase "Datastar Pro follows Datastar and owns the licensed examples" <| fun _ ->
+              let integrations = Registry.navigation |> List.find (fun group -> group.label = "Integrations")
+              let paths = integrations.pages |> List.map _.path
+              Expect.contains (List.pairwise paths) ("/extensions/datastar", "/extensions/datastar-pro") "adjacent guides"
+              let _, core = routeResponse "/extensions/datastar"
+              let status, pro = routeResponse "/extensions/datastar-pro"
+              Expect.equal status 200 "the Pro guide is reachable"
+              Expect.isFalse (core.Contains "id=\"data-persist\"") "the free guide does not duplicate Pro examples"
+              for anchor in [ "data-persist"; "clipboard"; "fit"; "intl"; "inspector" ] do
+                  Expect.stringContains pro $"id=\"{anchor}\"" "the Pro reference has a linkable section"
+              Expect.stringContains pro "href=\"https://data-star.dev/pro#pricing\"" "readers can purchase the runtime"
+              Expect.isFalse (Regex.IsMatch(pro, """<script\b[^>]*\bsrc="[^"]*datastar-(pro|inspector)""")) "Docs never loads the licensed scripts"
+
           testCase "page-example mutation boundaries reject foreign origins, unsupported forms, and oversized bodies"
           <| fun _ ->
               let path = "/components/page-examples/messaging/send"

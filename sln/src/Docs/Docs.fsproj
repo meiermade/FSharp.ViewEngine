@@ -152,6 +152,7 @@
     <Compile Include="Guides/Usage.fs" />
     <Compile Include="Guides/Alpine.fs" />
     <Compile Include="Guides/Datastar.fs" />
+    <Compile Include="Guides/DatastarPro.fs" />
     <Compile Include="Guides/Htmx.fs" />
     <Compile Include="Guides/Svg.fs" />
     <Compile Include="Guides/TailwindElements.fs" />

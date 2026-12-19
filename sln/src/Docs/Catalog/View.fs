@@ -308,6 +308,15 @@ module View =
 
         content |> List.map collect |> String.concat ""
 
+    let private integration = function
+        | "svg" -> Some ("svg.svg", "https://www.w3.org/Graphics/SVG/", "https://www.w3.org/TR/SVG2/")
+        | "datastar" -> Some ("datastar.png", "https://data-star.dev/", "https://data-star.dev/guide/getting_started")
+        | "datastar-pro" -> Some ("datastar.png", "https://data-star.dev/pro", "https://data-star.dev/pro#pro-features")
+        | "htmx" -> Some ("htmx.svg", "https://htmx.org/", "https://htmx.org/docs/")
+        | "alpine" -> Some ("alpine.svg", "https://alpinejs.dev/", "https://alpinejs.dev/start-here")
+        | "tailwind-elements" -> Some ("tailwind.svg", "https://tailwindcss.com/plus", "https://tailwindcss.com/plus/ui-blocks/documentation")
+        | _ -> None
+
     let private legacyPage (page: DocPage) =
         let subtitle, nodes =
             match page.nodes with
@@ -326,12 +335,44 @@ module View =
                     browserTitle = Some page.browserTitle
                     socialImage = Some "https://fve.meiermade.com/social-card.png" }
 
+        let brand = integration page.id
         let rendered =
             match subtitle with
-            | Some content -> rendered |> DocumentationPage.withDescriptionContent (fragment { for item in content do renderInline item })
+            | Some content ->
+                rendered |> DocumentationPage.withDescriptionContent (fragment {
+                    for item in content do renderInline item
+                    match brand with
+                    | Some (_, _, docs) ->
+                        span {
+                            _class "mt-3 block text-sm font-medium"
+                            fveLink {
+                                _href docs
+                                _target "_blank"
+                                _rel "noopener"
+                                "Official documentation"
+                                fveIcon { _name IconName.ArrowTopRightOnSquare; _variant IconVariant.Micro }
+                            }
+                        }
+                    | None -> ()
+                })
             | None -> rendered
 
-        if page.id = "home" then
+        match brand with
+        | Some (logo, site, _) ->
+            rendered |> DocumentationPage.withHeadingAdornment (
+                fveLink {
+                    _variant LinkVariant.Plain
+                    _class "docs-integration-logo"
+                    _href site
+                    _target "_blank"
+                    _rel "noopener"
+                    img {
+                        _src ("/images/integrations/" + logo)
+                        _alt (page.title + " website")
+                    }
+                }
+            )
+        | None when page.id = "home" ->
             rendered
             |> DocumentationPage.withHeadingAdornment (
                 div {
@@ -343,8 +384,7 @@ module View =
                     }
                 }
             )
-        else
-            rendered
+        | None -> rendered
 
     let private registeredPages (navigation: NavSection list) =
         let rec sectionPages section =
