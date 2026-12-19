@@ -76,19 +76,15 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Typed inline SVG with Heroicons artwork families, brand logos and inherited color."
+        { description = "Render inline SVG icons from Heroicons alongside brand logos."
           usage = []
           sections = []
           apiCategory = Some "icon" }
 
     let iconPageFor count search =
-        let page = gallery iconRegistration galleryContent (examples ())
-        { page with
-            descriptionContent = Some(span {
-                "Typed inline SVG with "
-                fveLink { _href "https://heroicons.com/"; _underline LinkUnderline.Always; "Heroicons" }
-                " artwork families, brand logos and inherited color."
-            })
-            lead = IconBrowser.render count search :: page.lead }
+        let page =
+            gallery iconRegistration galleryContent (examples ())
+            |> Gallery.withLibraryLink "Heroicons" "https://heroicons.com/"
+        { page with lead = IconBrowser.render count search :: page.lead }
 
     let iconPage = iconPageFor IconBrowser.batchSize ""

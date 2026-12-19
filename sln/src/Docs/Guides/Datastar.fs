@@ -44,7 +44,7 @@ module Datastar =
           CodeBlock("fsharp", source) ]
 
     let private nodes =
-        [ [ Paragraph [ Text "FSharp.ViewEngine exposes 31 typed attribute helpers through the "; InlineContent.Code "Datastar"; Text " type. The canonical examples use the pinned "; Link("Datastar 1.0.5 runtime", "https://github.com/starfederation/datastar/releases/tag/v1.0.5"); Text ". Rocket-only attributes require the corresponding official bundle." ] ];
+        [ [ Paragraph [ Text "FSharp.ViewEngine exposes typed attribute helpers through the "; InlineContent.Code "Datastar"; Text " type. The canonical examples use the pinned "; Link("Datastar 1.0.5 runtime", "https://github.com/starfederation/datastar/releases/tag/v1.0.5"); Text ". Rocket-only attributes require the corresponding official bundle. For licensed attributes and actions, see "; Link("Datastar Pro", "/extensions/datastar-pro"); Text "." ] ];
           section "setup" "Setup";
           [ Paragraph [ Text "Open the "; InlineContent.Code "Datastar"; Text " type to access Datastar attributes:" ];
             CodeBlock("fsharp", """open FSharp.ViewEngine
@@ -123,37 +123,6 @@ div { _dataIgnore [ "self" ] }""";
     _open true
     _dataPreserveAttr "open class"
 }""";
-
-          section "pro-attributes" "Pro Attributes";
-          [ Paragraph [ Text "Datastar Pro attributes require a "; Link("Datastar Pro license", "https://data-star.dev/pro"); Text ". They are included as convenience helpers but are not part of the free core bundle." ] ];
-          attribute "data-animate" "Animate a named element attribute reactively with the keyed _dataAnimate helper." """div {
-    _dataAnimate ("opacity", "$visible ? 1 : 0")
-}""";
-          attribute "data-custom-validity" "Set a form control's custom validation message with _dataCustomValidity." """input {
-    _dataBind "email"
-    _dataCustomValidity "$email.includes('@') ? '' : 'Enter a valid email'"
-}""";
-          attribute "data-match-media" "Keep a signal synchronized with a media query using _dataMatchMedia." """div {
-    _dataMatchMedia ("is-dark", "'prefers-color-scheme: dark'")
-    _dataComputed ("theme", "$isDark ? 'dark' : 'light'")
-}""";
-          attribute "data-on-raf" "Run an expression on every animation frame with _dataOnRaf. Throttle modifiers can limit updates." """canvas {
-    _dataOnRaf ([ "throttle.10ms" ], "draw()")
-}""";
-          attribute "data-on-resize" "Run an expression when an element's dimensions change with _dataOnResize." """div {
-    _dataOnResize ([ "debounce.10ms" ], "$width = el.offsetWidth")
-}""";
-          attribute "data-persist" "Persist signals to local or session storage with _dataPersist. Use _dataPersistFilter for a default-key filter object." """div { _dataPersist () }
-div { _dataPersist "settings" }
-div { _dataPersist ("settings", [ "session" ]) }
-div { _dataPersistFilter "{include: /theme/}" }""";
-          attribute "data-query-string" "Synchronize signals with query-string parameters using _dataQueryString." """div {
-    _dataQueryString ([ "filter"; "history" ], "{include: /search|page/}")
-}""";
-          attribute "data-replace-url" "Replace the browser URL without reloading using an evaluated expression passed to _dataReplaceUrl." """div { _dataReplaceUrl "`/page${$page}`" }""";
-          attribute "data-scroll-into-view" "Scroll an element into view with _dataScrollIntoView. Behavior, alignment, and focus are controlled by modifiers." """div { _dataScrollIntoView () }
-div { _dataScrollIntoView [ "smooth"; "vcenter"; "focus" ] }""";
-          attribute "data-view-transition" "Set an element's view-transition-name reactively with _dataViewTransition." """div { _dataViewTransition "$transitionName" }""";
 
           section "trusted-expressions" "Trusted Expressions";
           [ Paragraph [ Text "Datastar expressions can execute JavaScript and backend actions. Attribute values are HTML-encoded by FSharp.ViewEngine, but encoding does not make untrusted expressions safe. Build expressions from trusted application code and never interpolate untrusted input into them." ] ];

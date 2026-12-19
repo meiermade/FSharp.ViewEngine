@@ -24,4 +24,5 @@ module View =
     let examples () = [ sample "example" "Preview and code" example ]
 
 
-    let page = pageWithExamples exampleRegistration [] (examples ())
+    let page =
+        pageWithExamples exampleRegistration "Let readers switch between a live preview and its copyable source code." [] (examples ())

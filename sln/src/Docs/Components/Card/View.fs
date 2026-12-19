@@ -84,4 +84,5 @@ module View =
     let private usage =
         [ p { "Use "; Html.code { "_size" }; " for standard padding or set "; Html.code { "--fve-card-inset" }; " on "; Html.code { "fveCard" }; " for a custom inset." } ]
 
-    let page = pageWithExamples cardRegistration usage (examples ())
+    let page =
+        pageWithExamples cardRegistration "Group related content in a panel with an optional header, footer or image." usage (examples ())

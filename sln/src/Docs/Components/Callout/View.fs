@@ -20,4 +20,5 @@ module View =
     let examples () = [ sample "callout" "Supporting information" callout ]
 
 
-    let page = pageWithExamples calloutRegistration [] (examples ())
+    let page =
+        pageWithExamples calloutRegistration "Draw attention to a tip or important detail alongside the content it explains." [] (examples ())

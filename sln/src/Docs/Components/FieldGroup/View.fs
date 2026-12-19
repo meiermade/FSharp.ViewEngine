@@ -148,4 +148,5 @@ module View =
               sample "responsiveFields" "Responsive fields" responsiveFields ]
 
 
-    let page = pageWithExamples fieldGroupRegistration [] (examples ())
+    let page =
+        pageWithExamples fieldGroupRegistration "Group related form fields under a shared legend and optional description." [] (examples ())

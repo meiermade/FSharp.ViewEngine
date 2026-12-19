@@ -55,6 +55,34 @@ html { background-color: Canvas; }
   height: 100%;
 }
 
+section:has(> .docs-integration-logo) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.875rem;
+}
+
+.docs-integration-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.docs-integration-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  color-scheme: light;
+}
+
+.dark .docs-integration-logo img {
+  color-scheme: dark;
+}
+
+.docs-integration-logo ~ p {
+  grid-column: 1 / -1;
+  max-width: none;
+}
+
 .docs-catalog-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
