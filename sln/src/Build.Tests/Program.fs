@@ -537,7 +537,7 @@ else printf '%s' "$FAKE_PUBLISHED"; fi
 
         test "Pulumi workflows install the GKE credential plugin" {
             let expectedAction = "google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1"
-            for name in [ "deploy-staging-docs.yml"; "pulumi-preview.yml"; "deploy-production-docs.yml" ] do
+            for name in [ "deploy-staging-docs.yml"; "validate-pr.yml"; "deploy-production-docs.yml" ] do
                 let workflow = workflow name
                 Expect.stringContains workflow expectedAction $"{name} pins setup-gcloud"
                 Expect.stringContains workflow "install_components: gke-gcloud-auth-plugin" $"{name} installs GKE authentication"
@@ -545,7 +545,7 @@ else printf '%s' "$FAKE_PUBLISHED"; fi
 
         test "Staging delivery uses current provider state and safe rollout boundaries" {
             let deploy = workflow "deploy-staging-docs.yml"
-            let preview = workflow "pulumi-preview.yml"
+            let preview = workflow "validate-pr.yml"
             let appConfig = repositoryFile "pulumi/src/config.ts"
             let pulumiDev = repositoryFile "pulumi/Pulumi.dev.yaml"
             let access = repositoryFile "pulumi/src/cloudflare/access.ts"
