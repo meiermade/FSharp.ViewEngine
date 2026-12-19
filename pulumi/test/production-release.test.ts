@@ -39,12 +39,26 @@ test('manual entry points retain PR previews without a release-time preview phas
     assert.equal(docs.jobs.preview, undefined)
     assert.equal(docs.on.workflow_call.inputs['preview-only'], undefined)
     assert.equal(release.on.release, undefined, 'separate Core/CLI GitHub Releases must not trigger duplicate deployments')
-    assert.equal(validation.jobs.preview.uses, `${repository}/.github/workflows/pulumi-preview.yml@main`)
-    const prSteps = workflow('pulumi-preview').jobs.preview.steps
+    const prSteps = validation.jobs.preview.steps
     assert.ok(prSteps.some((step: any) => step.with?.['stack-name'] === 'meiermade/fsharp-view-engine/dev'))
     const transaction = docs.jobs.candidate.steps.find((step: any) => step.id === 'transaction')
     assert.equal(transaction.env.PACKAGE_SELECTION, 'docs', 'manual production cannot allocate or publish package versions')
     assert.ok(!Object.values(docs.jobs).some((job: any) => job.steps.some((step: any) => step.uses?.startsWith('NuGet/login@'))))
+})
+
+test('only validated internal PRs without Dependabot preview staging', () => {
+    const preview = workflow('validate-pr').jobs.preview
+    const needs = Object.fromEntries(preview.needs.map((job: string) => [job, { result: 'success' }]))
+    const allowed = (source: string, actor: string, author: string) => evaluate(preview.if, {
+        github: { repository, actor, event: { pull_request: { head: { repo: { full_name: source } }, user: { login: author } } } },
+        needs,
+    })
+    assert.equal(allowed(repository, 'writer', 'writer'), true)
+    assert.equal(allowed('fork/FSharp.ViewEngine', 'writer', 'writer'), false)
+    assert.equal(allowed(repository, 'dependabot[bot]', 'writer'), false)
+    assert.equal(allowed(repository, 'writer', 'dependabot[bot]'), false)
+    needs.unit.result = 'failure'
+    assert.equal(allowed(repository, 'writer', 'writer'), false)
 })
 
 test('release rejects non-main refs before the credentialed candidate job starts', () => {
