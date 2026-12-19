@@ -36,7 +36,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "a24eadcff704fc8da363e1179d5eb6363f0c56ac027131d7ceecfefdcef32449"
+      "registryChecksum": "662997083f58a57dfe1bcfecb430336f2fd8f9d5eace605c2ff8df506e1cd8fc"
     },
     {
       "component": "slide",

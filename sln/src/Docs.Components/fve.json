@@ -106,7 +106,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "a7af843a7d20e331c253b93f24ce18b202e9f3e9d5471ea8cf060bf20bb14b7f"
+      "registryChecksum": "c2186a365912c9a5a17072c96518f6e13a8b60d300f8612627fc2d2bdb5ee4b8"
     },
     {
       "component": "card",
@@ -532,7 +532,7 @@
       "component": "side-nav",
       "path": "Components/SideNav.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "d08a9d49638dd39bbd27399200420bcb4b04e334da962166a0e2c06baeb1835b"
+      "registryChecksum": "8745f84624fd1f72132ace8cfc7df6f900ad0f8e69c2fcb5d9c4c5a14d4891cb"
     },
     {
       "component": "color-mode",
@@ -556,7 +556,7 @@
       "component": "floating-panel",
       "path": "Components/FloatingPanel.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "1f846d0a4e558a1ee78cbefc1b69fc6ddf0a7abca77175d0bb68a17f21cd1a38"
+      "registryChecksum": "e209f040b8249e97e1f415f5bdd86326875e43e6a5be5aa85becaeff6734c178"
     },
     {
       "component": "tooltip",
@@ -736,7 +736,7 @@
       "component": "native-overlay",
       "path": "Components/NativeOverlay.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "a88c041a35f7351e5aa8630abcc73b74b4debf4327526bffbb363854cabe3ebf"
+      "registryChecksum": "f9e4bec545a3d3a21f30ab3eadbc71bef0ab9f486ffa52b27962a44b130fa56a"
     },
     {
       "component": "dialog",
@@ -748,7 +748,7 @@
       "component": "dialog",
       "path": "Components/Dialog.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "091b8d835068cd4155d5370882110f33db8c2fc4e1df3cb7ab67e12949f74dcb"
+      "registryChecksum": "7b366eadc7aba052f145b3ea79fcf62e148af5980bc24bbcc49b2bb8337c2385"
     },
     {
       "component": "drawer",
@@ -760,7 +760,7 @@
       "component": "drawer",
       "path": "Components/Drawer.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "3a66648bbfaa3535a16da3b33be10a91665b42393cb6ee7a2111aa4ef922189d"
+      "registryChecksum": "70a8b958fe59a5da422753f0f46f46077b76d9ef4d726070388745e238526589"
     },
     {
       "component": "command",
@@ -772,7 +772,7 @@
       "component": "command",
       "path": "Components/Command.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "bfda27a4a45084e36ebf88c12b3127e84c7125a28c7d37851fbaa913aad0ca24"
+      "registryChecksum": "b9029db5a9d8dddff0e3833397a8633a9d26857720da9b20766368ec8a950fa3"
     },
     {
       "component": "section",

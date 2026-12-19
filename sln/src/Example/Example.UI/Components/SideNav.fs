@@ -696,7 +696,7 @@ module internal SideNav =
     let render config =
         SideNavView.render
             (ComponentHtml.classes
-                [ "flex h-full min-h-0 flex-col border-r border-[var(--fve-border)] bg-[var(--fve-background)] text-[var(--fve-text)]"
+                [ "flex h-full min-h-0 flex-col border-r border-[var(--fve-border)] bg-[var(--fve-background)] text-[var(--fve-text)] in-[fve-drawer]:border-r-0 in-[fve-drawer]:bg-transparent"
                   SideNavView.standaloneWidthClass config ])
             []
             None

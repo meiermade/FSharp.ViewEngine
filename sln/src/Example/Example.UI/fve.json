@@ -75,7 +75,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "a24eadcff704fc8da363e1179d5eb6363f0c56ac027131d7ceecfefdcef32449"
+      "registryChecksum": "662997083f58a57dfe1bcfecb430336f2fd8f9d5eace605c2ff8df506e1cd8fc"
     },
     {
       "component": "card",
@@ -333,7 +333,7 @@
       "component": "side-nav",
       "path": "Components/SideNav.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "1c68f4fe2e4d1f94a783fdab64ae8f82fe9763c3ac0a99353fffd87794a6d9fd"
+      "registryChecksum": "c424f88b4729952fd63e75e7219d7f505afdf3307ab08313b381450180182927"
     },
     {
       "component": "color-mode",
@@ -417,7 +417,7 @@
       "component": "native-overlay",
       "path": "Components/NativeOverlay.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "9d7c79aa863e297e55f3a35cbc0677ff8e3826a4d3640eea963a2e4b1f574eea"
+      "registryChecksum": "61edbc820c122d3896530766a7da8d44afbb14dd76e82217bd7ba827649b49d5"
     },
     {
       "component": "dialog",
@@ -429,7 +429,7 @@
       "component": "dialog",
       "path": "Components/Dialog.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "1e89ab23f472aaaabaec31c3c2872a1edebf8b25399d7e98b241d2e7fc2233b0"
+      "registryChecksum": "f5607221eab271c90f27fe6371bdf4069767184ced94abf6b8cb8d0de26f8d29"
     },
     {
       "component": "drawer",
@@ -441,7 +441,7 @@
       "component": "drawer",
       "path": "Components/Drawer.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "b8d8a3cde5219ebebf7893983a1a9f060c2ab91734f96a667785775f8c741f68"
+      "registryChecksum": "1d219e67fb31013e819ea38782abd86d29dbca01cd54becd8fdb6b11f1808460"
     },
     {
       "component": "command",
@@ -453,7 +453,7 @@
       "component": "command",
       "path": "Components/Command.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "ddb90208088b7a4e9f12c9201ce5fadcb5380bad4674cf41c3c628b9417dde44"
+      "registryChecksum": "afc4a41c83a2dcc67bd4c500be80e5806e92c6adbc9087f7ad474d2cd001090d"
     },
     {
       "component": "popover",

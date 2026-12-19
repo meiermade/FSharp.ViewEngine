@@ -46,7 +46,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "729e312b87c542538b65c36e0ae9e1b863b42578dc97a99294bd71b58e522877"
+      "registryChecksum": "bd8922f62d73c13a03a298a8cae3d3f146495af26910ddf53c8130f7d410f7dc"
     },
     {
       "component": "field-foundation",

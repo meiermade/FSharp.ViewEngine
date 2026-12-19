@@ -395,7 +395,7 @@ module private NavigationView =
                 })
 
         SideNavView.render
-            (if mobile then "flex h-full w-full flex-col bg-[var(--fve-background)]"
+            (if mobile then "flex h-full w-full flex-col"
              else "relative hidden h-full w-full flex-col border-r border-[var(--fve-border)] bg-[var(--fve-background)] lg:flex")
             [ _ariaLabel "Documentation navigation"
               if not mobile then _data ("docs-side-nav", "true") ]

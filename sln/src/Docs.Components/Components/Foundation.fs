@@ -423,7 +423,8 @@ module internal ComponentHtml =
     let horizontalScrollAttributes =
         [ _tabindex 0; _attr("scroll-step", "80"); _attr("follow-focus", "") ]
 
-    let popupClasses = "border border-[var(--fve-border)] bg-[var(--fve-surface)] shadow-lg outline-none forced-colors:border-[CanvasText]"
+    // A menu or suggestion list inside a dialog needs a distinct fill above the raised panel.
+    let popupClasses = "border border-[var(--fve-border)] bg-[var(--fve-surface)] in-[dialog]:bg-(--fve-surface-subtle) shadow-lg outline-none forced-colors:border-[CanvasText]"
     let popupFieldClasses = "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)] forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-[Highlight]"
     let popupControlClasses = "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)] forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-[Highlight]"
     let popupItemClasses =
