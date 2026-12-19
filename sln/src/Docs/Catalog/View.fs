@@ -39,46 +39,42 @@ module View =
     let private comparisonChart (chart: ComparisonChart) =
         figure {
             _ariaLabel chart.label
-            _class "docs-comparison-chart"
+            _class "my-6 rounded-xl border border-(--fve-border) bg-(--fve-surface-subtle) p-5 text-(--fve-text)"
 
             figcaption {
-                strong { chart.title }
-                p { chart.description }
+                strong { _class "block text-[0.9375rem]"; chart.title }
+                p { _class "mt-[0.35rem] text-sm leading-[1.6] text-(--fve-muted-text)"; chart.description }
 
                 span {
-                    _class "docs-comparison-direction"
+                    _class "mt-2 block text-[0.75rem] font-[650] tracking-[0.02em] text-(--fve-muted-text)"
                     "Mean duration per operation"
                 }
             }
 
             div {
-                _class "docs-comparison-bars"
+                _class "mt-5 flex flex-col gap-4"
 
                 for bar in chart.bars do
                     div {
-                        _class "docs-comparison-row"
+                        _class "grid min-w-0 grid-cols-1 items-center gap-[0.4rem] min-[701px]:grid-cols-[minmax(10rem,1fr)_minmax(10rem,2fr)] min-[701px]:gap-3"
 
                         div {
-                            _class "docs-comparison-labels"
-                            strong { bar.label }
+                            _class "flex min-w-0 items-baseline justify-between gap-3 text-[0.8125rem]"
+                            strong { _class "wrap-anywhere"; bar.label }
 
                             span {
-                                _class "docs-comparison-value"
+                                _class "text-[0.75rem] whitespace-nowrap text-(--fve-muted-text)"
                                 bar.duration
                             }
                         }
 
                         div {
-                            _class "docs-comparison-track"
+                            _class "h-[0.65rem] overflow-hidden rounded-full bg-(--fve-border)"
                             _ariaHidden true
 
                             div {
-                                _class (
-                                    if bar.highlighted then
-                                        "docs-comparison-bar docs-comparison-bar-highlighted"
-                                    else
-                                        "docs-comparison-bar"
-                                )
+                                _class [ "h-full min-w-[0.35rem] rounded-full"
+                                         if bar.highlighted then "bg-(--fve-brand-ring)" else "bg-(--fve-muted-text)" ]
 
                                 _style ("width:" + string (Math.Clamp(bar.widthPercent, 0, 100)) + "%")
                             }
@@ -362,11 +358,12 @@ module View =
             rendered |> DocumentationPage.withHeadingAdornment (
                 fveLink {
                     _variant LinkVariant.Plain
-                    _class "docs-integration-logo"
+                    _class "size-10 shrink-0"
                     _href site
                     _target "_blank"
                     _rel "noopener"
                     img {
+                        _class "size-full object-contain scheme-light dark:scheme-dark"
                         _src ("/images/integrations/" + logo)
                         _alt (page.title + " website")
                     }
@@ -375,14 +372,7 @@ module View =
         | None when page.id = "home" ->
             rendered
             |> DocumentationPage.withHeadingAdornment (
-                div {
-                    _class "docs-home-logo"
-
-                    img {
-                        _src "/logo.svg"
-                        _alt ""
-                    }
-                }
+                img { _class "size-10 shrink-0 object-contain"; _src "/logo.svg"; _alt "" }
             )
         | None -> rendered
 

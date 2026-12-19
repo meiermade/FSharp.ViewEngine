@@ -2004,7 +2004,7 @@ let tests =
 
           test "Homepage uses the product logo and Tailwind Sky primary color" {
               let html = Home.page |> View.document Registry.navigation |> Render.toHtmlDocString
-              Expect.stringContains html "class=\"docs-home-logo\"" "product logo is shown in the page header"
+              Expect.stringContains (Regex.Match(html, "(?s)<main\\b.*?</h1>").Value) "src=\"/logo.svg\"" "product logo is shown in the page header"
               Expect.stringContains html "src=\"/logo.svg\"" "page uses the canonical logo asset"
               Expect.stringContains html "--fve-brand-ring:#0ea5e9" "site uses Tailwind Sky 500 for focus"
               Expect.stringContains html "--fve-brand-solid:#0369a1" "site uses Tailwind Sky 700 for solid actions"

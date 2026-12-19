@@ -110,8 +110,9 @@ test('essential rendered assets and critical read-only navigation work @cross-br
       expect(await paragraph.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Noto Sans')
       await page.evaluate(() => document.fonts.ready)
       expect(await page.evaluate(() => [...document.fonts].some(font => font.family.includes('Noto Sans') && font.status === 'loaded'))).toBe(true)
-      await expect(page.locator('.docs-home-logo img')).toBeVisible()
-      expect(await page.locator('.docs-home-logo img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
+      const logo = page.locator('main img[src="/logo.svg"]')
+      await expect(logo).toBeVisible()
+      expect(await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
     }
   }
 

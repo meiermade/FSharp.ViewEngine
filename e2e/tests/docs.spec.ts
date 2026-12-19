@@ -1382,7 +1382,7 @@ test('search filters pages and headings with keyboard access', crossBrowser, asy
 
 test('getting started shows the product logo and Tailwind Sky accents', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' })
-  const logo = page.locator('.docs-home-logo img')
+  const logo = page.locator('main img[src="/logo.svg"]')
   await expect(logo).toBeVisible()
   await expect(logo).toHaveAttribute('src', '/logo.svg')
   await expect(page.getByRole('heading', { level: 1, name: 'FSharp.ViewEngine' })).toHaveCount(1)
@@ -2248,13 +2248,13 @@ test('benchmark comparison remains legible in light and dark themes', async ({ p
   for (const theme of ['light', 'dark'] as const) {
     await page.addInitScript(selected => localStorage.setItem('fsharp-viewengine-docs-navigation-color-mode', selected), theme)
     await page.goto('/benchmarks', { waitUntil: 'domcontentloaded' })
-    const chart = page.locator('.docs-comparison-chart')
+    const chart = page.getByRole('figure', { name: 'Build and render comparison' })
     await expect(chart).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Rendering performance', exact: true })).toBeVisible()
     await expect(page.locator('main')).not.toContainText(/baseline|× as long|the other engines/i)
     const colors = await chart.evaluate(element => {
       const style = getComputedStyle(element)
-      const text = element.querySelector('.docs-comparison-labels strong')!
+      const text = element.querySelector('div strong')!
       return { background: style.backgroundColor, text: getComputedStyle(text).color }
     })
     expect(colors.background).not.toBe(colors.text)
