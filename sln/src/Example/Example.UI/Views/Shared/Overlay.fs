@@ -72,7 +72,7 @@ module internal Overlay =
 
                 _dataPreserveAttr "open"
 
-                _style "width:min(32rem,100%);max-width:100%"
+                _class "w-[min(32rem,100%)]! max-w-full"
 
                 _dataInit
                     $"queueMicrotask(() => {{ if (el.isConnected) {{ if (!el.open) el.showModal(); document.getElementById('{focusId}')?.focus() }} }})"

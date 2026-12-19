@@ -90,10 +90,10 @@ if (link && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey &&
 
                 fveDropdownMenuTrigger {
 
-                    _class
+                    _class [
+                        "max-w-[min(14rem,50vw)] [--fve-control-icon-size:1rem]"
                         "[&_svg]:size-[var(--fve-control-icon-size,1rem)] [&_svg]:shrink-0 inline-flex min-w-0 min-h-[var(--fve-control-min-height)] items-center justify-center gap-2 rounded-[var(--fve-radius-control)] ring-1 ring-inset ring-[var(--fve-border)] bg-transparent px-3 py-[var(--fve-control-padding-block)] text-[length:var(--fve-control-font-size)] leading-[var(--fve-control-line-height)] font-medium text-[var(--fve-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:opacity-50"
-
-                    _style "max-width:min(14rem,50vw);--fve-control-icon-size:1rem"
+                    ]
 
                     fun (triggerAttributes: HtmlAttribute list) ->
                         button {

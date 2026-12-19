@@ -14,6 +14,15 @@ open type Svg
 open type Datastar
 
 module SharedExamples =
+    let catalogCard href (action: string) (content: HtmlElement) =
+        fveLink {
+            _variant LinkVariant.Plain
+            _href href
+            _class "flex min-w-0 flex-col gap-[0.45rem] rounded-xl border border-(--fve-border) bg-(--fve-surface) p-5 text-(--fve-text) no-underline shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:bg-(--fve-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fve-brand-solid)"
+            content
+            span { _class "mt-[0.35rem] text-[0.8125rem] font-[650] text-(--fve-brand-text)"; action }
+        }
+
     type ChoiceStatus =
         | Active
         | Pending

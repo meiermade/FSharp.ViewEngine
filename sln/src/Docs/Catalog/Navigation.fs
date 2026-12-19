@@ -89,20 +89,10 @@ module Catalog =
                       (section.label.ToLowerInvariant().Replace(" ", "-"))
                       section.label
                       [ div {
-                            _class "docs-catalog-grid"
+                            _class "grid grid-cols-1 gap-4 min-[701px]:grid-cols-2"
 
                             for item in section.pages do
-                                fveLink {
-                                    _variant LinkVariant.Plain
-                                    _href item.path
-                                    _class "docs-catalog-card"
-                                    strong { item.title }
-
-                                    span {
-                                        _class "docs-catalog-action"
-                                        "View component →"
-                                    }
-                                }
+                                SharedExamples.catalogCard item.path "View component →" (strong { item.title })
                         } ] ]
 
     let tryPage path =

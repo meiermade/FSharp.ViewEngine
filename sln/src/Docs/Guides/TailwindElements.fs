@@ -7,78 +7,171 @@ open type Html
 open type FSharp.ViewEngine.TailwindElements
 
 module TailwindElements =
-    let private previewSurfaceWith modifier (content:HtmlElement) =
+    let private previewSurfaceWith height (content: HtmlElement) =
         div {
             _data("example-surface", "true")
             _data("tailwind-elements-preview", "true")
-            _class $"twe-preview-surface {modifier}"
+            _class [ "min-h-32 rounded-[0.65rem] bg-(--fve-surface-subtle) p-4 text-(--fve-text) min-[521px]:p-6"; height ]
             content
         }
 
-    let private previewSurface content = previewSurfaceWith "" content
-    let private floatingPreviewSurface content = previewSurfaceWith "twe-preview-surface-floating" content
+    let private previewSurface = previewSurfaceWith "min-[521px]:min-h-40"
+    let private floatingPreviewSurface = previewSurfaceWith "min-[521px]:min-h-52"
 
-    let private chevron = fveIcon { _name IconName.ChevronDown; _variant IconVariant.Mini; _class "twe-chevron" }
+    let private buttonStyle =
+        "group inline-flex min-h-10 cursor-pointer items-center justify-center gap-[0.45rem] rounded-lg border px-[0.8rem] py-[0.55rem] \
+         border-(--fve-border) bg-(--fve-surface) text-[0.875rem] font-[650] text-(--fve-text) shadow-xs \
+         hover:border-(--fve-brand-ring) hover:bg-(--fve-surface-hover) aria-expanded:border-(--fve-brand-ring) aria-expanded:bg-(--fve-surface-hover) \
+         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fve-brand-ring)"
 
-    let private searchIcon = fveIcon { _name IconName.MagnifyingGlass; _size Size.Medium; _class "twe-field-icon" }
+    let private floatingPanel =
+        "rounded-[0.6rem] border border-(--fve-border) bg-(--fve-surface) text-(--fve-text) shadow-[0_12px_30px_rgb(0_0_0/0.18)] \
+         [--anchor-gap:0.375rem] transition-[opacity,scale] transition-discrete duration-100 ease-[ease] data-closed:scale-98 data-closed:opacity-0"
 
-    let private copyIcon = fveIcon { _name IconName.DocumentDuplicate; _size Size.Medium }
+    let private optionStyle =
+        "flex min-h-9 w-full cursor-pointer items-center rounded-[0.4rem] px-[0.65rem] py-2 text-left text-[0.875rem] text-(--fve-muted-text) \
+         hover:bg-(--fve-brand-subtle) hover:text-(--fve-brand-text) focus:bg-(--fve-brand-subtle) focus:text-(--fve-brand-text) focus:outline-none \
+         aria-selected:bg-(--fve-brand-subtle) aria-selected:text-(--fve-brand-text)"
 
-    let private warningIcon = fveIcon { _name IconName.ExclamationCircle; _size Size.Medium }
+    let private option (value: string) (label: string) =
+        elOption { _value value; _class optionStyle; label }
+
+    let private chevron =
+        fveIcon {
+            _name IconName.ChevronDown
+            _variant IconVariant.Mini
+            _class "size-4 flex-none text-(--fve-muted-text) transition-transform ease-[ease] group-aria-expanded:transform-[rotate(180deg)]"
+        }
+
+    let private shortcut (key: string) =
+        kbd {
+            _class "rounded-[0.3rem] border border-(--fve-border) bg-(--fve-surface-subtle) px-[0.35rem] py-[0.12rem] font-sans text-[0.6875rem] text-(--fve-muted-text)"
+            key
+        }
+
+    let private command id (label: string) =
+        button {
+            if id <> "" then _id id
+            _type "button"
+            _hidden true
+            _class [ "flex w-full cursor-pointer items-center justify-between rounded-[0.45rem] px-[0.65rem] py-[0.55rem]"
+                     "text-left text-[0.875rem] text-(--fve-muted-text) focus:bg-(--fve-brand-subtle) focus:text-(--fve-brand-text) focus:outline-none"
+                     "aria-selected:bg-(--fve-brand-subtle) aria-selected:text-(--fve-brand-text)" ]
+            span { label }
+            shortcut "↵"
+        }
+
+    let private panelCopy (title: string) (description: string) =
+        fragment {
+            h3 { _class "text-[1rem] font-bold text-(--fve-text)"; title }
+            p { _class "mt-[0.4rem] text-sm leading-[1.55] text-(--fve-muted-text)"; description }
+        }
 
     let private componentPreview id =
         match id with
         | "autocomplete" ->
             floatingPreviewSurface (
                 elAutocomplete {
-                    _class "twe-autocomplete"
-                    input { _name "preview-user"; _placeholder "Search people…"; _class "twe-input" }
-                    button { _type "button"; _ariaLabel "Show people"; _class "twe-field-button"; chevron }
+                    _class "relative block max-w-md"
+                    input {
+                        _name "preview-user"
+                        _placeholder "Search people…"
+                        _class [ "min-h-11 w-full rounded-lg border border-(--fve-border) bg-(--fve-surface) py-[0.65rem] pr-11 pl-[0.8rem]"
+                                 "text-[0.875rem] text-(--fve-text) shadow-[0_1px_2px_rgb(0_0_0/0.04)] placeholder:text-(--fve-muted-text)"
+                                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fve-brand-ring)" ]
+                    }
+                    button {
+                        _type "button"
+                        _ariaLabel "Show people"
+                        _class "group absolute top-1 right-1 grid size-9 cursor-pointer place-items-center rounded-md text-(--fve-muted-text) hover:bg-(--fve-surface-hover) hover:text-(--fve-text)"
+                        chevron
+                    }
                     elOptions {
-                        _popover; _anchor "bottom start"; _class "twe-floating twe-options"
-                        elOption { _value "wade"; _class "twe-option"; "Wade Cooper" }
-                        elOption { _value "jane"; _class "twe-option"; "Jane Doe" }
-                        elOption { _value "ariana"; _class "twe-option"; "Ariana Bell" }
+                        _popover; _anchor "bottom start"
+                        _class [ floatingPanel; "w-[var(--input-width,var(--button-width))] p-[0.3rem]" ]
+                        option "wade" "Wade Cooper"
+                        option "jane" "Jane Doe"
+                        option "ariana" "Ariana Bell"
                     }
                 })
         | "command-palette" ->
             previewSurface (
                 elCommandPalette {
-                    _name "preview-command"; _class "twe-command-palette"
-                    div { _class "twe-command-search"; searchIcon; input { _placeholder "Search commands…"; _class "twe-command-input" }; kbd { "⌘K" } }
+                    _name "preview-command"
+                    _class "block max-w-lg overflow-hidden rounded-xl border border-(--fve-border) bg-(--fve-surface) shadow-[0_12px_30px_rgb(0_0_0/0.08)]"
+                    div {
+                        _class "flex items-center gap-[0.65rem] border-b border-(--fve-border) px-[0.8rem] focus-within:shadow-[inset_0_-2px_var(--fve-brand-ring)]"
+                        fveIcon { _name IconName.MagnifyingGlass; _size Size.Medium; _class "size-[1.15rem] flex-none text-(--fve-muted-text)" }
+                        input {
+                            _placeholder "Search commands…"
+                            _class "min-h-12 min-w-0 flex-1 text-[0.875rem] text-(--fve-text) outline-none placeholder:text-(--fve-muted-text)"
+                        }
+                        shortcut "⌘K"
+                    }
                     elCommandList {
-                        _class "twe-command-list"
-                        elDefaults { button { _type "button"; _hidden true; _class "twe-command-item"; span { "Recent command" }; kbd { "↵" } } }
+                        _class "block p-[0.35rem]"
+                        elDefaults { command "" "Recent command" }
                         elCommandGroup {
-                            button { _id "preview-open-file"; _type "button"; _hidden true; _class "twe-command-item"; span { "Open file" }; kbd { "↵" } }
-                            button { _id "preview-search-project"; _type "button"; _hidden true; _class "twe-command-item"; span { "Search project" }; kbd { "↵" } }
+                            command "preview-open-file" "Open file"
+                            command "preview-search-project" "Search project"
                         }
                     }
-                    elNoResults { _hidden true; _class "twe-no-results"; "No results found." }
-                    elCommandPreview { _for "preview-open-file"; _class "twe-command-preview"; "Open a file from the current project" }
+                    elNoResults { _hidden true; _class "block p-4 text-center text-[0.8125rem] text-(--fve-muted-text)"; "No results found." }
+                    elCommandPreview {
+                        _for "preview-open-file"
+                        _class "block border-t border-(--fve-border) px-4 py-[0.65rem] text-[0.8125rem] text-(--fve-muted-text)"
+                        "Open a file from the current project"
+                    }
                 })
         | "copy-button" ->
             previewSurface (
                 div {
-                    _class "twe-copy-row"
-                    elCopyable { _id "preview-install-command"; _class "twe-copy-value"; "dotnet add package FSharp.ViewEngine" }
-                    button { _type "button"; _command "--copy"; _commandfor "preview-install-command"; _class "twe-button twe-copy-button"; copyIcon; span { _class "in-data-copied:hidden"; "Copy" }; span { _class "not-in-data-copied:hidden"; "Copied" } }
+                    _class "flex max-w-[38rem] flex-col gap-3 rounded-[0.65rem] border border-(--fve-border) bg-(--fve-surface) p-[0.65rem] min-[521px]:flex-row min-[521px]:items-center"
+                    elCopyable {
+                        _id "preview-install-command"
+                        _class "min-w-0 flex-1 overflow-x-auto text-[0.8125rem] whitespace-nowrap text-(--fve-muted-text)"
+                        "dotnet add package FSharp.ViewEngine"
+                    }
+                    button {
+                        _type "button"; _command "--copy"; _commandfor "preview-install-command"
+                        _class [ buttonStyle; "max-[521px]:self-end" ]
+                        fveIcon { _name IconName.DocumentDuplicate; _size Size.Medium; _class "size-4" }
+                        span { _class "in-data-copied:hidden"; "Copy" }
+                        span { _class "not-in-data-copied:hidden"; "Copied" }
+                    }
                 })
         | "dialog" ->
             previewSurface (
                 div {
-                    button { _type "button"; _command "show-modal"; _commandfor "preview-delete-profile"; _class "twe-button"; "Delete profile" }
+                    button { _type "button"; _command "show-modal"; _commandfor "preview-delete-profile"; _class buttonStyle; "Delete profile" }
                     elDialog {
                         dialog {
-                            _id "preview-delete-profile"; _class "twe-dialog"
-                            elDialogBackdrop { _class "twe-dialog-backdrop" }
+                            _id "preview-delete-profile"
+                            _class "size-full max-h-none max-w-none overflow-visible bg-transparent backdrop:bg-transparent"
+                            elDialogBackdrop { _class "fixed inset-0 z-0 bg-[#0f172a]/55 backdrop-blur-[2px] transition-opacity ease-[ease] data-closed:opacity-0" }
                             elDialogPanel {
-                                _class "twe-dialog-panel"
+                                _class [ "fixed top-1/2 left-1/2 z-1 w-[min(28rem,calc(100vw-2rem))] -translate-1/2 rounded-[0.8rem]"
+                                         "border border-(--fve-border) bg-(--fve-surface) p-5 text-(--fve-text) shadow-[0_24px_60px_rgb(0_0_0/0.32)]"
+                                         "transition-[opacity,translate,scale] ease-[ease] data-closed:-translate-y-[48%] data-closed:scale-97 data-closed:opacity-0" ]
                                 form {
                                     _method "dialog"
-                                    div { _class "twe-dialog-icon"; warningIcon }
-                                    div { _class "twe-dialog-copy"; h3 { "Delete profile?" }; p { "This action cannot be undone. All profile data will be permanently removed." } }
-                                    div { _class "twe-dialog-actions"; button { _type "button"; _command "close"; _commandfor "preview-delete-profile"; _class "twe-button"; "Cancel" }; button { _type "submit"; _class "twe-button twe-button-danger"; "Delete" } }
+                                    _class "grid grid-cols-[auto_minmax(0,1fr)] gap-[0.85rem]"
+                                    div {
+                                        _class "grid size-10 place-items-center rounded-full bg-[#fef2f2] text-[#dc2626] dark:bg-[#450a0a] dark:text-[#fca5a5]"
+                                        fveIcon { _name IconName.ExclamationCircle; _size Size.Medium; _class "size-5" }
+                                    }
+                                    div { panelCopy "Delete profile?" "This action cannot be undone. All profile data will be permanently removed." }
+                                    div {
+                                        _class "col-span-full mt-2 flex flex-col-reverse justify-end gap-2 min-[521px]:flex-row"
+                                        button { _type "button"; _command "close"; _commandfor "preview-delete-profile"; _class buttonStyle; "Cancel" }
+                                        button {
+                                            _type "submit"
+                                            _class [ "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg border px-[0.8rem] py-[0.55rem]"
+                                                     "border-[#dc2626] bg-[#dc2626] text-[0.875rem] font-[650] text-white shadow-xs hover:border-[#b91c1c] hover:bg-[#b91c1c]"
+                                                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fve-brand-ring)" ]
+                                            "Delete"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -87,53 +180,91 @@ module TailwindElements =
         | "disclosure" ->
             previewSurface (
                 div {
-                    _class "twe-disclosure"
-                    button { _type "button"; _command "--toggle"; _commandfor "preview-answer"; _class "twe-disclosure-trigger"; span { "What does the answer mean?" }; chevron }
-                    elDisclosure { _id "preview-answer"; _hidden true; _class "twe-disclosure-panel"; "The answer is 42 — a playful reference to The Hitchhiker’s Guide to the Galaxy." }
+                    _class "max-w-xl rounded-[0.65rem] border border-(--fve-border) bg-(--fve-surface) p-4"
+                    button {
+                        _type "button"; _command "--toggle"; _commandfor "preview-answer"
+                        _class "group flex w-full cursor-pointer items-center justify-between gap-4 text-left text-[0.875rem] font-bold text-(--fve-text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fve-brand-ring)"
+                        span { "What does the answer mean?" }
+                        chevron
+                    }
+                    elDisclosure {
+                        _id "preview-answer"; _hidden true
+                        _class "block pt-3 text-sm leading-[1.6] text-(--fve-muted-text) transition-opacity duration-120 ease-[ease] data-closed:opacity-0"
+                        "The answer is 42 — a playful reference to The Hitchhiker’s Guide to the Galaxy."
+                    }
                 })
         | "dropdown-menu" ->
             floatingPreviewSurface (
                 elDropdown {
-                    _class "twe-dropdown"
-                    button { _type "button"; _class "twe-button"; "Options"; chevron }
+                    _class "inline-block"
+                    button { _type "button"; _class buttonStyle; "Options"; chevron }
                     elMenu {
-                        _popover; _anchor "bottom start"; _class "twe-floating twe-menu"
-                        button { _type "button"; _class "twe-option"; "Edit" }
-                        button { _type "button"; _class "twe-option"; "Duplicate" }
-                        hr { _role "none" }
-                        button { _type "button"; _class "twe-option twe-option-danger"; "Delete" }
+                        _popover; _anchor "bottom start"
+                        _class [ floatingPanel; "min-w-44 p-[0.3rem]" ]
+                        button { _type "button"; _class optionStyle; "Edit" }
+                        button { _type "button"; _class optionStyle; "Duplicate" }
+                        hr { _role "none"; _class "my-[0.3rem] h-px border-0 bg-(--fve-border)" }
+                        button { _type "button"; _class optionStyle; span { _class "text-[#dc2626] dark:text-[#fca5a5]"; "Delete" } }
                     }
                 })
         | "popover" ->
             floatingPreviewSurface (
                 elPopoverGroup {
-                    _class "twe-popover-group"
-                    button { _type "button"; _popovertarget "preview-account-menu"; _class "twe-button"; "Account"; chevron }
+                    _class "inline-block"
+                    button { _type "button"; _popovertarget "preview-account-menu"; _class buttonStyle; "Account"; chevron }
                     elPopover {
-                        _id "preview-account-menu"; _popover; _anchor "bottom start"; _class "twe-floating twe-popover"
-                        div { _class "twe-avatar"; "AS" }
-                        div { _class "twe-popover-copy"; strong { "Avery Stone" }; p { "avery@fve.meiermade.com" } }
-                        button { _type "button"; _class "twe-popover-action"; "View profile" }
+                        _id "preview-account-menu"; _popover; _anchor "bottom start"
+                        _class [ floatingPanel; "grid w-68 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-[0.85rem]" ]
+                        div { _class "grid size-9 place-items-center rounded-full bg-(--fve-brand-subtle) text-[0.75rem] font-[750] text-(--fve-brand-text)"; "AS" }
+                        div {
+                            strong { _class "block text-[0.875rem]"; "Avery Stone" }
+                            p { _class "mt-[0.15rem] text-[0.75rem] text-(--fve-muted-text)"; "avery@fve.meiermade.com" }
+                        }
+                        button {
+                            _type "button"
+                            _class "col-span-full cursor-pointer border-t border-(--fve-border) pt-[0.65rem] text-left text-[0.8125rem] font-[650] text-(--fve-brand-text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fve-brand-ring)"
+                            "View profile"
+                        }
                     }
                 })
         | "select" ->
             floatingPreviewSurface (
                 elSelect {
-                    _name "preview-status"; _value "active"; _class "twe-select"
-                    button { _type "button"; _class "twe-button twe-select-button"; elSelectedContent { "Active" }; chevron }
+                    _name "preview-status"; _value "active"; _class "block max-w-88"
+                    button {
+                        _type "button"
+                        _class [ buttonStyle; "w-full justify-between!" ]
+                        elSelectedContent { "Active" }
+                        chevron
+                    }
                     elOptions {
-                        _popover; _anchor "bottom start"; _class "twe-floating twe-options"
-                        elOption { _value "active"; _class "twe-option"; "Active" }
-                        elOption { _value "inactive"; _class "twe-option"; "Inactive" }
-                        elOption { _value "archived"; _class "twe-option"; "Archived" }
+                        _popover; _anchor "bottom start"
+                        _class [ floatingPanel; "w-(--button-width) p-[0.3rem]" ]
+                        option "active" "Active"
+                        option "inactive" "Inactive"
+                        option "archived" "Archived"
                     }
                 })
         | "tabs" ->
             previewSurface (
                 elTabGroup {
-                    _class "twe-tabs"
-                    elTabList { _class "twe-tab-list"; button { _type "button"; _class "twe-tab"; "Account" }; button { _type "button"; _class "twe-tab"; "Security" } }
-                    elTabPanels { _class "twe-tab-panels"; div { h3 { "Account settings" }; p { "Update your profile details and contact information." } }; div { _hidden true; h3 { "Security settings" }; p { "Manage your password and two-factor authentication." } } }
+                    _class "max-w-xl rounded-[0.65rem] border border-(--fve-border) bg-(--fve-surface) p-4"
+                    elTabList {
+                        _class "flex gap-5 border-b border-(--fve-border)"
+                        for label in [ "Account"; "Security" ] do
+                            button {
+                                _type "button"
+                                _class [ "cursor-pointer border-b-2 border-transparent pt-1 pb-[0.65rem] text-[0.875rem] font-[650] text-(--fve-muted-text)"
+                                         "hover:text-(--fve-text) aria-selected:border-(--fve-brand-ring) aria-selected:text-(--fve-brand-text)"
+                                         "focus-visible:rounded-t-[0.2rem] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--fve-brand-ring)" ]
+                                label
+                            }
+                    }
+                    elTabPanels {
+                        _class "block pt-4 text-(--fve-muted-text)"
+                        div { panelCopy "Account settings" "Update your profile details and contact information." }
+                        div { _hidden true; panelCopy "Security settings" "Manage your password and two-factor authentication." }
+                    }
                 })
         | _ -> previewSurface (div { "Component preview" })
 
