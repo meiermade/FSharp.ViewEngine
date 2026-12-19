@@ -97,6 +97,16 @@ module Gallery =
 
     let installationSection selector = ComponentInstallation.section selector
 
+    let withLibraryLink (name: string) href (page: DocumentationPageConfig) =
+        match page.description.Split(name, StringSplitOptions.None) with
+        | [| before; after |] ->
+            page |> DocumentationPage.withDescriptionContent (span {
+                before
+                fveLink { _href href; _underline LinkUnderline.Always; name }
+                after
+            })
+        | _ -> invalidOp $"Expected one mention of {name} in the {page.title} description."
+
     type Content =
         { description: string
           usage: HtmlElement list

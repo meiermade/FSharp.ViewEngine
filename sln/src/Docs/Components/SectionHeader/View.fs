@@ -32,4 +32,5 @@ module View =
               sample "sectionHeaderWithActions" "Description, actions and divider" sectionHeaderWithActions ]
 
 
-    let page = pageWithExamples sectionHeaderRegistration [] (examples ())
+    let page =
+        pageWithExamples sectionHeaderRegistration "Introduce a section with a heading, optional description and actions." [] (examples ())

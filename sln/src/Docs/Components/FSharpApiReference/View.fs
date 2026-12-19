@@ -21,4 +21,5 @@ module View =
     let examples () = [ sample "fsharpReference" "Compiled declarations" fsharpReference ]
 
 
-    let page = pageWithExamples fsharpReferenceRegistration [] (examples ())
+    let page =
+        pageWithExamples fsharpReferenceRegistration "Display an API reference generated from compiled F# declarations." [] (examples ())

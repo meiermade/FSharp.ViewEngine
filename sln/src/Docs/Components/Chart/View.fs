@@ -187,7 +187,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Plot data with Apache ECharts."
+        { description = "Plot interactive charts with Apache ECharts."
           usage = [
               p {
                   "Pass an F# record to "; Html.code { "_options" }; " using the "
@@ -198,4 +198,6 @@ module View =
           sections = []
           apiCategory = Some "chart" }
 
-    let chartPage = gallery chartRegistration galleryContent (examples ())
+    let chartPage =
+        gallery chartRegistration galleryContent (examples ())
+        |> Gallery.withLibraryLink "Apache ECharts" "https://echarts.apache.org/"

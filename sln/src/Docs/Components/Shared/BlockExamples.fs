@@ -32,7 +32,7 @@ module BlockExamples =
 
     let sample name label preview = sampleNames [ name ] name label preview
 
-    let pageWithExamples (registration: DocPage) usage (items: SamplesExamples.ComponentExample list) =
+    let pageWithExamples (registration: DocPage) description usage (items: SamplesExamples.ComponentExample list) =
         let key = registration.path.Substring("/components/".Length)
 
         let surface (content: HtmlElement) =
@@ -44,8 +44,7 @@ module BlockExamples =
         DocumentationPage.create registration.id registration.title
         |> DocumentationPage.withLayout Gallery
         |> DocumentationPage.withRightRail TableOfContents
-        |> DocumentationPage.withDescription
-            "An independently installable component. Its content and surrounding layout remain consumer-owned."
+        |> DocumentationPage.withDescription description
         |> DocumentationPage.withLead
             [ fveExample {
                   _name items.Head.id

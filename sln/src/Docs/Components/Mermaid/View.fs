@@ -34,4 +34,6 @@ module View =
     let private usage =
         [ p { "Render diagrams only from trusted sources." } ]
 
-    let page = pageWithExamples mermaidRegistration usage (examples ())
+    let page =
+        pageWithExamples mermaidRegistration "Render flowcharts, sequence diagrams and other diagrams from text with Mermaid." usage (examples ())
+        |> Gallery.withLibraryLink "Mermaid" "https://mermaid.js.org/"

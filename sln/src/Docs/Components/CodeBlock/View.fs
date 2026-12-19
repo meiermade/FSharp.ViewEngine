@@ -77,7 +77,8 @@ printfn "Total: %M" total"""
         DocumentationPage.create registration.id registration.title
         |> DocumentationPage.withLayout Gallery
         |> DocumentationPage.withRightRail TableOfContents
-        |> DocumentationPage.withDescription "Copyable code blocks with optional filenames, downloads, line numbers, and highlighting."
+        |> DocumentationPage.withDescription "Display copyable code with PrismJS syntax highlighting, optional filenames, downloads and line numbers."
+        |> Gallery.withLibraryLink "PrismJS" "https://prismjs.com/"
         |> DocumentationPage.withLead
             [ fveExample {
                   _name items.Head.id
