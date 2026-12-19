@@ -148,7 +148,8 @@ module internal Drawer =
                                  "absolute max-h-full"
                              else
                                  "fixed max-h-none")
-                            "rounded-none border-[var(--fve-border)] bg-[var(--fve-background)] p-0 text-[var(--fve-text)] shadow-xl backdrop:bg-[var(--fve-overlay-backdrop)]"
+                            "rounded-none"
+                            NativeOverlay.panelClasses
                             (if navigation && size = "standard" then "w-[min(18rem,calc(100%-3rem))] max-w-none" else sizeClasses)
                             (if container.IsSome then
                                  sideClasses.Replace("h-dvh", "h-full")

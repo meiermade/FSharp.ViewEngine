@@ -75,7 +75,8 @@ module internal Dialog =
                            "absolute inset-0 max-h-[calc(100%-2rem)] overflow-auto "
                        else
                            "")
-                      + "m-auto w-[min(32rem,calc(100%-2rem))] rounded-[var(--fve-radius-panel)] border-0 bg-[var(--fve-background)] p-0 text-[var(--fve-text)] shadow-xl backdrop:bg-[var(--fve-overlay-backdrop)]"
+                      + "m-auto w-[min(32rem,calc(100%-2rem))] rounded-[var(--fve-radius-panel)] border "
+                      + NativeOverlay.panelClasses
                   ) ]
 
         let content =

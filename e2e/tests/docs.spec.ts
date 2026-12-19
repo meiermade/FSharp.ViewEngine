@@ -1207,6 +1207,8 @@ test('Dialogs and drawers preserve modal focus, safe confirmation, morphs, insta
   const confirmation = confirmationSurface.getByRole('alertdialog', { name: 'Delete item?' })
   await confirmationTrigger.click()
   await expect(confirmation).toBeVisible()
+  await expect(confirmation).toHaveCSS('background-color', await resolvedVariableColor(confirmation, 'background-color', '--fve-surface'))
+  await expect(confirmation).toHaveCSS('border-top-width', '1px')
   const cancelConfirmation = confirmation.getByRole('button', { name: 'Cancel' })
   const confirmDeletion = confirmation.getByRole('button', { name: 'Delete' })
   await expect(cancelConfirmation).toBeFocused()

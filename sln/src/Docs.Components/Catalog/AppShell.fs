@@ -199,7 +199,7 @@ module AppShell =
                 _class (ComponentHtml.classes [ overlayPosition; "inset-0 z-30 invisible bg-[var(--fve-overlay-backdrop)] opacity-0 transition-opacity motion-reduce:transition-none"; mobileOnly ])
             }
             SideNavView.render
-                (ComponentHtml.classes [ navigationPosition; "inset-y-0 left-0 z-40 flex w-[min(20rem,calc(100%-3rem))] -translate-x-full invisible flex-col border-r border-[var(--fve-border)] bg-[var(--fve-background)] text-[var(--fve-text)] shadow-xl transition-[width,transform] motion-reduce:transition-none"; desktopNavigation; if config.collapsibleNavigation then collapsibleNavigationWidth else expandedNavigationWidth ])
+                (ComponentHtml.classes [ navigationPosition; "inset-y-0 left-0 z-40 flex w-[min(20rem,calc(100%-3rem))] -translate-x-full invisible flex-col border-r border-[var(--fve-border)] bg-[var(--fve-background)] aria-[modal=true]:bg-(--fve-surface) text-[var(--fve-text)] shadow-xl transition-[width,transform] motion-reduce:transition-none"; desktopNavigation; if config.collapsibleNavigation then collapsibleNavigationWidth else expandedNavigationWidth ])
                 navigationAttributes
                 (Some navigationControls)
                 collapsedExpression

@@ -159,7 +159,9 @@ if (link && !evt.defaultPrevented && evt.button === 0 && !evt.ctrlKey && !evt.me
         (Html.el "fve-command") {
             _id config.id
             _data ("fve-command", "true")
-            _class ("flex min-h-0 min-w-0 w-full flex-col overflow-hidden text-[var(--fve-text)] " + (if framed then "rounded-[var(--fve-radius-panel)] border border-[var(--fve-border)] bg-[var(--fve-surface)]" else "bg-[var(--fve-background)]") + " " + ComponentContent.classes config.attributes)
+            _class [ "flex min-h-0 min-w-0 w-full flex-col overflow-hidden text-[var(--fve-text)]"
+                     if framed then "rounded-[var(--fve-radius-panel)] border border-[var(--fve-border)] bg-[var(--fve-surface)]"
+                     ComponentContent.classes config.attributes ]
             for attribute in ComponentHtml.safeAttributes [ "id"; "class" ] config.attributes do attribute
             div {
                 _class "flex shrink-0 items-center gap-2 border-b border-[var(--fve-border)] px-3"
@@ -275,7 +277,8 @@ if (link && !evt.defaultPrevented && evt.button === 0 && !evt.ctrlKey && !evt.me
             _ariaLabel config.label
             _ariaModal true
             _data("fve-initial-focus", config.id + "-input")
-            _class "m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-[var(--fve-radius-panel)] border border-[var(--fve-border)] bg-[var(--fve-background)] p-0 text-[var(--fve-text)] shadow-xl backdrop:bg-[var(--fve-overlay-backdrop)] backdrop:backdrop-blur-[2px]"
+            _class [ "m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-[var(--fve-radius-panel)] border backdrop:backdrop-blur-[2px]"
+                     NativeOverlay.panelClasses ]
             renderContent false config
         }
         NativeOverlay.enhance "fve-dialog" dialogId true content
