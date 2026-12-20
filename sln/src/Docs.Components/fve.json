@@ -490,7 +490,7 @@
       "component": "notification",
       "path": "Components/Notification.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "25da01ff1fea8bcc073c29517ed44388fd59e64f314b0fd38fbf7c005d89998a"
+      "registryChecksum": "d7d4d57996eb12a792e76641148cdff3439da5ade337953875ba757523f69e62"
     },
     {
       "component": "choice-selection",

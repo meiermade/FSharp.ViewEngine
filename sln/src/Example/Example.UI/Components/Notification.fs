@@ -38,15 +38,15 @@ module internal Notification =
             match config.ttl with
             | Some milliseconds -> _attr ("data-fve-notification-ttl", string milliseconds)
             | None -> _attr ("data-fve-notification-persistent", "true")
-            let classes = $"pointer-events-auto relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] {alignment} gap-x-3 rounded-[var(--fve-radius-panel)] border border-[var(--fve-border)] bg-[var(--fve-surface)] p-4 text-[var(--fve-text)] shadow-lg [overflow-wrap:anywhere] transition-[transform,opacity] duration-200 motion-reduce:transition-none @max-[20rem]/fve-notification:grid-cols-1 @max-[20rem]/fve-notification:gap-y-2 @max-[20rem]/fve-notification:p-3"
+            let classes = $"pointer-events-auto relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] {alignment} gap-x-3 rounded-[var(--fve-radius-panel)] border border-[var(--fve-border)] bg-[var(--fve-surface)] p-4 text-[var(--fve-text)] shadow-lg [overflow-wrap:anywhere] transition-[transform,opacity] duration-200 motion-reduce:transition-none @max-[20rem]/fve-notification:p-3"
             for attribute in ComponentElement.attributes ([_id config.id; _style (ComponentColors.style config.colors []); _class classes] @ config.attributes) do attribute
             span {
                 let offset = if titleOnly then "" else "mt-0.5 "
-                _class (offset + "inline-flex size-7 items-center justify-center rounded-full bg-[var(--fve-internal-color-soft)] text-[var(--fve-internal-color-text)] @max-[20rem]/fve-notification:hidden")
+                _class (offset + "inline-flex size-7 items-center justify-center rounded-full bg-[var(--fve-internal-color-soft)] text-[var(--fve-internal-color-text)]")
                 colorIcon config.kind
             }
             div {
-                _class "min-w-0 @max-[20rem]/fve-notification:col-start-1 @max-[20rem]/fve-notification:row-start-2"
+                _class "min-w-0"
                 match config.announcement with
                 | LiveAnnouncement.Static -> ()
                 | LiveAnnouncement.Polite -> _role "status"; _ariaAtomic true
@@ -59,11 +59,11 @@ module internal Notification =
                 _type "button"
                 _ariaLabel ("Dismiss " + config.title)
                 _attr ("data-fve-notification-dismiss", "true")
-                _class "inline-flex size-8 items-center justify-center rounded-[var(--fve-radius-control)] text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] hover:text-[var(--fve-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-internal-color-focus)] @max-[20rem]/fve-notification:col-start-1 @max-[20rem]/fve-notification:row-start-1 @max-[20rem]/fve-notification:justify-self-end"
+                _class "inline-flex size-8 items-center justify-center rounded-[var(--fve-radius-control)] text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] hover:text-[var(--fve-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-internal-color-focus)]"
                 closeIcon
             }
             match config.actions with
-            | Some actions -> div { _class "col-start-2 col-end-4 mt-3 flex flex-wrap items-center gap-2 @max-[20rem]/fve-notification:col-start-1 @max-[20rem]/fve-notification:col-end-2 @max-[20rem]/fve-notification:row-start-3"; actions }
+            | Some actions -> div { _class "col-start-2 col-end-4 mt-3 flex flex-wrap items-center gap-2"; actions }
             | None -> ()
         }
         ComponentElement.render "fve-notification" [_id (config.id + "-host"); _class "contents"] [] [content]
