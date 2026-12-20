@@ -8196,6 +8196,25 @@ after"""
                       $"Searchable Select rejects reserved trigger attribute value {rejected}"
           }
 
+          test "Notification centers only a standalone title" {
+              let renderNotice (body: HtmlElement) =
+                  fveNotification {
+                      _id "notice"
+                      _label "Saved"
+                      body
+                  }
+                  |> Render.toString
+
+              let row html = Regex.Match(html, "<article[^>]*>").Value
+              let titleOnly = renderNotice empty
+              Expect.stringContains (row titleOnly) "items-center" "center the title and controls"
+              Expect.isFalse (titleOnly.Contains("mt-0.5")) "no icon offset"
+              Expect.stringContains titleOnly "Saved</p></div>" "no empty description after the title"
+
+              for body in [ p { "The record is current." }; fveNotificationActions { button { "Undo" } } ] do
+                  Expect.stringContains (row (renderNotice body)) "items-start" "descriptions or actions keep top alignment"
+          }
+
           test "Notification owns local lifetime and NotificationRegion renders zero or one latest item" {
               let basic ttl persistent =
                   fveNotification {

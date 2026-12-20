@@ -309,7 +309,7 @@
       "component": "notification",
       "path": "Components/Notification.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "4e7ed024d8c89dcb1311667e9d62aff6b73a5e462cb36e111e80c641de363b78"
+      "registryChecksum": "c26400f6e4dbb6bfbc0ca666549af25fdbcfdc7924205f9accae982a77e3bd2b"
     },
     {
       "component": "dropdown-menu",
