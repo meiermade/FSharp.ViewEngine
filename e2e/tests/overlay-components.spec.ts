@@ -417,6 +417,12 @@ test('Notification stays bottom-end, readable, and motion-safe at narrow 200% te
   const notifications = region.locator('[data-fve-notification]')
   await expect(notifications).toHaveCount(1)
   await notifications.getByRole('button', { name: 'Dismiss Changes saved', exact: true }).focus()
+  const [icon, message, dismiss] = await notifications.evaluate(card =>
+    Array.from(card.children, child => child.getBoundingClientRect().toJSON()))
+  expect(icon.width).toBeGreaterThan(0)
+  expect(icon.right).toBeLessThanOrEqual(message.left)
+  expect(message.width).toBeGreaterThan(0)
+  expect(message.right).toBeLessThanOrEqual(dismiss.left)
 
   const layout = await region.evaluate((element, previewSelector) => {
     const region = element.getBoundingClientRect()

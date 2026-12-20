@@ -7,7 +7,7 @@ open type Datastar
 
 [<NoEquality; NoComparison>]
 type private NotificationData =
-    { id:string; title:string; content:HtmlElement; colors:ColorPalette; kind:string
+    { id:string; title:string; content:HtmlElement list; colors:ColorPalette; kind:string
       announcement:LiveAnnouncement; actions:HtmlElement option; ttl:int option; attributes:HtmlAttribute list }
 
 /// <category>notification</category>
@@ -31,35 +31,39 @@ module internal Notification =
         raw """<svg viewBox="0 0 20 20" fill="currentColor" class="size-4" aria-hidden="true"><path d="M5.22 5.22a.75.75 0 0 1 1.06 0L10 8.94l3.72-3.72a.75.75 0 1 1 1.06 1.06L11.06 10l3.72 3.72a.75.75 0 1 1-1.06 1.06L10 11.06l-3.72 3.72a.75.75 0 0 1-1.06-1.06L8.94 10 5.22 6.28a.75.75 0 0 1 0-1.06Z"/></svg>"""
 
     let private render (config:NotificationData) =
+        let titleOnly = config.content.IsEmpty && config.actions.IsNone
+        let alignment = if titleOnly then "items-center" else "items-start"
         let content = article {
             _attr ("data-fve-notification", "true")
             match config.ttl with
             | Some milliseconds -> _attr ("data-fve-notification-ttl", string milliseconds)
             | None -> _attr ("data-fve-notification-persistent", "true")
-            let classes = "pointer-events-auto relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 rounded-[var(--fve-radius-panel)] border border-[var(--fve-border)] bg-[var(--fve-surface)] p-4 text-[var(--fve-text)] shadow-lg [overflow-wrap:anywhere] transition-[transform,opacity] duration-200 motion-reduce:transition-none @max-[20rem]/fve-notification:grid-cols-1 @max-[20rem]/fve-notification:gap-y-2 @max-[20rem]/fve-notification:p-3"
+            let classes = $"pointer-events-auto relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] {alignment} gap-x-3 rounded-[var(--fve-radius-panel)] border border-[var(--fve-border)] bg-[var(--fve-surface)] p-4 text-[var(--fve-text)] shadow-lg [overflow-wrap:anywhere] transition-[transform,opacity] duration-200 motion-reduce:transition-none @max-[20rem]/fve-notification:p-3"
             for attribute in ComponentElement.attributes ([_id config.id; _style (ComponentColors.style config.colors []); _class classes] @ config.attributes) do attribute
             span {
-                _class "mt-0.5 inline-flex size-7 items-center justify-center rounded-full bg-[var(--fve-internal-color-soft)] text-[var(--fve-internal-color-text)] @max-[20rem]/fve-notification:hidden"
+                let offset = if titleOnly then "" else "mt-0.5 "
+                _class (offset + "inline-flex size-7 items-center justify-center rounded-full bg-[var(--fve-internal-color-soft)] text-[var(--fve-internal-color-text)]")
                 colorIcon config.kind
             }
             div {
-                _class "min-w-0 @max-[20rem]/fve-notification:col-start-1 @max-[20rem]/fve-notification:row-start-2"
+                _class "min-w-0"
                 match config.announcement with
                 | LiveAnnouncement.Static -> ()
                 | LiveAnnouncement.Polite -> _role "status"; _ariaAtomic true
                 | LiveAnnouncement.Assertive -> _role "alert"; _ariaAtomic true
                 p { _class "text-sm font-semibold leading-5"; config.title }
-                div { _class "mt-1 text-sm leading-5 text-[var(--fve-muted-text)]"; config.content }
+                if not config.content.IsEmpty then
+                    div { _class "mt-1 text-sm leading-5 text-[var(--fve-muted-text)]"; ComponentContent.fragment config.content }
             }
             button {
                 _type "button"
                 _ariaLabel ("Dismiss " + config.title)
                 _attr ("data-fve-notification-dismiss", "true")
-                _class "inline-flex size-8 items-center justify-center rounded-[var(--fve-radius-control)] text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] hover:text-[var(--fve-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-internal-color-focus)] @max-[20rem]/fve-notification:col-start-1 @max-[20rem]/fve-notification:row-start-1 @max-[20rem]/fve-notification:justify-self-end"
+                _class "inline-flex size-8 items-center justify-center rounded-[var(--fve-radius-control)] text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] hover:text-[var(--fve-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-internal-color-focus)]"
                 closeIcon
             }
             match config.actions with
-            | Some actions -> div { _class "col-start-2 col-end-4 mt-3 flex flex-wrap items-center gap-2 @max-[20rem]/fve-notification:col-start-1 @max-[20rem]/fve-notification:col-end-2 @max-[20rem]/fve-notification:row-start-3"; actions }
+            | Some actions -> div { _class "col-start-2 col-end-4 mt-3 flex flex-wrap items-center gap-2"; actions }
             | None -> ()
         }
         ComponentElement.render "fve-notification" [_id (config.id + "-host"); _class "contents"] [] [content]
@@ -79,7 +83,7 @@ module internal Notification =
             | None -> if persistent then None else Some 5000
         let parts, body = ComponentParts.split "Notification" children
         let announcement = match ComponentElement.choice "announcement" "polite" ["static"; "polite"; "assertive"] attributes with "static" -> LiveAnnouncement.Static | "assertive" -> LiveAnnouncement.Assertive | _ -> LiveAnnouncement.Polite
-        render { id = id; title = ComponentElement.required "label" attributes; content = ComponentContent.fragment body
+        render { id = id; title = ComponentElement.required "label" attributes; content = body
                  colors = ComponentElement.palette attributes; kind = ComponentElement.value "color" attributes |> Option.defaultValue "neutral"
                  announcement = announcement; actions = Map.tryFind "actions" parts; ttl = ttl
                  attributes = ComponentHtml.safeAttributes ["id"; "label"; "color"; "palette"; "announcement"; "ttl"; "persistent"] attributes }
