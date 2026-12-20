@@ -1311,7 +1311,7 @@ let tests =
                       "Checkout"
                   }
               let html = div { checkout; checkout } |> Render.toString
-              let references = Regex.Matches(html, "aria-describedby=\"cart address ([^\"]+)\"")
+              let references = Regex.Matches(html, "<button [^>]*aria-describedby=\"cart address ([^\"]+)\"")
               Expect.equal references.Count 2 "both buttons keep their descriptions"
               let ids = references |> Seq.map (fun m -> m.Groups[1].Value) |> Seq.distinct |> Seq.toList
               Expect.hasLength ids 2 "a reused element gets distinct description IDs"

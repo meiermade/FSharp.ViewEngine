@@ -32,6 +32,8 @@ module TooltipAttributes =
 /// </remarks>
 /// <category>tooltip</category>
 module internal Tooltip =
+    let private anchorName id = "--fve-internal-tooltip-" + ComponentHtml.signalToken id
+
     let internal render attributes children =
         let id = ComponentElement.required "id" attributes
         if Seq.exists Char.IsWhiteSpace id then invalidArg "id" "Tooltip IDs cannot contain whitespace."
@@ -42,14 +44,20 @@ module internal Tooltip =
             | None -> 400
             | Some value -> match Int32.TryParse value with true, delay when delay >= 0 && delay <= 2000 -> delay | _ -> invalidArg "delay" "Tooltip delay must be between zero and 2000 milliseconds."
         let contentId = id + "-content"
-        let anchor = "--fve-internal-tooltip-" + ComponentHtml.signalToken id
+        let anchor = anchorName id
         let position =
             match ComponentElement.choice "side" "top" ["top"; "bottom"; "start"; "end"] attributes with
             | "start" -> "left"
             | "end" -> "right"
             | side -> side
         ComponentElement.render "fve-tooltip"
-            [_id id; _class "inline-flex"; _style $"anchor-name:{anchor}"; _attr("delay", string delay)]
+            [ _id id
+              if (ComponentElement.attribute "data-fve-tooltip-control" attributes).IsSome then
+                  _class "contents"
+              else
+                  _class "inline-flex"
+                  _style $"anchor-name:{anchor}"
+              _attr("delay", string delay) ]
             (ComponentHtml.safeAttributes ["description"; "side"; "delay"] attributes)
             (children @ [span {
                 _id contentId
@@ -64,14 +72,27 @@ module internal Tooltip =
         | None -> build attributes
         | Some description ->
             let existing = ComponentElement.value "aria-describedby" attributes |> Option.toList
-            let rest = ComponentHtml.safeAttributes ["tooltip"; "title"; "aria-describedby"] attributes
+            let rest = ComponentHtml.safeAttributes ["id"; "tooltip"; "title"; "aria-describedby"] attributes
             // A single HtmlElement may be rendered more than once in the same document.
             { new HtmlElement() with
                 override _.Render writer =
                     let id = "fve-tooltip-" + Guid.NewGuid().ToString("N")
                     let references = String.concat " " (existing @ [id + "-content"])
-                    let trigger = build (_ariaDescribedby references :: rest)
-                    let host = render [_id id; _description description; _data ("fve-tooltip-control", "")] [trigger]
+                    let anchor = anchorName id
+                    let triggerId = ComponentElement.value "id" attributes |> Option.defaultValue (id + "-trigger")
+                    let trigger = build (_id triggerId :: _ariaDescribedby references :: _style $"anchor-name:{anchor}" :: rest)
+                    // The button stays in its parent's layout. The out-of-flow focus surface
+                    // follows native :disabled, including fieldsets and their legend exception.
+                    let surface = span {
+                        _role "group"
+                        _ariaDisabled true
+                        _ariaLabelledby triggerId
+                        _ariaDescribedby references
+                        _tabindex 0
+                        _class "absolute [button:not(:disabled)+&]:hidden rounded-[var(--fve-radius-control)] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)]"
+                        _style $"position-anchor:{anchor};left:anchor(left);top:anchor(top);width:anchor-size(width);height:anchor-size(height)"
+                    }
+                    let host = render [_id id; _description description; _data ("fve-tooltip-control", "")] [trigger; surface]
                     host.Render writer }
 
 /// <category>tooltip</category>

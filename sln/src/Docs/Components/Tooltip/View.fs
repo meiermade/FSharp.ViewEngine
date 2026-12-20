@@ -22,9 +22,14 @@ module View =
         registration "components-tooltip" "/components/tooltip" "Tooltip" "Tooltip"
 
     let basicTooltip =
-        fveButton {
-            _tooltip "Moves the item out of active lists."
-            "Archive"
+        fveTooltip {
+            _id "archive-tooltip"
+            _description "Moves the item out of active lists."
+
+            fveButton {
+                _ariaDescribedby "archive-tooltip-content"
+                "Archive"
+            }
         }
 
     let bottomTooltip =

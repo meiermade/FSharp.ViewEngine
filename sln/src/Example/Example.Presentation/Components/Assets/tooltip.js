@@ -1,29 +1,9 @@
 import { rocket } from './datastar-rocket.1.0.5.js';
 
-// Keep the native disabled button inert (including before enhancement). Only its
-// surrounding surface needs a focus stop, and only while the button is disabled.
 rocket('fve-tooltip', {
   mode: 'light',
   setup: ({ host, cleanup }) => {
     cleanup(() => { if (active === host) dismiss(); });
-    if (!host.hasAttribute('data-fve-tooltip-control')) return;
-    const sync = () => {
-      const button = host.querySelector(':scope > button');
-      if (button?.disabled) {
-        if (!button.id) button.id = `${host.id}-trigger`;
-        host.tabIndex = 0;
-        host.setAttribute('role', 'group');
-        host.setAttribute('aria-disabled', 'true');
-        host.setAttribute('aria-labelledby', button.id);
-        host.setAttribute('aria-describedby', button.getAttribute('aria-describedby'));
-      } else {
-        for (const name of ['tabindex', 'role', 'aria-disabled', 'aria-labelledby', 'aria-describedby']) host.removeAttribute(name);
-      }
-    };
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
-    cleanup(() => observer.disconnect());
   },
 });
 
@@ -57,7 +37,8 @@ function show(host, immediate) {
       content = hint;
     } else content = host.querySelector(':scope > [role=tooltip]');
     if (!content) return dismiss();
-    content.className = 'm-2 max-w-[min(16rem,calc(100vw-1rem))] whitespace-normal wrap-anywhere before:absolute before:-inset-2 rounded-md bg-[var(--fve-text)] px-2.5 py-1.5 text-xs leading-5 text-[var(--fve-surface)] shadow-lg [@media(prefers-reduced-motion:no-preference)]:transition-[display,opacity] [transition-behavior:allow-discrete] starting:open:opacity-0';
+    // The hover bridge must not turn the popover into a keyboard-focusable scroll area.
+    content.className = 'm-2 overflow-visible max-w-[min(16rem,calc(100vw-1rem))] whitespace-normal wrap-anywhere before:absolute before:-inset-2 rounded-md bg-[var(--fve-text)] px-2.5 py-1.5 text-xs leading-5 text-[var(--fve-surface)] shadow-lg [@media(prefers-reduced-motion:no-preference)]:transition-[display,opacity] [transition-behavior:allow-discrete] starting:open:opacity-0';
     content.showPopover({ source: host });
   }, immediate ? 0 : Number(host.getAttribute('delay') || 400));
 }
@@ -79,11 +60,13 @@ document.addEventListener('pointerdown', event => {
 // A tap ends with pointerout even if focus hasn't moved. Reveal on the completed
 // click, not on pointerdown, so scrolling past a disabled choice is harmless.
 document.addEventListener('click', event => {
-  const host = event.target.closest('[data-fve-tooltip-control][aria-disabled=true]');
-  if (host) show(host, true);
+  if (event.target.matches('[data-fve-tooltip-control] > button:disabled + span')) show(event.target.parentElement, true);
 }, true);
 window.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !active) return;
-  if (content?.matches(':popover-open')) { event.preventDefault(); event.stopPropagation(); }
+  // A fading label hint must not steal Escape from a newly focused menu.
+  if (content?.matches(':popover-open') && (content !== hint || active.contains(event.target))) {
+    event.preventDefault(); event.stopPropagation();
+  }
   dismiss();
 }, true);

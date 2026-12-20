@@ -75,7 +75,7 @@ module internal ToggleGroup =
         let renderItem (item:ToggleGroupItem) =
             let choice = item.Choice
             let defaults = [
-                _id (buttonId item); _type "button"
+                _type "button"
                 _data ("fve-group-control", "outline")
                 _disabled (unavailable || flag "disabled" item.Attributes)
                 _ariaPressed (List.contains choice.value values)
@@ -83,8 +83,9 @@ module internal ToggleGroup =
                 _attr ("data-fve-toggle-value", choice.value)
                 if flag "disabled" item.Attributes then _attr ("data-fve-toggle-disabled", "")
                 _class ("inline-flex items-center justify-center gap-2 rounded-[var(--fve-radius-control)] [--fve-internal-control-border-width:1px] border border-[var(--fve-border)] bg-[var(--fve-surface)] font-medium text-[var(--fve-text)] outline-none transition-colors [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-[var(--fve-brand-ring)] aria-pressed:bg-[var(--fve-brand-subtle)] aria-pressed:text-[var(--fve-brand-text)] disabled:pointer-events-none disabled:opacity-50 " + ActionStyles.iconClasses + " " + ComponentHtml.sizeClasses size) ]
-            Tooltip.control item.Attributes (fun attributes ->
-                ComponentElement.render "button" defaults (ComponentHtml.safeAttributes ["id"; "type"; "disabled"; "value"; "label"; "aria-pressed"] attributes |> ComponentHtml.outerSignals)
+            let attributes = _id (buttonId item) :: ComponentHtml.safeAttributes ["id"; "type"; "disabled"; "value"; "label"; "aria-pressed"] item.Attributes
+            Tooltip.control attributes (fun attributes ->
+                ComponentElement.render "button" defaults (ComponentHtml.outerSignals attributes)
                     (if List.isEmpty item.Children then [text choice.label] else item.Children))
         let classes =
             "inline-flex min-w-0 max-w-full" + (if not vertical && not spaced then " " + ComponentHtml.horizontalScrollClasses else "")
