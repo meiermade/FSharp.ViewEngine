@@ -121,10 +121,22 @@
       "registryChecksum": "951f8d9bec6f5989dc1c7f456a3218bd244a59f1f468657943fd413de0b091e3"
     },
     {
+      "component": "tooltip",
+      "path": "Components/Assets/tooltip.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "defe1db48ee6178ab149d17b23c05b9fd7dbda1b92dd947ee7178c3fdf6d751e"
+    },
+    {
+      "component": "tooltip",
+      "path": "Components/Tooltip.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "6b9ea99e1add4b4157aac19c2b83ff843ef538752af873c2a2a2805475e83640"
+    },
+    {
       "component": "browser",
       "path": "Components/Browser.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "ee2a966b3a5e090d013bf101eb2adb806cbbb3d3f2d43a7f13577eb2d7f2d7c8"
+      "registryChecksum": "27da1539a79d778706874d605e8f5316b4515ffde3189223025bfee0f4d31183"
     },
     {
       "component": "phone",
@@ -136,7 +148,7 @@
       "component": "code-block",
       "path": "Components/Assets/code-block.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "c774372f40af5b1b0474d50f245a78ce7c59208890c3692a93e079b9840c84d3"
+      "registryChecksum": "3de4d88177cb29c42bfa1f42f713f191ddbd2cf0a184fe4c1d8264762bbfaab7"
     },
     {
       "component": "code-block",
@@ -148,7 +160,7 @@
       "component": "code-block",
       "path": "Components/CodeBlock.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "8f77bcbfc7cb0be1b1cea260480f1bce02bb3f5d4130bc5a41bdf9dcab1ed3a2"
+      "registryChecksum": "eaeab0f7297222987bc513853f5426180e19759b8e3c3153b7035c7ae6362122"
     },
     {
       "component": "mermaid",
@@ -214,7 +226,7 @@
       "component": "button",
       "path": "Components/Button.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "33d3f8cc636cfb7932f4e6782abbe325ce8e24d2e9d5a1afd038acb4ab1b758c"
+      "registryChecksum": "8eda0f8ca3484a81bc5877e3ab7d1cf4fd3d6bc6195f24e09a75b6630e4d7ff9"
     },
     {
       "component": "link",
@@ -286,13 +298,13 @@
       "component": "masked-value",
       "path": "Components/Assets/masked-value.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "4d95fbfd8c0285a9013614e4f4ca3a7d297c4547b31281fdb0d106dedade86ad"
+      "registryChecksum": "6cd0622cd66f54ca0dcafda8a46383eddf83eeb93a2b7e9ac32dba3fbdf9406f"
     },
     {
       "component": "masked-value",
       "path": "Components/MaskedValue.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "ea83f8ff43c09eb47230d957399a94aaf9a50822724f9318092e642d1f5c64a7"
+      "registryChecksum": "ba150ae2b1d7bc75a22b11a585a182d90ab861a74a0e40a603cfabbd2de3b7c7"
     },
     {
       "component": "description-list",
@@ -466,7 +478,7 @@
       "component": "example",
       "path": "Components/Example.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "935d2dfaf26dc0c4e7c6cbbf810c793b5650d3d2f9afbefeffe55258203e0cd1"
+      "registryChecksum": "bd650b8fe86e087b3af0470f03262201ae6f6ba7c1182c3e3bbc4247048cab51"
     },
     {
       "component": "choice-cards",
@@ -508,7 +520,7 @@
       "component": "toggle-group",
       "path": "Components/ToggleGroup.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "d8faddf859abef4fb091bf64273304d4a23dbfbc3450d1f1842519382b2e39a9"
+      "registryChecksum": "8b40e78408945bc7c9a3273d3ca3e1b1d5b403ff1643ad950b15f9f766dab071"
     },
     {
       "component": "dropdown-menu",
@@ -532,7 +544,7 @@
       "component": "side-nav",
       "path": "Components/SideNav.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "8745f84624fd1f72132ace8cfc7df6f900ad0f8e69c2fcb5d9c4c5a14d4891cb"
+      "registryChecksum": "210d1d8d8cd5545a2e31ccd51816302259b790e701cff9aee017a684dca94092"
     },
     {
       "component": "color-mode",
@@ -557,18 +569,6 @@
       "path": "Components/FloatingPanel.fs",
       "registryVersion": "0.0.0-local",
       "registryChecksum": "e209f040b8249e97e1f415f5bdd86326875e43e6a5be5aa85becaeff6734c178"
-    },
-    {
-      "component": "tooltip",
-      "path": "Components/Assets/tooltip.js",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "dfc8af650a815fcd57b26c651d03b89672dc8417b296afcffd2002b2c642041d"
-    },
-    {
-      "component": "tooltip",
-      "path": "Components/Tooltip.fs",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "0a7db9f467547a381ceae143c97040bf235401f6f7a6508dab8adc38cbb470c6"
     },
     {
       "component": "popover",
@@ -724,7 +724,7 @@
       "component": "breadcrumbs",
       "path": "Components/Breadcrumbs.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "2341a73f5e3f4a3cff4f0741aaf2f5765eff9218b167aa97be3a7c3dc742c95e"
+      "registryChecksum": "f200b881f73f4135812254724f89b1f45b32c6e01b6fe979039815e097bc52dd"
     },
     {
       "component": "native-overlay",
@@ -862,7 +862,7 @@
       "component": "color-swatch",
       "path": "Components/ColorSwatch.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "a42f8827d4905b05c991cbf6242ec864c0c0582b8ff282578270d0390762388a"
+      "registryChecksum": "f81044693facf90282df54e19d6cdfa956b6cf9398ab671c73cda89a8ec45971"
     },
     {
       "component": "carousel",
@@ -879,6 +879,7 @@
   ],
   "modules": [
     "Components/Assets/datastar.js",
+    "Components/Assets/tooltip.js",
     "Components/Assets/code-block.js",
     "Components/Assets/mermaid.js",
     "Components/Assets/file-selection.js",
@@ -900,7 +901,6 @@
     "Components/Assets/dropdown-menu.js",
     "Components/Assets/side-nav.js",
     "Components/Assets/floating-panel.js",
-    "Components/Assets/tooltip.js",
     "Components/Assets/popover.js",
     "Components/Assets/scroll-region.js",
     "Components/Assets/select.js",

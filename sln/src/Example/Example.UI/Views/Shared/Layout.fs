@@ -83,7 +83,7 @@ module Layout =
                 for attribute in Command.triggerAttributes id do attribute
                 _type "button"
                 _ariaLabel label
-                _title label
+                _data ("fve-hint", "")
                 _variant ButtonVariant.Outline
                 _size Size.Medium
                 _class "max-sm:w-8 max-sm:justify-center max-sm:p-0"
@@ -127,7 +127,7 @@ module Layout =
                     fveButton {
                         _variant ButtonVariant.Ghost
                         _ariaLabel "Choose color theme"
-                        _title "Choose color theme"
+                        _data ("fve-hint", "")
                         _padding Padding.Uniform
 
                         span {
@@ -400,7 +400,7 @@ module Layout =
                     _size Size.Medium
                     _padding Padding.Uniform
                     _ariaLabel label
-                    _title label
+                    _data ("fve-hint", "")
                     if selected then
                         _ariaCurrent "true"
                         _class "bg-[var(--fve-surface-hover)]"
@@ -500,7 +500,7 @@ module Layout =
                             )
 
                             _ariaLabel "Geldos"
-                            _title "Geldos"
+                            _data ("fve-hint", "")
                             _class
                                 "flex min-w-0 items-center gap-3 text-sm font-semibold text-[var(--fve-text)] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)]"
 
@@ -548,7 +548,7 @@ module Layout =
                         fveLink {
                             _href (applicationHref (ledgerReturnQuery query) ApplicationPage.Home)
                             _ariaLabel "Back to Geldos"
-                            _title "Back to Geldos"
+                            _data ("fve-hint", "")
                             _variant LinkVariant.Ghost
                             _color Color.Neutral
                             _padding Padding.Uniform

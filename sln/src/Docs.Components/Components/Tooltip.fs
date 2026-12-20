@@ -18,6 +18,8 @@ type TooltipSide =
 module TooltipAttributes =
     type Html with
         static member _side(value:TooltipSide) = Html._attr("side", match value with TooltipSide.Top -> "top" | TooltipSide.Bottom -> "bottom" | TooltipSide.Start -> "start" | TooltipSide.End -> "end")
+        /// Add a supplementary description to a button or toggle group item.
+        static member _tooltip(value:string) = Html._attr("tooltip", value)
         static member _delay(value:int) = Html._attr("delay", string value)
 
 /// <summary>
@@ -31,7 +33,8 @@ module TooltipAttributes =
 /// <category>tooltip</category>
 module internal Tooltip =
     let internal render attributes children =
-        let id = ComponentElement.required "id" attributes |> TextField.stableId
+        let id = ComponentElement.required "id" attributes
+        if Seq.exists Char.IsWhiteSpace id then invalidArg "id" "Tooltip IDs cannot contain whitespace."
         let description = ComponentElement.required "description" attributes
         if List.isEmpty children then invalidArg (nameof children) "A tooltip requires a focusable child."
         let delay =
@@ -53,9 +56,23 @@ module internal Tooltip =
                 _role "tooltip"
                 _attr ("popover", "manual")
                 _style $"position-anchor:{anchor};position-area:{position};position-try-fallbacks:flip-block,flip-inline"
-                _class "m-2 max-w-64 before:absolute before:-inset-2 rounded-md bg-[var(--fve-text)] px-2.5 py-1.5 text-xs leading-5 text-[var(--fve-surface)] shadow-lg [@media(prefers-reduced-motion:no-preference)]:transition-[display,opacity] [transition-behavior:allow-discrete] starting:open:opacity-0"
                 description
             }])
+
+    let control attributes build =
+        match ComponentElement.value "tooltip" attributes with
+        | None -> build attributes
+        | Some description ->
+            let existing = ComponentElement.value "aria-describedby" attributes |> Option.toList
+            let rest = ComponentHtml.safeAttributes ["tooltip"; "title"; "aria-describedby"] attributes
+            // A single HtmlElement may be rendered more than once in the same document.
+            { new HtmlElement() with
+                override _.Render writer =
+                    let id = "fve-tooltip-" + Guid.NewGuid().ToString("N")
+                    let references = String.concat " " (existing @ [id + "-content"])
+                    let trigger = build (_ariaDescribedby references :: rest)
+                    let host = render [_id id; _description description; _data ("fve-tooltip-control", "")] [trigger]
+                    host.Render writer }
 
 /// <category>tooltip</category>
 [<AutoOpen>]

@@ -18,7 +18,7 @@ module internal MaskedValue =
             _type "button"
             _hidden true
             _ariaLabel label
-            _title label
+            _data ("fve-hint", "")
             for id in Option.toList target do _ariaControls id
             _data ("fve-masked-action", name)
             _class ("grid size-7 shrink-0 place-items-center rounded-sm text-[var(--fve-muted-text)] hover:bg-[var(--fve-hover-wash)] hover:text-[var(--fve-text)] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:opacity-50 " + classes)

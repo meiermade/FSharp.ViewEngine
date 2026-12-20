@@ -1,3 +1,4 @@
+import "../../Example.UI/Components/Assets/tooltip.js";
 import "../../Example.UI/Components/Assets/button.js";
 import "../../Example.UI/Components/Assets/link.js";
 import "../../Example.UI/Components/Assets/dialog.js";

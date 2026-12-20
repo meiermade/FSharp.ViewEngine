@@ -33,7 +33,7 @@ module internal CopyableCode =
         button {
             _type "button"
             _ariaLabel label
-            _title label
+            _data ("fve-hint", label)
             _class (actionStyle + position + " data-[copy-error=true]:border-red-600 data-[copy-error=true]:text-red-700 dark:data-[copy-error=true]:text-red-300")
             _attr("data-docs-copy-button", "")
             raw """<svg class="size-4 group-data-[copied=true]:hidden group-data-[copy-error=true]:hidden" data-docs-copy-icon="copy" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.5 2.75A2.75 2.75 0 0 0 2.75 5.5v7A2.75 2.75 0 0 0 5.5 15.25h1.75a.75.75 0 0 0 0-1.5H5.5c-.69 0-1.25-.56-1.25-1.25v-7c0-.69.56-1.25 1.25-1.25h5c.69 0 1.25.56 1.25 1.25v1.75a.75.75 0 0 0 1.5 0V5.5a2.75 2.75 0 0 0-2.75-2.75h-5Z"/><path d="M9.5 8.25A2.75 2.75 0 0 0 6.75 11v4.5a2.75 2.75 0 0 0 2.75 2.75h5A2.75 2.75 0 0 0 17.25 15.5V11a2.75 2.75 0 0 0-2.75-2.75h-5Zm-1.25 2.75c0-.69.56-1.25 1.25-1.25h5c.69 0 1.25.56 1.25 1.25v4.5c0 .69-.56 1.25-1.25 1.25h-5c-.69 0-1.25-.56-1.25-1.25V11Z"/></svg>"""
@@ -53,7 +53,7 @@ module internal CopyableCode =
             _type "button"
             _hidden true
             _ariaLabel ("Download " + fileName)
-            _title ("Download " + fileName)
+            _data ("fve-hint", "")
             _class actionStyle
             _data ("fve-code-download", fileName)
             raw """<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>"""
@@ -95,7 +95,7 @@ module internal CopyableCode =
                     div {
                         _class "flex min-w-0 items-center justify-between gap-3 rounded-t-xl border border-[var(--fve-border)] bg-[var(--fve-surface-subtle)] px-3 py-2"
                         for name in Option.toList fileName do
-                            span { _class "min-w-0 truncate font-mono text-sm text-[var(--fve-text)]"; _title name; name }
+                            span { _class "min-w-0 truncate font-mono text-sm text-[var(--fve-text)]"; _tabindex 0; _data ("fve-hint", name); name }
                         div {
                             _class "ms-auto flex shrink-0 gap-1"
                             if download then

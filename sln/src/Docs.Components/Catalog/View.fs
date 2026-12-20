@@ -270,7 +270,7 @@ module private RepositoryView =
             fveLink {
                 _href url
                 _ariaLabel "View repository on GitHub"
-                _title "View repository on GitHub"
+                _data ("fve-hint", "")
                 _variant LinkVariant.Ghost
                 yield! ViewStyles.iconControl
                 Icons.github
@@ -308,7 +308,7 @@ module private NavigationView =
                         span {
                             _id (prefix + id + "-hint")
                             _class "flex size-4 items-center justify-center"
-                            _title "Opens in a new tab"
+                            _data ("fve-hint", "Opens in a new tab")
                             Icons.externalLink
 
                             span {
@@ -877,7 +877,7 @@ module DocsView =
                 _variant LinkVariant.Plain
                 _href (Fixture.appModeHref frameId (FixtureLink.href value))
                 _ariaLabel accessibleLabel
-                _title accessibleLabel
+                _data ("fve-hint", "")
                 icon
             }
         | None ->
@@ -1004,10 +1004,7 @@ module DocsView =
                         "$appModeDockTop ? 'Move App mode controls to bottom' : 'Move App mode controls to top'"
                     )
 
-                    _dataAttr (
-                        "title",
-                        "$appModeDockTop ? 'Move App mode controls to bottom' : 'Move App mode controls to top'"
-                    )
+                    _data ("fve-hint", "")
 
                     _dataOn ("click", "$appModeDockTop = !$appModeDockTop")
                     dockIcons
@@ -1018,7 +1015,7 @@ module DocsView =
                     _href (Fixture.returnFocusHref frameId (AppMode.exitHref request))
                     _attr ("data-fve-app-mode-exit", "true")
                     _ariaLabel "Exit App mode"
-                    _title "Exit App mode"
+                    _data ("fve-hint", "")
                     "×"
                 }
             }

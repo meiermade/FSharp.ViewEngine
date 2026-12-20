@@ -219,7 +219,7 @@ document.shopCartRequest = (document.shopCartRequest || Promise.resolve()).then(
                             fveButton {
                                 _type "submit"; _name "remove"; _value "remove"; _attr("formnovalidate", "")
                                 _ariaLabel ("Remove " + product.title + ", " + finish.name + ", " + line.size)
-                                _title "Remove from cart"; _variant ButtonVariant.Ghost; _padding Padding.Uniform
+                                _data ("fve-hint", "Remove from cart"); _variant ButtonVariant.Ghost; _padding Padding.Uniform
                                 fveIcon { _name IconName.Trash; _size Size.Medium }
                             }
                         }

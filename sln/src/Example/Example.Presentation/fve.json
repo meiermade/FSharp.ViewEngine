@@ -45,6 +45,18 @@
       "registryChecksum": "d1df6d8da6c0f849522355b7659cfdb72063b37c42b649b6498a3a8c4ad7d019"
     },
     {
+      "component": "tooltip",
+      "path": "Components/Assets/tooltip.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "defe1db48ee6178ab149d17b23c05b9fd7dbda1b92dd947ee7178c3fdf6d751e"
+    },
+    {
+      "component": "tooltip",
+      "path": "Components/Tooltip.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "93196831813b40ceca02d98e6db38dff50950a19bbb209ce2f580e8fdd48e6f1"
+    },
+    {
       "component": "button",
       "path": "Components/Assets/button.js",
       "registryVersion": "0.0.0-local",
@@ -54,7 +66,7 @@
       "component": "button",
       "path": "Components/Button.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "dca457b33df3ff41f3e1aae63df9b80e4256dfccb77c64031bbc699ee5112233"
+      "registryChecksum": "5ca4c19214c5ce17c9946764b276dd19902657ed18678137b6677023b9dd5049"
     },
     {
       "component": "icon",
@@ -125,6 +137,7 @@
   ],
   "modules": [
     "Components/Assets/datastar.js",
+    "Components/Assets/tooltip.js",
     "Components/Assets/button.js",
     "Components/Assets/presentation.js",
     "Components/Assets/link.js"

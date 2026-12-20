@@ -92,8 +92,8 @@ module internal Button =
               } ]
 
     let render attributes children =
-        let element = nativeControl attributes children
-        ComponentControlElement(attributes, (fun attributes -> nativeControl attributes children), element) :> HtmlElement
+        let build attrs = Tooltip.control attrs (fun attrs -> nativeControl attrs children)
+        ComponentControlElement(attributes, build, build attributes) :> HtmlElement
 
 /// <summary>Real HTML attributes and ordinary content for a server-rendered native button.</summary>
 /// <category>button</category>

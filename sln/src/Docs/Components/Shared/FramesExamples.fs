@@ -38,7 +38,7 @@ module FramesExamples =
             )
 
             _ariaLabel label
-            _title label
+            _data ("fve-hint", "")
 
             if expanded then
                 _data ("fve-app-mode-exit", "true")

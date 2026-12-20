@@ -1301,6 +1301,24 @@ let tests =
                   "typed declarations, not serialized type names, supply reflected source"
           }
 
+          test "Repeated button instances each describe their own trigger" {
+              let checkout =
+                  fveButton {
+                      _disabled true
+                      _title "Old hint"
+                      _ariaDescribedby "cart address"
+                      _tooltip "Add a delivery address."
+                      "Checkout"
+                  }
+              let html = div { checkout; checkout } |> Render.toString
+              let references = Regex.Matches(html, "aria-describedby=\"cart address ([^\"]+)\"")
+              Expect.equal references.Count 2 "both buttons keep their descriptions"
+              let ids = references |> Seq.map (fun m -> m.Groups[1].Value) |> Seq.distinct |> Seq.toList
+              Expect.hasLength ids 2 "a reused element gets distinct description IDs"
+              for id in ids do Expect.stringContains html $"id=\"{id}\"" "each reference resolves"
+              Expect.isFalse (html.Contains "title=") "no competing native hint"
+          }
+
           test "Tooltip relationships remain explicit and theme switchers take ordinary attributes" {
               let tooltip =
                   fveTooltip {

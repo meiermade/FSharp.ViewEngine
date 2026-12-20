@@ -201,7 +201,7 @@ module IconBrowser =
             _id ($"icon-copy-{entry.label}-{family}")
             _variant ButtonVariant.Ghost
             _ariaLabel ($"Copy {entry.label} {label} icon")
-            _title ($"Copy {entry.label} ({label}) F# expression")
+            _data ("fve-hint", $"Copy {entry.label} ({label}) F# expression")
             _class "h-full w-full min-w-0"
             let expression =
                 if isBrand entry.name then json $"fveIcon {{ _name IconName.{entry.label} }}"
