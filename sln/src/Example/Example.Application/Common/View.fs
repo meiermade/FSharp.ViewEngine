@@ -65,7 +65,7 @@ let private renderPage (destination: string option) (context: HttpContext) (titl
                     match destination with
                     | Some url -> url
                     | None ->
-                        let query = QueryString.Create(context.Request.Query |> Seq.filter (fun item -> not (List.contains (item.Key.ToLowerInvariant()) ["datastar"; "fveappreturn"])))
+                        let query = QueryString.Create(context.Request.Query |> Seq.filter (fun item -> item.Value.ToString() <> "" && not (List.contains (item.Key.ToLowerInvariant()) ["datastar"; "fveappreturn"])))
                         string context.Request.PathBase + string context.Request.Path + string query
                 let activeSearch = destination.IsNone && context.Request.Headers["X-FVE-Search"].ToString() = "1"
                 do! execute (Layout.commitNavigation href activeSearch)

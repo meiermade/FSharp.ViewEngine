@@ -13,10 +13,6 @@ module Request =
         { defaultQuery Projection.catalog with
             search = value "search"
             accountType = fallback "accountType" "all"
-            filters =
-                (value "filters").Split(',', StringSplitOptions.RemoveEmptyEntries)
-                |> Array.toList |> List.distinct
-                |> List.filter (fun name -> List.contains name ["accountType"; "status"; "account"])
             sort = fallback "sort" "name"
             state = value "state"
             embedded = value "embedded" = "1"

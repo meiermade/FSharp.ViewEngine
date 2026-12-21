@@ -9,3 +9,6 @@ import "../Components/Assets/select.js";
 import "../Components/Assets/dropdown-menu.js";
 import "../Components/Assets/link.js";
 import "../Components/Assets/masked-value.js";
+import "../Components/Assets/popover.js";
+import "../Components/Assets/drawer.js";
+import "../Components/Assets/filter.js";

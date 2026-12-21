@@ -113,6 +113,8 @@ module internal Overlay =
                     _id formId
                     _method "post"
                     _action (collectionHref query page)
+                    _dataIndicator ("_example_delete_pending", ["root"])
+                    _dataOn ("submit", query.submitAction "_example_delete_pending")
                     editorContextFields query
                     hidden "action" "delete"
                 }
@@ -123,7 +125,7 @@ module internal Overlay =
                 cancelLink query page cancelId
 
                 if eligible then
-                    formSubmit Color.Error [ _form formId ] "Delete"
+                    formSubmit Color.Error [ _form formId; _dataAttr ("disabled", "$_example_delete_pending") ] "Delete"
             }
 
         if query.previewId = "native" then

@@ -24,8 +24,24 @@ module Gallery =
             }
         )
 
+    // Calendar renders its own anchors, including the event preview's View event link.
+    let calendarNavigation =
+        Datastar._dataOn ("click", """
+const link = evt.target.closest('a[href^="/components/"]:not([data-fve-link-navigation], [target], [download])');
+if (link && !link.hash && !evt.defaultPrevented && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey && !evt.altKey) {
+    evt.preventDefault();
+    window.fveNavigationRequest?.abort();
+    window.fveNavigationRequest = new AbortController();
+    @get(link.href, {filterSignals:{exclude:/.*/}, requestCancellation:window.fveNavigationRequest, retry:'never'});
+}
+        """)
+
     let connectedCalendarSurface (content: HtmlElement) =
-        connectedGallerySurface (div { _class "grid w-full min-w-0 grid-cols-1 gap-4 p-[12px] sm:p-6"; content })
+        connectedGallerySurface (div {
+            _class "grid w-full min-w-0 grid-cols-1 gap-4 p-[12px] sm:p-6"
+            calendarNavigation
+            content
+        })
 
     let overlaySurface (content: HtmlElement) =
         gallerySurface (

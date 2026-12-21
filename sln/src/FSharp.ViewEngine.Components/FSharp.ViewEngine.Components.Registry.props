@@ -134,6 +134,8 @@
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/command.js" FveFile="Assets/command.js" FveOwner="command" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Dialog.fs" FveFile="Dialog.fs" FveName="dialog" FveDependencies="native-overlay" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Drawer.fs" FveFile="Drawer.fs" FveName="drawer" FveDependencies="native-overlay" />
+    <FveAsset Include="$(MSBuildThisFileDirectory)Assets/filter.js" FveFile="Assets/filter.js" FveOwner="filter" FveModule="true" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)Filter.fs" FveFile="Filter.fs" FveName="filter" FveDependencies="popover;drawer;field-foundation;icon;button" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Command.fs" FveFile="Command.fs" FveName="command" FveDependencies="dialog;foundation;component-builder;native-overlay" />
     <Compile Include="@(FveComponent)" Condition="'$(FveCompileRegistry)' != 'false'" />
   </ItemGroup>

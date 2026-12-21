@@ -16,18 +16,17 @@ module internal ViewTransactions =
           description = "Find dated activity by account, verification status and search, then confirm deletion of selected transactions."
           states =
             [ state "default" "All transactions" ApplicationPage.Transactions [ "sort", "date-desc" ]
-              state "filter-added" "Verification filter added" ApplicationPage.Transactions [ "filters", "status" ]
-              state "review" "Needs review" ApplicationPage.Transactions [ "status", "unverified"; "filters", "status" ]
+              state "review" "Needs review" ApplicationPage.Transactions [ "status", "unverified" ]
               state
                   "account"
                   "Operating checking"
                   ApplicationPage.Transactions
-                  [ "account", "101"; "filters", "account" ]
+                  [ "account", "101" ]
               state
                   "combined"
                   "Account and verification"
                   ApplicationPage.Transactions
-                  [ "account", "101"; "status", "verified"; "filters", "account,status" ]
+                  [ "account", "101"; "status", "verified" ]
               state "sorted" "Date ascending" ApplicationPage.Transactions [ "sort", "date-asc" ]
               state "selected" "Rows selected" ApplicationPage.Transactions [ "state", "selected" ]
               state "empty" "No matches" ApplicationPage.Transactions [ "search", "No matching transaction" ] ]

@@ -1,6 +1,23 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
+test('only the Account label activates the Select, not the blank space beside it', async ({ page }) => {
+  await page.goto('/examples/application')
+  const label = page.locator('label[for="template-account"]')
+  const account = page.locator('#template-account')
+  const box = (await account.boundingBox())!
+  const caption = (await label.boundingBox())!
+  const x = box.x + box.width - 12
+  const y = caption.y + caption.height / 2
+  await page.mouse.move(x, y)
+  expect(await account.evaluate(el => el.matches(':hover'))).toBe(false)
+  await page.mouse.click(x, y)
+  await expect(account).toHaveAttribute('aria-expanded', 'false')
+  await label.click()
+  await expect(account).toBeFocused()
+  await expect(account).toHaveAttribute('aria-expanded', 'true')
+})
+
 test('Select retains its native-label-derived listbox name after validation and accepted server morphs @cross-browser', async ({ page }) => {
   await page.goto('/components/select')
   const region = page.locator('#components-select-form-region')

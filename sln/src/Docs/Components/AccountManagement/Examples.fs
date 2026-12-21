@@ -28,36 +28,6 @@ module Examples =
         accountTableView LedgerAccount shellDestinationUrl (fun _ -> [])
         |> recordActionFeedback "account"
 
-    let private accountTypeFilter =
-        fveField {
-            fveLabel {
-                _for "accountTypeFilter"
-                _class "sr-only"
-                "Filter by account type"
-            }
-
-            fveSelect {
-                _id "accountTypeFilter"
-                _name "accountTypeFilter"
-                _value "all"
-
-                fveSelectContent {
-                    for value, label, disabled in
-                        ([ ("all", "All types", false)
-                           ("asset", "Asset", false)
-                           ("liability", "Liability", false)
-                           ("equity", "Equity", false)
-                           ("revenue", "Revenue", false)
-                           ("expense", "Expense", false) ]) do
-                        fveSelectItem {
-                            _value value
-                            _label label
-                            _disabled disabled
-                        }
-                }
-            }
-        }
-
     let private treasuryMark =
         raw
             """<svg viewBox="0 0 20 20" fill="currentColor" class="size-5"><path d="M10.75 2.75a.75.75 0 0 0-1.5 0V4H7.5a2.5 2.5 0 0 0 0 5h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-.93-.63.75.75 0 1 0-1.4.54A2.5 2.5 0 0 0 7.5 12.5h1.75v1.75a.75.75 0 0 0 1.5 0V12.5h1.75a2.5 2.5 0 0 0 0-5h-5a1 1 0 1 1 0-2h5a1 1 0 0 1 .93.63.75.75 0 1 0 1.4-.54A2.5 2.5 0 0 0 12.5 4h-1.75V2.75Z"/></svg>"""

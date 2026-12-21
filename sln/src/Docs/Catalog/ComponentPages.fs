@@ -65,6 +65,7 @@ open Docs.ComponentPages.Dialog.View
 open Docs.ComponentPages.Drawer.View
 open Docs.ComponentPages.FloatingPanel.View
 open Docs.ComponentPages.Tooltip.View
+open Docs.ComponentPages.Filter.View
 open Docs.ComponentPages.Popover.View
 open Docs.ComponentPages.PageTopBar.View
 open Docs.ComponentPages.PageHeader.View
@@ -107,6 +108,7 @@ module ComponentCatalog =
         | "skeleton" -> Docs.ComponentPages.Skeleton.View.examples ()
         | "resizable" -> Docs.ComponentPages.Resizable.View.examples ()
         | "tooltip" -> Docs.ComponentPages.Tooltip.View.examples ()
+        | "filter" -> Docs.ComponentPages.Filter.View.examples ()
         | "popover" -> Docs.ComponentPages.Popover.View.examples ()
         | "message" -> Docs.ComponentPages.Message.View.examples ()
         | "loading-indicator" -> Docs.ComponentPages.LoadingIndicator.View.examples ()
@@ -234,6 +236,7 @@ module ComponentCatalog =
           drawerRegistration.path, drawerPage
           floatingPanelRegistration.path, floatingPanelPage
           tooltipRegistration.path, tooltipPage
+          filterRegistration.path, filterPage
           popoverRegistration.path, popoverPage
           pageTopBarRegistration.path, pageTopBarPage
           pageHeaderRegistration.path, pageHeaderPage

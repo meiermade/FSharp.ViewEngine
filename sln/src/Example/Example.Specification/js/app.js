@@ -14,6 +14,7 @@ import "../../Example.UI/Components/Assets/notification.js";
 import "../../Example.UI/Components/Assets/dropdown-menu.js";
 import "../../Example.UI/Components/Assets/side-nav.js";
 import "../../Example.UI/Components/Assets/select.js";
+import "../../Example.UI/Components/Assets/filter.js";
 import "../../Example.UI/Components/Assets/scroll-region.js";
 import "../../Example.UI/Components/Assets/breadcrumbs.js";
 import "../../Example.UI/Components/Assets/dialog.js";
