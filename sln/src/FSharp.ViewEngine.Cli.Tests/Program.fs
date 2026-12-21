@@ -145,7 +145,7 @@ let tests = testList "fve" [
             "icon", $"{common} {icons}"
             "button", $"{common} {tooltip} Button.fs Assets/button.js"
             "select", $"{common} {suggestions} Select.fs"
-            "filter", $"{common} {icons} FieldFoundation.fs Button.fs Assets/button.js NativeOverlay.fs Assets/native-overlay.js Drawer.fs Assets/drawer.js Popover.fs Assets/popover.js Filter.fs Assets/filter.js"
+            "filter", $"{common} {icons} FieldFoundation.fs {tooltip} Button.fs Assets/button.js NativeOverlay.fs Assets/native-overlay.js Drawer.fs Assets/drawer.js Popover.fs Assets/popover.js Filter.fs Assets/filter.js"
             "button-group", $"{common} ButtonGroup.fs Assets/scroll-region.js"
             "checkbox", $"{common} Checkbox.fs Assets/checkbox.js Assets/native-control.js"
             "radio-group", $"{common} Field.fs FieldGroup.fs RadioGroup.fs Assets/radio.js Assets/native-control.js"
