@@ -11,6 +11,7 @@
       <Compile Include="Components/ComponentBuilder.fs" />
       <Compile Include="Components/Foundation.fs" />
       <Compile Include="Components/Card.fs" />
+      <Compile Include="Components/Tooltip.fs" />
       <Compile Include="Components/Browser.fs" />
       <Compile Include="Components/CodeBlock.fs" />
       <Compile Include="Components/Mermaid.fs" />
@@ -67,6 +68,7 @@
       <None Include="Components/Assets/datastar-LICENSE.txt" />
       <None Include="Components/Assets/datastar-rocket.1.0.5.js" />
       <None Include="Components/Assets/datastar.js" />
+      <None Include="Components/Assets/tooltip.js" />
       <None Include="Components/Assets/code-block.js" />
       <None Include="Components/Assets/prism-highlight.js" />
       <None Include="Components/Assets/mermaid.js" />

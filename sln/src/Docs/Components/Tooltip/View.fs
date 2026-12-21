@@ -27,7 +27,7 @@ module View =
             _description "Moves the item out of active lists."
 
             fveButton {
-                _ariaDescribedby ("archive-tooltip" + "-content")
+                _ariaDescribedby "archive-tooltip-content"
                 "Archive"
             }
         }
@@ -56,25 +56,52 @@ module View =
                 "Archived items remain searchable."
             }
 
-            fveTooltip {
-                _id "described-archive-tooltip"
-                _description "Moves the item out of active lists."
-
-                fveButton {
-                    _ariaDescribedby ("archive-description " + ("described-archive-tooltip" + "-content"))
-                    "Archive"
-                }
+            fveButton {
+                _ariaDescribedby "archive-description"
+                _tooltip "Moves the item out of active lists."
+                "Archive"
             }
+        }
+
+    let disabledCheckout =
+        fveButton {
+            _type "submit"
+            _disabled true
+            _tooltip "Add a delivery address to check out."
+            "Checkout"
+        }
+
+    let deliveryOptions =
+        fveToggleGroup {
+            _id "delivery"
+            _name "delivery"
+            _ariaLabel "Delivery"
+            _value "standard"
+            fveToggleGroupItem { _value "standard"; "Standard" }
+            fveToggleGroupItem { _value "express"; _disabled true; _tooltip "Express delivery is unavailable in your area."; "Express" }
+            fveToggleGroupItem { _value "pickup"; _tooltip "Collect from the store tomorrow."; "Pickup" }
+        }
+
+    let giftOptions =
+        fveMultiToggleGroup {
+            _id "extras"
+            _name "extras"
+            _ariaLabel "Gift options"
+            fveToggleGroupItem { _value "note"; _tooltip "Include a handwritten message."; "Note" }
+            fveToggleGroupItem { _value "wrap"; _disabled true; _tooltip "Gift wrap is out of stock."; "Wrap" }
         }
 
     let examples () =
             [ sample "tooltip" "Default" [ "basicTooltip" ] (centered basicTooltip)
+              sample "tooltip-disabled" "Disabled button" [ "disabledCheckout" ] (centered disabledCheckout)
+              sample "tooltip-delivery" "Single choice" [ "deliveryOptions" ] (centered deliveryOptions)
+              sample "tooltip-extras" "Multiple choices" [ "giftOptions" ] (centered giftOptions)
               sample "tooltip-described" "Existing description" [ "describedTooltip" ] (centered describedTooltip)
               sample "tooltip-bottom" "Bottom placement" [ "bottomTooltip" ] (centered bottomTooltip) ]
 
 
     let private galleryContent : Content =
-        { description = "Show a short hint on hover or focus."
+        { description = "Add _tooltip to a button or toggle item. Hover, focus or tap a disabled control to learn why it’s unavailable. For other triggers, placement or delay, use fveTooltip and add its ID plus -content to aria-describedby."
           usage = []
           sections = []
           apiCategory = Some "tooltip" }

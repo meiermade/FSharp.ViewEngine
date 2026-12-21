@@ -2,6 +2,7 @@
 import "../../Example.UI/Components/Assets/datastar.js";
 import "../../Example.UI/Components/Assets/code-block.js";
 import "../../Example.UI/Components/Assets/mermaid.js";
+import "../../Example.UI/Components/Assets/tooltip.js";
 import "../../Example.UI/Components/Assets/button.js";
 import "../../Example.UI/Components/Assets/link.js";
 import "../../Example.UI/Components/Assets/chart.js";

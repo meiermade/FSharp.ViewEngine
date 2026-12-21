@@ -401,7 +401,7 @@ module internal SideNavView =
                                 _id itemId
                                 _href destination
                                 _ariaLabel item.label
-                                _title item.label
+                                _data ("fve-hint", item.label)
 
                                 if current then
                                     _ariaCurrent "page"
@@ -425,7 +425,7 @@ module internal SideNavView =
                             span {
                                 _ariaDisabled true
                                 _ariaLabel item.label
-                                _title item.label
+                                _data ("fve-hint", item.label)
 
                                 _class (
                                     ComponentHtml.classes
@@ -506,7 +506,7 @@ module internal SideNavView =
                             _ariaLabel ("Toggle " + item.label + " section")
                             _ariaControls (itemId + "-children")
                             _ariaExpanded (item.expanded || containsCurrent item)
-                            _title item.label
+                            _data ("fve-hint", item.label)
 
                             _class (
                                 itemClasses item.kind false

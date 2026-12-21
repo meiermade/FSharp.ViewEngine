@@ -22,7 +22,7 @@ module AppMode =
             _id ("fve-fixture-" + id + (if expanded then "-restorer" else "-launcher"))
             _href href
             _ariaLabel action
-            _title action
+            _data ("fve-hint", "")
             _data ("review-expand", if expanded then "false" else "true")
 
             if expanded then
@@ -48,7 +48,7 @@ module AppMode =
                     _variant LinkVariant.Plain
                     _href href
                     _ariaLabel (label + ": " + destinationName)
-                    _title (label + ": " + destinationName)
+                    _data ("fve-hint", "")
 
                     _class
                         "grid size-8 shrink-0 place-items-center rounded-md [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] [&_svg]:size-5"

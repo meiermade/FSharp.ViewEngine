@@ -76,7 +76,7 @@ module internal Example =
                         button {
                             _type "button"
                             _ariaLabel "Desktop preview"
-                            _title "Desktop preview"
+                            _data ("fve-hint", "")
                             _ariaPressed true
                             _attr("data-fve-example-width", "100%")
                             _class "grid size-8 place-items-center rounded-md text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] hover:text-[var(--fve-text)] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] aria-pressed:bg-[var(--fve-surface-hover)] aria-pressed:text-[var(--fve-text)]"
@@ -85,7 +85,7 @@ module internal Example =
                         button {
                             _type "button"
                             _ariaLabel "Mobile preview"
-                            _title "Mobile preview"
+                            _data ("fve-hint", "")
                             _ariaPressed false
                             _attr("data-fve-example-width", "390px")
                             _class "grid size-8 place-items-center rounded-md text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] hover:text-[var(--fve-text)] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] aria-pressed:bg-[var(--fve-surface-hover)] aria-pressed:text-[var(--fve-text)]"

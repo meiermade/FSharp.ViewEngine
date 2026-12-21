@@ -13,6 +13,7 @@
       <Compile Include="Components/Foundation.fs" />
       <Compile Include="Components/Card.fs" />
       <Compile Include="Components/Progress.fs" />
+      <Compile Include="Components/Tooltip.fs" />
       <Compile Include="Components/Browser.fs" />
       <Compile Include="Components/Phone.fs" />
       <Compile Include="Components/CodeBlock.fs" />
@@ -59,7 +60,6 @@
       <Compile Include="Components/ColorMode.fs" />
       <Compile Include="Components/FieldFoundation.fs" />
       <Compile Include="Components/FloatingPanel.fs" />
-      <Compile Include="Components/Tooltip.fs" />
       <Compile Include="Components/Popover.fs" />
       <Compile Include="Components/CalendarRendering.fs" />
       <Compile Include="Components/Suggestions.fs" />
@@ -95,6 +95,7 @@
       <None Include="Components/Assets/datastar-LICENSE.txt" />
       <None Include="Components/Assets/datastar-rocket.1.0.5.js" />
       <None Include="Components/Assets/datastar.js" />
+      <None Include="Components/Assets/tooltip.js" />
       <None Include="Components/Assets/code-block.js" />
       <None Include="Components/Assets/prism-highlight.js" />
       <None Include="Components/Assets/mermaid.js" />
@@ -122,7 +123,6 @@
       <None Include="Components/Assets/dropdown-menu.js" />
       <None Include="Components/Assets/side-nav.js" />
       <None Include="Components/Assets/floating-panel.js" />
-      <None Include="Components/Assets/tooltip.js" />
       <None Include="Components/Assets/popover.js" />
       <None Include="Components/Assets/scroll-region.js" />
       <None Include="Components/Assets/select.js" />

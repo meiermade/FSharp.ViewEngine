@@ -48,13 +48,13 @@ rocket('fve-code-block', {
       try {
         await navigator.clipboard.writeText(literalSource() ?? '');
         if (disposed || ticket !== copyGeneration || !host.contains(button)) return;
-        if (label) label.textContent = 'Copied'; button.title = 'Copied'; button.dataset.copied = 'true';
+        if (label) label.textContent = 'Copied'; button.dataset.fveHint = 'Copied'; button.dataset.copied = 'true';
       } catch {
         if (disposed || ticket !== copyGeneration || !host.contains(button)) return;
-        if (label) label.textContent = 'Copy failed'; button.title = 'Copy failed'; button.dataset.copyError = 'true';
+        if (label) label.textContent = 'Copy failed'; button.dataset.fveHint = 'Copy failed'; button.dataset.copyError = 'true';
       }
       timer = window.setTimeout(() => {
-        if (label) label.textContent = ''; button.title = button.getAttribute('aria-label');
+        if (label) label.textContent = ''; button.dataset.fveHint = button.getAttribute('aria-label');
         delete button.dataset.copied; delete button.dataset.copyError;
       }, 1600);
     }, { signal: events.signal });

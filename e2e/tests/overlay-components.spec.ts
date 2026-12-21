@@ -145,6 +145,102 @@ for (const [key, fromClose] of [['Shift+Tab', true], ['Tab', false]] as const) {
   })
 }
 
+test('Control tooltips preserve descriptions and disabled keyboard behavior @cross-browser', async ({ page }) => {
+  await page.goto('/components/tooltip')
+  const archive = page.locator('#components-tooltip-described-panel-preview').getByRole('button', { name: 'Archive' })
+  await expect(archive).toHaveAccessibleDescription('Archived items remain searchable. Moves the item out of active lists.')
+  const checkout = page.locator('#components-tooltip-disabled-panel-preview fve-tooltip')
+  const submit = checkout.getByRole('button', { name: 'Checkout' })
+  await expect(submit).toBeDisabled()
+  await expect(submit).toHaveAccessibleDescription('Add a delivery address to check out.')
+  await checkout.getByRole('group', { name: 'Checkout' }).hover()
+  await expect(checkout.getByRole('tooltip')).toBeVisible()
+  await page.mouse.move(0, 0)
+  await expect(checkout.getByRole('tooltip')).toBeHidden()
+  const delivery = page.locator('#delivery')
+  const standard = delivery.getByRole('button', { name: 'Standard' })
+  const pickup = delivery.getByRole('button', { name: 'Pickup' })
+  await standard.focus()
+  await page.keyboard.press('Tab')
+  await expect(delivery.getByRole('tooltip')).toHaveText('Express delivery is unavailable in your area.')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Escape')
+  await expect(delivery.getByRole('tooltip')).toBeHidden()
+  await expect(standard).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Tab')
+  await expect(pickup).toBeFocused()
+  await expect(pickup).toHaveAccessibleDescription('Collect from the store tomorrow.')
+  await page.keyboard.press('ArrowLeft')
+  await expect(standard).toBeFocused()
+})
+
+test.describe('Touch tooltips', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 720 } })
+  test('a full-width button retains its layout and follows disabled fieldsets', async ({ page }) => {
+    await page.goto('/components/tooltip')
+    await page.locator('#components-tooltip-disabled-panel-preview fve-tooltip').evaluate(host => {
+      const fieldset = document.createElement('fieldset')
+      fieldset.id = 'checkout-fieldset'
+      fieldset.style.cssText = 'position:fixed;top:200px;left:10px;width:300px;padding:0;border:0;margin:0;z-index:100'
+      const trigger = host.querySelector('button')!
+      trigger.classList.add('w-full')
+      const baseline = trigger.cloneNode(true) as HTMLButtonElement
+      baseline.removeAttribute('id')
+      baseline.removeAttribute('aria-describedby')
+      baseline.style.removeProperty('anchor-name')
+      const before = document.createElement('button')
+      before.textContent = 'Before checkout'
+      document.body.append(before, fieldset)
+      fieldset.append(host, baseline)
+    })
+    const fieldset = page.locator('#checkout-fieldset')
+    const checkout = fieldset.locator('fve-tooltip')
+    const button = checkout.getByRole('button', { name: 'Checkout' })
+    const baseline = fieldset.locator(':scope > button')
+    for (const disabled of [true, false]) {
+      await fieldset.evaluate((el, state) => el.querySelectorAll('button').forEach(b => { b.disabled = state }), disabled)
+      await expect(baseline).toHaveCSS('width', '300px')
+      await expect(button).toHaveCSS('width', '300px')
+    }
+    const before = page.getByRole('button', { name: 'Before checkout' })
+    await fieldset.evaluate(el => el.setAttribute('disabled', ''))
+    await before.focus()
+    await page.keyboard.press('Tab')
+    await expect(checkout.getByRole('group', { name: 'Checkout' })).toBeFocused()
+    await expect(checkout.getByRole('tooltip')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(checkout.getByRole('tooltip')).toBeHidden()
+    await button.tap({ force: true })
+    await expect(checkout.getByRole('tooltip')).toBeVisible()
+    await fieldset.evaluate(el => el.removeAttribute('disabled'))
+    await before.focus()
+    await page.keyboard.press('Tab')
+    await expect(button).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(baseline).toBeFocused()
+  })
+
+  test('disabled reasons dismiss outside and enabled choices respond on the first tap', async ({ page }) => {
+    await page.goto('/components/tooltip')
+    const checkout = page.locator('#components-tooltip-disabled-panel-preview fve-tooltip')
+    // Send real touch input even though the focus surface announces aria-disabled.
+    await checkout.getByRole('button', { name: 'Checkout' }).tap({ force: true })
+    await expect(checkout.getByRole('tooltip')).toBeVisible()
+    await page.touchscreen.tap(4, 200)
+    await expect(checkout.getByRole('tooltip')).toBeHidden()
+    for (const [id, disabled, enabled] of [['delivery', 'Express', 'Pickup'], ['extras', 'Wrap', 'Note']]) {
+      const group = page.locator(`#${id}`)
+      const choice = group.getByRole('button', { name: disabled })
+      await choice.tap({ force: true })
+      await expect(group.getByRole('tooltip')).toBeVisible()
+      await expect(choice).toHaveAttribute('aria-pressed', 'false')
+      const action = group.getByRole('button', { name: enabled })
+      await action.tap()
+      await expect(action).toHaveAttribute('aria-pressed', 'true')
+    }
+  })
+})
+
 test('Tooltip supplements pointer and keyboard triggers without taking focus @cross-browser', async ({ page }) => {
   await page.goto('/components/tooltip')
   const preview = page.locator('#components-tooltip-panel-preview')

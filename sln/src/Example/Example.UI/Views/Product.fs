@@ -116,7 +116,7 @@ module Product =
                         _type "button"
                         _variant ButtonVariant.Outline
                         _disabled true
-                        _title "Sign out is unavailable in this demo"
+                        _tooltip "Sign out is unavailable in this demo"
                         Layout.icon IconName.ArrowRightStartOnRectangle
                         "Sign out"
                     }
@@ -128,7 +128,7 @@ module Product =
                     _href docsUrl
                     _target "_blank"
                     _rel "noopener"
-                    _title "Opens in a new tab"
+                    _data ("fve-hint", "Opens in a new tab")
                     "API Docs"
 
                     Layout.icon IconName.ArrowTopRightOnSquare

@@ -35,7 +35,6 @@ rocket('fve-masked-value', {
         if (toggle.disabled !== disabled) toggle.disabled = disabled;
         const name = `${shown ? 'Hide' : 'Show'} ${label(field)}`;
         if (toggle.getAttribute('aria-label') !== name) toggle.setAttribute('aria-label', name);
-        if (toggle.title !== name) toggle.title = name;
         toggle.querySelector('[data-fve-mask-slash]')?.toggleAttribute('hidden', !shown);
       }
       const copy = host.querySelector('[data-fve-masked-action=copy]');

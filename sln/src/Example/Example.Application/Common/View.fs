@@ -27,7 +27,7 @@ let actions (config: ServerConfig) embedded =
             Html._target "_blank"
             Html._rel "noopener"
             Html._ariaLabel "View example source on GitHub"
-            Html._title "View example source on GitHub"
+            Html._data ("fve-hint", "")
             fveIcon { Html._name IconName.GitHub; Html._size Size.Medium }
         } ]
 

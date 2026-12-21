@@ -56,6 +56,18 @@
       "registryChecksum": "07717e6f6dd1cb9b7c494348b4b2bbf188f7a25d1786a1eb93f720b47fa713b4"
     },
     {
+      "component": "tooltip",
+      "path": "Components/Assets/tooltip.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "dbde0fe762664cf2d649dd44974683d15aecb7d5ac6b529933f664caceb28b28"
+    },
+    {
+      "component": "tooltip",
+      "path": "Components/Tooltip.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "900363eae0b8e32380eb5a9fdd42352c4817d6a1f3e5f4feaf002a9ca015a5de"
+    },
+    {
       "component": "button",
       "path": "Components/Assets/button.js",
       "registryVersion": "0.0.0-local",
@@ -65,7 +77,7 @@
       "component": "button",
       "path": "Components/Button.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "2450336e89c5e67022c2131c7321abfa7e2f6f5a3c9f072fc5594e90673335f0"
+      "registryChecksum": "924df528b417b91e7cdb77b5e41d33f111c237ca18b1e4396ed502623cbce536"
     },
     {
       "component": "scroll-region",
@@ -149,7 +161,7 @@
       "component": "color-swatch",
       "path": "Components/ColorSwatch.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "921329961eeeec751b9f91cbb69fe6ebeb81df115e75c919c6213496967240eb"
+      "registryChecksum": "2cb662ff9df8013514e181e6daceac7c9b5936121a3d3a5becda9d063bab765c"
     },
     {
       "component": "color-mode",
@@ -215,13 +227,13 @@
       "component": "masked-value",
       "path": "Components/Assets/masked-value.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "4d95fbfd8c0285a9013614e4f4ca3a7d297c4547b31281fdb0d106dedade86ad"
+      "registryChecksum": "6cd0622cd66f54ca0dcafda8a46383eddf83eeb93a2b7e9ac32dba3fbdf9406f"
     },
     {
       "component": "masked-value",
       "path": "Components/MaskedValue.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "fb273d39e26fdc5db5d90f8998e4726f197f2d93912f29d0bdf0cc543de3ee5d"
+      "registryChecksum": "8df16c261b40611753fb3e7628744784092ef5641cccfc86cdc5aaedf6a7ae71"
     },
     {
       "component": "input",
@@ -280,6 +292,7 @@
   ],
   "modules": [
     "Components/Assets/datastar.js",
+    "Components/Assets/tooltip.js",
     "Components/Assets/button.js",
     "Components/Assets/scroll-region.js",
     "Components/Assets/number-input.js",

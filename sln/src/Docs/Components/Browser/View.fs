@@ -62,7 +62,7 @@ module View =
                 _color Color.Neutral
                 _size Size.Small
                 _ariaLabel label
-                _title label
+                _data ("fve-hint", "")
                 content
             }
         | None ->
@@ -71,7 +71,7 @@ module View =
                 _size Size.Small
                 _disabled true
                 _ariaLabel label
-                _title label
+                _data ("fve-hint", "")
                 content
             }
 

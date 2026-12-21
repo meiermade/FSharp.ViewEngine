@@ -22,7 +22,7 @@ test('Breadcrumbs fit their actual container and restore hidden ancestors with f
   const more = nav.getByRole('button', { name: 'Show hidden breadcrumbs', exact: true })
   await expect(nav.getByRole('link', { name: 'Home', exact: true })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Components', exact: true })).toBeVisible()
-  await expect(nav.getByTitle('Navigation', { exact: true })).toBeVisible()
+  await expect(nav.getByText('Navigation', { exact: true }).filter({ visible: true })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Navigation', exact: true })).toHaveCount(0)
   await expect(more).toBeHidden()
   await nav.evaluate(el => { el.style.width = '240px' })

@@ -4,6 +4,8 @@
   <ItemGroup>
     <FveComponent Include="$(MSBuildThisFileDirectory)ComponentBuilder.fs" FveFile="ComponentBuilder.fs" FveName="component-builder" FveDependencies="" FveInternal="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Foundation.fs" FveFile="Foundation.fs" FveName="foundation" FveDependencies="component-builder" FveInternal="true" />
+    <FveAsset Include="$(MSBuildThisFileDirectory)Assets/tooltip.js" FveFile="Assets/tooltip.js" FveOwner="tooltip" FveModule="true" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)Tooltip.fs" FveFile="Tooltip.fs" FveName="tooltip" FveDependencies="foundation;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)IconNames.fs" FveFile="IconNames.fs" FveOwner="icon" />
     <FveComponent Include="$(MSBuildThisFileDirectory)IconData.fs" FveFile="IconData.fs" FveOwner="icon" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Icon.fs" FveFile="Icon.fs" FveName="icon" FveDependencies="foundation;component-builder" />
@@ -13,7 +15,7 @@
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/bootstrap-icons.1.13.1.provenance.json" FveFile="Assets/bootstrap-icons.1.13.1.provenance.json" FveOwner="icon" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Card.fs" FveFile="Card.fs" FveName="card" FveDependencies="foundation;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Progress.fs" FveFile="Progress.fs" FveName="progress" FveDependencies="foundation;component-builder" />
-    <FveComponent Include="$(MSBuildThisFileDirectory)Browser.fs" FveFile="Browser.fs" FveName="browser" FveDependencies="foundation;component-builder" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)Browser.fs" FveFile="Browser.fs" FveName="browser" FveDependencies="foundation;component-builder;tooltip" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Phone.fs" FveFile="Phone.fs" FveName="phone" FveDependencies="foundation;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Kbd.fs" FveFile="Kbd.fs" FveName="kbd" FveDependencies="foundation;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Separator.fs" FveFile="Separator.fs" FveName="separator" FveDependencies="foundation;component-builder" />
@@ -25,13 +27,13 @@
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/prism-highlight.js" FveFile="Assets/prism-highlight.js" FveOwner="code-block" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/mermaid.js" FveFile="Assets/mermaid.js" FveOwner="mermaid" FveModule="true" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/mermaid-renderer.js" FveFile="Assets/mermaid-renderer.js" FveOwner="mermaid" />
-    <FveComponent Include="$(MSBuildThisFileDirectory)CodeBlock.fs" FveFile="CodeBlock.fs" FveName="code-block" FveDependencies="foundation;component-builder" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)CodeBlock.fs" FveFile="CodeBlock.fs" FveName="code-block" FveDependencies="foundation;component-builder;tooltip" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Mermaid.fs" FveFile="Mermaid.fs" FveName="mermaid" FveDependencies="foundation;component-builder" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/native-control.js" FveFile="Assets/native-control.js" FveName="native-control" FveDependencies="" FveInternal="true" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/file-selection.js" FveFile="Assets/file-selection.js" FveOwner="file-selection" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)FileSelection.fs" FveFile="FileSelection.fs" FveName="file-selection" FveDependencies="native-control;foundation;component-builder" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/button.js" FveFile="Assets/button.js" FveOwner="button" FveModule="true" />
-    <FveComponent Include="$(MSBuildThisFileDirectory)Button.fs" FveFile="Button.fs" FveName="button" FveDependencies="foundation;component-builder" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)Button.fs" FveFile="Button.fs" FveName="button" FveDependencies="foundation;component-builder;tooltip" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/link.js" FveFile="Assets/link.js" FveOwner="link" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Link.fs" FveFile="Link.fs" FveName="link" FveDependencies="foundation;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Badge.fs" FveFile="Badge.fs" FveName="badge" FveDependencies="foundation;component-builder" />
@@ -44,7 +46,7 @@
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/chart.js" FveFile="Assets/chart.js" FveOwner="chart" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Chart.fs" FveFile="Chart.fs" FveName="chart" FveDependencies="foundation;component-builder" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/masked-value.js" FveFile="Assets/masked-value.js" FveOwner="masked-value" FveModule="true" />
-    <FveComponent Include="$(MSBuildThisFileDirectory)MaskedValue.fs" FveFile="MaskedValue.fs" FveName="masked-value" FveDependencies="foundation" FveInternal="true" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)MaskedValue.fs" FveFile="MaskedValue.fs" FveName="masked-value" FveDependencies="foundation;tooltip" FveInternal="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)DescriptionList.fs" FveFile="DescriptionList.fs" FveName="description-list" FveDependencies="foundation;component-builder;masked-value" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Metric.fs" FveFile="Metric.fs" FveName="metric" FveDependencies="foundation;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Pagination.fs" FveFile="Pagination.fs" FveName="pagination" FveDependencies="foundation;component-builder" />
@@ -87,22 +89,20 @@
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/notification.js" FveFile="Assets/notification.js" FveOwner="notification" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Notification.fs" FveFile="Notification.fs" FveName="notification" FveDependencies="foundation;component-builder" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/toggle-group.js" FveFile="Assets/toggle-group.js" FveOwner="toggle-group" FveModule="true" />
-    <FveComponent Include="$(MSBuildThisFileDirectory)ToggleGroup.fs" FveFile="ToggleGroup.fs" FveName="toggle-group" FveDependencies="foundation;choice-selection;component-builder" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)ToggleGroup.fs" FveFile="ToggleGroup.fs" FveName="toggle-group" FveDependencies="foundation;choice-selection;component-builder;tooltip" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/dropdown-menu.js" FveFile="Assets/dropdown-menu.js" FveOwner="dropdown-menu" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)DropdownMenu.fs" FveFile="DropdownMenu.fs" FveName="dropdown-menu" FveDependencies="foundation;component-builder" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/side-nav.js" FveFile="Assets/side-nav.js" FveOwner="side-nav" FveModule="true" />
-    <FveComponent Include="$(MSBuildThisFileDirectory)SideNav.fs" FveFile="SideNav.fs" FveName="side-nav" FveDependencies="foundation;dropdown-menu;link" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)SideNav.fs" FveFile="SideNav.fs" FveName="side-nav" FveDependencies="foundation;dropdown-menu;link;tooltip" />
     <FveComponent Include="$(MSBuildThisFileDirectory)ColorMode.fs" FveFile="ColorMode.fs" FveName="color-mode" FveDependencies="" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/floating-panel.js" FveFile="Assets/floating-panel.js" FveOwner="floating-panel" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)FloatingPanel.fs" FveFile="FloatingPanel.fs" FveName="floating-panel" FveDependencies="foundation;component-builder;field-foundation" />
-    <FveAsset Include="$(MSBuildThisFileDirectory)Assets/tooltip.js" FveFile="Assets/tooltip.js" FveOwner="tooltip" FveModule="true" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/popover.js" FveFile="Assets/popover.js" FveOwner="popover" FveModule="true" />
-    <FveComponent Include="$(MSBuildThisFileDirectory)Tooltip.fs" FveFile="Tooltip.fs" FveName="tooltip" FveDependencies="foundation;component-builder;field-foundation" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Popover.fs" FveFile="Popover.fs" FveName="popover" FveDependencies="foundation;component-builder;field-foundation" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Suggestions.fs" FveFile="Suggestions.fs" FveName="suggestions" FveDependencies="foundation;choice-selection;component-builder" FveInternal="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Select.fs" FveFile="Select.fs" FveName="select" FveDependencies="suggestions" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Input.fs" FveFile="Input.fs" FveName="input" FveDependencies="field-foundation;component-builder;masked-value;suggestions" />
-    <FveComponent Include="$(MSBuildThisFileDirectory)ColorSwatch.fs" FveFile="ColorSwatch.fs" FveName="color-swatch" FveDependencies="foundation;component-builder" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)ColorSwatch.fs" FveFile="ColorSwatch.fs" FveName="color-swatch" FveDependencies="foundation;component-builder;tooltip" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/carousel.js" FveFile="Assets/carousel.js" FveOwner="carousel" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)Carousel.fs" FveFile="Carousel.fs" FveName="carousel" FveDependencies="foundation;component-builder" />
     <FveComponent Include="$(MSBuildThisFileDirectory)InputGroup.fs" FveFile="InputGroup.fs" FveName="input-group" FveDependencies="foundation;component-builder" />
@@ -128,7 +128,7 @@
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/date-picker.js" FveFile="Assets/date-picker.js" FveOwner="date-picker" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)DatePicker.fs" FveFile="DatePicker.fs" FveName="date-picker" FveDependencies="popover;month-calendar;foundation;field-foundation" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/breadcrumbs.js" FveFile="Assets/breadcrumbs.js" FveOwner="breadcrumbs" FveModule="true" />
-    <FveComponent Include="$(MSBuildThisFileDirectory)Breadcrumbs.fs" FveFile="Breadcrumbs.fs" FveName="breadcrumbs" FveDependencies="foundation;dropdown-menu;button;link" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)Breadcrumbs.fs" FveFile="Breadcrumbs.fs" FveName="breadcrumbs" FveDependencies="foundation;dropdown-menu;button;link;tooltip" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/dialog.js" FveFile="Assets/dialog.js" FveOwner="dialog" FveModule="true" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/drawer.js" FveFile="Assets/drawer.js" FveOwner="drawer" FveModule="true" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/command.js" FveFile="Assets/command.js" FveOwner="command" FveModule="true" />

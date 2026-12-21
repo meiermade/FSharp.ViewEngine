@@ -11,6 +11,7 @@
       <Compile Include="Components/ComponentBuilder.fs" />
       <Compile Include="Components/Foundation.fs" />
       <Compile Include="Components/FieldFoundation.fs" />
+      <Compile Include="Components/Tooltip.fs" />
       <Compile Include="Components/Button.fs" />
       <Compile Include="Components/ButtonGroup.fs" />
       <Compile Include="Components/IconNames.fs" />
@@ -35,6 +36,7 @@
       <None Include="Components/Assets/datastar-LICENSE.txt" />
       <None Include="Components/Assets/datastar-rocket.1.0.5.js" />
       <None Include="Components/Assets/datastar.js" />
+      <None Include="Components/Assets/tooltip.js" />
       <None Include="Components/Assets/button.js" />
       <None Include="Components/Assets/scroll-region.js" />
       <None Include="Components/Assets/heroicons-LICENSE.txt" />

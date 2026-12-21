@@ -189,7 +189,7 @@ module Fixture =
                     $"setTimeout(() => {{ const url = new URL(location.href); if (url.searchParams.get('fveAppReturn') === {frameIdExpression}) {{ el.focus(); url.searchParams.delete('fveAppReturn'); url.searchParams.delete('fveAppTransition'); history.replaceState(null, '', url.pathname + url.search + url.hash) }} }}, 0)"
 
                 _ariaLabel $"Open {value.label} in App mode"
-                _title $"Open {value.label} in App mode"
+                _data ("fve-hint", "")
 
                 _class
                     "absolute top-3 right-3 z-2 grid size-8 cursor-pointer place-items-center rounded-md border border-[var(--fve-border)] bg-[var(--fve-surface)] text-[var(--fve-text)] shadow-sm [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)] [&>svg]:size-4"
@@ -244,7 +244,7 @@ module Fixture =
                     _variant LinkVariant.Plain
                     _href destination.href
                     _ariaLabel (label + ": " + destination.label)
-                    _title (label + ": " + destination.label)
+                    _data ("fve-hint", "")
                     _class iconLinkClass
                     icon
                 }
@@ -413,15 +413,10 @@ module Fixture =
                     _size Size.Small
                     _variant ButtonVariant.Ghost
                     _ariaLabel "Move App mode controls to top"
-                    _title "Move App mode controls to top"
+                    _data ("fve-hint", "")
 
                     _dataAttr (
                         "aria-label",
-                        $"${dock} ? 'Move App mode controls to bottom' : 'Move App mode controls to top'"
-                    )
-
-                    _dataAttr (
-                        "title",
                         $"${dock} ? 'Move App mode controls to bottom' : 'Move App mode controls to top'"
                     )
 
@@ -452,7 +447,7 @@ module Fixture =
                     _href (returnFocusHref value.id exitHref)
                     _attr ("data-fve-app-mode-exit", "true")
                     _ariaLabel "Exit App mode"
-                    _title "Exit App mode"
+                    _data ("fve-hint", "")
                     _class iconLinkClass
                     reviewIcon IconName.XMark
                 }
