@@ -102,7 +102,7 @@ module internal Filter =
                         let label = "Search " + g.Title
                         div {
                             _class "px-3 pb-2"
-                            TextField.renderInput "search" [ _ariaLabel label; _placeholder label ]
+                            TextField.renderInput "search" [ _attr ("data-filter-search", ""); _ariaLabel label; _placeholder label ]
                         }
                     if not g.Editor.IsEmpty then
                         div { _class "px-3"; _attr ("data-custom", ""); yield! g.Editor }
@@ -112,6 +112,7 @@ module internal Filter =
                             if g.Choices.IsEmpty then p { _class "px-3 text-sm"; "No options available" }
                             for c in g.Choices do
                                 label {
+                                    _attr ("data-filter-option", "")
                                     _class row
                                     input {
                                         _type (if g.Multiple then "checkbox" else "radio")

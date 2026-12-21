@@ -104,7 +104,7 @@ let routes (provider:IDataProtectionProvider) stylesheet script nonce (form:IFor
                     | Error message -> invalid "Checkout" message (View.checkoutPage state field)
             | None, [""] -> ok "Nantucket Motocross" View.home
             | None, ["shop"] when enhanced ->
-                let parameters = request.Query |> Seq.filter (fun kv -> kv.Key <> "datastar" && kv.Value.ToString() <> "" && not (kv.Key = "sort" && kv.Value.ToString() = "featured"))
+                let parameters = Filters.parameters query |> Map.ofList
                 let url = root + "/shop" + string (QueryString.Create parameters)
                 if request.Headers["X-FVE-Search"].ToString() = "1" then
                     let target = JsonSerializer.Serialize url

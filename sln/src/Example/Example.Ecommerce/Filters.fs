@@ -44,7 +44,18 @@ let private filters (get:string -> string) =
         matches=fun _ _ -> true } ]
 
 let private chosen (get:string -> string) filter =
-    get filter.key |> fun value -> value.Split(',') |> Array.toList |> List.filter (fun v -> List.contains v filter.options)
+    get filter.key |> fun value -> value.Split(',') |> Array.toList |> List.filter (fun v -> List.contains v filter.options) |> List.distinct
+
+let private sortOrder (get:string -> string) =
+    match get "sort" with "low" -> "low" | "high" -> "high" | _ -> "featured"
+
+let parameters get =
+    let sort = sortOrder get
+    [ for f in filters get do
+          let selected = chosen get f
+          if not selected.IsEmpty then f.key, String.concat "," selected
+      if get "q" <> "" then "q", get "q"
+      if sort <> "featured" then "sort", sort ]
 
 let results (get:string -> string) =
     let query = (get "q").Trim()
@@ -61,13 +72,13 @@ let results (get:string -> string) =
     |> fun rows -> match get "sort" with "low" -> List.sortBy _.price rows | "high" -> List.sortByDescending _.price rows | _ -> rows
 
 let bar (get:string -> string) =
-    let sort = match get "sort" with "low" -> "low" | "high" -> "high" | _ -> "featured"
+    let sort = sortOrder get
     form {
         _id "shop-filters"; _method "get"; _action (root + "/shop"); _class "my-6 flex min-w-0 items-center gap-2"
-        _dataOn("input", "if (evt.target.name === 'q') el.pending?.abort()")
-        _dataOn("input", ["debounce.200ms"], "if (el.isConnected && evt.target.name === 'q' && !evt.isComposing) el.requestSubmit()")
+        _dataOn("input", "if (evt.target.name === 'q') { el.pending?.abort(); el.searchPending = !evt.isComposing }")
+        _dataOn("input", ["debounce.200ms"], "if (el.isConnected && el.searchPending && evt.target.name === 'q') { el.liveSearch = true; try { el.requestSubmit() } finally { el.liveSearch = false } }")
         _dataOn("change", "if (evt.target.name === 'sort') el.requestSubmit()")
-        _dataOn("submit", "evt.preventDefault(); el.pending?.abort(); el.pending = new AbortController(); const headers = el.querySelector('fve-filter[data-committing]') ? {} : {'X-FVE-Search':'1'}; @get(el.action, {contentType:'form', headers, requestCancellation:el.pending, retry:'never'})")
+        _dataOn("submit", "evt.preventDefault(); el.searchPending = false; el.pending?.abort(); el.pending = new AbortController(); const headers = el.liveSearch ? {'X-FVE-Search':'1'} : {}; @get(el.action, {contentType:'form', headers, requestCancellation:el.pending, retry:'never'})")
         div {
             _class "min-w-0 flex-1 sm:max-w-80"
             fveInputGroup {

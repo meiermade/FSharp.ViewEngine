@@ -16,7 +16,7 @@ rocket('fve-filter', {
         if (input.type === 'checkbox' || input.type === 'radio') input.checked = input.defaultChecked;
         else input.value = input.defaultValue;
       }
-      for (const row of group.querySelectorAll('label')) row.hidden = false;
+      for (const row of group.querySelectorAll('[data-filter-option]')) row.hidden = false;
       categories().hidden = false;
       if (restoreFocus) categories().querySelector(`[aria-controls="${CSS.escape(group.id)}"]`).focus();
     };
@@ -30,9 +30,9 @@ rocket('fve-filter', {
       }
     });
     on('input', event => {
-      if (!event.target.matches('[data-group] input[type=search]')) return;
+      if (!event.target.matches('[data-filter-search]')) return;
       const term = event.target.value.trim().toLowerCase();
-      for (const row of current().querySelectorAll('label')) row.hidden = !row.textContent.toLowerCase().includes(term);
+      for (const row of current().querySelectorAll('[data-filter-option]')) row.hidden = !row.textContent.toLowerCase().includes(term);
     });
     on('keydown', event => {
       if (event.key === 'Enter' && event.target.matches('[data-group] input')) {
@@ -47,7 +47,7 @@ rocket('fve-filter', {
         const group = document.getElementById(button.getAttribute('aria-controls'));
         categories().hidden = true;
         group.hidden = group.disabled = false;
-        (group.querySelector('input[type=search]') || group.querySelector('input:checked') || group.querySelector('input') || group.querySelector('[data-back]'))?.focus();
+        (group.querySelector('[data-filter-search]') || group.querySelector('input:checked') || group.querySelector('input') || group.querySelector('[data-back]'))?.focus();
         return;
       }
       if (button.hasAttribute('data-back')) return reset(true);

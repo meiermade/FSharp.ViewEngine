@@ -331,7 +331,7 @@ module Model =
           if query.status <> "all" then "status", query.status
           if query.account <> "all" then "account", query.account
           if query.sort <> "name" then "sort", query.sort
-          if query.range <> "90" then "range", query.range
+          if query.range <> "90" || query.startDate <> "" || query.endDate <> "" then "range", query.range
           if query.comparison <> "expected" then "comparison", query.comparison
           if query.startDate <> "" then "startDate", query.startDate
           if query.endDate <> "" then "endDate", query.endDate

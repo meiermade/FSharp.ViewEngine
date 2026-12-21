@@ -127,6 +127,56 @@ test('mobile filters search choices locally and reset on dismissal', async ({ pa
   await expect(button('1 filter')).toBeVisible()
 })
 
+test('a custom search input does not filter its own label', async ({ page }) => {
+  await page.goto('/components/filter')
+  const filter = page.locator('#deadline-filters')
+  await filter.getByRole('button', { name: 'Filter', exact: true }).click()
+  await filter.getByRole('button', { name: 'Due before' }).click()
+  // Exercise the custom input slot without adding a regression-only Docs example.
+  const input = filter.locator('[data-custom] input')
+  await input.evaluate((el: HTMLInputElement) => { el.type = 'search' })
+  await input.fill('unrelated text')
+  await expect(input).toBeVisible()
+  await expect(input).toHaveValue('unrelated text')
+})
+
+test('overlapping filter previews commit in order and survive reload and history', async ({ page }) => {
+  await page.goto('/components/filter')
+  const projects = page.locator('#project-filters')
+  const deadline = page.locator('#deadline-filters')
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/components/filter/patch?*', async route => {
+    await held
+    await route.continue()
+  }, { times: 1 })
+  const first = page.waitForRequest('**/components/filter/patch?*')
+  try {
+    await projects.getByRole('button', { name: 'Filter', exact: true }).click()
+    await projects.getByRole('button', { name: 'Status' }).click()
+    await projects.getByRole('checkbox', {name: 'Active', exact: true}).check()
+    await projects.getByRole('button', {name: 'Apply'}).click()
+    await first
+    await deadline.getByRole('button', {name: 'Filter', exact: true}).click()
+    await deadline.getByRole('button', {name: 'Due before'}).click()
+    await deadline.locator('input[type=date]').fill('2027-01-01')
+    await deadline.getByRole('button', {name: 'Apply'}).click()
+  } finally {
+    release()
+  }
+  await expect(page).toHaveURL(url => url.searchParams.get('type') === 'Active' && url.searchParams.get('due') === '2027-01-01')
+  const both = page.url()
+  await page.reload()
+  await expect(projects.getByRole('button', {name: '1 filter'})).toBeVisible()
+  await expect(deadline.getByRole('button', {name: '1 filter'})).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/components\/filter\?type=Active$/)
+  await expect(deadline.getByRole('button', {name: 'Filter', exact: true})).toBeVisible()
+  await page.goForward()
+  await expect(page).toHaveURL(both)
+  await expect(deadline.getByRole('button', {name: '1 filter'})).toBeVisible()
+})
+
 test('custom filter commits a date and restores the applied value after cancellation', async ({ page }) => {
   await page.goto('/components/filter?type=Active')
   const origin = await page.evaluate(() => performance.timeOrigin)

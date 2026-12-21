@@ -61,8 +61,8 @@ module View =
 
     let previews (query:string -> string) =
         let types = (query "type").Split(',', StringSplitOptions.RemoveEmptyEntries) |> Array.toList
-        projectFilters (Docs.Web.PreviewUpdate.formKeeping ["due"] "project-filter-preview") types (query "owner"),
-        dueDate (Docs.Web.PreviewUpdate.formKeeping ["type"; "owner"] "deadline-filter-preview") (query "due")
+        projectFilters (Docs.Web.PreviewUpdate.formKeeping ["due"]) types (query "owner"),
+        dueDate (Docs.Web.PreviewUpdate.formKeeping ["type"; "owner"]) (query "due")
 
     let private samples query =
         let projects, deadline = previews query
