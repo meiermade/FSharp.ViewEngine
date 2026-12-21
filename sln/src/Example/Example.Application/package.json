@@ -15,7 +15,7 @@
     "tailwindcss": "4.2.2",
     "esbuild": "0.28.2",
     "prismjs": "1.30.0",
-    "mermaid": "11.16.1",
+    "mermaid": "13.0.0",
     "echarts": "6.1.0"
   }
 }
