@@ -181,6 +181,9 @@ module View =
     let itemEditorBody =
         form {
             _id "item-editor-form"
+            _method "post"
+            _action "/components/drawers/item"
+            _dataOn ("submit", "@post(el.action, {contentType:'form', retry:'never'})")
             _class "grid gap-6"
 
             section {
@@ -202,7 +205,9 @@ module View =
                     fveInput {
                         _id "item-editor-name"
                         _name "itemName"
+                        _required true
                         _value "Project notes"
+                        _attr ("aria-errormessage", "item-editor-error")
                         _ariaDescribedby (String.concat " " [ ("item-editor-name") + "-description" ])
                     }
 
@@ -210,6 +215,7 @@ module View =
                         _id ("item-editor-name" + "-description")
                         "Choose a name that is easy to find."
                     }
+                    p { _id "item-editor-error"; _role "alert"; _class "text-sm text-[var(--fve-critical-text)] empty:hidden" }
                 }
 
                 fveField {
@@ -409,12 +415,14 @@ module View =
         div {
             fveDrawerTrigger {
                 fveButton {
+                    _id "item-editor-trigger"
                     _ariaControls "item-editor-drawer"
                     "Edit item"
                 }
             }
 
             itemEditorDrawerConfig
+            p { _id "item-editor-result"; _role "status"; _class "mt-2 text-sm empty:hidden" }
         }
 
     let sectionDrawerExample =

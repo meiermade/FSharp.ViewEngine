@@ -12,10 +12,12 @@ open Docs.Common.Registration
 module View =
     let filterRegistration = registration "components-filter" "/components/filter" "Filter" "Filter"
 
-    let projectFilters types owner =
+    let projectFilters (submit:HtmlAttribute) types owner =
         form {
+            _id "project-filter-preview"
             _method "get"
             _action "/components/filter"
+            submit
             fveFilter {
                 _id "project-filters"
                 fveFilterGroup {
@@ -36,10 +38,12 @@ module View =
             }
         }
 
-    let dueDate (date:string) =
+    let dueDate (submit:HtmlAttribute) (date:string) =
         form {
+            _id "deadline-filter-preview"
             _method "get"
             _action "/components/filter"
+            submit
             fveFilter {
                 _id "deadline-filters"
                 fveFilterGroup {
@@ -55,11 +59,16 @@ module View =
             }
         }
 
-    let private samples (query:string -> string) =
+    let previews (query:string -> string) =
         let types = (query "type").Split(',', StringSplitOptions.RemoveEmptyEntries) |> Array.toList
-        [ sample "filter" "Project filters" [ "projectFilters" ] (centered (projectFilters types (query "owner")))
+        projectFilters (Docs.Web.PreviewUpdate.formKeeping ["due"] "project-filter-preview") types (query "owner"),
+        dueDate (Docs.Web.PreviewUpdate.formKeeping ["type"; "owner"] "deadline-filter-preview") (query "due")
+
+    let private samples query =
+        let projects, deadline = previews query
+        [ sample "filter" "Project filters" [ "projectFilters" ] (connectedCentered projects)
           |> note (p { "Choose several statuses or one owner. Apply submits the form. Back discards edits. Lists with more than eight choices include search." })
-          sample "filter-date" "Custom date input" [ "dueDate" ] (centered (dueDate (query "due")))
+          sample "filter-date" "Custom date input" [ "dueDate" ] (connectedCentered deadline)
           |> note (p { "Use an unnamed input for a custom value. The group supplies the submitted field name." }) ]
 
     let examples () = samples (fun _ -> "")

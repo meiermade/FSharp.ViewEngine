@@ -13,7 +13,7 @@ preview.updateRequest?.abort();
 preview.updateRequest = new AbortController();
 const patchUrl = new URL({href}, location.href);
 patchUrl.pathname += '/patch';
-@get(patchUrl.href, {{ filterSignals: {{ exclude: /.*/ }}, requestCancellation: preview.updateRequest, retry: 'never' }});
+@get(patchUrl.href, {{ headers: {{'X-FVE-Preview': preview.id}}, filterSignals: {{ exclude: /.*/ }}, requestCancellation: preview.updateRequest, retry: 'never' }});
 """
 
 let link owner before =
@@ -25,13 +25,19 @@ if (!evt.defaultPrevented && evt.button === 0 && !evt.metaKey && !evt.ctrlKey &&
 }}
 """)
 
-let form owner =
+let formKeeping (keys:string list) (owner:string) =
     _dataOn ("submit", $"""
 evt.preventDefault();
 const target = new URL(el.getAttribute('action') || location.href, location.href);
 target.search = new URLSearchParams(new FormData(el, evt.submitter));
+const current = new URLSearchParams(location.search);
+for (const key of {System.Text.Json.JsonSerializer.Serialize keys}) {{
+  if (current.has(key)) target.searchParams.set(key, current.get(key));
+}}
 {request owner "target.href"}
 """)
+
+let form = formKeeping []
 
 let private patch commit (fragments: HtmlElement list) effect : HttpHandler =
     fun next context ->

@@ -294,7 +294,7 @@ module View =
                     form {
                         _method "get"
                         _action "/components/page-examples/account-management"
-                        _dataOn ("submit", "@get(el.action, {contentType:'form', headers:{'X-FVE-Search':'1'}, retry:'never'})")
+                        _dataOn ("submit", "const headers = el.querySelector('fve-filter[data-committing]') ? {} : {'X-FVE-Search':'1'}; @get(el.action, {contentType:'form', headers, retry:'never'})")
                         _class "flex min-w-0 flex-1 flex-wrap items-end gap-2"
 
                         input {

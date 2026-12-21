@@ -220,7 +220,7 @@
       "component": "field",
       "path": "Components/Field.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "4876436105164bff9aa253becc1b293d3e8fa44bbca127fabd028ece95b1e7a8"
+      "registryChecksum": "b7e4e926c21783b31ea8281cdb0160fb5a0bc8b7b6d9fc3c3f7f4a8fe227c0f0"
     },
     {
       "component": "native-control",

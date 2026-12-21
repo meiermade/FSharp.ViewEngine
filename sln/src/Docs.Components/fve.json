@@ -329,7 +329,7 @@
       "component": "field",
       "path": "Components/Field.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "69545f182e875a58809a80c7ec0b7fc507e57a98e9cb694b967f38a699abf0df"
+      "registryChecksum": "0067b7c2d1808d033244a75211ff78c787fcb8f68240cbddebbd79fc42f469a4"
     },
     {
       "component": "field-group",

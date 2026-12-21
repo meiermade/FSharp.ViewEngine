@@ -58,7 +58,16 @@ module Handler =
                         View.documentWithContentAndNonce (Security.nonce context) Registry.navigation page docsPage root
                         |> respond
                 elif page.id = Docs.ComponentPages.Filter.View.filterRegistration.id then
-                    respondWithPage context page (Docs.ComponentPages.Filter.View.filterPageFor (fun key -> context.Request.Query[key].ToString()))
+                    let query key = context.Request.Query[key].ToString()
+                    if preview then
+                        let projects, deadline = Docs.ComponentPages.Filter.View.previews query
+                        let owner, content =
+                            match context.Request.Headers["X-FVE-Preview"].ToString() with
+                            | "deadline-filter-preview" -> "deadline-filter-preview", deadline
+                            | _ -> "project-filter-preview", projects
+                        PreviewUpdate.respondWithHistory [content]
+                            $"Array.from(document.getElementById('{owner}').querySelectorAll('button')).find(button => button.getClientRects().length)?.focus({{preventScroll:true}})"
+                    else respondWithPage context page (Docs.ComponentPages.Filter.View.filterPageFor query)
                 elif page.id = Docs.ComponentPages.Browser.View.browserRegistration.id then
                     respondWithPage context page (Docs.ComponentPages.Browser.View.browserPageFor browserState)
                 elif page.id = Docs.ComponentPages.Icon.View.iconRegistration.id then
@@ -121,7 +130,8 @@ module Handler =
 
     let private interactionRoutes =
         let ids =
-            [ Docs.ComponentPages.Browser.View.browserRegistration.id; Docs.ComponentPages.Icon.View.iconRegistration.id
+            [ Docs.ComponentPages.Filter.View.filterRegistration.id
+              Docs.ComponentPages.Browser.View.browserRegistration.id; Docs.ComponentPages.Icon.View.iconRegistration.id
               Docs.Guides.ComponentPages.themingRegistration.id; Docs.ComponentPages.Tabs.View.tabsRegistration.id
               Docs.ComponentPages.DayCalendar.View.dayCalendarRegistration.id; Docs.ComponentPages.WeekCalendar.View.weekCalendarRegistration.id ]
         [ for page in Registry.all do
@@ -166,6 +176,7 @@ module Handler =
             Docs.ComponentPages.AccountManagement.Handler.post Response.exampleResult
             Docs.ComponentPages.Compositions.Handler.post Response.exampleResult Docs.ComponentPages.Compositions.Page.pageExamplePageFor
             Docs.ComponentPages.Dialog.Handler.post
+            Docs.ComponentPages.Drawer.Handler.post
             Docs.ComponentPages.FormLayouts.Handler.post
             Docs.ComponentPages.Input.Handler.post
             Docs.ComponentPages.Select.Handler.post
