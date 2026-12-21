@@ -39,13 +39,17 @@ function setup({ host, $$, effect, cleanup }) {
       if (!panel?.isConnected || !control || !panel.matches(':popover-open')) return;
       const scroll = listbox() || panel, bounds = control.getBoundingClientRect(), viewport = window.visualViewport;
       const top = (viewport?.offsetTop || 0) + 8, bottom = (viewport?.offsetTop || 0) + (viewport?.height || innerHeight) - 8;
-      panel.style.positionArea = settings.position; panel.style.margin = '0.25rem 0';
+      panel.style.positionArea = settings.position; panel.style.margin = '0.25rem 0'; panel.style.translate = '';
       panel.style.top = 'auto'; panel.style.bottom = 'auto'; panel.style.left = 'auto'; panel.style.right = 'auto';
-      panel.style.width = 'anchor-size(width)'; panel.style.maxHeight = '';
+      const leftEdge = (viewport?.offsetLeft || 0) + 8, rightEdge = (viewport?.offsetLeft || 0) + (viewport?.width || innerWidth) - 8;
+      const available = Math.max(0, rightEdge - leftEdge);
+      panel.style.minWidth = Math.min(bounds.width, available) + 'px';
+      panel.style.maxWidth = available + 'px';
+      panel.style.width = suggesting ? 'anchor-size(width)' : 'max-content'; panel.style.maxHeight = '';
       const limit = parseFloat(getComputedStyle(panel).maxHeight), padding = parseFloat(getComputedStyle(panel).paddingTop) || 0;
       panel.style.maxHeight = Math.max(0, Math.min(limit, bottom - top)) + 'px';
       if (settings.aligned && !matchMedia('(pointer: coarse)').matches) {
-        panel.style.width = bounds.width + 'px'; scroll.scrollTop = 0;
+        scroll.scrollTop = 0;
         const selected = panel.querySelector('[role=option][aria-selected=true]') || panel.querySelector('[role=option]:not(:disabled)');
         if (selected) {
           const item = selected.getBoundingClientRect(), box = panel.getBoundingClientRect();
@@ -54,18 +58,20 @@ function setup({ host, $$, effect, cleanup }) {
           const maxOffset = Math.min(height - item.height / 2 - padding, itemCenter, center - top);
           if (minOffset <= maxOffset) {
             const offset = Math.max(minOffset, Math.min(maxOffset, itemCenter));
-            const leftEdge = (viewport?.offsetLeft || 0) + 8, rightEdge = (viewport?.offsetLeft || 0) + (viewport?.width || innerWidth) - 8;
-            const width = Math.min(bounds.width, Math.max(0, rightEdge - leftEdge));
+            const width = box.width;
             panel.style.positionArea = 'none'; panel.style.margin = '0'; panel.style.width = width + 'px';
             panel.style.top = (center - offset) + 'px'; panel.style.left = Math.max(leftEdge, Math.min(bounds.left, rightEdge - width)) + 'px';
             scroll.scrollTop = itemCenter - offset; return;
           }
         }
       }
-      panel.style.width = 'anchor-size(width)';
       const below = Math.max(0, bottom - bounds.bottom), above = Math.max(0, bounds.top - top), useBelow = below >= panel.offsetHeight || below >= above;
       panel.style.positionArea = useBelow ? settings.position : settings.position.replace('block-end', 'block-start');
       panel.style.maxHeight = Math.max(0, Math.min(limit, (useBelow ? below : above) - 4)) + 'px';
+      const box = panel.getBoundingClientRect();
+      const shift = Math.max(leftEdge, Math.min(box.left, rightEdge - box.width)) - box.left;
+      // A left inset can change the browser's anchor fallback and move the popup again.
+      if (shift) panel.style.translate = `${shift}px 0`;
       const selected = panel.querySelector('[role=option][aria-selected=true]');
       if (selected) { const itemTop = selected.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop; scroll.scrollTop = Math.max(0, itemTop + selected.offsetHeight / 2 - scroll.clientHeight / 2); }
     };
@@ -128,7 +134,11 @@ function setup({ host, $$, effect, cleanup }) {
           listbox().scrollTop = 0;
         }
         set(item, 'aria-disabled', disabled); set(item, 'aria-selected', chosen); set(item, 'data-active', $$.active === item.id ? 'true' : null);
-        hidden(item.querySelector('[data-fve-select-check]'), !chosen);
+        const check = item.querySelector('[data-fve-select-check]');
+        if (check) {
+          hidden(check, suggesting && !chosen);
+          check.style.visibility = chosen ? '' : 'hidden';
+        }
       }
       for (const group of listbox().querySelectorAll('[role=group]')) hidden(group, !group.querySelector('[role=option]:not([hidden])'));
       hidden(panel.querySelector('[data-fve-select-multiple-actions]'), !settings.multiple);

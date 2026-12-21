@@ -103,10 +103,13 @@ let routes (provider:IDataProtectionProvider) stylesheet script nonce (form:IFor
                         save updated (confirmation order) (showOrder updated order)
                     | Error message -> invalid "Checkout" message (View.checkoutPage state field)
             | None, [""] -> ok "Nantucket Motocross" View.home
-            | None, ["shop"] when enhanced && request.Headers["X-FVE-Search"].ToString() = "1" ->
-                let parameters = request.Query |> Seq.filter (fun kv -> kv.Key <> "datastar" && kv.Value.ToString() <> "" && not (kv.Key = "sort" && kv.Value.ToString() = "featured"))
-                let target = JsonSerializer.Serialize(root + "/shop" + string (QueryString.Create parameters))
-                patch context [View.shop query] (Some $"history.replaceState(history.state, '', {target}); window.renderedPageUrl = location.pathname + location.search; sessionStorage.setItem('ackmx-shop', location.search)")
+            | None, ["shop"] when enhanced ->
+                let parameters = Filters.parameters query |> Map.ofList
+                let url = root + "/shop" + string (QueryString.Create parameters)
+                if request.Headers["X-FVE-Search"].ToString() = "1" then
+                    let target = JsonSerializer.Serialize url
+                    patch context [View.shop query] (Some $"history.replaceState(history.state, '', {target}); window.renderedPageUrl = location.pathname + location.search; sessionStorage.setItem('ackmx-shop', location.search)")
+                else page state url "Shop" "" (View.shop query)
             | None, ["shop"] -> ok "Shop" (View.shop query)
             | None, ["cart"] -> ok "Cart" (View.cartPage state)
             | None, ["checkout"; "address"; key] when enhanced ->

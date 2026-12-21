@@ -33,6 +33,26 @@ target.search = new URLSearchParams(new FormData(el, evt.submitter));
 {request owner "target.href"}
 """)
 
+// Sibling previews share one URL. Snapshot the submitted fields now, but merge
+// the other preview's committed values only after its response updates history.
+let formKeeping (keys:string list) =
+    _dataOn ("submit", $"""
+evt.preventDefault();
+const page = el.closest('main');
+const target = new URL(el.action);
+target.pathname += '/patch';
+target.search = new URLSearchParams(new FormData(el, evt.submitter));
+const commit = () => {{
+  if (!el.isConnected) return;
+  const current = new URLSearchParams(location.search);
+  for (const key of {System.Text.Json.JsonSerializer.Serialize keys}) {{
+    if (current.has(key)) target.searchParams.set(key, current.get(key));
+  }}
+  return @get(target.href, {{headers: {{'X-FVE-Preview': el.id}}, filterSignals: {{exclude: /.*/}}, retry: 'never'}});
+}};
+page.previewCommit = (page.previewCommit ?? Promise.resolve()).then(commit, commit);
+""")
+
 let private patch commit (fragments: HtmlElement list) effect : HttpHandler =
     fun next context ->
         let path = string context.Request.Path

@@ -106,8 +106,8 @@ test('financial table preserves native selection while recomposing into accessib
 
 test('active search keeps focus, filters and one history entry on both collections @cross-browser', async ({ page }) => {
   const cases = [
-    { kind: 'accounts', context: 'accountType=Asset&filters=accountType&sort=balance-asc', query: 'checking', match: 'Operating checking', other: 'Savings' },
-    { kind: 'transactions', context: 'status=verified&filters=status&sort=date-asc', query: 'hosting', match: 'Cloud hosting', other: 'Client payment' },
+    { kind: 'accounts', context: 'accountType=Asset&sort=balance-asc', query: 'checking', match: 'Operating checking', other: 'Savings' },
+    { kind: 'transactions', context: 'status=verified&sort=date-asc', query: 'hosting', match: 'Cloud hosting', other: 'Client payment' },
   ]
   for (const { kind, context, query, match, other } of cases) {
     const path = `/examples/application/${kind}`
@@ -138,7 +138,7 @@ test('active search keeps focus, filters and one history entry on both collectio
     await page.getByRole('button', { name: `Clear Search ${kind}`, exact: true }).click()
     await expect(excluded).toBeVisible()
     await expect(search).toBeFocused()
-    await expect(page).toHaveURL(url => url.searchParams.get('search') === '')
+    await expect(page).toHaveURL(url => !url.searchParams.has('search'))
     expect(await page.evaluate(() => history.length)).toBe(historyLength)
   }
 })
@@ -180,35 +180,25 @@ test('financial collection filters and selection commands preserve public URL co
   await expect(headings).toHaveCSS('border-top-width', '0px')
   await expect(headings).toHaveCSS('border-bottom-width', '1px')
   await expect(page.getByRole('button', { name: 'Delete selected', exact: true })).toBeHidden()
-  await page.getByRole('button', { name: 'Add filter', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Type', exact: true }).click()
-  const typeFilter = page.getByRole('group', { name: 'Type filter', exact: true })
-  const trigger = typeFilter.getByRole('button', { name: 'Type filter values', exact: true })
-  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-  for (const corner of ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius']) {
-    await expect(trigger).toHaveCSS(corner, '0px')
-  }
-  await expect(trigger).toHaveCSS('border-inline-start-width', '0px')
-  const removeFilter = typeFilter.getByRole('button', { name: 'Remove Type filter', exact: true })
-  await expect(removeFilter).toHaveCSS('border-top-left-radius', '0px')
-  await expect(removeFilter).toHaveCSS('border-inline-start-width', '0px')
-  await expect(typeFilter.getByRole('menuitemcheckbox', { name: 'Asset', exact: true })).toHaveAttribute('aria-checked', 'false')
-  await typeFilter.getByRole('menuitemcheckbox', { name: 'Asset', exact: true }).click()
+  await page.getByRole('button', { name: 'Filter', exact: true }).click()
+  await page.getByRole('button', { name: 'Type', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Asset', exact: true }).check()
+  await page.getByRole('button', { name: 'Apply', exact: true }).click()
   await expect.poll(() => new URL(page.url()).searchParams.get('accountType')).toBe('Asset')
   await expect(search).toHaveValue('checking')
-  await expect(typeFilter.getByRole('menuitemcheckbox', { name: 'Asset', exact: true })).toBeFocused()
-  await page.keyboard.press('Escape')
+  const trigger = page.getByRole('button', {name: '1 filter', exact: true})
   const selected = page.getByRole('checkbox', { name: 'Select Operating checking', exact: true })
   await selected.check()
   await expect(page.locator('[data-ledger-selection-toolbar]')).toContainText('1 selected')
   await expect(search).toBeHidden()
-  await expect(trigger).toBeVisible()
+  await expect(trigger).toBeHidden()
   await page.getByRole('button', { name: 'Clear selection', exact: true }).click()
   await expect(search).toBeFocused()
   await expect(selected).not.toBeChecked()
-  await page.getByRole('link', { name: 'Clear all', exact: true }).click()
+  await trigger.click()
+  await page.getByRole('button', { name: 'Clear all', exact: true }).click()
   await expect(search).toHaveValue('checking')
-  await expect(typeFilter).toHaveCount(0)
+  await expect(trigger).toBeHidden()
   await page.getByRole('columnheader').getByRole('link', { name: 'Balance', exact: true }).click()
   await expect.poll(() => new URL(page.url()).searchParams.get('sort')).toBe('balance-asc')
   await selected.check()

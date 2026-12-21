@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 test('bulk deletion confirms, cancels, persists per workspace and restores the demo @cross-browser', async ({ page, browser, baseURL }) => {
-  await page.goto('/examples/application/transactions?account=101&status=verified&filters=account,status&sort=date-asc')
+  await page.goto('/examples/application/transactions?account=101&status=verified&sort=date-asc')
   await page.locator('html').evaluate(el => el.dataset.recordActionDocument = 'retained')
   const payment = page.getByRole('checkbox', { name: 'Select Client payment', exact: true })
   const hosting = page.getByRole('checkbox', { name: 'Select Cloud hosting', exact: true })
@@ -27,7 +27,7 @@ test('bulk deletion confirms, cancels, persists per workspace and restores the d
   for (const [key, value] of Object.entries({ account: '101', status: 'verified', sort: 'date-asc' })) {
     expect(new URL(page.url()).searchParams.get(key)).toBe(value)
   }
-  expect(new Set(new URL(page.url()).searchParams.get('filters')!.split(','))).toEqual(new Set(['account', 'status']))
+  expect(new URL(page.url()).searchParams.has('filters')).toBe(false)
   await page.reload()
   await expect(payment).toHaveCount(0)
   await expect(page.locator('[data-fve-notification]')).toHaveCount(0)

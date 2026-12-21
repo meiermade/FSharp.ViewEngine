@@ -32,7 +32,7 @@ module internal Field =
 module FieldDsl =
     /// Layout only. Labels and controls use ordinary for/id and ARIA relationships.
     let fveField = ComponentElementBuilder(Field.render)
-    let fveLabel = ComponentElementBuilder(Field.part "label" "flex min-w-0 items-center gap-2 text-sm font-medium text-[var(--fve-text)]" [])
+    let fveLabel = ComponentElementBuilder(Field.part "label" "flex w-fit min-w-0 items-center gap-2 text-sm font-medium text-[var(--fve-text)]" [])
     let fveFieldContent = ComponentElementBuilder(Field.part "div" "grid min-w-0 flex-1 content-start gap-1.5" [])
     let fveFieldDescription = ComponentElementBuilder(Field.part "p" "text-sm text-[var(--fve-muted-text)]" [])
     let fveFieldError = ComponentElementBuilder(Field.part "p" "text-sm text-[var(--fve-critical-text)]" [_role "alert"])

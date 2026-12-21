@@ -118,6 +118,7 @@ let tests =
                     "mermaid", "fveMermaid", "Mermaid.create"
                     "fsharp-api-reference", "fveFSharpApiReference", "FSharpApiReference.create"
                     "tooltip", "fveTooltip", "Tooltip.create"
+                    "filter", "fveFilter", "Filter.create"
                     "breadcrumbs", "fveBreadcrumbs", "Breadcrumbs.create"
                     "resizable", "fveResizable", "Resizable.create"
                     "tabs", "fveTabs", "Tabs.create"

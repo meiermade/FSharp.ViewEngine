@@ -84,12 +84,12 @@ module View =
 
     let alignedPopover =
         fvePopover {
-            _id "filter-popover"
+            _id "activity-popover"
             _alignment PopoverAlignment.End
             _side PopoverSide.Top
-            fvePopoverTrigger { fveButton { "Filter details" } }
+            fvePopoverTrigger { fveButton { "Activity details" } }
             fvePopoverContent {
-                _ariaLabel "Filter details"
+                _ariaLabel "Activity details"
                 _tabindex 0
                 _autofocus true
                 h3 { _class "font-semibold"; "Active items" }

@@ -16,13 +16,12 @@ module internal ViewAccounts =
           description = "Browse the account hierarchy, filter and sort accounts, and delete a keyed selection with confirmation."
           states =
             [ state "default" "Hierarchy" ApplicationPage.Accounts []
-              state "filter-added" "Type filter added" ApplicationPage.Accounts [ "filters", "accountType" ]
-              state "assets" "Assets" ApplicationPage.Accounts [ "accountType", "Asset"; "filters", "accountType" ]
+              state "assets" "Assets" ApplicationPage.Accounts [ "accountType", "Asset" ]
               state
                   "multiple-types"
                   "Multiple types"
                   ApplicationPage.Accounts
-                  [ "accountType", "Asset,Liability"; "filters", "accountType" ]
+                  [ "accountType", "Asset,Liability" ]
               state "sorted" "Balance descending" ApplicationPage.Accounts [ "sort", "balance" ]
               state "selected" "Rows selected" ApplicationPage.Accounts [ "state", "selected" ]
               state "empty" "No matches" ApplicationPage.Accounts [ "search", "No matching account" ] ]

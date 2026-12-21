@@ -92,7 +92,6 @@ module Model =
     type Query =
         { search: string
           accountType: string
-          filters: string list
           sort: string
           state: string
           embedded: bool
@@ -128,7 +127,6 @@ module Model =
     let defaultQuery (catalog: Catalog) =
         { search = ""
           accountType = "all"
-          filters = []
           sort = "name"
           state = ""
           embedded = false
@@ -328,17 +326,16 @@ module Model =
 
     /// Public collection/detail context, not submitted editor values or selected record keys.
     let collectionQueryPairs (query: Query) =
-        [ "search", query.search
-          "accountType", query.accountType
-          "status", query.status
-          "account", query.account
-          "sort", query.sort
-          "filters", String.concat "," query.filters
-          "range", query.range
-          "comparison", query.comparison
-          "startDate", query.startDate
-          "endDate", query.endDate
-          "transactionPage", string query.transactionPage
+        [ if query.search <> "" then "search", query.search
+          if query.accountType <> "all" then "accountType", query.accountType
+          if query.status <> "all" then "status", query.status
+          if query.account <> "all" then "account", query.account
+          if query.sort <> "name" then "sort", query.sort
+          if query.range <> "90" || query.startDate <> "" || query.endDate <> "" then "range", query.range
+          if query.comparison <> "expected" then "comparison", query.comparison
+          if query.startDate <> "" then "startDate", query.startDate
+          if query.endDate <> "" then "endDate", query.endDate
+          if query.transactionPage <> 1 then "transactionPage", string query.transactionPage
           if query.parent <> "" then "parent", query.parent ]
 
     let collectionHref (query: Query) page =

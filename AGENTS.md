@@ -5,6 +5,8 @@
 - Core HTML rendering is independent of JavaScript. Interactive components, Docs and Examples require JavaScript. Do not maintain parallel no-script workflows or JavaScript-disabled test suites.
 - Render a correct first paint, including initial visibility and layout before enhancement. Preserve semantic controls, real links and form actions, keyboard access, modified clicks, browser history and server-side validation. Test delayed initialization where it matters.
 
+- Within each Docs and Example app, use `fveLink` and explicit Datastar requests on forms. Morph server-rendered HTML instead of reloading the document or redirecting enhanced submissions. Patch the affected preview for local changes. Push history for committed navigation, replace it for live search, and restore Back/Forward without adding entries. Keep real hrefs and actions, and return full documents on direct visits.
+- Leave modified clicks, same-page anchors, downloads, new tabs, external links and destinations requiring another app’s document assets to the browser. Do not globally intercept links or forms. Browser tests should check that the document stays mounted, not just the resulting URL.
 - Use Rocket for web component registration and lifecycle, not direct `customElements.define` calls. Prefer light DOM with `setup` and `cleanup` to enhance server-rendered HTML. Use signals and effects only when needed. Keep document-level behavior in ordinary JavaScript rather than wrapping native controls in custom elements.
 
 ## Styling

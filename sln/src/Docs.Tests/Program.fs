@@ -3670,7 +3670,7 @@ after"""
                                 "chart"; "tag-input"; "breadcrumbs"
                                 "checkbox"; "switch"; "toggle-button"; "toggle-group"; "carousel"; "number-input"
                                 "file-selection"; "tabs"; "notification"; "floating-panel"
-                                "resizable"; "presentation"; "error-summary"; "tooltip"; "popover"
+                                "resizable"; "presentation"; "error-summary"; "tooltip"; "popover"; "filter"
                                 "dropdown-menu"; "select"; "side-nav"
                                 "code-block"; "mermaid"; "example"; "date-picker"; "time-picker" ] -> Some (selector + ".js")
                       | _ -> None
