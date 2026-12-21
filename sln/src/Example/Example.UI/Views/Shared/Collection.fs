@@ -128,33 +128,12 @@ module internal Collection =
           value: string
           options: (string * string) list }
 
-    let filterQuery name value (query: Query) =
-        match name with
-        | "accountType" -> { query with accountType = value }
-        | "status" -> { query with status = value }
-        | "account" -> { query with account = value }
-        | _ -> query
-
     let collection (query: Query) kind (filters: CollectionFilter list) matchCount (rows: HtmlElement) =
         let page =
             if kind = "accounts" then
                 ApplicationPage.Accounts
             else
                 ApplicationPage.Transactions
-
-        let active =
-            filters
-            |> List.filter (fun filter ->
-                List.contains filter.name query.filters
-                || not (filterValues filter.value).IsEmpty)
-
-        let query =
-            { query with
-                filters = active |> List.map _.name }
-
-        let available =
-            filters
-            |> List.filter (fun filter -> not (List.contains filter.name query.filters))
 
         let selectionId = elementId query ("template-" + kind + "-selection")
         let formId = elementId query ("template-" + kind + "-batch-form")
@@ -167,62 +146,15 @@ module internal Collection =
                 ([ _id (elementId query ("template-" + kind + "-delete-selected")); _form formId; _name "action"; _value "prepare-delete" ] @ pendingButtonAttributes false)
                 "Delete selected"
 
-        let clearFilters =
-            active
-            |> List.fold
-                (fun query filter -> filterQuery filter.name "all" query)
-                { query with filters = []; state = "" }
-
         div {
             _attr ("data-ledger-collection", kind)
-            _dataPreserveAttr "data-ledger-editing-filter data-ledger-filter-focus"
-
-            _dataOn (
-                "keydown",
-                "if (evt.key === 'Escape' || evt.key === 'Tab') { delete el.dataset.ledgerEditingFilter; delete el.dataset.ledgerFilterFocus }"
-            )
-
-            _dataOn (
-                "pointerdown",
-                [ "window" ],
-                "if (el.dataset.ledgerEditingFilter && evt.target.closest('[data-ledger-filter-group]')?.dataset.ledgerFilterGroup !== el.dataset.ledgerEditingFilter) { delete el.dataset.ledgerEditingFilter; delete el.dataset.ledgerFilterFocus }"
-            )
-
             _class "flex min-h-0 flex-1 flex-col"
             _dataSignals (countSignal, ["root"; "ifmissing"], "0")
             _dataSignals (pending, ["root"; "ifmissing"], "false")
             _dataOn ("fve-table-selection-change", $"${countSignal} = evt.detail.keys.length")
 
-            _dataOn (
-                "fve-interaction-complete",
-                [ "window" ],
-                (if query.state = "selection-deleted" || query.state = "selection-reset" then
-                    $"document.getElementById('{selectionId}')?.dispatchEvent(new CustomEvent('fve-selection-clear')); ${countSignal} = 0;\n"
-                 else "") + """
-if (evt.detail.intent !== 'update') return;
-const previous = new URL(evt.detail.previousHref), current = new URL(evt.detail.href);
-if (previous.pathname !== current.pathname) return;
-const before = (previous.searchParams.get('filters') || '').split(',');
-const added = (current.searchParams.get('filters') || '').split(',').find(name => name && !before.includes(name));
-const editing = el.dataset.ledgerEditingFilter;
-const focusId = el.dataset.ledgerFilterFocus;
-delete el.dataset.ledgerEditingFilter;
-delete el.dataset.ledgerFilterFocus;
-const owner = [...el.querySelectorAll('[data-ledger-filter]')].find(control => control.dataset.ledgerFilter === (editing || added));
-const control = owner?.matches('button') ? owner : owner?.querySelector('button');
-if (control?.getClientRects().length) {
-  const menu = document.getElementById(control.getAttribute('aria-controls'));
-  if ((added || editing) && !menu.matches(':popover-open')) control.click();
-  (document.getElementById(focusId) || menu).focus({preventScroll: true});
-} else if (focusId) document.getElementById(focusId)?.focus({preventScroll: true});
-            """
-            )
-
-            _dataOn (
-                "click",
-                $"const link = evt.target.closest('a[href]'); if (link?.closest('[data-ledger-applied-filters]') && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey && !evt.altKey) document.getElementById('{selectionId}')?.dispatchEvent(new CustomEvent('fve-selection-clear'))"
-            )
-
+            if query.state = "selection-deleted" || query.state = "selection-reset" then
+                _dataOn ("fve-interaction-complete", [ "window" ], $"document.getElementById('{selectionId}')?.dispatchEvent(new CustomEvent('fve-selection-clear')); ${countSignal} = 0;")
             div {
                 _id (elementId query ("template-" + kind + "-toolbar"))
                 _attr ("data-ledger-collection-toolbar", "true")
@@ -257,7 +189,9 @@ if (evt.detail.type === 'started' && evt.detail.el !== el) {
 el.searchPending = false;
 el.searchRequest?.abort();
 const field = el.elements.namedItem('search');
-if (field.value !== field.defaultValue) {
+if (el.querySelector('fve-filter[data-committing]')) {
+    @get(el.getAttribute('action'), { contentType: 'form', retry: 'never' });
+} else if (field.value !== field.defaultValue) {
     el.searchRequest = new AbortController();
     @get(el.getAttribute('action'), { contentType: 'form', headers: { 'X-FVE-Search': '1' }, requestCancellation: el.searchRequest, retry: 'never' });
 }
@@ -273,7 +207,7 @@ if (field.value !== field.defaultValue) {
                             "Transaction filters"
                     )
 
-                    _class "flex min-w-0 flex-wrap items-center gap-3"
+                    _class "flex min-w-0 items-center gap-2"
 
                     _dataShow $"${countSignal} == 0"
 
@@ -283,11 +217,11 @@ if (field.value !== field.defaultValue) {
                             resource = "" }
 
                     for name, value in collectionQueryPairs query do
-                        if name <> "search" then
+                        if name <> "search" && not (filters |> List.exists (fun f -> f.name = name)) then
                             hidden name value
 
                     div {
-                        _class "min-w-0 flex-[1_1_14rem]"
+                        _class "min-w-0 flex-1"
 
                         fveField {
                             fveLabel {
@@ -305,7 +239,7 @@ if (field.value !== field.defaultValue) {
 
                             fveInputGroup {
                                 _attr ("data-collection-search", "")
-                                _class "has-[input:placeholder-shown]:[&_[data-search-clear]]:invisible has-[input:disabled]:[&_[data-search-clear]]:invisible has-[input:read-only]:[&_[data-search-clear]]:invisible"
+                                _class "flex-nowrap! [&>input]:flex-1! has-[input:placeholder-shown]:[&_[data-search-clear]]:invisible has-[input:disabled]:[&_[data-search-clear]]:invisible has-[input:read-only]:[&_[data-search-clear]]:invisible"
                                 fveInput {
                                     _id (elementId query ("template-" + (if kind = "accounts" then "account" else "transaction") + "-search"))
                                     _name "search"
@@ -335,42 +269,18 @@ if (field.value !== field.defaultValue) {
                         }
                     }
 
-                    if available.IsEmpty then
-                        fveButton {
-                            _disabled true
-                            "Add filter"
-                        }
-                    else
-                        fveDropdownMenu {
-                            _id (elementId query ("template-" + kind + "-add-filter"))
-                            _ariaLabel "Add filter"
-
-                            fveDropdownMenuTrigger {
-
-                                _variant ButtonVariant.Outline
-
-                                fun (triggerAttributes: HtmlAttribute list) ->
-                                    fveButton {
-                                        for attribute in triggerAttributes do
-                                            attribute
-
-                                        span {
-                                            _class "inline-flex items-center gap-2"
-                                            fveIcon { _name IconName.Plus; _variant IconVariant.Micro }
-                                            "Add filter"
-                                        }
-                                    }
+                    fveFilter {
+                        _id (elementId query ("template-" + kind + "-filter"))
+                        for filter in filters do
+                            fveFilterGroup {
+                                _name filter.name
+                                _label filter.label
+                                _multiple true
+                                _values (filterValues filter.value)
+                                for value, label in filter.options do
+                                    fveFilterOption { _value value; Html.text label }
                             }
-
-                            for filter in available do
-                                let href =
-                                    collectionHref { query with filters = query.filters @ [filter.name]; state = "" } page
-                                    |> System.Text.Json.JsonSerializer.Serialize
-                                fveDropdownMenuItem {
-                                    _dataOn ("click", $"@get({href}, {{ filterSignals: {{ exclude: /.*/ }}, retry: 'never' }})")
-                                    filter.label
-                                }
-                        }
+                    }
                 }
 
                 div {
@@ -399,176 +309,6 @@ if (field.value !== field.defaultValue) {
                     }
                 }
 
-                if not active.IsEmpty then
-                    div {
-                        _attr ("data-ledger-applied-filters", "true")
-                        _class "mt-3 flex min-w-0 flex-wrap items-center gap-2"
-
-                        for filter in active do
-                            let removeId = elementId query ("template-" + kind + "-remove-" + filter.name)
-
-                            let removed =
-                                filterQuery
-                                    filter.name
-                                    "all"
-                                    { query with
-                                        filters = query.filters |> List.filter ((<>) filter.name)
-                                        state = "" }
-
-                            form {
-                                _id removeId
-                                _dataOn ("submit", "@get(el.getAttribute('action'), { contentType: 'form', retry: 'never' })")
-                                _method "get"
-                                _action (getFormPath query page)
-                                _class "hidden"
-
-                                contextFields
-                                    { removed with
-                                        specState = "default"
-                                        resource = "" }
-
-                                for name, value in collectionQueryPairs removed do
-                                    hidden name value
-                            }
-
-                            let selected = filterValues filter.value
-
-                            let labels =
-                                filter.options
-                                |> List.choose (fun (value, label) ->
-                                    if List.contains value selected then Some label else None)
-
-                            let summary =
-                                if labels.IsEmpty then "Any"
-                                elif labels.Length > 2 then $"{labels.Length} selected"
-                                else String.concat ", " labels
-
-                            let menuId = elementId query ("template-" + kind + "-filter-" + filter.name)
-                            let filterFormId = menuId + "-form"
-
-                            let apply values keepOpen =
-                                let focus = if keepOpen then "el.id" else "'" + menuId + "-trigger'"
-
-                                let editing =
-                                    if keepOpen then
-                                        "root.dataset.ledgerEditingFilter = '" + filter.name + "';"
-                                    else
-                                        "delete root.dataset.ledgerEditingFilter;"
-
-                                $"""
-const root = el.closest('[data-ledger-collection]');
-const form = document.getElementById('{filterFormId}');
-const field = form.elements.namedItem('{filter.name}');
-{values};
-root.dataset.ledgerFilterFocus = {focus};
-{editing}
-document.getElementById('{selectionId}')?.dispatchEvent(new CustomEvent('fve-selection-clear'));
-form.requestSubmit();
-                                """
-
-                            div {
-                                _attr ("data-ledger-filter-group", filter.name)
-
-                                _class (
-                                    "min-w-0 max-w-full [&_[role=group]>div]:min-w-24 [&_[data-ledger-filter]]:min-w-0 [&_[data-ledger-filter]]:w-full [&_[data-ledger-filter]]:max-w-full [&_[role=menu]>:first-child]:text-xs [&_[role=menu]>:first-child]:text-[var(--fve-muted-text)]"
-                                    + (if selected.IsEmpty then
-                                           " [&_[data-ledger-filter]]:text-[var(--fve-muted-text)]"
-                                       else
-                                           " [&_[data-ledger-filter]]:bg-[var(--fve-brand-subtle)] [&_[data-ledger-filter]]:text-[var(--fve-brand-text)] [&_[data-ledger-filter]]:ring-[var(--fve-brand-ring)]")
-                                )
-
-                                form {
-                                    _id filterFormId
-                                    _dataOn ("submit", "@get(el.getAttribute('action'), { contentType: 'form', retry: 'never' })")
-                                    _method "get"
-                                    _action (getFormPath query page)
-                                    _class "hidden"
-
-                                    contextFields
-                                        { query with
-                                            state = ""
-                                            specState = "default"
-                                            resource = "" }
-
-                                    for name, value in collectionQueryPairs query do
-                                        hidden name value
-                                }
-
-                                let menu =
-                                    fveDropdownMenu {
-                                        _id menuId
-                                        _ariaLabel (filter.label + " filter values")
-                                        _alignment DropdownMenuAlignment.Start
-
-                                        fveDropdownMenuTrigger {
-
-                                            _variant ButtonVariant.Outline
-
-                                            _attr ("data-ledger-filter", filter.name)
-                                            _data ("fve-group-control", "outline")
-
-                                            fun (triggerAttributes: HtmlAttribute list) ->
-                                                fveButton {
-                                                    for attribute in triggerAttributes do
-                                                        attribute
-
-                                                    span {
-                                                        _class
-                                                            "inline-flex min-w-0 max-w-[min(18rem,60vw)] items-center gap-2"
-
-                                                        span {
-                                                            _class "truncate"
-                                                            summary
-                                                        }
-
-                                                        Layout.icon IconName.ChevronDown
-                                                    }
-                                                }
-                                        }
-
-                                        fveDropdownMenuItem {
-                                            _dataOn ("click", apply "field.value = 'all'" false)
-                                            _disabled selected.IsEmpty
-                                            "Clear selection"
-                                        }
-
-                                        fveDropdownMenuSeparator { () }
-
-                                        for value, label in filter.options do
-                                            let encoded = System.Text.Json.JsonSerializer.Serialize value
-
-                                            let toggle =
-                                                $"const values = field.value.split(',').filter(value => value && value !== 'all'); field.value = (values.includes({encoded}) ? values.filter(value => value !== {encoded}) : values.concat({encoded})).join(',') || 'all'"
-
-                                            fveDropdownMenuItem {
-                                                _dataOn ("click", (apply toggle true))
-                                                _role "menuitemcheckbox"
-                                                label
-                                                _ariaChecked (List.contains value selected)
-                                            }
-                                    }
-
-                                fveButtonGroup {
-                                    _ariaLabel (filter.label + " filter")
-                                    filter.label
-                                    menu
-
-                                    fveButton {
-                                        _ariaLabel ("Remove " + filter.label + " filter")
-                                        _type "submit"
-                                        _form removeId
-
-                                        span {
-                                            _ariaHidden true
-                                            _class "inline-flex shrink-0"
-                                            Layout.icon IconName.XMark
-                                        }
-                                    }
-                                }
-                            }
-
-                        Layout.link (collectionHref clearFilters page) "Clear all"
-                    }
             }
 
             p {

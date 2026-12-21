@@ -46,8 +46,8 @@ test('nonce CSP permits canonical controls but blocks unauthorized scripts @cros
   await page.locator('#template-document-theme-menu').getByRole('menuitemradio', { name: 'Dark', exact: true }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   await page.getByRole('button', { name: /^Review state:/ }).click();
-  await page.getByRole('menuitem', { name: 'Type filter added', exact: true }).click();
-  await expect(specProduct(page).locator('[data-ledger-filter="accountType"]')).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Assets', exact: true }).click();
+  await expect(specProduct(page).getByRole('button', { name: '1 filter', exact: true })).toBeVisible();
   const resize = page.getByRole('separator', { name: 'Resize Documentation navigation width', exact: true });
   const before = Number(await resize.getAttribute('aria-valuenow'));
   await resize.press('ArrowRight');

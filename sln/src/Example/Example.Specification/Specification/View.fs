@@ -110,11 +110,6 @@ module View =
                     (parameter "ledger" query.workspace.ledger.id)
             search = choose query.search "" authored.search
             accountType = choose query.accountType "all" authored.accountType
-            filters =
-                (if query.filters.IsEmpty then
-                     authored.filters
-                 else
-                     query.filters)
             sort = choose query.sort "name" authored.sort
             state = choose query.state "" authored.state
             account = choose query.account "all" authored.account
@@ -151,9 +146,7 @@ module View =
               if query.endDate <> "" then
                   yield "endDate", query.endDate
               if query.status <> "all" then
-                  yield "status", query.status
-              if not query.filters.IsEmpty then
-                  yield "filters", String.concat "," query.filters ]
+                  yield "status", query.status ]
 
     let private diagram label (source: string) =
         div {

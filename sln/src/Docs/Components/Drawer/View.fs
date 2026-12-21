@@ -325,23 +325,23 @@ module View =
             _style "width:min(32rem,100vw)"
         }
 
-    let filterDrawerConfig =
+    let sectionDrawerConfig =
         fveDrawer {
-            _id "item-filters-drawer"
-            _label "Filters"
+            _id "section-navigation-drawer"
+            _label "Sections"
 
             nav {
-                _ariaLabel "Item filters"
+                _ariaLabel "Section navigation"
                 _class "grid gap-3"
 
                 fveLink {
                     _href "/components/drawer#components-drawer"
-                    "Active items"
+                    "Default drawer"
                 }
 
                 fveLink {
                     _href "/components/drawer#components-drawer-wide"
-                    "Archived items"
+                    "Wide drawer"
                 }
             }
 
@@ -417,16 +417,16 @@ module View =
             itemEditorDrawerConfig
         }
 
-    let filterDrawerExample =
+    let sectionDrawerExample =
         div {
             fveDrawerTrigger {
                 fveButton {
-                    _ariaControls "item-filters-drawer"
-                    "Open filters"
+                    _ariaControls "section-navigation-drawer"
+                    "Open sections"
                 }
             }
 
-            filterDrawerConfig
+            sectionDrawerConfig
         }
 
     let horizontalDrawerExamples =
@@ -475,9 +475,9 @@ module View =
               |> note (p { "Use "; Html.code { "DrawerFooterPlacement.AfterContent" }; " to place actions right after the fields. They stay visible when the body scrolls." })
               sample
                   "drawer-start"
-                  "Start-side filters"
-                  [ "filterDrawerConfig"; "filterDrawerExample" ]
-                  (centered filterDrawerExample)
+                  "Start-side navigation"
+                  [ "sectionDrawerConfig"; "sectionDrawerExample" ]
+                  (centered sectionDrawerExample)
               sample
                   "drawer-horizontal"
                   "Top and bottom edges"

@@ -44,7 +44,8 @@
     "presentation",
     "kbd",
     "radio-group",
-    "date-picker"
+    "date-picker",
+    "filter"
   ],
   "files": [
     {
@@ -363,7 +364,7 @@
       "component": "suggestions",
       "path": "Components/Assets/select.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "297d4d8c9f8abcd1c18db0a40c1e5b307fa14b6e969a937a3d8a6e140ef2d465"
+      "registryChecksum": "69c37165b26aa2f4808f304c39b8524e29c20873058b2d880b59ee05d81e9a23"
     },
     {
       "component": "input",
@@ -610,6 +611,18 @@
       "path": "Components/DatePicker.fs",
       "registryVersion": "0.0.0-local",
       "registryChecksum": "0d9256362733f5da373879ddef81ec1527788d518309a1ff37afa73f69690bba"
+    },
+    {
+      "component": "filter",
+      "path": "Components/Assets/filter.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "2cac8519bc61badae811d202b3d58c964385bb69195a8d7b1a8784843c8714d5"
+    },
+    {
+      "component": "filter",
+      "path": "Components/Filter.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "dc5432be2b4652821a52434e3eb9bd45cebe0b31dfa0a525f5940adbea1ab0ba"
     }
   ],
   "modules": [
@@ -638,7 +651,8 @@
     "Components/Assets/presentation.js",
     "Components/Assets/radio.js",
     "Components/Assets/calendar-selection.js",
-    "Components/Assets/date-picker.js"
+    "Components/Assets/date-picker.js",
+    "Components/Assets/filter.js"
   ],
   "frontend": {
     "root": "../Example.Application",

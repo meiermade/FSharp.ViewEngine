@@ -322,7 +322,7 @@ module View =
                         }
 
                         div {
-                            _class "min-w-0 basis-full sm:min-w-48 sm:flex-1 sm:basis-auto"
+                            _class "min-w-0 flex-1"
 
                             fveField {
                                 fveLabel {
@@ -334,66 +334,25 @@ module View =
                                     _id "query"
                                     _name "query"
                                     _type InputType.Search
+                                    _dataOn ("input", ["debounce.200ms"], "if (!evt.isComposing) el.form.requestSubmit()")
                                     _value workspace.searchQuery
                                 }
                             }
                         }
 
-                        div {
-                            _class "min-w-0 flex-[1_1_10rem] sm:flex-none"
-
-                            fveField {
-                                fveLabel {
-                                    _for "accountType"
-                                    "Filter by account type"
-                                }
-
-                                fveSelect {
-                                    _id "accountType"
-                                    _name "accountType"
-                                    _value workspace.filterType
-
-                                    fveSelectContent {
-                                        for value, label, disabled in
-                                            ([ for value, label in
-                                                   [ "all", "All types"
-                                                     "asset", "Asset"
-                                                     "liability", "Liability"
-                                                     "equity", "Equity"
-                                                     "revenue", "Revenue"
-                                                     "expense", "Expense" ] -> (value, label, false) ]) do
-                                            fveSelectItem {
-                                                _value value
-                                                _label label
-                                                _disabled disabled
-                                            }
-                                    }
-                                }
+                        fveFilter {
+                            _id "workspace-filters"
+                            fveFilterGroup {
+                                _name "accountType"; _label "Account type"
+                                if workspace.filterType <> "all" then _value workspace.filterType
+                                for title in [ "Asset"; "Liability"; "Equity"; "Revenue"; "Expense" ] do
+                                    fveFilterOption { _value (title.ToLowerInvariant()); Html.text title }
                             }
-                        }
-
-                        fveButton {
-                            _type "submit"
-                            "Apply filters"
                         }
                     }
 
                     columnMenu
 
-                    if workspace.searchQuery <> "" || workspace.filterType <> "all" then
-                        fveLink {
-                            _variant LinkVariant.Plain
-                            _href (
-                                accountWorkspaceUrl
-                                    { defaultAccountWorkspace with
-                                        visibleColumns = workspace.visibleColumns }
-                            )
-
-                            _class
-                                "inline-flex min-h-10 items-center px-2 text-sm font-medium text-[var(--fve-brand-text)]"
-
-                            "Clear filters"
-                        }
                 }
 
             let dataTable =

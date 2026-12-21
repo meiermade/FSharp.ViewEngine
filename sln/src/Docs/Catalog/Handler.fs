@@ -57,6 +57,8 @@ module Handler =
                     else
                         View.documentWithContentAndNonce (Security.nonce context) Registry.navigation page docsPage root
                         |> respond
+                elif page.id = Docs.ComponentPages.Filter.View.filterRegistration.id then
+                    respondWithPage context page (Docs.ComponentPages.Filter.View.filterPageFor (fun key -> context.Request.Query[key].ToString()))
                 elif page.id = Docs.ComponentPages.Browser.View.browserRegistration.id then
                     respondWithPage context page (Docs.ComponentPages.Browser.View.browserPageFor browserState)
                 elif page.id = Docs.ComponentPages.Icon.View.iconRegistration.id then

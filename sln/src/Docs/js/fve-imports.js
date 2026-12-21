@@ -37,3 +37,4 @@ import "../../Docs.Components/Components/Assets/command.js";
 import "../../Docs.Components/Components/Assets/presentation.js";
 import "../../Docs.Components/Components/Assets/number-input.js";
 import "../../Docs.Components/Components/Assets/carousel.js";
+import "../../Docs.Components/Components/Assets/filter.js";

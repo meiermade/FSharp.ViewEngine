@@ -51,6 +51,7 @@ open Docs.ComponentPages.Dialog.View
 open Docs.ComponentPages.Drawer.View
 open Docs.ComponentPages.FloatingPanel.View
 open Docs.ComponentPages.Tooltip.View
+open Docs.ComponentPages.Filter.View
 open Docs.ComponentPages.Popover.View
 open Docs.ComponentPages.PageTopBar.View
 open Docs.ComponentPages.PageHeader.View
@@ -122,6 +123,7 @@ module ComponentRegistry =
           tagInputRegistration
           errorSummaryRegistration
           selectRegistration
+          filterRegistration
           timePickerRegistration
           datePickerRegistration
           checkboxRegistration

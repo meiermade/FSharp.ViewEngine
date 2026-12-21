@@ -25,3 +25,4 @@ import "../../Example.UI/Components/Assets/presentation.js";
 import "../../Example.UI/Components/Assets/radio.js";
 import "../../Example.UI/Components/Assets/calendar-selection.js";
 import "../../Example.UI/Components/Assets/date-picker.js";
+import "../../Example.UI/Components/Assets/filter.js";
