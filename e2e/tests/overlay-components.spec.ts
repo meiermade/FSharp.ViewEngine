@@ -145,7 +145,7 @@ for (const [key, fromClose] of [['Shift+Tab', true], ['Tab', false]] as const) {
   })
 }
 
-test('Control tooltips preserve descriptions and disabled keyboard behavior @cross-browser', async ({ page }) => {
+test('Control tooltips preserve descriptions and disabled keyboard behavior @cross-browser', async ({ page, browserName }) => {
   await page.goto('/components/tooltip')
   const archive = page.locator('#components-tooltip-described-panel-preview').getByRole('button', { name: 'Archive' })
   await expect(archive).toHaveAccessibleDescription('Archived items remain searchable. Moves the item out of active lists.')
@@ -167,11 +167,58 @@ test('Control tooltips preserve descriptions and disabled keyboard behavior @cro
   await page.keyboard.press('Escape')
   await expect(delivery.getByRole('tooltip')).toBeHidden()
   await expect(standard).toHaveAttribute('aria-pressed', 'true')
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
   await expect(pickup).toBeFocused()
   await expect(pickup).toHaveAccessibleDescription('Collect from the store tomorrow.')
   await page.keyboard.press('ArrowLeft')
   await expect(standard).toBeFocused()
+})
+
+test('Activation dismisses pending and visible tooltips without blurring the trigger @cross-browser', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/components/tooltip')
+  const preview = page.locator('#components-tooltip-described-panel-preview')
+  const archive = preview.getByRole('button', { name: 'Archive' })
+  const tooltip = preview.getByRole('tooltip')
+
+  await archive.click()
+  await page.clock.fastForward(500)
+  await expect(tooltip).toBeHidden()
+  await page.mouse.move(0, 0)
+  await archive.hover()
+  await expect(tooltip).toBeVisible()
+  await page.mouse.down()
+  await page.clock.fastForward(500)
+  await expect(tooltip).toBeHidden()
+  await page.mouse.up()
+
+  await page.mouse.move(0, 0)
+  await archive.blur()
+  await archive.focus()
+  await expect(tooltip).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(tooltip).toBeHidden()
+  await expect(archive).toBeFocused()
+})
+
+test('Only the first hover in a group waits; keyboard focus is immediate', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  await page.goto('/components/tooltip')
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+  const delivery = page.locator('#delivery')
+  const tooltip = delivery.getByRole('tooltip')
+  await delivery.getByRole('group', { name: 'Express' }).hover()
+  await page.clock.runFor(399)
+  await expect(tooltip).toBeHidden()
+  await page.clock.runFor(1)
+  await expect(tooltip).toBeVisible()
+  await delivery.getByRole('button', { name: 'Pickup' }).hover()
+  await page.clock.runFor(1)
+  await expect(tooltip).toHaveText('Collect from the store tomorrow.')
+  const preview = page.locator('#components-tooltip-panel-preview')
+  await preview.getByRole('button', { name: 'Archive' }).focus()
+  await page.clock.runFor(1)
+  await expect(preview.getByRole('tooltip')).toBeVisible()
 })
 
 test.describe('Touch tooltips', () => {

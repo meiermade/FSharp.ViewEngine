@@ -48,7 +48,7 @@
       "component": "tooltip",
       "path": "Components/Assets/tooltip.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "dbde0fe762664cf2d649dd44974683d15aecb7d5ac6b529933f664caceb28b28"
+      "registryChecksum": "613ce0b2e5735b36e650eb42d3525060a64d46cd03d563eab353b4236f62b1a5"
     },
     {
       "component": "tooltip",
