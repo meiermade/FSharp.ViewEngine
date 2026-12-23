@@ -187,8 +187,10 @@ test('Activation dismisses pending and visible tooltips without blurring the tri
   await page.mouse.move(0, 0)
   await archive.hover()
   await expect(tooltip).toBeVisible()
-  await archive.click()
+  await page.mouse.down()
+  await page.clock.fastForward(500)
   await expect(tooltip).toBeHidden()
+  await page.mouse.up()
 
   await page.mouse.move(0, 0)
   await archive.blur()
@@ -197,6 +199,26 @@ test('Activation dismisses pending and visible tooltips without blurring the tri
   await page.keyboard.press('Enter')
   await expect(tooltip).toBeHidden()
   await expect(archive).toBeFocused()
+})
+
+test('Only the first hover in a group waits; keyboard focus is immediate', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  await page.goto('/components/tooltip')
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+  const delivery = page.locator('#delivery')
+  const tooltip = delivery.getByRole('tooltip')
+  await delivery.getByRole('group', { name: 'Express' }).hover()
+  await page.clock.runFor(399)
+  await expect(tooltip).toBeHidden()
+  await page.clock.runFor(1)
+  await expect(tooltip).toBeVisible()
+  await delivery.getByRole('button', { name: 'Pickup' }).hover()
+  await page.clock.runFor(1)
+  await expect(tooltip).toHaveText('Collect from the store tomorrow.')
+  const preview = page.locator('#components-tooltip-panel-preview')
+  await preview.getByRole('button', { name: 'Archive' }).focus()
+  await page.clock.runFor(1)
+  await expect(preview.getByRole('tooltip')).toBeVisible()
 })
 
 test.describe('Touch tooltips', () => {
