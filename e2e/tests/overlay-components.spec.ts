@@ -145,7 +145,7 @@ for (const [key, fromClose] of [['Shift+Tab', true], ['Tab', false]] as const) {
   })
 }
 
-test('Control tooltips preserve descriptions and disabled keyboard behavior @cross-browser', async ({ page }) => {
+test('Control tooltips preserve descriptions and disabled keyboard behavior @cross-browser', async ({ page, browserName }) => {
   await page.goto('/components/tooltip')
   const archive = page.locator('#components-tooltip-described-panel-preview').getByRole('button', { name: 'Archive' })
   await expect(archive).toHaveAccessibleDescription('Archived items remain searchable. Moves the item out of active lists.')
@@ -167,7 +167,7 @@ test('Control tooltips preserve descriptions and disabled keyboard behavior @cro
   await page.keyboard.press('Escape')
   await expect(delivery.getByRole('tooltip')).toBeHidden()
   await expect(standard).toHaveAttribute('aria-pressed', 'true')
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
   await expect(pickup).toBeFocused()
   await expect(pickup).toHaveAccessibleDescription('Collect from the store tomorrow.')
   await page.keyboard.press('ArrowLeft')
