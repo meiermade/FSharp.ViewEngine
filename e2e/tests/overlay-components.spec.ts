@@ -174,6 +174,31 @@ test('Control tooltips preserve descriptions and disabled keyboard behavior @cro
   await expect(standard).toBeFocused()
 })
 
+test('Activation dismisses pending and visible tooltips without blurring the trigger @cross-browser', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/components/tooltip')
+  const preview = page.locator('#components-tooltip-described-panel-preview')
+  const archive = preview.getByRole('button', { name: 'Archive' })
+  const tooltip = preview.getByRole('tooltip')
+
+  await archive.click()
+  await page.clock.fastForward(500)
+  await expect(tooltip).toBeHidden()
+  await page.mouse.move(0, 0)
+  await archive.hover()
+  await expect(tooltip).toBeVisible()
+  await archive.click()
+  await expect(tooltip).toBeHidden()
+
+  await page.mouse.move(0, 0)
+  await archive.blur()
+  await archive.focus()
+  await expect(tooltip).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(tooltip).toBeHidden()
+  await expect(archive).toBeFocused()
+})
+
 test.describe('Touch tooltips', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 720 } })
   test('a full-width button retains its layout and follows disabled fieldsets', async ({ page }) => {

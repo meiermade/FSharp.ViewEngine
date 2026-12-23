@@ -61,6 +61,7 @@ document.addEventListener('pointerdown', event => {
 // click, not on pointerdown, so scrolling past a disabled choice is harmless.
 document.addEventListener('click', event => {
   if (event.target.matches('[data-fve-tooltip-control] > button:disabled + span')) show(event.target.parentElement, true);
+  else if (active?.contains(event.target) && !content?.contains(event.target)) dismiss();
 }, true);
 window.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !active) return;
