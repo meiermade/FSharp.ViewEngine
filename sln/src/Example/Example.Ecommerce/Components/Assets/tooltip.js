@@ -93,8 +93,8 @@ document.addEventListener('click', event => {
 }, true);
 window.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !active) return;
-  // A fading label hint must not steal Escape from a newly focused menu.
-  if (content?.matches(':popover-open') && (content !== hint || active.contains(event.target))) {
+  // A visual label repeats the control name; let Escape reach the enclosing drawer or menu.
+  if (content !== hint && content?.matches(':popover-open')) {
     event.preventDefault(); event.stopPropagation();
   }
   dismiss();
