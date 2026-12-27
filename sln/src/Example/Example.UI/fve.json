@@ -376,7 +376,7 @@
       "component": "suggestions",
       "path": "Components/Assets/select.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "19c90d5834dfbc93cfd017c7bd2352f9b6ca496ebde781b8bcbc29b6632d3c3c"
+      "registryChecksum": "921a194fc93b55fed53f4c65fff99ccaefd24b206bc545c68b827c4069766020"
     },
     {
       "component": "input",

@@ -1219,7 +1219,7 @@ field.lookup = new AbortController();
                   (fieldSurface composedStatusSelect)
               sample "select-nested" "Nested items" [ "accountOptions"; "accountSelect" ] (fieldSurface accountSelect)
               |> note (p {
-                  "Use "; Html.code { "fveSelectParentItem" }; " to nest selectable items. Select a parent by its label or expand it with the chevron. Search reveals matching items and their ancestors. Disabled parents can still be expanded."
+                  "Use "; Html.code { "fveSelectParentItem" }; " to nest selectable items. Select a parent by its label or expand it with the chevron. Search reveals matching items and their ancestors. During search, press Alt+Right to expand a parent or Alt+Left to collapse it, even when the parent is disabled."
               })
               sample
                   "select-multiple"

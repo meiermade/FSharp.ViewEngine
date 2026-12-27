@@ -373,7 +373,7 @@ function setup({ host, $$, effect, cleanup }) {
       if (key === 'Escape' && $$.open) { highlightFirst = false; event.preventDefault(); event.stopPropagation(); $$.open = false; $$.typeahead = ''; synchronize(); trigger().focus(); }
       else if (key === 'Tab' && $$.open) { if (!settings.multiple) choose(available[index]); else trigger().focus(); $$.open = false; }
       else if (event.altKey && key === 'ArrowUp' && $$.open && !searching) { event.preventDefault(); if (!settings.multiple) choose(available[index]); else { $$.open = false; synchronize(); trigger().focus(); } }
-      else if ($$.open && index >= 0 && (key === 'ArrowLeft' || key === 'ArrowRight') && (!searching || !$$.query) && listbox().getAttribute('role') === 'tree') {
+      else if ($$.open && index >= 0 && (key === 'ArrowLeft' || key === 'ArrowRight') && (!searching || !$$.query || event.altKey) && listbox().getAttribute('role') === 'tree') {
         const item = available[index], right = key === 'ArrowRight';
         event.preventDefault();
         if (item.hasAttribute('data-fve-branch') && right !== (item.getAttribute('aria-expanded') === 'true')) toggleBranch(item);
