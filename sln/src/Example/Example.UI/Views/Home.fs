@@ -13,7 +13,7 @@ open Controls
 open TransactionTable
 
 module internal Home =
-    let select query name (label: string) selected options =
+    let select query name (label: string) selected (options: string -> HtmlElement) =
         fveField {
             fveLabel {
                 _for (elementId query ("template-" + name))
@@ -26,14 +26,7 @@ module internal Home =
                 if name = "account" then _searchable true
                 _value selected
 
-                fveSelectContent {
-                    for value, label, disabled in (options |> List.map (fun (value, label) -> (value, label, false))) do
-                        fveSelectItem {
-                            _value value
-                            _label label
-                            _disabled disabled
-                        }
-                }
+                options selected
             }
         }
 
@@ -176,7 +169,7 @@ if (preset) el.closest('form').elements.namedItem('range').value = String(Math.r
 
                 if showAccountSelector then
                     select query "account" "Account" (string data.account.id)
-                        (query.records.accounts |> List.map (fun account -> string account.id, account.name))
+                        (accountOptions query.records.accounts)
                 else
                     hidden "account" (string data.account.id)
 
@@ -209,9 +202,7 @@ if (preset) el.closest('form').elements.namedItem('range').value = String(Math.r
                     "comparison"
                     "Scenario"
                     data.comparison
-                    [ "expected", "Expected"
-                      "optimistic", "Optimistic"
-                      "pessimistic", "Pessimistic" ]
+                    (selectOptions [ "expected", "Expected"; "optimistic", "Optimistic"; "pessimistic", "Pessimistic" ])
 
                 submit "Apply"
                 if zoomed then

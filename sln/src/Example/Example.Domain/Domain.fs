@@ -5,7 +5,7 @@ open System
 /// Immutable USD financial fixtures and workspace facts shared by the Geldos examples.
 module Domain =
     [<RequireQualifiedAccess>]
-    type AccountType = Asset | Liability | Equity | Revenue | Expense | Placeholder
+    type AccountType = Asset | Liability | Equity | Revenue | Expense
     type Account = { id:int; name:string; parentId:int option; accountType:AccountType; currency:string; openingBalance:decimal }
     [<RequireQualifiedAccess>]
     type TransactionStatus = Verified | NeedsReview
@@ -14,17 +14,18 @@ module Domain =
     let accounts =
         let account id name parentId kind opening =
             { id=id; name=name; parentId=parentId; accountType=kind; currency="USD"; openingBalance=opening }
-        [ account 101 "Operating checking" (Some 1) AccountType.Asset 12500M
-          account 102 "Tax reserve" (Some 1) AccountType.Asset 8400M
+        [ account 101 "Operating checking" (Some 7) AccountType.Asset 12500M
+          account 102 "Tax reserve" (Some 7) AccountType.Asset 8400M
           account 103 "Business credit card" (Some 2) AccountType.Liability -650M
-          account 104 "Savings" (Some 1) AccountType.Asset 5000M
+          account 104 "Savings" (Some 7) AccountType.Asset 5000M
           account 105 "Unassigned expense" (Some 5) AccountType.Expense 0M
+          account 7 "Current assets" (Some 1) AccountType.Asset 0M
           account 1 "Assets" None AccountType.Asset 0M
           account 2 "Liabilities" None AccountType.Liability 0M
           account 3 "Equity" None AccountType.Equity -25250M
           account 4 "Revenue" None AccountType.Revenue 0M
           account 5 "Expenses" None AccountType.Expense 0M
-          account 6 "Placeholder" None AccountType.Placeholder 0M ]
+          account 6 "Placeholder" None AccountType.Equity 0M ]
 
     let transactions =
         let transfer id month day description fromId toId amount status =
@@ -72,7 +73,7 @@ module Domain =
 
     let totalBalance records account = subtree records account |> List.sumBy (balance records)
 
-    let accountTypes = [AccountType.Asset; AccountType.Liability; AccountType.Equity; AccountType.Revenue; AccountType.Expense; AccountType.Placeholder]
+    let accountTypes = [AccountType.Asset; AccountType.Liability; AccountType.Equity; AccountType.Revenue; AccountType.Expense]
     let canDeleteAccount (records:Records) id =
         records.accounts |> List.tryFind (fun account -> account.id=id)
         |> Option.exists (fun account ->

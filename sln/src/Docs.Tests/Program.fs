@@ -1480,8 +1480,7 @@ let tests =
                   for name, value in publicContext do
                       Expect.stringContains overlay ($"name=\"{name}\" value=\"{value}\"") "native editor context includes detail state"
               let fields =
-                  [ "name", "Operating checking"; "accountType", "Asset"; "parentId", "5"
-                    "currency", "USD"; "subtype", "Generic"; "observedBalance", "not-required" ] @ publicContext
+                  [ "name", "Operating checking"; "parentId", "101" ] @ publicContext
               let invalidStatus, _, _, invalid, _ = postFormResponse (detail + "/edit") fields
               Expect.equal invalidStatus 200 "failed validation renders directly"
               for name, value in publicContext do
@@ -2369,7 +2368,8 @@ after"""
                                 "Sized"
                             }
 
-                            fveMultiSelect {
+                            fveSelect {
+                                _multiple true
                                 _id ("sized-multiple")
                                 _name ("sized-multiple")
                                 _size (size)
@@ -2407,7 +2407,8 @@ after"""
 
           test "Multiple choices preserve encoded identities and selection order" {
               let html =
-                  fveMultiSelect {
+                  fveSelect {
+                      _multiple true
                       _name "members"
                       _ariaLabel "Members"
                       _values [ "b\"2"; "a&1"; "b\"2" ]
@@ -2460,7 +2461,7 @@ after"""
                         "_mobileLayout \"records\"", "MobileLayout"
                         "_mobile \"primary\"", "Mobile"
                         "fveSelectItem { _value 1; \"One\" }", "string"
-                        "fveMultiSelect { _name \"ids\"; _values [1]; fveSelectContent { () } }", "string" ]
+                        "fveSelect { _multiple true; _name \"ids\"; _values [1]; fveSelectContent { () } }", "string" ]
 
                   for invalid, expectedDiagnostic in invalidExamples do
                       let source =
@@ -2960,12 +2961,7 @@ after"""
               let status, _, cookies, invalid =
                   postForm
                       "/examples/specification/accounts/update-account?resource=105&fveFixture=product"
-                      [ "name", "Tax reserve"
-                        "accountType", "Expense"
-                        "parentId", "5"
-                        "currency", "USD"
-                        "subtype", "Generic"
-                        "observedBalance", "not-required" ]
+                      [ "name", "Tax reserve"; "parentId", "5" ]
 
               Expect.equal status 200 "invalid product forms return their private field-error document"
               Expect.equal cookies "" "private values do not create a session"
@@ -3085,42 +3081,42 @@ after"""
               Expect.equal Ledger.Domain.initialRecords.transactions.Length 18 "the shared model stays immutable"
           }
 
+          test "Account type follows the parent, including nested accounts and Placeholder" {
+              let validate existing parent =
+                  Ledger.Operations.validateAccount Ledger.Domain.initialRecords
+                      { existingAccountId = existing; name = "New reserve"; parentId = parent }
+                  |> Result.map _.accountType
+              Expect.equal (validate None "7") (Ok Ledger.Domain.AccountType.Asset) "nested parent"
+              Expect.equal (validate None "6") (Ok Ledger.Domain.AccountType.Equity) "Placeholder is Equity"
+              Expect.equal (validate (Some 101) "3") (Ok Ledger.Domain.AccountType.Equity) "changing parent changes type"
+              Expect.isError (validate (Some 7) "101") "cannot choose a descendant"
+          }
+
           test "Template editors validate finite outcomes without retaining submissions or changing records" {
-              let accountFields name kind =
-                  [ "name", name
-                    "accountType", kind
-                    "parentId", "1"
-                    "currency", "USD"
-                    "subtype", "Generic"
-                    "observedBalance", "not-required" ]
+              let accountFields name parent = [ "name", name; "parentId", parent ]
 
               let before = routeResponse "/examples/application/accounts/105" |> snd
 
               for path, fields, state, message in
-                  [ "/examples/application/accounts/new", accountFields "Private reserve" "Asset", "success", "Accounts"
+                  [ "/examples/application/accounts/new", accountFields "Private reserve" "3", "success", "Accounts"
                     "/examples/application/accounts/new",
-                    accountFields "Operating checking" "Asset",
+                    accountFields "Operating checking" "1",
                     "duplicate-name",
                     "already exists."
                     "/examples/application/accounts/new",
-                    accountFields "" "Asset",
+                    accountFields "" "1",
                     "invalid",
                     "Enter a name between 1 and 80 characters."
                     "/examples/application/accounts/new",
                     accountFields "Private reserve" "unavailable",
-                    "invalid-type",
-                    "Choose an available account type."
-                    "/examples/application/accounts/new",
-                    accountFields "Private reserve" "Asset"
-                    |> List.map (fun (key, value) -> key, if key = "currency" then "EUR" else value),
-                    "invalid-details",
-                    "Check account details"
+                    "invalid-parent",
+                    "Choose an available parent"
                     "/examples/application/accounts/101/edit",
-                    accountFields "Operating checking" "Asset",
+                    accountFields "Operating checking" "7",
                     "success",
                     "Operating checking"
                     "/examples/application/accounts/101/edit",
-                    accountFields "Tax reserve" "Asset",
+                    accountFields "Tax reserve" "7",
                     "duplicate-name",
                     "already exists."
                     "/examples/application/accounts/101/delete",
@@ -3251,18 +3247,14 @@ after"""
 
               let fields =
                   [ "name", "  Private draft  "
-                    "accountType", "Asset"
-                    "parentId", "5"
-                    "currency", "USD"
-                    "subtype", "Generic"
-                    "observedBalance", "not-required"
+                    "parentId", "101"
                     "from", "accounts"
                     "search", "operating"
                     "filterAccountType", "Expense"
                     "sort", "balance" ]
 
               let status, location, cookies, body, cache = postFormResponse path fields
-              Expect.equal status 200 "invalid parent/type relationship renders field errors directly"
+              Expect.equal status 200 "choosing the account itself renders a parent error directly"
               Expect.equal cache "private, no-store" "the private draft is not cacheable"
               Expect.equal location "" "there is no draft redirect"
               Expect.equal cookies "" "there is no durable draft session"
@@ -3271,7 +3263,7 @@ after"""
               Expect.stringContains
                   body
                   "name=\"filterAccountType\" value=\"Expense\""
-                  "collection filtering is distinct from the editable type"
+                  "collection filtering survives parent validation"
 
               let resultTitle =
                   Regex.Match(body, "<title[^>]*>([^<]+)</title>").Groups[1].Value
@@ -3497,11 +3489,7 @@ after"""
 
               let fields =
                   [ "name", "Unassigned expense"
-                    "accountType", "Expense"
                     "parentId", "5"
-                    "currency", "USD"
-                    "subtype", "Generic"
-                    "observedBalance", "not-required"
                     "organization", "client-organization"
                     "environment", "staging"
                     "ledger", "operating-company"
@@ -3569,12 +3557,7 @@ after"""
                   "unsupported body type is rejected"
 
               let fields =
-                  [ "name", "Private limit check"
-                    "accountType", "Asset"
-                    "parentId", "1"
-                    "currency", "USD"
-                    "subtype", "Generic"
-                    "observedBalance", "not-required" ]
+                  [ "name", "Private limit check"; "parentId", "1" ]
 
               let encodedLength =
                   fields
@@ -3845,7 +3828,7 @@ after"""
 
               for declaration in
                   [ "val fveSelect"
-                    "val fveMultiSelect"
+                    "val fveSelectParentItem"
                     "val fveSelectContent"
                     "val fveSelectGroup"
                     "val fveSelectItem"
@@ -4108,7 +4091,10 @@ after"""
 
                           let connectedRowActions =
                               Set.contains example.id (set ["components-button-row-actions"; "components-dropdown-menu-row-actions"; "components-table-row-actions"])
-                          if connectedRowActions then
+                          if example.id = "components-select-nested" then
+                              Expect.stringContains example.source "fveSelectParentItem" "the account picker demonstrates nested choices"
+                              Expect.isFalse (content.Contains "applicationShell") "the picker stays a standalone example"
+                          elif connectedRowActions then
                               Expect.stringContains example.source "fveDropdownMenu" "row-action recipes compose real menu controls"
                               Expect.isFalse (content.Contains "applicationShell") "the connected recipe remains a small component composition"
                           else
@@ -7292,6 +7278,7 @@ after"""
                   (examples |> List.map _.title)
                   [ "Basic"
                     "Custom items and groups"
+                    "Nested items"
                     "Multiple selection"
                     "Local search"
                     "Searchable multiple selection"
@@ -7317,7 +7304,7 @@ after"""
                       $"{example.title} shows one Select"
 
                   Expect.equal
-                      (Regex.Matches(example.source, @"\bfve(?:Multi)?Select\s*\{").Count)
+                      (Regex.Matches(example.source, @"\bfveSelect\s*\{").Count)
                       1
                       $"{example.title} copies only one Select construction"
 

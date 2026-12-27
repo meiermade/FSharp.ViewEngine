@@ -28,7 +28,7 @@ module View =
         }
 
     let examples () =
-            [ sample "disclosure-default" "Independent or grouped questions" [ "disclosureExample" ] (detailsSurface disclosureExample)
+            [ sample "disclosure-default" "Independent and grouped disclosures" [ "disclosureExample" ] (detailsSurface disclosureExample)
               |> note (p { "Give disclosures the same "; Html.code { "_name" }; " to keep just one open at a time." }) ]
 
 

@@ -29,8 +29,7 @@ module ViewData =
           actual: (DateOnly * decimal) list; scenario: (DateOnly * decimal) list; transactions: Transaction list }
 
     type AccountDraft =
-        { existingAccountId: int option; name: string; accountType: string; parentId: string
-          currency: string; subtype: string; observedBalance: string }
+        { existingAccountId: int option; name: string; parentId: string }
     type TransactionDraft =
         { date: string; description: string; fromAccountId: string; toAccountId: string; amount: string; verification: string }
     type ProfileDraft = { name: string; email: string; timeZone: string; dailySummaryTime: string }

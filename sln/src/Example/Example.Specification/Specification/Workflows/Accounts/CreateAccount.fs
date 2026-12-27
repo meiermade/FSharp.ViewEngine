@@ -13,7 +13,7 @@ module internal CreateAccount =
     let workflow: Workflow =
         { key = "accounts/create-account"
           label = "Create account"
-          description = "Enter a new account's name, type and details and validate them on the server."
+          description = "Enter a name and choose a parent. The new account inherits its parent’s type."
           states = editorStates ApplicationPage.CreateAccount
           sequence =
             validateSequence

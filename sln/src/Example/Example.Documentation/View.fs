@@ -330,10 +330,7 @@ module View =
 
         let nameFields =
             [ "name", "string · required", "Unique without regard to case. Must contain 1–80 characters."
-              "accountType",
-              "enum · required",
-              "One of Asset, Liability, Equity, Revenue, Expense or Placeholder. Reporting currency is USD."
-              "parentId", "integer · required", "An existing account of the same type outside the account’s own branch." ]
+              "parentId", "integer · required", "An existing account outside the account’s own branch. The account inherits its parent’s type." ]
 
         let validation =
             "{\"error\":\"validation_failed\",\"fields\":{\"name\":\"Enter a unique account name of 1–80 characters.\"}}"
@@ -365,7 +362,7 @@ module View =
                     "curl \"$API_ORIGIN/api/accounts?accountType=Asset\""
                     [ "accountType",
                       "enum · query · optional",
-                      "Restricts results to Asset, Liability, Equity, Revenue, Expense or Placeholder. Omit to return all accounts." ]
+                      "Restricts results to Asset, Liability, Equity, Revenue or Expense. Equity includes Placeholder. Omit to return all accounts." ]
                     "An array of account objects. Each includes its identity, parent (null for roots), type, currency, direct balance and subtree total."
                     [ "200",
                       "Account collection",
@@ -385,8 +382,8 @@ module View =
                     page
                     "POST"
                     "/api/accounts"
-                    "Creates a financial account with a unique name and an available account type. The new account starts with a zero balance in USD."
-                    "curl -X POST \"$API_ORIGIN/api/accounts\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"name\":\"Reserve fund\",\"accountType\":\"Asset\",\"parentId\":1}'"
+                    "Creates an account with a unique name and its parent’s type. The new account starts with a zero balance in USD."
+                    "curl -X POST \"$API_ORIGIN/api/accounts\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"name\":\"Reserve fund\",\"parentId\":1}'"
                     nameFields
                     "The created account object. The Location response header identifies /api/accounts/106. Invalid fields and duplicate names do not create a record."
                     [ "201", "Created account · Location: /api/accounts/106", accountPayload created
@@ -397,8 +394,8 @@ module View =
                     page
                     "PATCH"
                     "/api/accounts/101"
-                    "Updates a non-root account’s name, type and parent. Its ID and direct balance remain unchanged."
-                    "curl -X PATCH \"$API_ORIGIN/api/accounts/101\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"name\":\"Main operating account\",\"accountType\":\"Asset\",\"parentId\":1}'"
+                    "Updates a non-root account’s name and parent. Its type follows the parent. Its ID and direct balance remain unchanged."
+                    "curl -X PATCH \"$API_ORIGIN/api/accounts/101\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"name\":\"Main operating account\",\"parentId\":7}'"
                     (("id", "integer · path · required", "The identifier of an existing account.")
                      :: nameFields)
                     "The updated account object, or a field-validation, missing-resource or duplicate-name error."

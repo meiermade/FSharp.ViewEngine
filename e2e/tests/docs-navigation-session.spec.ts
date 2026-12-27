@@ -261,7 +261,7 @@ test('Button Pending example is discoverable through fragments and demonstrates 
   const section = page.locator('#components-button-pending')
   const heading = section.getByRole('heading', { name: 'Pending', exact: true })
   await expect(heading).toBeInViewport()
-  await expect(section.getByText('Click Sync to see its loading state.', { exact: true })).toBeVisible()
+  await expect(section.locator('p').filter({ hasText: '_dataIndicator' })).toBeVisible()
   await page.evaluate(() => document.documentElement.dataset.pendingExampleSession = 'same-document')
   await page.locator('[data-docs-main]').evaluate(el => { el.scrollTop = 0 })
   await page.locator('[data-docs-toc]').getByRole('link', { name: 'Pending', exact: true }).click()

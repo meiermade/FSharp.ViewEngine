@@ -446,7 +446,7 @@ module View =
               sample "input-suggestions" "Local suggestions" [ "streetInput"; "addressExample" ] (fieldSurface addressExample)
               |> note (p { "Press Enter to accept the highlighted suggestion or Escape to keep your text." })
               remoteSuggestions ()
-              |> note (p { "Type at least three characters to search Google Places, or enter the address manually." })
+              |> note (p { "Request suggestions after three characters. Set "; Html.code { "_filter false" }; " to show server results without filtering them again. Users can still enter their own text." })
               sample "input-masked" "Masked values" [ "maskedInputs" ] (fieldSurface maskedInputs)
               |> note (p { Html.code { "_masked true" }; " hides the text on screen, not the submitted value." })
               sample "input-states" "States" [ "disabledInput"; "readOnlyInput"; "inputStates" ] (fieldSurface inputStates) ]

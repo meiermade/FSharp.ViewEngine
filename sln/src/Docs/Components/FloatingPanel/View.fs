@@ -105,7 +105,7 @@ module View =
                   (overlaySurface minimizedFloatingPanelExample)
               sample
                   "floating-panel-checklist"
-                  "Checklist"
+                  "With structured content"
                   [ "floatingPanelChecklistContent"; "floatingPanelChecklistExample" ]
                   (overlaySurface floatingPanelChecklistExample) ]
 

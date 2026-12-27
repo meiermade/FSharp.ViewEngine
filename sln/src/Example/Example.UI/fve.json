@@ -376,7 +376,7 @@
       "component": "suggestions",
       "path": "Components/Assets/select.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "69c37165b26aa2f4808f304c39b8524e29c20873058b2d880b59ee05d81e9a23"
+      "registryChecksum": "921a194fc93b55fed53f4c65fff99ccaefd24b206bc545c68b827c4069766020"
     },
     {
       "component": "input",
@@ -394,7 +394,7 @@
       "component": "select",
       "path": "Components/Select.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "337617c8b1fa9d08f463113a1fd7db32d3b1f8a0e05aeb110b8d6cf0ececb574"
+      "registryChecksum": "b70692aec54bdd766700039e3aa24f1b6f978a476380ab33bd475bca262b89d1"
     },
     {
       "component": "scroll-region",

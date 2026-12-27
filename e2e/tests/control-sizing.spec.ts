@@ -104,7 +104,6 @@ test('account page and editor share medium controls without crowding header acti
     for (const control of [
       editor.getByRole('textbox', { name: /^Name/ }),
       editor.getByRole('combobox', { name: 'Parent account' }),
-      editor.getByRole('combobox', { name: 'Account type' }),
       editor.getByRole('button', { name: 'Update' }),
     ]) {
       await expect(control).toHaveCSS('height', '32px')

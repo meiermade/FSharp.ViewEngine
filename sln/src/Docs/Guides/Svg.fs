@@ -196,7 +196,7 @@ open type Svg""");
           Example("svg-icon-example", "Check icon", "fsharp", iconExampleSource, iconExamplePreview);
 
           heading "chart-example" "Chart and Text Example";
-          Example("svg-chart-example", "Revenue chart", "fsharp", chartExampleSource, chartExamplePreview);
+          Example("svg-chart-example", "Chart with text labels", "fsharp", chartExampleSource, chartExamplePreview);
 
           heading "resources-example" "Gradients, Clipping, Masking, and Reuse";
           Example("svg-resources-example", "Gradient resources", "fsharp", resourcesExampleSource, resourcesExamplePreview);

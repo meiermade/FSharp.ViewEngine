@@ -6,27 +6,22 @@ open Domain
 /// Application operations validate submissions and return immutable, browser-session record snapshots.
 module Operations =
     type ValidateAccountRequest =
-        { existingAccountId:int option; name:string; accountType:string; parentId:string
-          currency:string; subtype:string; observedBalance:string }
-    type ValidateAccountResponse = { existingAccountId:int option }
+        { existingAccountId:int option; name:string; parentId:string }
+    type ValidateAccountResponse = { existingAccountId:int option; accountType:AccountType }
     [<RequireQualifiedAccess>]
-    type ValidateAccountError = InvalidName | DuplicateName | InvalidType | InvalidDetails
+    type ValidateAccountError = InvalidName | DuplicateName | InvalidParent
     let validateAccount (records:Records) (request:ValidateAccountRequest) : Result<ValidateAccountResponse,ValidateAccountError> =
         let name = request.name.Trim()
         if name.Length<1 || name.Length>80 then Error ValidateAccountError.InvalidName
         elif records.accounts |> List.exists (fun account -> Some account.id<>request.existingAccountId && account.name.Equals(name,StringComparison.OrdinalIgnoreCase)) then Error ValidateAccountError.DuplicateName
-        elif not (accountTypes |> List.exists (fun kind -> string kind=request.accountType)) then Error ValidateAccountError.InvalidType
         else
             let existing = records.accounts |> List.tryFind (fun row -> Some row.id = request.existingAccountId)
             let validAccount = request.existingAccountId.IsNone || (existing |> Option.exists (isRoot >> not))
             let excluded = existing |> Option.map (subtree records) |> Option.defaultValue []
-            let validParent =
-                records.accounts |> List.exists (fun parent ->
-                    string parent.id = request.parentId && string parent.accountType = request.accountType
-                    && not (excluded |> List.exists (fun row -> row.id = parent.id)))
-            if validAccount && validParent && request.currency="USD" && request.subtype="Generic" && request.observedBalance="not-required" then
-                Ok {existingAccountId=request.existingAccountId}
-            else Error ValidateAccountError.InvalidDetails
+            match records.accounts |> List.tryFind (fun row -> string row.id = request.parentId) with
+            | Some parent when validAccount && not (List.contains parent excluded) ->
+                Ok { existingAccountId = request.existingAccountId; accountType = parent.accountType }
+            | _ -> Error ValidateAccountError.InvalidParent
 
     type UpdateTransactionRequest =
         { records:Records; id:int; date:string; description:string; fromAccountId:string; toAccountId:string

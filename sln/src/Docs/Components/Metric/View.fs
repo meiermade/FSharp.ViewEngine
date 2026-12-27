@@ -75,7 +75,7 @@ module View =
     let examples () =
             [ sample "metric-default" "Default" [ "defaultMetric" ] (centered defaultMetric)
               sample "metric" "With trend and status" [ "totalItemsMetric" ] (centered totalItemsMetric)
-              sample "metric-pending" "With review status" [ "pendingItemsMetric" ] (centered pendingItemsMetric)
+              sample "metric-pending" "With status badge" [ "pendingItemsMetric" ] (centered pendingItemsMetric)
               sample "metric-multiple" "Multiple metrics" [ "multipleMetrics" ] (centered multipleMetrics) ]
 
 

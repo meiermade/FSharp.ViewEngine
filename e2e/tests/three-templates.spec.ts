@@ -110,6 +110,7 @@ test('gallery opens isolated consumer templates with GitHub source and native hi
   await app.locator('#template-desktop-navigation').getByRole('link', { name: 'Accounts', exact: true }).click()
   await expect(app.getByRole('heading', { name: 'Accounts', exact: true, level: 1 })).toBeVisible()
   await app.getByRole('button', { name: 'Expand Assets', exact: true }).click()
+  await app.getByRole('button', { name: 'Expand Current assets', exact: true }).click()
   await app.getByRole('link', { name: 'Operating checking', exact: true }).click()
   await expect(app.getByRole('heading', { name: 'Operating checking', exact: true, level: 1 })).toBeVisible()
   await app.goBack()
@@ -237,6 +238,7 @@ for (const scenario of [
     if (scenario.collection === 'accounts') {
       const root = scenario.resource === '101' ? 'Assets' : 'Expenses'
       await product.getByRole('button', { name: `Expand ${root}`, exact: true }).click()
+      if (scenario.resource === '101') await product.getByRole('button', { name: 'Expand Current assets', exact: true }).click()
     }
     await product.getByRole('button', { name: `Actions for ${scenario.record}`, exact: true }).click()
     await product.getByRole('menuitem', { name: scenario.action, exact: true }).click()

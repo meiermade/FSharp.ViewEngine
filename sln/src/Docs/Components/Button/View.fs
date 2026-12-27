@@ -312,7 +312,7 @@ module View =
               |> note (p { "Use "; Html.code { "Padding.Uniform" }; " for a square button and "; Html.code { "_ariaLabel" }; " for its accessible name." })
               sample "button-disabled" "Disabled" [ "removeIcon"; "disabledDeleteButton"; "disabledRemoveIconOnlyButton"; "disabledButtons" ] (centered disabledButtons)
               sample "button-pending" "Pending" [ "refreshIcon"; "pendingSyncButton"; "pendingErrorButton"; "refreshingIconOnlyButton"; "pendingButtons" ] (centered pendingButtons)
-              |> note (p { "Click Sync to see its loading state." })
+              |> note (p { "Use "; Html.code { "_dataIndicator" }; " to show a loading state while the request is pending." })
               sample "button-form" "Form actions" [ "formActions" ] (centered formActions)
               sample "button-custom" "Custom palette" [ "customButtonPalette"; "customPaletteButtons" ] (centered customPaletteButtons)
               sample "button-row-actions" "Row actions"

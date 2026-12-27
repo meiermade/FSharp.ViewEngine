@@ -96,12 +96,12 @@ module internal EditOrganization =
                         if request.currency = "USD" then
                             [ "USD", "US dollar (USD)" ]
                         else
-                            [ request.currency, "Unavailable commodity"; "USD", "US dollar (USD)" ]
+                            [ request.currency, "Unavailable currency"; "USD", "US dollar (USD)" ]
 
                     fveField {
                         fveLabel {
                             _for (elementId query "template-organization-currency")
-                            "Reporting commodity"
+                            "Reporting currency"
                         }
 
                         fveSelect {

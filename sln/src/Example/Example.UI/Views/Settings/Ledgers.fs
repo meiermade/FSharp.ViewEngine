@@ -25,7 +25,7 @@ module internal SettingsLedgers =
 
             table
                 "Organization ledgers"
-                [ fveTableHead { "Name" }; fveTableHead { "Reporting commodity" } ]
+                [ fveTableHead { "Name" }; fveTableHead { "Reporting currency" } ]
                 [ for ledger in available do
                       fveTableRow {
                           fveTableHead {
@@ -42,7 +42,7 @@ module internal SettingsLedgers =
                           }
 
                           fveTableCell {
-                              _label "Reporting commodity"
+                              _label "Reporting currency"
                               "USD"
                           }
                       } ]

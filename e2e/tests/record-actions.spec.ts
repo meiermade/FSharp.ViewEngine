@@ -60,6 +60,7 @@ test('account selection includes top-level rows and blocked batches delete nothi
   await assets.check()
   await expect(toolbar).toContainText('1 selected')
   await page.getByRole('button', { name: 'Expand Assets', exact: true }).click()
+  await page.getByRole('button', { name: 'Expand Current assets', exact: true }).click()
   await expect(checking).not.toBeChecked()
   await page.getByRole('button', { name: 'Collapse Assets', exact: true }).click()
   await clear.click()
@@ -119,9 +120,9 @@ test('transaction edit preserves invalid drafts and saves only in the current wo
   const chooseAccount = async (name: string, query: string, value: string) => {
     const account = drawer.getByRole('combobox', { name, exact: true })
     await account.fill(query)
-    await expect(drawer.getByRole('option')).toHaveAccessibleName(value)
+    await expect(drawer.getByRole('treeitem', { name: value, exact: true })).toBeVisible()
     await account.press('Enter')
-    await expect(account).toHaveValue(value)
+    await expect(account).toHaveValue(new RegExp(`${value}$`))
   }
 
   await edit.click()

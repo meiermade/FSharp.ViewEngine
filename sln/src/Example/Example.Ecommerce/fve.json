@@ -185,13 +185,13 @@
       "component": "suggestions",
       "path": "Components/Assets/select.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "69c37165b26aa2f4808f304c39b8524e29c20873058b2d880b59ee05d81e9a23"
+      "registryChecksum": "921a194fc93b55fed53f4c65fff99ccaefd24b206bc545c68b827c4069766020"
     },
     {
       "component": "select",
       "path": "Components/Select.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "8e41974170f605b4383b51add5259e72ce2e4909e99550857f2413710d8ea619"
+      "registryChecksum": "eacc875fc267face5d1f180565947fb21233f6bc4afa3edf6cb717b8f6c02942"
     },
     {
       "component": "dropdown-menu",

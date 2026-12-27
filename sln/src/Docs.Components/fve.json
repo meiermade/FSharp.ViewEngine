@@ -605,13 +605,13 @@
       "component": "suggestions",
       "path": "Components/Assets/select.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "69c37165b26aa2f4808f304c39b8524e29c20873058b2d880b59ee05d81e9a23"
+      "registryChecksum": "921a194fc93b55fed53f4c65fff99ccaefd24b206bc545c68b827c4069766020"
     },
     {
       "component": "select",
       "path": "Components/Select.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "2dfa68f61546fc0f3727dbcf01e28731f87d13d97989b77b9694d09a1085e36a"
+      "registryChecksum": "9a88fc902120d387256dd633bce80e9006c2da2b0d6b22905bf4f2c47ec9541a"
     },
     {
       "component": "input-group",
