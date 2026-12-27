@@ -52,8 +52,17 @@ type internal PopoverPartElement(kind: string, attributes: HtmlAttribute list, c
     member _.Attributes = attributes
     member _.Children = children
 
-    override _.Render _ =
-        invalidOp "Popover parts belong inside fvePopover."
+    override _.Render writer =
+        if kind <> "content" then invalidOp "Use fvePopoverTrigger inside fvePopover."
+        let id = ComponentElement.required "id" attributes |> TextField.stableId
+        // A standalone response targets the existing native panel. Only the owner knows
+        // its trigger, accessible name, anchor placement and layout.
+        let panel =
+            ComponentElement.render "div"
+                [ _id id
+                  _dataPreserveAttr "popover role aria-label aria-labelledby class style tabindex autofocus data-fve-popover-content data-fve-popover-trigger" ]
+                (ComponentHtml.safeAttributes [ "id"; "data-preserve-attr" ] attributes) children
+        panel.Render writer
 
 module internal Popover =
     let part kind attributes children =
@@ -195,4 +204,5 @@ module internal Popover =
 module PopoverDsl =
     let fvePopover = ComponentElementBuilder(Popover.render)
     let fvePopoverTrigger = ComponentTriggerBuilder(Popover.part "trigger")
+    /// Supply the same explicit _id when rendering this part alone as a Datastar response.
     let fvePopoverContent = ComponentElementBuilder(Popover.part "content")

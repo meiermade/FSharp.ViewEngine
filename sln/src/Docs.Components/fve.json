@@ -581,7 +581,7 @@
       "component": "popover",
       "path": "Components/Popover.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "aa01f449a9347599b26bb378b68af6fb57f9bc0fa8a04b986d05530a967791d9"
+      "registryChecksum": "af8fcf1306088579db7f524e601be68ab717b26e5c3c65d95a95afffa680e48d"
     },
     {
       "component": "scroll-region",

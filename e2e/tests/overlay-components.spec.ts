@@ -371,6 +371,41 @@ test('Popover stays hidden when closed and preserves caller grid or flex layout 
   }
 })
 
+test('Popover morphs server content without losing its trigger, placement or focus @cross-browser', async ({ page }) => {
+  await page.goto('/components/popover')
+  const trigger = page.getByRole('button', { name: 'Availability', exact: true })
+  const panel = page.getByRole('dialog', { name: 'Availability' })
+  const toggle = panel.getByRole('button')
+  await trigger.click()
+  await expect(toggle).toBeFocused()
+  const original = await panel.elementHandle()
+  const placement = await panel.getAttribute('style')
+  await page.keyboard.press('Enter')
+  await expect(toggle).toHaveText('Show summary')
+  await expect(toggle).toBeFocused()
+  expect(await original.evaluate(el => el.isConnected && el.matches(':popover-open'))).toBe(true)
+  await expect(panel).toHaveAttribute('style', placement!)
+  await expect(panel).toHaveCSS('display', 'grid')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+
+  // Hold the next response until the user has dismissed the panel.
+  let release!: () => void
+  const hold = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/components/popover/availability*', async route => {
+    await hold
+    await route.continue()
+  })
+  const requested = page.waitForRequest('**/components/popover/availability*')
+  await page.keyboard.press('Enter')
+  await requested
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  release()
+  await expect(page.locator('#availability-toggle')).toHaveText('Show locations')
+  await expect(panel).toBeHidden()
+  await expect(trigger).toBeFocused()
+})
+
 test('Popover owns top-layer dismissal and ordinary form focus @cross-browser', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/components/popover')

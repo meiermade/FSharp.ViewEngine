@@ -478,7 +478,7 @@
       "component": "popover",
       "path": "Components/Popover.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "4e07ae07071b2b1d0cd9c0753dfe0509cf7945daa7b61497a1fb357fedea818d"
+      "registryChecksum": "f061d8595dbfd07d29bf09abb743db0ff4cab4a3596bdb381e6b5cade104daef"
     },
     {
       "component": "time-picker",

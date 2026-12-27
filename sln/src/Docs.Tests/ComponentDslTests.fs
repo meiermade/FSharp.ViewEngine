@@ -2040,6 +2040,14 @@ let tests =
                   "native-button helpers take an ID, not a configuration object"
           }
 
+          test "Standalone Popover content needs a stable target and does not create a second popover" {
+              let patch = fvePopoverContent { _id "details-panel"; "Updated" } |> Render.toString
+              Expect.stringContains patch "id=\"details-panel\"" "targets the existing panel"
+              Expect.isFalse (patch.Contains "popover=\"") "the owner provides the top-layer element"
+              Expect.throws (fun () -> fvePopoverContent { "Missing target" } |> Render.toString |> ignore) "missing ID"
+              Expect.throws (fun () -> fvePopoverTrigger { fveButton { "Open" } } |> Render.toString |> ignore) "the trigger still needs an owner"
+          }
+
           test "Popover parts own native attributes and infer naming from visible triggers" {
               let html =
                   fvePopover {

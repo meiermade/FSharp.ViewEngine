@@ -251,7 +251,7 @@
       "component": "popover",
       "path": "Components/Popover.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "ffc0bc02e7e67f93ea01afbc4c20cbc0a2af50dcf8fc27e9e3d64fe67a0a053c"
+      "registryChecksum": "b72bda7024f33272d9154b75ae8528f022b2755b70d7328f254b234f573f3f8b"
     },
     {
       "component": "native-overlay",

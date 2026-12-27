@@ -97,6 +97,42 @@ module View =
             }
         }
 
+    let availabilityContent detailed =
+        fvePopoverContent {
+            _id "availability-panel"
+            _class "grid gap-3"
+            p {
+                _role "status"
+                if detailed then "12 in stock: 8 at the main store and 4 at the outlet."
+                else "12 in stock"
+            }
+            fveButton {
+                _id "availability-toggle"
+                _variant ButtonVariant.Outline
+                if detailed then
+                    _dataOn ("click", "@get('/components/popover/availability')")
+                    "Show summary"
+                else
+                    _dataOn ("click", "@get('/components/popover/availability?details=true')")
+                    "Show locations"
+            }
+        }
+
+    let availabilityPopover =
+        fvePopover {
+            _id "availability"
+            _alignment PopoverAlignment.Center
+            _focusOnOpen true
+            fvePopoverTrigger { fveButton { "Availability" } }
+            availabilityContent false
+        }
+
+    let availabilityRoute : HttpHandler =
+        Giraffe.Core.GET >=> route "/components/popover/availability"
+        >=> fun next context ->
+            let detailed = context.Request.Query["details"].ToString() = "true"
+            htmlString (availabilityContent detailed |> Render.toString) next context
+
     let nativeTriggerPopover =
         fvePopover {
             _id "native-workspace-popover"
@@ -122,6 +158,8 @@ module View =
               sample "popover-focus" "With form" [ "previewSizePopover" ] (detailsSurface previewSizePopover)
               |> note (p { "Press Escape to return focus to the trigger." })
               sample "popover-alignment" "Side and alignment" [ "alignedPopover" ] (centered alignedPopover)
+              serverSample "popover-remote" "Server-rendered content" [ "availabilityContent"; "availabilityPopover"; "availabilityRoute" ] (centered availabilityPopover)
+              |> note (p { "Return only "; Html.code { "fvePopoverContent" }; " with the same ID. The open panel keeps its placement, layout and accessible name. Give controls stable IDs to preserve focus." })
               sample "popover-native-trigger" "Custom native trigger" [ "nativeTriggerPopover" ] (centered nativeTriggerPopover)
               |> note (p { "Apply the supplied attributes to your custom trigger so it opens and positions the popover." }) ]
 

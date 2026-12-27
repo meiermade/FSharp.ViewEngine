@@ -201,6 +201,7 @@ module Handler =
             Docs.ComponentPages.DropdownMenu.Handler.get
             Docs.ComponentPages.Drawer.Handler.get
             Docs.ComponentPages.Tabs.Handler.get
+            Docs.ComponentPages.Popover.View.availabilityRoute
             Docs.ComponentPages.Select.Handler.get
             Docs.ComponentPages.TagInput.Handler.get
             Docs.ComponentPages.Button.Handler.get

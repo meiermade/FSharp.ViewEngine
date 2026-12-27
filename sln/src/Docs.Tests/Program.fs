@@ -2123,7 +2123,7 @@ after"""
           test "Popover and Dropdown menu teach distinct content and menu compositions" {
               let popovers = ComponentCatalog.examplesFor "popover"
               Expect.sequenceEqual (popovers |> List.map _.title)
-                  ["Content panel"; "With form"; "Side and alignment"; "Custom native trigger"]
+                  ["Content panel"; "With form"; "Side and alignment"; "Server-rendered content"; "Custom native trigger"]
                   "ordinary Button triggers and content precede the native factory"
               for example in popovers |> List.take 3 do
                   Expect.stringContains example.source "fvePopoverTrigger { fveButton" "basic recipes reuse Button"
