@@ -28,14 +28,11 @@ module internal ViewAccount =
                 fveDescriptionList {
                     _columns DescriptionListColumns.Three
                     fveDescriptionListItem { _label "Type"; string account.accountType }
-                    fveDescriptionListItem { _label "Commodity"; account.currency }
                     match account.parentId with
                     | Some parentId ->
                         let parent = query.records.accounts |> List.find (fun row -> row.id = parentId)
                         fveDescriptionListItem { _label "Parent account"; Layout.inlineLink (applicationHref query (ApplicationPage.Account parentId)) parent.name }
                     | None -> fveDescriptionListItem { _label "Parent account"; "None" }
-                    fveDescriptionListItem { _label "Source"; "Manual" }
-                    fveDescriptionListItem { _label "Month-end observed balance"; "Not required" }
                     fveDescriptionListItem { _label "Balance"; money (account.balance) }
                     if not childAccounts.IsEmpty then
                         fveDescriptionListItem { _label "Total balance (USD)"; money data.currentBalance }

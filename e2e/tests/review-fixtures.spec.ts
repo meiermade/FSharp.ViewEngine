@@ -164,7 +164,8 @@ test('duplicate-name preview state updates the menu and focuses its field error 
   await expect(name).toBeFocused()
   await expect(drawer.getByText('An account named “Tax reserve” already exists.', { exact: true })).toBeVisible()
   await expect(drawer.locator('[data-fve-notice]')).toHaveCount(0)
-  await expect(drawer.getByRole('combobox', { name: 'Account type', exact: true })).not.toHaveAttribute('aria-invalid', 'true')
+  await expect(drawer.getByRole('combobox', { name: 'Parent account', exact: true })).not.toHaveAttribute('aria-invalid', 'true')
+  await expect(drawer.locator('[name="accountType"]')).toHaveCount(0)
 })
 
 test('the same iframe and table viewport retain scroll through expansion and restoration @cross-browser', async ({ page }) => {
@@ -231,7 +232,7 @@ test('native modal drawers and backdrops stay in the product document while revi
     expect(geometry.bottom).toBe(geometry.height)
     await expect(page.getByRole('dialog', { name: 'Edit account', exact: true })).toHaveCount(0)
     await expect(drawer.getByRole('link', { name: /^Restore |^Expand / })).toHaveCount(0)
-    await drawer.getByRole('combobox', { name: 'Account type', exact: true }).click()
+    await drawer.getByRole('combobox', { name: 'Parent account', exact: true }).click()
     await page.keyboard.press('Escape')
     await expect(drawer).toBeVisible()
     await toolbar.getByRole('button', { name: /^Review state:/ }).click()

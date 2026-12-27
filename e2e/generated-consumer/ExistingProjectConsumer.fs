@@ -239,7 +239,8 @@ module ExistingProjectConsumer =
                     "Reviewers"
                 }
 
-                fveMultiSelect {
+                fveSelect {
+                    _multiple true
                     _id "reviewers"
                     _name "reviewers"
                     _values [ "alex" ]

@@ -29,7 +29,7 @@ module internal SettingsGeneral =
                     }
 
                     fveDescriptionListItem {
-                        _label "Reporting commodity"
+                        _label "Reporting currency"
                         "US dollar (USD)"
                     }
 

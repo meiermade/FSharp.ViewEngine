@@ -11,6 +11,34 @@ open Model
 open ViewData
 
 module internal Controls =
+    let selectOptions (options: (string * string) list) selected =
+        fveSelectContent {
+            if not (options |> List.exists (fst >> (=) selected)) then
+                fveSelectItem { _value selected; _label "Unavailable value" }
+            for value, label in options do
+                fveSelectItem { _value value; _label label }
+        }
+
+    let accountOptions (accounts: Account list) selected =
+        let byParent = accounts |> List.groupBy _.parentId |> Map.ofList
+        let rec items parent : HtmlElement list =
+            [ for account in Map.tryFind parent byParent |> Option.defaultValue [] |> List.sortBy _.name do
+                  let children = items (Some account.id)
+                  if children.IsEmpty then
+                      fveSelectItem { _value (string account.id); _label account.name }
+                  else
+                      fveSelectParentItem {
+                          _value (string account.id)
+                          _label account.name
+                          _expanded (isRoot account)
+                          yield! children
+                      } ]
+        fveSelectContent {
+            if not (accounts |> List.exists (fun row -> string row.id = selected)) then
+                fveSelectItem { _value selected; _label "Unavailable value"; _disabled true }
+            yield! items None
+        }
+
     let title (query: Query) =
         function
         | ApplicationPage.Home -> "Home"

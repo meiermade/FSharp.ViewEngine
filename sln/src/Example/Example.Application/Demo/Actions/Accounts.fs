@@ -14,16 +14,13 @@ let submit services context (query: Query) page (form: IFormCollection) =
     | ApplicationPage.CreateAccount | ApplicationPage.EditAccount _ ->
         let existing = match page with ApplicationPage.EditAccount id -> Some id | _ -> None
         let request: AccountDraft =
-            { existingAccountId = existing; name = form["name"].ToString()
-              accountType = value "accountType"; parentId = value "parentId"
-              currency = value "currency"; subtype = value "subtype"; observedBalance = value "observedBalance" }
+            { existingAccountId = existing; name = form["name"].ToString(); parentId = value "parentId" }
         let result = Projection.validateAccount (Session.records services context query.workspace) request
         let state =
             match result with
             | Ok _ -> "validated"
             | Error ValidateAccountError.DuplicateName -> "duplicate-name"
-            | Error ValidateAccountError.InvalidType -> "invalid-type"
-            | Error ValidateAccountError.InvalidDetails -> "invalid-details"
+            | Error ValidateAccountError.InvalidParent -> "invalid-parent"
             | Error _ -> "invalid"
         Some { Submission.result state with draft = if Result.isError result then Some(EditorDraft.Account request) else None }
     | ApplicationPage.Accounts -> Collection.submit services context query SelectionResource.Accounts "accountIds" form

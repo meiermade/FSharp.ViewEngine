@@ -57,21 +57,16 @@ module internal EditTransaction =
             field name label (fun common ->
                 fveInput { yield! common; _type kind; _value value; yield! attributes })
 
-        let select name label selected options =
+        let select name label selected (options: string -> HtmlElement) =
             field name label (fun common ->
                 fveSelect {
                     yield! common
                     if name = "fromAccountId" || name = "toAccountId" then _searchable true
                     _value selected
-                    fveSelectContent {
-                        if not (options |> List.exists (fst >> (=) selected)) then
-                            fveSelectItem { _value selected; _label "Unavailable value" }
-                        for value, label in options do
-                            fveSelectItem { _value value; _label label }
-                    }
+                    options selected
                 })
 
-        let accounts = query.records.accounts |> List.sortBy _.name |> List.map (fun row -> string row.id, row.name)
+        let accounts = accountOptions query.records.accounts
         let body =
             form {
                 _id formId
@@ -93,7 +88,7 @@ module internal EditTransaction =
                 select "toAccountId" "To account" draft.toAccountId accounts
                 input "amount" "Amount (USD)" InputType.Number draft.amount
                     [ _attr ("min", "0.01"); _attr ("max", "999999999.99"); _attr ("step", "0.01") ]
-                select "verification" "Verification status" draft.verification [ "unverified", "Unverified"; "verified", "Verified" ]
+                select "verification" "Verification status" draft.verification (selectOptions [ "unverified", "Unverified"; "verified", "Verified" ])
             }
 
         let actions =

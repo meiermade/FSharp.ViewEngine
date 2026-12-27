@@ -124,11 +124,56 @@ module internal Select =
 
     let group attributes children =
         let label = ComponentElement.required "label" attributes
+        if (ComponentElement.attribute "value" attributes).IsSome || flag "expanded" attributes then
+            invalidArg "attributes" "Use fveSelectParentItem for an expandable choice."
         SelectPart("group", choices children, fun owner ->
-            ComponentElement.render "div" [_role "group"; _ariaLabel label; _class "mt-1 first:mt-0"] (ComponentHtml.safeAttributes ["label"] attributes)
-                [ div { _ariaHidden true; _class "px-[calc(var(--fve-control-padding-inline)-1px)] py-1 text-xs font-semibold text-[var(--fve-muted-text)]"; label }; yield! ownedChildren owner children ]) :> HtmlElement
+            ComponentElement.render "div" [_role "group"; _ariaLabel label; _class "mt-1 border-t border-[var(--fve-border)] pt-1 first:mt-0 first:border-0 first:pt-0"] (ComponentHtml.safeAttributes ["label"] attributes)
+                [ div {
+                      _ariaHidden true
+                      _class "px-[calc(var(--fve-control-padding-inline)-1px)] py-1 text-[length:var(--fve-control-font-size)] font-normal text-[var(--fve-muted-text)]"
+                      label
+                  }
+                  yield! ownedChildren owner children ]) :> HtmlElement
 
-    let root isMultiple attributes (children:HtmlElement list) =
+    let parentItem attributes children =
+        let parent = itemChoice attributes []
+        let expanded = flag "expanded" attributes
+        let descendants = choices children |> List.map (fun child -> { child with label = parent.label + " / " + child.label })
+        SelectPart("branch", parent :: descendants, fun owner ->
+            div {
+                _role "treeitem"; _ariaLabel parent.label; _ariaExpanded expanded; _ariaSelected false
+                _data ("fve-branch", parent.label); _data ("fve-option-label", parent.label.ToLowerInvariant())
+                _dataPreserveAttr "id aria-expanded aria-selected data-active"
+                _data ("fve-option-value", parent.value)
+                _data ("fve-option-text", parent.label)
+                if parent.disabled then _data ("fve-option-disabled", "")
+                for attribute in ComponentHtml.safeAttributes ["label"; "value"; "expanded"; "disabled"] attributes do attribute
+                div {
+                    _data ("fve-branch-row", "")
+                    _class (ComponentHtml.classes [
+                        "flex w-full items-center gap-1.5 pe-[var(--fve-control-padding-inline)] py-[var(--fve-control-padding-block)] leading-[var(--fve-control-line-height)] text-[length:var(--fve-control-font-size)] text-[var(--fve-text)]"
+                        "[[aria-selected=true]>&]:bg-[var(--fve-brand-subtle)] [[aria-selected=true]>&]:text-[var(--fve-brand-text)] [[aria-selected=true]>&]:font-semibold"
+                        if parent.disabled then "cursor-not-allowed [[data-active=true]>&]:outline-2 [[data-active=true]>&]:-outline-offset-2 [[data-active=true]>&]:outline-[var(--fve-brand-ring)]"
+                        else "cursor-pointer [[data-active=true]>&]:bg-[var(--fve-popup-active-background)] [[data-active=true]>&]:text-[var(--fve-popup-active-text)]" ])
+                    span {
+                        _ariaHidden true; _data ("fve-expand", ""); _class "relative -m-0.5 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--fve-radius-control)] hover:bg-[var(--fve-hover-wash)] active:bg-[var(--fve-pressed-wash)]"
+                        raw """<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" class="size-4 [[aria-expanded=true]>div>span>&]:rotate-90"><path d="m7 4 6 6-6 6"/></svg>"""
+                    }
+                    span {
+                        _class (ComponentHtml.classes [ "min-w-0 flex-1 wrap-anywhere"; if parent.disabled then "opacity-50" ])
+                        parent.label
+                    }
+                    span { _ariaHidden true; _hidden true; _data ("fve-select-check", ""); _class "shrink-0 font-semibold"; "✓" }
+                }
+                div {
+                    _role "group"; _hidden (not expanded)
+                    _class "relative before:pointer-events-none before:absolute before:z-10 before:inset-y-0 before:start-[var(--fve-guide)] before:border-s before:border-[var(--fve-border)]"
+                    yield! ownedChildren owner children
+                }
+            }) :> HtmlElement
+
+    let root attributes (children:HtmlElement list) =
+        let isMultiple = flag "multiple" attributes
         let attributes = ComponentElement.attributes attributes
         let name = ComponentElement.required "name" attributes
         let controlId = ComponentElement.value "id" attributes |> Option.defaultValue name
@@ -139,7 +184,7 @@ module internal Select =
         let selectedItems = children |> List.collect (function :? SelectPart as part when part.Kind = "selected" -> part.Choices | _ -> [])
         ChoiceSelection.validateKeys _.value items
         ChoiceSelection.validateKeys _.value selectedItems
-        if (ComponentElement.attribute (if isMultiple then "value" else "values") attributes).IsSome then invalidArg "attributes" "Use value for Select and values for MultiSelect."
+        if (ComponentElement.attribute (if isMultiple then "value" else "values") attributes).IsSome then invalidArg "attributes" "Use _value for single selection and _values with _multiple true."
         let selection =
             if isMultiple then
                 match ComponentElement.value "values" attributes with
@@ -149,7 +194,7 @@ module internal Select =
                         let values = System.Text.Json.JsonSerializer.Deserialize<string array>(json)
                         if isNull values || values |> Array.exists isNull then invalidArg "attributes" "Selected values cannot be null."
                         values |> Array.toList |> List.distinct
-                    with :? System.Text.Json.JsonException -> invalidArg "attributes" "MultiSelect values must be a JSON array of strings."
+                    with :? System.Text.Json.JsonException -> invalidArg "attributes" "Multiple Select values must be a JSON array of strings."
             else ComponentElement.value "value" attributes |> Option.toList
         let allItems = items @ (selectedItems |> List.filter(fun selected -> items |> List.exists(fun item -> item.value = selected.value) |> not))
         let searchable = flag "searchable" attributes
@@ -168,21 +213,22 @@ module internal Select =
               isRequired = flag "required" attributes; isDisabled = flag "disabled" attributes; isPending = flag "aria-busy" attributes; isReadOnly = flag "readonly" attributes
               size = ComponentElement.size None attributes; position = match ComponentElement.choice "position" "selected-item" ["selected-item"; "trigger-start"; "trigger-end"] attributes with "trigger-start" -> SelectPosition.TriggerStart | "trigger-end" -> SelectPosition.TriggerEnd | _ -> SelectPosition.SelectedItem
               controlClass = ComponentContent.classes attributes
-              attributes = ComponentHtml.safeAttributes ["class"; "size"; "searchable"; "filter"; "position"; "query"; "values"; "value"; "readonly"; "placeholder"] attributes }
+              attributes = ComponentHtml.safeAttributes ["class"; "size"; "multiple"; "searchable"; "filter"; "position"; "query"; "values"; "value"; "readonly"; "placeholder"] attributes }
         let body = children |> List.filter(function :? SelectPart as part when part.Kind = "selected" -> false | _ -> true)
         renderRoot (ownedChildren (Some("fve-select-" + ComponentHtml.signalToken controlId)) body) config
 
 /// <category>select</category>
 [<AutoOpen>]
 module SelectDsl =
-    /// Single string-valued form control. Domain values are serialized by the application.
-    let fveSelect = ComponentElementBuilder(Select.root false)
-    /// Repeated-name form values. Selected values use _values.
-    let fveMultiSelect = ComponentElementBuilder(Select.root true)
+    /// Use _value for a single choice or _multiple true and _values for repeated form values.
+    let fveSelect = ComponentElementBuilder(Select.root)
     let fveSelectContent = ComponentElementBuilder(Suggestions.content)
     let fveSelectItem = ComponentElementBuilder(Suggestions.item)
     /// Optional attribution or actions outside the scrollable listbox.
     let fveSelectFooter = ComponentElementBuilder(Suggestions.footer)
+    /// Static, non-selectable section heading.
     let fveSelectGroup = ComponentElementBuilder(Select.group)
+    /// Selectable parent. Its chevron expands children without selecting them.
+    let fveSelectParentItem = ComponentElementBuilder(Select.parentItem)
     /// Selected labels omitted from a remote result page. Does not render an option.
     let fveSelectSelectedItem = ComponentElementBuilder(Suggestions.selectedItem)

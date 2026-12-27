@@ -26,7 +26,7 @@ test('full documents issue fresh Datastar nonces and private validation keeps th
   const second = await request.get('/examples/application/accounts/new');
   expect(nonce(second.headers()['content-security-policy'])).not.toBe(firstNonce);
   const invalid = await request.post('/examples/application/accounts/new', {
-    form: { name: '<script>window.untrustedDraftRan=true</script>', accountType: 'Asset', parentId: '1', currency: 'EUR', subtype: 'checking', observedBalance: '0' },
+    form: { name: '<script>window.untrustedDraftRan=true</script>', parentId: 'unavailable' },
   });
   expect(invalid.status()).toBe(200);
   const invalidNonce = nonce(invalid.headers()['content-security-policy']);

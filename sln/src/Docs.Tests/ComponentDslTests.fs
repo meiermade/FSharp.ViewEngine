@@ -1493,7 +1493,8 @@ let tests =
                   "required is not an invalid native button attribute"
 
               let multiple =
-                  fveMultiSelect {
+                  fveSelect {
+                      _multiple true
                       _name "statuses"
                       _ariaLabel "Statuses"
                       _values ([ Active; Paused; Active ] |> List.map encodeStatus)
@@ -1535,7 +1536,8 @@ let tests =
 
           test "remote Select retains selected labels independently of its current result page" {
               let field =
-                  fveMultiSelect {
+                  fveSelect {
+                      _multiple true
                       _id "remote-statuses"
                       _name "statuses"
                       _ariaLabel "Account statuses"
@@ -1704,7 +1706,8 @@ let tests =
                             fveSelectContent { () }
                         })
                     (fun () ->
-                        fveMultiSelect {
+                        fveSelect {
+                            _multiple true
                             _name "multiple"
                             _value "one"
                             fveSelectContent { () }

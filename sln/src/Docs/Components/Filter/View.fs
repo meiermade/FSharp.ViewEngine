@@ -66,8 +66,8 @@ module View =
 
     let private samples query =
         let projects, deadline = previews query
-        [ sample "filter" "Project filters" [ "projectFilters" ] (connectedCentered projects)
-          |> note (p { "Choose several statuses or one owner. Apply submits the form. Back discards edits. Lists with more than eight choices include search." })
+        [ sample "filter" "Single and multiple selection" [ "projectFilters" ] (connectedCentered projects)
+          |> note (p { "Each group allows one choice by default. Set "; Html.code { "_multiple true" }; " to allow several. Apply submits the form. Back discards edits. Lists with more than eight choices include search." })
           sample "filter-date" "Custom date input" [ "dueDate" ] (connectedCentered deadline)
           |> note (p { "Use an unnamed input for a custom value. The group supplies the submitted field name." }) ]
 

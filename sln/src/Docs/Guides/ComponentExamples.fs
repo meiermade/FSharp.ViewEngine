@@ -188,9 +188,9 @@ module ComponentGuideExamples =
             [ DocumentationSection.create
                   "binding"
                   "Bind a value and handle an action"
-                  [ example "usingSignals" "Name preview" usingSignals
+                  [ example "usingSignals" "Reactive text binding" usingSignals
                     prose
-                        "Type a name to update the preview. Reset clears the same signal; its disabled state follows that value. Datastar attributes compose directly with component attributes."
+                        "Bind the input to a signal and use that signal to update the preview as you type. Clear the signal to reset the input and disable the reset button."
                     p {
                         "The "
                         link "/extensions/datastar" "Datastar guide"

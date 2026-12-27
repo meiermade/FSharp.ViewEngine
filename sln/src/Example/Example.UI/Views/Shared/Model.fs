@@ -224,7 +224,7 @@ module Model =
         | ApplicationPage.Account id -> "accounts/view-account", "default", string id
         | ApplicationPage.EditAccount id ->
             "accounts/update-account",
-            (if List.contains outcome [ "invalid"; "duplicate-name"; "invalid-type"; "invalid-details" ] then
+            (if List.contains outcome [ "invalid"; "duplicate-name"; "invalid-parent" ] then
                  outcome
              else
                  "default"),
@@ -235,7 +235,7 @@ module Model =
             string id
         | ApplicationPage.CreateAccount ->
             "accounts/create-account",
-            (if List.contains outcome [ "invalid"; "duplicate-name"; "invalid-type"; "invalid-details" ] then
+            (if List.contains outcome [ "invalid"; "duplicate-name"; "invalid-parent" ] then
                  outcome
              else
                  "default"),

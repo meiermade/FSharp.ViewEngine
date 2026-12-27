@@ -14,7 +14,7 @@ let defaultWorkspace = {organization=organizations.Head;environment=environments
 
 let catalog =
     { organizations = organizations; environments = environments; ledgers = ledgers; defaultWorkspace = defaultWorkspace
-      accountTypes = [ "Asset"; "Liability"; "Equity"; "Revenue"; "Expense"; "Placeholder" ] }
+      accountTypes = [ "Asset"; "Liability"; "Equity"; "Revenue"; "Expense" ] }
 
 // Authored review data: opening balances and dated transfers drive the chart fixtures.
 let private account id name parentId kind opening =
@@ -22,17 +22,18 @@ let private account id name parentId kind opening =
        balance = 0M; totalBalance = 0M; canDelete = id = 105 }, opening)
 
 let private accountRows =
-    [ account 101 "Operating checking" (Some 1) "Asset" 12500M
-      account 102 "Tax reserve" (Some 1) "Asset" 8400M
+    [ account 101 "Operating checking" (Some 7) "Asset" 12500M
+      account 102 "Tax reserve" (Some 7) "Asset" 8400M
       account 103 "Business credit card" (Some 2) "Liability" -650M
-      account 104 "Savings" (Some 1) "Asset" 5000M
+      account 104 "Savings" (Some 7) "Asset" 5000M
       account 105 "Unassigned expense" (Some 5) "Expense" 0M
+      account 7 "Current assets" (Some 1) "Asset" 0M
       account 1 "Assets" None "Asset" 0M
       account 2 "Liabilities" None "Liability" 0M
       account 3 "Equity" None "Equity" -25250M
       account 4 "Revenue" None "Revenue" 0M
       account 5 "Expenses" None "Expense" 0M
-      account 6 "Placeholder" None "Placeholder" 0M ]
+      account 6 "Placeholder" None "Equity" 0M ]
 
 let transactions =
     let transfer id month day description fromId toId amount status =

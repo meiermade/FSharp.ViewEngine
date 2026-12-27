@@ -13,7 +13,17 @@ function setup({ host, $$, effect, cleanup }) {
     const trigger = () => host.querySelector('[data-fve-select-trigger-control]');
     const popup = () => [...host.querySelectorAll('[data-fve-select-content]')].find(el => el.closest('fve-select,fve-input-suggestions') === host);
     const listbox = () => popup()?.querySelector('[data-fve-select-options]');
-    const allOptions = () => [...(listbox()?.querySelectorAll('[data-fve-option-value]') || [])];
+    const rowSelector = '[data-fve-option-value]';
+    const allOptions = () => [...(listbox()?.querySelectorAll(rowSelector) || [])];
+    const selectable = item => !item.hasAttribute('data-fve-option-disabled') && !settings.blocked.includes(item.dataset.fveOptionValue);
+    const matches = item => selectable(item) && (!settings.filter || item.dataset.fveOptionLabel.includes($$.query.trim().toLowerCase()));
+    const parentBranch = item => item.parentElement.closest('[data-fve-branch]');
+    const row = item => item.hasAttribute('data-fve-branch') ? item.firstElementChild : item;
+    const choiceOf = item => {
+      let label = item.dataset.fveOptionText;
+      for (let parent = parentBranch(item); parent; parent = parentBranch(parent)) label = parent.dataset.fveBranch + ' / ' + label;
+      return { value: item.dataset.fveOptionValue, label };
+    };
     const set = (node, key, value) => {
       if (!node) return;
       if (value == null) { if (node.hasAttribute(key)) node.removeAttribute(key); }
@@ -33,7 +43,63 @@ function setup({ host, $$, effect, cleanup }) {
       const panel = popup();
       return panel && !panel.hasAttribute('data-fve-select-loading') && (!panel.hasAttribute('data-fve-select-query') || panel.dataset.fveSelectQuery === $$.query);
     };
-    const visible = () => allOptions().filter(item => !item.disabled && !item.hidden);
+    const visible = () => allOptions().filter(item => !item.disabled && !item.closest('[hidden]'));
+    const expandedBranches = new WeakMap();
+    const searchBranches = new Set();
+    let lastQuery = '', revealSelection = false;
+    const toggleBranch = item => {
+      const expand = item.getAttribute('aria-expanded') !== 'true';
+      if ($$.query.trim()) {
+        if (expand) searchBranches.add(item); else searchBranches.delete(item);
+      } else expandedBranches.set(item, expand);
+      synchronize();
+      positionSoon();
+    };
+    // Keep rich item markup intact. Only mark plain text labels.
+    const highlight = (item, query) => {
+      const label = item.hasAttribute('data-fve-branch') ? row(item).children[1] : item.firstElementChild;
+      const value = item.dataset.fveBranch ?? item.dataset.fveOptionText;
+      const old = label?.firstElementChild;
+      if (!label || (old && !old.hasAttribute('data-fve-match')) || label.textContent !== value) return;
+      const index = query ? item.dataset.fveOptionLabel.indexOf(query) : -1;
+      if (index < 0) { if (old) label.textContent = value; return; }
+      if (old?.dataset.fveMatch === query) return;
+      const mark = document.createElement('mark');
+      mark.dataset.fveMatch = query;
+      mark.className = 'bg-transparent font-bold text-inherit underline underline-offset-2';
+      mark.textContent = value.slice(index, index + query.length);
+      label.replaceChildren(value.slice(0, index), mark, value.slice(index + query.length));
+    };
+    const filterTree = (items, loaded, query) => {
+      const searching = !!$$.query.trim();
+      if ($$.query !== lastQuery) { searchBranches.clear(); lastQuery = $$.query; }
+      // Walk upwards first: a match opens its complete path, not unrelated siblings.
+      const paths = new Set();
+      for (let i = items.length - 1; searching && i >= 0; i--) {
+        const item = items[i], parent = parentBranch(item);
+        if (parent && (paths.has(item) || item.dataset.fveOptionLabel.includes(query))) paths.add(parent);
+      }
+      const depths = new Map();
+      for (const item of items) {
+        const parent = parentBranch(item), depth = parent ? depths.get(parent) + 1 : 0;
+        depths.set(item, depth);
+        const branch = item.hasAttribute('data-fve-branch');
+        const match = item.dataset.fveOptionLabel.includes(query);
+        const indent = depth * 1.25;
+        row(item).style.paddingInlineStart = `calc(var(--fve-control-padding-inline) + ${indent + (branch ? 0 : 1.625)}rem)`;
+        set(item, 'role', 'treeitem');
+        hidden(item, !loaded || (!match && !paths.has(item) && !searchBranches.has(parent)));
+        if (branch) {
+          const group = item.lastElementChild;
+          group.style.setProperty('--fve-guide', `calc(var(--fve-control-padding-inline) + ${indent + 0.625}rem)`);
+          if (!expandedBranches.has(item)) expandedBranches.set(item, item.getAttribute('aria-expanded') === 'true');
+          const expanded = searching ? paths.has(item) || searchBranches.has(item) : expandedBranches.get(item);
+          set(item, 'aria-expanded', expanded);
+          hidden(group, !expanded);
+        }
+        highlight(item, query);
+      }
+    };
     const position = () => {
       const panel = popup(), control = trigger();
       if (!panel?.isConnected || !control || !panel.matches(':popover-open')) return;
@@ -48,7 +114,7 @@ function setup({ host, $$, effect, cleanup }) {
       panel.style.width = suggesting ? 'anchor-size(width)' : 'max-content'; panel.style.maxHeight = '';
       const limit = parseFloat(getComputedStyle(panel).maxHeight), padding = parseFloat(getComputedStyle(panel).paddingTop) || 0;
       panel.style.maxHeight = Math.max(0, Math.min(limit, bottom - top)) + 'px';
-      if (settings.aligned && !matchMedia('(pointer: coarse)').matches) {
+      if (settings.aligned && scroll.getAttribute('role') !== 'tree' && !matchMedia('(pointer: coarse)').matches) {
         scroll.scrollTop = 0;
         const selected = panel.querySelector('[role=option][aria-selected=true]') || panel.querySelector('[role=option]:not(:disabled)');
         if (selected) {
@@ -72,6 +138,14 @@ function setup({ host, $$, effect, cleanup }) {
       const shift = Math.max(leftEdge, Math.min(box.left, rightEdge - box.width)) - box.left;
       // A left inset can change the browser's anchor fallback and move the popup again.
       if (shift) panel.style.translate = `${shift}px 0`;
+      if (scroll.getAttribute('role') === 'tree') {
+        if (revealSelection) {
+          const selected = visible().find(item => item.getAttribute('aria-selected') === 'true');
+          if (selected) row(selected).scrollIntoView({ block: 'nearest' });
+          revealSelection = false;
+        }
+        return;
+      }
       const selected = panel.querySelector('[role=option][aria-selected=true]');
       if (selected) { const itemTop = selected.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop; scroll.scrollTop = Math.max(0, itemTop + selected.offsetHeight / 2 - scroll.clientHeight / 2); }
     };
@@ -95,7 +169,15 @@ function setup({ host, $$, effect, cleanup }) {
       if (settings.searchable) {
         const display = $$.open ? $$.query : selected.length ? summary : '';
         if (control.value !== display) control.value = display;
-        control.placeholder = $$.open && selected.length ? summary : settings.placeholder;
+        // Keep the identifying leaf visible when the complete path does not fit.
+        const path = selected.length === 1 && summary.includes(' / ') && listbox()?.querySelector('[data-fve-branch]');
+        if (!$$.open && path && control.clientWidth && control.scrollWidth > control.clientWidth) {
+          const parts = display.split(' / ');
+          if (parts.length > 2) control.value = `${parts[0]} / … / ${parts.at(-1)}`;
+          if (control.scrollWidth > control.clientWidth) control.value = `… / ${parts.at(-1)}`;
+          if (control.scrollWidth > control.clientWidth) control.value = parts.at(-1);
+        }
+        control.placeholder = $$.open && selected.length ? (path ? summary.split(' / ').at(-1) : summary) : settings.placeholder;
       }
       text(host.querySelector('[data-fve-select-announcement]'), selected.length + ' selected');
     };
@@ -122,30 +204,36 @@ function setup({ host, $$, effect, cleanup }) {
       set(listbox(), 'aria-busy', loaded ? null : 'true');
       const query = settings.filter ? $$.query.trim().toLowerCase() : '';
       const items = allOptions();
+      const tree = items.some(item => item.hasAttribute('data-fve-branch'));
+      if (!suggesting) {
+        set(listbox(), 'role', tree ? 'tree' : 'listbox');
+        set(control, 'aria-haspopup', tree ? 'tree' : 'listbox');
+      }
+      if (tree) filterTree(items, loaded, query);
       for (const item of items) {
         item.id ||= fieldId + '-option-v' + [...new TextEncoder().encode(item.dataset.fveOptionValue)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-        const disabled = item.hasAttribute('data-fve-option-disabled') || settings.unavailable || settings.blocked.includes(item.dataset.fveOptionValue);
-        if (item.disabled !== disabled) item.disabled = disabled;
+        const disabled = settings.unavailable || !selectable(item);
+        if (!item.hasAttribute('data-fve-branch') && item.disabled !== disabled) item.disabled = disabled;
         const chosen = selected.some(choice => choice.value === item.dataset.fveOptionValue);
-        hidden(item, !loaded || !item.dataset.fveOptionLabel.includes(query));
-        if (highlightFirst && !item.hidden && !disabled) {
+        if (!tree) hidden(item, !loaded || !item.dataset.fveOptionLabel.includes(query));
+        if (highlightFirst && !item.hidden && !disabled && matches(item)) {
           highlightFirst = false;
           $$.active = item.id;
           listbox().scrollTop = 0;
         }
         set(item, 'aria-disabled', disabled); set(item, 'aria-selected', chosen); set(item, 'data-active', $$.active === item.id ? 'true' : null);
-        const check = item.querySelector('[data-fve-select-check]');
+        const check = row(item).querySelector('[data-fve-select-check]');
         if (check) {
           hidden(check, suggesting && !chosen);
           check.style.visibility = chosen ? '' : 'hidden';
         }
       }
-      for (const group of listbox().querySelectorAll('[role=group]')) hidden(group, !group.querySelector('[role=option]:not([hidden])'));
+      for (const group of listbox().querySelectorAll('[role=group][aria-label]')) hidden(group, !group.querySelector('[data-fve-option-label]:not([hidden])'));
       hidden(panel.querySelector('[data-fve-select-multiple-actions]'), !settings.multiple);
       const all = panel.querySelector('[data-fve-select-action=all]'), clear = panel.querySelector('[data-fve-select-action=clear]');
       const actionLabel = settings.searchable && !settings.filter ? 'Select all results' : 'Select all';
       text(all, actionLabel); set(all, 'aria-label', actionLabel + ' ' + label);
-      all.disabled = settings.unavailable || !loaded || !items.some(option => !option.disabled && !option.hidden && option.getAttribute('aria-selected') !== 'true');
+      all.disabled = settings.unavailable || !loaded || !items.some(option => matches(option) && option.getAttribute('aria-selected') !== 'true');
       set(clear, 'aria-label', 'Clear ' + label); clear.disabled = settings.unavailable || !selected.length;
       hidden(panel.querySelector('[data-fve-select-busy]'), loaded); hidden(panel.querySelector('[data-fve-select-error]'), !loaded);
       hidden(panel.querySelector('[data-fve-select-footer]'), !loaded);
@@ -153,7 +241,7 @@ function setup({ host, $$, effect, cleanup }) {
       hidden(panel.querySelector('[data-fve-select-empty]'), !loaded || anyMatch);
       const currentResults = loaded && (anyMatch || panel.hasAttribute('data-fve-select-query'));
       const expanded = $$.open && !settings.unavailable && (!suggesting || (currentResults && control.matches(':focus')));
-      const active = expanded && $$.active && items.some(i => i.id === $$.active && !i.disabled && !i.hidden) ? $$.active : null;
+      const active = expanded && $$.active && items.some(i => i.id === $$.active && !i.disabled && !i.closest('[hidden]')) ? $$.active : null;
       set(control, 'aria-expanded', expanded);
       if (settings.searchable || !settings.multiple) set(control, 'aria-activedescendant', active);
       set(listbox(), 'aria-activedescendant', active);
@@ -175,16 +263,23 @@ function setup({ host, $$, effect, cleanup }) {
       host.dispatchEvent(new CustomEvent('fve-select-change', { bubbles: true, detail: { value: values[0] || '', values, selected: choices, option } }));
     };
     const focusContent = () => (settings.searchable ? trigger() : listbox())?.focus();
-    const activate = item => { $$.active = item?.id || ''; queueMicrotask(() => { if (host.isConnected && $$.open) document.getElementById($$.active)?.scrollIntoView({ block: 'nearest' }); }); };
+    const activate = item => { $$.active = item?.id || ''; queueMicrotask(() => { if (item?.isConnected && $$.open) row(item).scrollIntoView({ block: 'nearest' }); }); };
     const preferred = () => visible().find(item => item.getAttribute('aria-selected') === 'true') || visible()[0];
     const open = () => {
+      if (!$$.open && listbox()?.querySelector('[data-fve-branch]')) {
+        revealSelection = true;
+        for (const item of allOptions()) if (item.getAttribute('aria-selected') === 'true') {
+          for (let parent = parentBranch(item); parent; parent = parentBranch(parent)) expandedBranches.set(parent, true);
+        }
+      }
       $$.open = true; synchronize();
       (settings.multiple && !settings.searchable ? listbox() : trigger()).focus();
     };
     const choose = item => {
       if (!item || item.disabled || settings.unavailable || !ready()) return;
       $$.active = item.id; $$.typeahead = '';
-      const value = item.dataset.fveOptionValue, label = item.dataset.fveOptionText;
+      if (!selectable(item)) return;
+      const { value, label } = choiceOf(item);
       if (suggesting) {
         const input = trigger();
         $$.open = false;
@@ -203,7 +298,7 @@ function setup({ host, $$, effect, cleanup }) {
     host.addEventListener('input', event => {
       if (!settings.multiple && event.target.matches('[data-fve-select-values] input')) {
         const item = allOptions().find(option => option.dataset.fveOptionValue === event.target.value);
-        $$.selected = item ? [{ value: item.dataset.fveOptionValue, label: item.dataset.fveOptionText }] : [];
+        $$.selected = item ? [choiceOf(item)] : [];
         synchronize(); return;
       }
       if (!settings.searchable || event.target !== trigger() || settings.unavailable) return;
@@ -231,7 +326,7 @@ function setup({ host, $$, effect, cleanup }) {
       const item = event.target.closest('[data-fve-option-value]');
       if (settings.unavailable && (trigger()?.contains(event.target) || popup()?.contains(event.target)) || item?.disabled) { event.preventDefault(); event.stopPropagation(); }
     }, { ...options, capture: true });
-    host.addEventListener('mousedown', event => { if (event.target.closest('[data-fve-option-value], [data-fve-select-action]')) event.preventDefault(); }, options);
+    host.addEventListener('mousedown', event => { if (event.target.closest('[data-fve-option-value], [data-fve-branch-row], [data-fve-select-action]')) event.preventDefault(); }, options);
     host.addEventListener('click', event => {
       if (event.defaultPrevented || event.target.closest('fve-select,fve-input-suggestions') !== host) return;
       if (trigger()?.contains(event.target)) {
@@ -240,8 +335,12 @@ function setup({ host, $$, effect, cleanup }) {
         if ($$.open) $$.open = false; else { open(); if (!settings.multiple) activate(preferred()); }
         return;
       }
-      const item = event.target.closest('[data-fve-option-value]');
-      if (item) { choose(item); return; }
+      const item = event.target.closest(rowSelector);
+      if (item && row(item).contains(event.target)) {
+        if (event.target.closest('[data-fve-expand]')) toggleBranch(item);
+        else choose(item);
+        return;
+      }
       const action = event.target.closest('[data-fve-select-action]');
       if (!action || settings.unavailable) return;
       switch (action.dataset.fveSelectAction) {
@@ -253,7 +352,7 @@ function setup({ host, $$, effect, cleanup }) {
         }
         case 'all':
           focusContent();
-          if (ready()) changed([...$$.selected, ...visible().filter(option => !$$.selected.some(item => item.value === option.dataset.fveOptionValue)).map(item => ({ value: item.dataset.fveOptionValue, label: item.dataset.fveOptionText }))]);
+          if (ready()) changed([...$$.selected, ...allOptions().filter(option => matches(option) && !$$.selected.some(item => item.value === option.dataset.fveOptionValue)).map(choiceOf)]);
           break;
         case 'clear': focusContent(); changed([]); break;
       }
@@ -274,6 +373,13 @@ function setup({ host, $$, effect, cleanup }) {
       if (key === 'Escape' && $$.open) { highlightFirst = false; event.preventDefault(); event.stopPropagation(); $$.open = false; $$.typeahead = ''; synchronize(); trigger().focus(); }
       else if (key === 'Tab' && $$.open) { if (!settings.multiple) choose(available[index]); else trigger().focus(); $$.open = false; }
       else if (event.altKey && key === 'ArrowUp' && $$.open && !searching) { event.preventDefault(); if (!settings.multiple) choose(available[index]); else { $$.open = false; synchronize(); trigger().focus(); } }
+      else if ($$.open && index >= 0 && (key === 'ArrowLeft' || key === 'ArrowRight') && (!searching || !$$.query) && listbox().getAttribute('role') === 'tree') {
+        const item = available[index], right = key === 'ArrowRight';
+        event.preventDefault();
+        if (item.hasAttribute('data-fve-branch') && right !== (item.getAttribute('aria-expanded') === 'true')) toggleBranch(item);
+        else if (right && item.contains(available[index + 1] || null)) activate(available[index + 1]);
+        else if (!right && parentBranch(item)) activate(parentBranch(item));
+      }
       else if (key === 'ArrowDown' || key === 'ArrowUp') {
         event.preventDefault(); const wasOpen = $$.open; open();
         if (event.altKey) { if (!wasOpen) activate(preferred()); return; }
@@ -282,7 +388,7 @@ function setup({ host, $$, effect, cleanup }) {
         else activate(available[Math.max(0, Math.min(available.length - 1, (index < 0 ? 0 : index + (key === 'ArrowDown' ? 1 : -1))))]);
       } else if ((key === 'Home' || key === 'End') && !searching) { event.preventDefault(); open(); activate(key === 'Home' ? visible()[0] : visible().at(-1)); }
       else if (!searching && (key === 'PageUp' || key === 'PageDown')) { event.preventDefault(); open(); activate(visible()[Math.max(0, Math.min(visible().length - 1, index < 0 ? 0 : index + (key === 'PageDown' ? 10 : -10)))]); }
-      else if (key === 'Enter' && (!searching || ($$.open && index >= 0)) || !searching && key === ' ') { event.preventDefault(); if ($$.open && $$.active) choose(available[index]); else { open(); activate(preferred()); } }
+      else if (key === 'Enter' && (!searching || ($$.open && index >= 0)) || !searching && key === ' ') { event.preventDefault(); if ($$.open && index >= 0) choose(available[index]); else { open(); activate(preferred()); } }
       else if (!searching && key.length === 1 && key !== ' ' && !event.altKey && !event.ctrlKey && !event.metaKey) {
         event.preventDefault(); $$.typeahead = Date.now() - $$.typeaheadTime > 700 ? key.toLowerCase() : $$.typeahead + key.toLowerCase(); $$.typeaheadTime = Date.now(); open();
         const text = [...$$.typeahead].every(character => character === $$.typeahead[0]) ? $$.typeahead[0] : $$.typeahead, start = Math.max(0, index + 1), choices = visible();
@@ -290,8 +396,11 @@ function setup({ host, $$, effect, cleanup }) {
       }
     }, options);
     const moved = event => event.pointerType !== 'touch' && (event.clientX !== pointerX || event.clientY !== pointerY);
-    host.addEventListener('pointermove', event => { const item = event.target.closest('[data-fve-option-value]'); if (item && !item.disabled && ready() && moved(event)) $$.active = item.id; }, options);
-    host.addEventListener('pointerout', event => { const item = event.target.closest('[data-fve-option-value]'); if (item && !item.contains(event.relatedTarget) && moved(event) && $$.active === item.id) $$.active = ''; }, options);
+    host.addEventListener('pointermove', event => {
+      const item = event.target.closest(rowSelector);
+      if (item && ready() && moved(event)) $$.active = selectable(item) && !event.target.closest('[data-fve-expand]') ? item.id : '';
+    }, options);
+    host.addEventListener('pointerout', event => { const item = event.target.closest(rowSelector); if (item && !item.contains(event.relatedTarget) && moved(event) && $$.active === item.id) $$.active = ''; }, options);
     window.addEventListener('pointermove', event => { pointerX = event.clientX; pointerY = event.clientY; }, options);
     host.addEventListener('beforetoggle', event => {
       if (event.target !== popup() || hidingEmpty) return;
@@ -302,7 +411,10 @@ function setup({ host, $$, effect, cleanup }) {
       }
       if (!suggesting) host.dispatchEvent(new CustomEvent($$.open ? 'fve-select-open' : 'fve-select-close', { bubbles: true, detail: { query: $$.query } }));
     }, { ...options, capture: true });
-    window.addEventListener('resize', positionSoon, options);
+    window.addEventListener('resize', () => {
+      if (!$$.open && !suggesting && settings.searchable) syncSelection(trigger(), $$.selected);
+      positionSoon();
+    }, options);
     window.addEventListener('scroll', event => { if (!(event.target instanceof Node && popup()?.contains(event.target))) positionSoon(); }, { ...options, capture: true });
     const reconcile = () => {
       if (!host.isConnected) return;

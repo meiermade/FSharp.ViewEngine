@@ -22,7 +22,7 @@
 
 - Give every consumer-facing reusable component a dedicated documentation route and navigation entry.
 - A component page owns that component's focused variants, states, interactions, and copyable F# examples.
-- Each example should teach a distinct capability or composition. Use short, consumer-facing titles and realistic content. Group related states, avoid exhaustive permutations and repeated coverage of other components, and keep regression-only cases out of the public gallery. Put brief guidance beside the relevant example.
+- Each example should teach a distinct capability or composition. Keep titles short. Describe the component capability in titles and guidance, not the sample data or an application-specific workflow. Use realistic, concrete content in previews and copyable code. Group related states, avoid exhaustive permutations and repeated coverage of other components, and keep regression-only cases out of the public gallery. Put brief guidance beside the relevant example.
 - Composition pages may demonstrate several components together, but must never be the only documentation location for a component.
 - Keep supporting data constructors and tightly coupled helpers on their owning component page; do not create pages for internal implementation modules.
 - Keep layout-component galleries focused on structure and behavior with minimal illustrative content, not complete application workflows.

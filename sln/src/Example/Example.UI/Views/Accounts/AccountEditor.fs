@@ -15,7 +15,6 @@ open Overlay
 module internal AccountEditor =
     let private accountForm (query: Query) existing =
         let account = query.records.accounts |> List.tryFind (fun row -> Some row.id = existing)
-        let proposedParent = query.records.accounts |> List.tryFind (fun row -> string row.id = query.parent)
         let excluded = account |> Option.map (subtree query.records) |> Option.defaultValue []
         let parents = query.records.accounts |> List.filter (fun row -> not (List.contains row excluded))
 
@@ -34,11 +33,6 @@ module internal AccountEditor =
                 ""
             else
                 account |> Option.map _.name |> Option.defaultValue ""
-
-        let kind =
-            account
-            |> Option.map (fun item -> string item.accountType)
-            |> Option.defaultWith (fun () -> proposedParent |> Option.map (fun row -> string row.accountType) |> Option.defaultValue "Asset")
 
         let draft =
             match query.editorDraft with
@@ -85,134 +79,49 @@ module internal AccountEditor =
                 | None -> ()
             }
 
-        let invalidFixedDetails =
-            draft
-            |> Option.exists (fun value ->
-                value.currency <> "USD"
-                || value.subtype <> "Generic"
-                || value.observedBalance <> "not-required")
+        let invalidParent = query.state = "invalid-parent"
 
         let parentId =
             draft
             |> Option.map _.parentId
             |> Option.defaultWith (fun () ->
-                if query.state = "invalid-details" then
-                    parents |> List.find (fun row -> isRoot row && string row.accountType <> kind) |> _.id |> string
+                if invalidParent then ""
                 else
-                    proposedParent |> Option.map _.id
+                    parents |> List.tryFind (fun row -> string row.id = query.parent)
+                    |> Option.map _.id
                     |> Option.orElseWith (fun () -> account |> Option.bind _.parentId)
-                    |> Option.defaultWith (fun () -> parents |> List.find (fun row -> isRoot row && string row.accountType = kind) |> _.id)
+                    |> Option.defaultWith (fun () -> parents |> List.find isRoot |> _.id)
                     |> string)
 
-        let editorSelect name (label: string) selected options (validation: string option) =
-            let options =
-                if options |> List.exists (fst >> (=) selected) then
-                    options
-                else
-                    (selected, "Unavailable value") :: options
+        let parentField = elementId query "template-editor-parentId"
+
+        form {
+            _id (elementId query "template-account-form")
+            _dataIndicator ("_example_account_pending", ["root"])
+            _dataOn ("submit", query.submitAction "_example_account_pending")
+            _method "post"
+            _action (collectionHref query page)
+            _ariaLabel (if existing.IsSome then "Edit account" else "Create account")
+            _class "grid gap-5"
+            editorContextFields query
+            name
 
             fveField {
-                fveLabel {
-                    _for (elementId query ("template-editor-" + name))
-                    label
-                }
-
+                fveLabel { _for parentField; "Parent account" }
                 fveSelect {
-                    _id (elementId query ("template-editor-" + name))
-                    _name name
-                    if name = "parentId" then _searchable true
-                    _value selected
-                    _ariaInvalid (Option.isSome validation)
-
-                    _ariaDescribedby (
-                        String.concat
-                            " "
-                            [ if Option.isSome (validation) then
-                                  elementId query ("template-editor-" + name) + "-validation" ]
-                    )
-
-                    fveSelectContent {
-                        for value, label, disabled in
-                            (options |> List.map (fun (value, label) -> (value, label, false))) do
-                            fveSelectItem {
-                                _value value
-                                _label label
-                                _disabled disabled
-                            }
-                    }
+                    _id parentField
+                    _name "parentId"
+                    _searchable true
+                    _value parentId
+                    _ariaInvalid invalidParent
+                    if invalidParent then _ariaDescribedby (parentField + "-validation")
+                    accountOptions parents parentId
                 }
-
-                match validation with
-                | Some message ->
+                if invalidParent then
                     fveFieldError {
-                        _id (elementId query ("template-editor-" + name) + "-validation")
-                        message
+                        _id (parentField + "-validation")
+                        "Choose an available parent outside this account’s branch."
                     }
-                | None -> ()
-            }
-
-        div {
-            _class "grid gap-5"
-
-            if query.state = "invalid-details" && invalidFixedDetails then
-                notice
-                    query
-                    "template-account-details-invalid"
-                    "Check account details"
-                    "The submitted account details are unavailable. Reload the form and try again."
-                    Color.Error
-
-            form {
-                _id (elementId query "template-account-form")
-                _dataIndicator ("_example_account_pending", ["root"])
-                _dataOn ("submit", query.submitAction "_example_account_pending")
-                _method "post"
-                _action (collectionHref query page)
-                _ariaLabel (if existing.IsSome then "Edit account" else "Create account")
-                _class "grid gap-5"
-                editorContextFields query
-                name
-
-                editorSelect
-                    "parentId"
-                    "Parent account"
-                    parentId
-                    (parents |> List.sortBy (fun row -> not (isRoot row), row.name) |> List.map (fun row -> string row.id, row.name))
-                    (if query.state = "invalid-details" && not invalidFixedDetails then
-                         Some "Choose a parent account of the same type, outside this account’s branch."
-                     else
-                         None)
-
-                editorSelect
-                    "accountType"
-                    "Account type"
-                    (draft |> Option.map _.accountType |> Option.defaultValue kind)
-                    (query.catalog.accountTypes |> List.map (fun kind -> string kind, string kind))
-                    (if query.state = "invalid-type" then
-                         Some "Choose an available account type."
-                     else
-                         None)
-
-                hidden "subtype" "Generic"
-                hidden "currency" "USD"
-                hidden "observedBalance" "not-required"
-
-                fveDescriptionList {
-                    fveDescriptionListItem {
-                        _label "Subtype"
-                        "Generic"
-                    }
-
-                    fveDescriptionListItem {
-                        _label "Commodity"
-                        "USD"
-                    }
-
-                    fveDescriptionListItem {
-                        _label "Month-end observed balance"
-                        "Not required"
-                    }
-                }
             }
         }
 

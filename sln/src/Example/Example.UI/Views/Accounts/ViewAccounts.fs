@@ -78,7 +78,6 @@ module internal ViewAccounts =
             [ selection.heading
               collectionSort query ApplicationPage.Accounts "name" "name-desc" "Account" ""
               fveTableHead { "Type" }
-              fveTableHead { "Commodity" }
               collectionSort query ApplicationPage.Accounts "balance-asc" "balance" "Balance" "text-right"
               fveTableHead { _class "text-right"; "Total balance (USD)" }
               fveTableHead { _class "text-right"; "Actions" } ]
@@ -127,7 +126,6 @@ module internal ViewAccounts =
                           }
                       }
                       fveTableCell { _label "Type"; string account.accountType }
-                      fveTableCell { _label "Commodity"; account.currency }
                       fveTableCell { _label "Balance"; _class "text-right tabular-nums"; money (account.balance) }
                       fveTableCell { _label "Total balance (USD)"; _class "text-right tabular-nums"; money (account.totalBalance) }
                       fveTableCell {

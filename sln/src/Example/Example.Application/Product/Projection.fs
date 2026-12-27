@@ -45,8 +45,7 @@ let home records (source: Ledger.Home.ReadHomeResponse) : Home =
 
 let validateAccount records (draft: AccountDraft) =
     Operations.validateAccount records
-        { existingAccountId = draft.existingAccountId; name = draft.name; accountType = draft.accountType
-          parentId = draft.parentId; currency = draft.currency; subtype = draft.subtype; observedBalance = draft.observedBalance }
+        { existingAccountId = draft.existingAccountId; name = draft.name; parentId = draft.parentId }
 
 let profileError (draft: ProfileDraft) =
     match Operations.validateProfile

@@ -37,7 +37,8 @@ module View =
                 "Team members"
             }
 
-            fveMultiSelect {
+            fveSelect {
+                _multiple true
 
 
 
@@ -65,7 +66,8 @@ module View =
                 "Assigned members"
             }
 
-            fveMultiSelect {
+            fveSelect {
+                _multiple true
 
 
 
@@ -93,7 +95,8 @@ module View =
                 "Disabled members"
             }
 
-            fveMultiSelect {
+            fveSelect {
+                _multiple true
 
 
 
@@ -122,7 +125,8 @@ module View =
                 "Updating members"
             }
 
-            fveMultiSelect {
+            fveSelect {
+                _multiple true
 
 
 
@@ -162,7 +166,8 @@ module View =
                         "Reviewers"
                     }
 
-                    fveMultiSelect {
+                    fveSelect {
+                        _multiple true
 
 
 
@@ -221,7 +226,8 @@ module View =
                 "Search members"
             }
 
-            fveMultiSelect {
+            fveSelect {
+                _multiple true
                 _id "searchMemberIds"
                 _name "searchMemberIds"
                 _searchable true
@@ -246,7 +252,8 @@ module View =
                 "Disabled search members"
             }
 
-            fveMultiSelect {
+            fveSelect {
+                _multiple true
 
 
 
@@ -276,7 +283,8 @@ module View =
                 "Updating search members"
             }
 
-            fveMultiSelect {
+            fveSelect {
+                _multiple true
 
 
 
@@ -307,7 +315,8 @@ module View =
                 "Loading members"
             }
 
-            fveMultiSelect {
+            fveSelect {
+                _multiple true
 
 
 
@@ -387,7 +396,8 @@ field.lookup = new AbortController();
                 "Remote members"
             }
 
-            fveMultiSelect {
+            fveSelect {
+                _multiple true
 
 
                 _values (([ ("alex", "Alex Morgan", false) ]) |> List.map (fun (value, _, _) -> value))
@@ -476,7 +486,8 @@ field.lookup = new AbortController();
                         "Assignees"
                     }
 
-                    fveMultiSelect {
+                    fveSelect {
+                        _multiple true
 
 
 
@@ -924,6 +935,54 @@ field.lookup = new AbortController();
           "seconditem_query", "fve-select-seconditem-popup"
           "components_loading_item_query", "fve-select-components_loading_item-popup" ]
 
+    let accountOptions =
+        fveSelectContent {
+            fveSelectParentItem {
+                _value "assets"
+                _label "Assets"
+                _expanded true
+                fveSelectParentItem {
+                    _value "current"
+                    _label "Current assets"
+                    _expanded true
+                    fveSelectItem { _value "operating"; "Operating checking" }
+                    fveSelectItem { _value "receivable"; "Accounts receivable" }
+                }
+                fveSelectParentItem {
+                    _value "reserves"
+                    _label "Reserves"
+                    fveSelectItem { _value "reserve"; "Reserve checking" }
+                    fveSelectItem { _value "savings"; "Savings" }
+                }
+            }
+            fveSelectParentItem {
+                _value "liabilities"
+                _label "Liabilities"
+                _disabled true
+                fveSelectItem { _value "card"; "Business credit card" }
+                fveSelectItem { _value "payable"; "Accounts payable" }
+            }
+            fveSelectItem { _value "revenue"; "Revenue" }
+        }
+
+    let accountSelect =
+        fveSelect {
+            _name "parentAccount"
+            _ariaLabel "Parent account"
+            _placeholder "Search accounts"
+            _searchable true
+            accountOptions
+        }
+
+    let multipleAccounts =
+        fveSelect {
+            _name "accounts"
+            _ariaLabel "Accounts"
+            _multiple true
+            _values ["savings"]
+            accountOptions
+        }
+
     let composedStatusSelect =
         let icon (name: IconName) = fveIcon { _name name; _size Size.Small }
 
@@ -1158,6 +1217,10 @@ field.lookup = new AbortController();
                   "Custom items and groups"
                   [ "composedStatusSelect" ]
                   (fieldSurface composedStatusSelect)
+              sample "select-nested" "Nested items" [ "accountOptions"; "accountSelect" ] (fieldSurface accountSelect)
+              |> note (p {
+                  "Use "; Html.code { "fveSelectParentItem" }; " to nest selectable items. Select a parent by its label or expand it with the chevron. Search reveals matching items and their ancestors. Disabled parents can still be expanded."
+              })
               sample
                   "select-multiple"
                   "Multiple selection"
@@ -1204,6 +1267,7 @@ field.lookup = new AbortController();
 
     let fixtureExamples () =
             [ sample "select-default" "Default" [ "frequencyOptions"; "defaultSelect" ] (fieldSurface defaultSelect)
+              sample "select-nested-multiple" "Multiple accounts" [ "accountOptions"; "multipleAccounts" ] (fieldSurface multipleAccounts)
               sample "select" "Selected-item alignment (default)" [ "basicSelect" ] (fieldSurface basicSelect)
               sample "select-help" "With help text" [ "selectWithHelp" ] (fieldSurface selectWithHelp)
               sample
@@ -1355,7 +1419,7 @@ field.lookup = new AbortController();
         { description = "Choose one or more options from a list."
           usage = [
               p {
-                  "Use "; Html.code { "fveSelect" }; " for one option or "; Html.code { "fveMultiSelect" }; " for several. For free-form text with suggestions, use "
+                  "Use "; Html.code { "fveSelect" }; " for one option or add "; Html.code { "_multiple true" }; " for several (replaces fveMultiSelect). For free-form text with suggestions, use "
                   fveLink { _href "/components/input#components-input-suggestions"; _underline LinkUnderline.Always; "Input" }
                   "."
               }

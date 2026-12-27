@@ -111,7 +111,7 @@ module View =
               (calendarSurface defaultDayCalendar)
           sample
               "day-calendar-events"
-              "Overlapping sessions"
+              "Overlapping events"
               (calendarExampleSource "calendarDayExample")
               (connectedCalendarSurface calendarDayExample)
           |> note (p { "Use "; Html.code { "CalendarEvent.withPreview" }; " to open event details in a popover." })
@@ -125,7 +125,7 @@ module View =
               "Time range selection"
               ["CalendarDemoSelection"; "calendarDemoDate"; "defaultCalendarSelection"; "calendarReviewHref"; "calendarAvailableRanges"; "calendarAvailabilityEvents"; "calendarRangeExample"]
               (connectedCalendarSurface (dayRangePreview selection))
-          |> note (p { "Submit "; Html.code { "selection.start" }; " and "; Html.code { "selection.minutes" }; " to check availability before booking." }) ]
+          |> note (p { "Submit the selected range as a start time ("; Html.code { "selection.start" }; ") and a duration in minutes ("; Html.code { "selection.minutes" }; ")." }) ]
 
     let dayCalendarExamples = dayCalendarExamplesFor defaultCalendarSelection
 

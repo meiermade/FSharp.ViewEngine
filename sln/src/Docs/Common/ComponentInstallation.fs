@@ -165,7 +165,7 @@ module ComponentInstallation =
                 let pattern =
                     match name with
                     | "field" -> @"\bfve(?:Field|Label|FieldDescription|FieldError)\b"
-                    | "select" -> @"\bfve(?:Select|MultiSelect)\b"
+                    | "select" -> @"\bfveSelect\b"
                     | _ -> $@"\b{builder}\b"
 
                 not (installed.Contains name) && Regex.IsMatch(source, pattern))

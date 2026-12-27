@@ -53,7 +53,7 @@ module internal Domain =
             "Example.Domain/Domain.fs owns immutable financial fixtures, organization/environment/ledger context, balance calculations and deletion eligibility."
             [ "System and FSharp.Core only." ]
             types
-            [ "System roots SHALL have no parent and SHALL NOT be edited or deleted. Non-root accounts SHALL have a parent of the same type outside their own branch."
+            [ "System roots SHALL have no parent and SHALL NOT be edited or deleted. Non-root accounts SHALL inherit the type of a parent outside their own branch. Placeholder is an Equity root."
               "Transfers SHALL have distinct source and destination accounts and a positive amount. Direct balance SHALL equal opening balance plus incoming transfers minus outgoing transfers."
               "Total balance SHALL include each account in the subtree once. Transfers internal to the subtree SHALL appear once in its activity with zero net change."
               "Chart balances SHALL carry forward activity before the inclusive visible date range; scenario projections SHALL NOT replace recorded balances."
