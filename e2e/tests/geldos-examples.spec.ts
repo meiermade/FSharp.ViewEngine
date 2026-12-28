@@ -9,6 +9,7 @@ test('Marketing is a standalone Geldos example with connected product navigation
   await page.getByRole('link', { name: 'Marketing example (opens in a new tab)', exact: true }).click()
   const site = await opened
   site.on('pageerror', error => errors.push(error.message))
+  await site.waitForLoadState('load')
   await expect(site.getByRole('heading', { name: 'Your financial operating system', level: 1, exact: true })).toBeVisible()
   await expect(site.locator('[data-example-marketing]')).toHaveAttribute('data-example-marketing', 'geldos')
   await expect(site.getByRole('img', { name: /Geldos showing account balances/ })).toBeVisible()
@@ -20,6 +21,7 @@ test('Marketing is a standalone Geldos example with connected product navigation
   await expect(site.getByRole('heading', { name: 'Sign up for Geldos', exact: true })).toBeVisible()
   await expect(site.getByRole('main').locator('form')).toHaveCount(0)
   await site.getByRole('main').getByRole('link', { name: 'Back to Geldos', exact: true }).click()
+  await expect(site).toHaveURL('/examples/marketing')
   await site.setViewportSize({ width: 320, height: 720 })
   const product = site.getByRole('navigation', { name: 'Product', exact: true })
   for (const name of ['Features', 'Pricing', 'Docs', 'View example source on GitHub']) {
