@@ -14,8 +14,11 @@ test('only the Account label activates the Select, not the blank space beside it
   await page.mouse.click(x, y)
   await expect(account).toHaveAttribute('aria-expanded', 'false')
   await label.click()
-  await expect(account).toBeFocused()
   await expect(account).toHaveAttribute('aria-expanded', 'true')
+  const search = page.getByRole('combobox', { name: 'Search choices', exact: true })
+  await expect(search).toBeFocused()
+  await search.press('Escape')
+  await expect(account).toBeFocused()
 })
 
 test('Select retains its native-label-derived listbox name after validation and accepted server morphs @cross-browser', async ({ page }) => {

@@ -1862,8 +1862,13 @@ test('code and preview examples support pointer and keyboard tabs', crossBrowser
 test('article pagers continue the learning path', async ({ page }) => {
   await page.goto('/getting-started/first-view', { waitUntil: 'domcontentloaded' })
   const next = page.getByRole('navigation', { name: 'Page navigation' }).getByRole('link', { name: /Next/ })
+  const origin = await page.evaluate(() => performance.timeOrigin)
+  await next.click()
+  await expect(page).toHaveURL('/core-concepts')
+  await expect(page.getByRole('heading', { level: 1, name: 'Core concepts' })).toBeVisible()
   await next.click()
   await expect(page).toHaveURL('/guides/elements-and-attributes')
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
   await expect(page.getByRole('heading', { level: 1, name: 'Elements and attributes' })).toBeVisible()
 })
 

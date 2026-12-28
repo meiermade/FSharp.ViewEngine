@@ -158,6 +158,24 @@ test('short filter drawers scroll choices between the editor header and Close @c
   await expect(filter.locator('dialog')).toBeHidden()
 })
 
+test('a failed team lookup retries in the open drawer without submitting filters @cross-browser', async ({ page }) => {
+  await page.setViewportSize({width:375,height:760})
+  await page.goto('/components/filter?team=design&type=Active')
+  const before = page.url()
+  const team = page.locator('#team-filters')
+  const commits: string[] = []
+  page.on('request', request => { if (request.url().includes('/components/filter/patch')) commits.push(request.url()) })
+  await page.route('**/components/filter/teams*', route => route.fulfill({status:500,body:'Unavailable'}), {times:1})
+  await team.locator('[data-collection-trigger]').click()
+  await team.getByRole('button',{name:/^Team/}).click()
+  await expect(team.getByRole('alert')).toContainText('Could not load teams')
+  await team.getByRole('button',{name:'Retry'}).click()
+  await expect(team.getByRole('treeitem',{name:'Design'})).toHaveAttribute('aria-selected','true')
+  await expect(team.getByRole('alert')).toHaveCount(0)
+  expect(commits).toEqual([])
+  await expect(page).toHaveURL(before)
+})
+
 test('remote filter and range patch only the submitted editor @cross-browser', async ({page}) => {
   await page.goto('/components/filter')
   const origin = await page.evaluate(() => performance.timeOrigin)
@@ -196,6 +214,24 @@ test('Escape dismisses one layer at a time and restores the invoking control @cr
   await page.keyboard.press('Escape')
   await expect(trigger).toBeFocused()
   await expect(trigger).toHaveAttribute('aria-expanded','false')
+})
+
+test('rapid removals target the intended sort fields before the first patch arrives @cross-browser', async ({page}) => {
+  await page.goto('/components/sort?sort=date-asc,amount-desc,customer-asc')
+  const sort = page.locator('fve-sort')
+  await sort.locator('[data-collection-trigger]').click()
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/components/sort/patch*', async route => { await held; await route.continue() }, {times:1})
+  const first = page.waitForRequest('**/components/sort/patch*')
+  try {
+    await sort.getByRole('button',{name:'Remove Order date'}).click()
+    await first
+    await sort.getByRole('button',{name:'Remove Amount'}).click()
+  } finally { release() }
+  await expect(page).toHaveURL(url => url.searchParams.get('sort') === 'customer-asc')
+  await expect(sort.locator('[data-rule]')).toHaveCount(1)
+  await expect(sort.getByRole('button',{name:'Remove Customer'})).toBeVisible()
 })
 
 test('sort rules are unique, editable and reorderable without dismissing the panel @cross-browser', async ({page}) => {

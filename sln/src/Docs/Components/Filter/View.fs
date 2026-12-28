@@ -81,15 +81,30 @@ module View =
                         fveChoiceItem { _value "design"; _label "Design" }
                         fveChoiceItem { _value "engineering"; _label "Engineering" }
                     }
-                else p { _role "status"; "Loading teams…" }
+                else
+                    p { _role "status"; _dataShow "$_loading_teams"; "Loading teams…" }
+                    div {
+                        _role "alert"; _class "flex items-center justify-between gap-2"
+                        _style "display:none"; _dataShow "!$_loading_teams"
+                        "Could not load teams."
+                        fveButton {
+                            _type "button"; _variant ButtonVariant.Ghost
+                            _dataOn ("click", "el.closest('fve-filter').dispatchEvent(new CustomEvent('fve-filter-edit'))")
+                            "Retry"
+                        }
+                    }
             }
         }
 
     let teamFilters (submit:HtmlAttribute) (categories:HtmlElement) =
         form {
             _id "team-filter-preview"; _method "get"; _action "/components/filter"; submit
-            _dataOn ("fve-filter-edit", "if (!el.querySelector('fve-choice-list')) @get('/components/filter/teams', {contentType:'form', retry:'never'})")
-            fveFilter { _id "team-filters"; categories }
+            fveFilter {
+                _id "team-filters"
+                _dataIndicator ("_loading_teams", ["root"])
+                _dataOn ("fve-filter-edit", "if (!$_loading_teams && !el.querySelector('fve-choice-list')) @get('/components/filter/teams', {contentType:'form', retry:'never'})")
+                categories
+            }
         }
 
     let teamsRoute : HttpHandler =

@@ -8,39 +8,46 @@ rocket('fve-sort', {
     const rows = () => [...panel.querySelectorAll('[data-rule]')];
     const field = () => panel.querySelector('[data-rules]');
     const rules = () => field().value.split(',').filter(Boolean);
+    // The submitted order can be ahead of the rendered rows until the next patch.
+    const key = token => token.slice(0, token.lastIndexOf('-'));
+    const indexOf = (values, row) => values.findIndex(token => key(token) === row.dataset.rule);
     let focus, dragging, over;
     const save = (values, selector) => {
-      if (new Set(values.map(token => token.slice(0, token.lastIndexOf('-')))).size !== values.length) return;
       field().value = values.join(',');
       field().disabled = !values.length;
       focus = selector;
       count(values.length);
       commit();
     };
-    const move = (from, to) => {
-      const values = rules();
+    const move = (values, from, to) => {
       if (from < 0 || to < 0 || to >= values.length || to === from) return;
       values.splice(to, 0, ...values.splice(from, 1));
       save(values, [to, '[data-move]']);
     };
     panel.addEventListener('fve-select-change', event => {
       const el = event.target, values = rules(), value = event.detail.value;
+      if (el.matches('[data-add],[data-field]') && values.some(token => key(token) === value)) return;
       if (el.matches('[data-add]')) {
         values.push(value + '-asc');
         save(values, [values.length - 1, '[data-direction] button']);
       } else {
-        const row = el.closest('[data-rule]'), index = rows().indexOf(row);
+        const row = el.closest('[data-rule]');
+        if (!row) return;
+        const index = indexOf(values, row);
         if (index < 0) return;
         const changingField = el.matches('[data-field]');
         const previous = values[index];
         values[index] = changingField ? value + previous.slice(previous.lastIndexOf('-')) : row.dataset.rule + '-' + value;
-        if (values[index] !== previous) save(values, [index, changingField ? '[data-field] button' : '[data-direction] button']);
+        if (values[index] === previous) return;
+        if (changingField) row.dataset.rule = value;
+        save(values, [index, changingField ? '[data-field] button' : '[data-direction] button']);
       }
     }, options);
     panel.addEventListener('click', event => {
       if (event.target.closest('[data-clear]')) save([], [0, '[data-add]']);
       if (event.target.closest('[data-remove]')) {
-        const values = rules(), index = rows().indexOf(event.target.closest('[data-rule]'));
+        const values = rules(), index = indexOf(values, event.target.closest('[data-rule]'));
+        if (index < 0) return;
         values.splice(index, 1);
         save(values, [Math.min(index, values.length - 1), '[data-remove]']);
       }
@@ -48,14 +55,17 @@ rocket('fve-sort', {
     panel.addEventListener('keydown', event => {
       if (!event.target.closest('[data-move]') || !['ArrowUp','ArrowDown'].includes(event.key)) return;
       event.preventDefault();
-      const index = rows().indexOf(event.target.closest('[data-rule]'));
-      move(index, index + (event.key === 'ArrowUp' ? -1 : 1));
+      const values = rules(), index = indexOf(values, event.target.closest('[data-rule]'));
+      move(values, index, index + (event.key === 'ArrowUp' ? -1 : 1));
     }, options);
     const highlight = row => {
       over?.removeAttribute('data-over'); over = row; over?.setAttribute('data-over','');
     };
     const drop = () => {
-      if (dragging && over) move(rows().indexOf(dragging), rows().indexOf(over));
+      if (dragging && over) {
+        const values = rules();
+        move(values, indexOf(values, dragging), indexOf(values, over));
+      }
       dragging = null; highlight(null);
     };
     panel.addEventListener('dragstart', event => {
