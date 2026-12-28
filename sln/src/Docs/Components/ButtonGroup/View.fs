@@ -121,7 +121,7 @@ module View =
 
                     fveSelectContent {
                         for choice in ([ ("csv", "CSV", false); ("json", "JSON", false); ("pdf", "PDF", false) ]) do
-                            fveSelectItem {
+                            fveChoiceItem {
                                 let value, label, disabled = choice
                                 _value value
                                 _label label

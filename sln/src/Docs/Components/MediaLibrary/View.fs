@@ -57,7 +57,8 @@ module View =
         library
         |> fun libraryWithActions ->
             div {
-                _attr ("data-signals__root__ifmissing", "{mediastate: 'ready'}")
+                _attr ("data-signals__root__ifmissing", "{mediastate: 'ready', mediaempty: false}")
+                _dataOn ("fve-selection-change", "$mediaempty = evt.detail.keys.length === 0")
                 _class "grid gap-4"
 
                 div {
@@ -100,12 +101,12 @@ module View =
                 div {
                     _dataShow "$mediastate == 'ready'"
                     _class "grid gap-4"
-                    libraryWithActions
-
                     div {
-                        _class "flex flex-wrap gap-2"
+                        _class "sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--fve-border)] bg-[var(--fve-surface)] py-1"
 
                         fveButton {
+                            _variant ButtonVariant.Ghost
+                            _dataAttr ("disabled", "$mediaempty")
                             _dataOn (
                                 "click",
                                 "document.getElementById('media-edit-feedback').textContent = 'Selected asset IDs: ' + Array.from(document.querySelectorAll('#product-media input:checked')).map(input => input.value).join(', ')"
@@ -115,14 +116,18 @@ module View =
                         }
 
                         fveButton {
+                            _variant ButtonVariant.Ghost
+                            _dataAttr ("disabled", "$mediaempty")
                             _dataOn (
                                 "click",
                                 "document.getElementById('product-media')?.dispatchEvent(new CustomEvent('fve-selection-clear'))"
                             )
 
-                            "Clear selection"
+                            "Clear all"
                         }
                     }
+
+                    libraryWithActions
 
                     fveField {
                         fveLabel {

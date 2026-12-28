@@ -223,7 +223,7 @@ module ThemeTokens =
                         _id "theme-token-group"; _name "tokenGroup"; _value state.group
                         fveSelectContent {
                             for value, label in groups do
-                                fveSelectItem { _value value; label }
+                                fveChoiceItem { _value value; label }
                         }
                     }
                 }

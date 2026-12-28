@@ -221,6 +221,7 @@ module ComponentAttributes =
         static member _underline(value:LinkUnderline) =
             Html._attr("underline", if value = LinkUnderline.OnInteraction then "on-interaction" else "always")
         static member _values(value:string list) = Html._attr("values", System.Text.Json.JsonSerializer.Serialize value)
+        static member _searchable(value:bool) = Html._attr("searchable", if value then "true" else "false")
         static member _expanded(value:bool) = Html._attr("expanded", if value then "true" else "false")
         static member _clearable(value:bool) = Html._attr("clearable", if value then "true" else "false")
         static member _announcement(value:LiveAnnouncement) = Html._attr("announcement", match value with LiveAnnouncement.Static -> "static" | LiveAnnouncement.Polite -> "polite" | LiveAnnouncement.Assertive -> "assertive")
@@ -415,6 +416,15 @@ module internal ControlGroup =
         "isolate inline-flex items-stretch [&>*]:shrink-0 [&>*:focus-within]:relative [&>*:focus-within]:z-10 "
         + controls + " " + surfaces + " " + geometry orientation
 
+module internal Panel =
+    // Keep the native element and role at each call site. Only the body scrolls.
+    let stack = "flex min-h-0 min-w-0 flex-col"
+    let header = "shrink-0 border-b border-[var(--fve-border)]"
+    let body = "min-h-0 min-w-0 overflow-y-auto overscroll-contain"
+    let footer = "shrink-0 border-t border-[var(--fve-border)]"
+    let toolbar = header + " flex items-center gap-2 px-2 py-1"
+    let caption = "px-3 py-1.5 text-xs text-[var(--fve-muted-text)]"
+
 module internal ComponentHtml =
     let classes values = values |> List.filter (String.IsNullOrWhiteSpace >> not) |> String.concat " "
 
@@ -424,7 +434,6 @@ module internal ComponentHtml =
         [ _tabindex 0; _attr("scroll-step", "80"); _attr("follow-focus", "") ]
 
     // A menu or suggestion list inside a dialog needs a distinct fill above the raised panel.
-    let popupClasses = "border border-[var(--fve-border)] bg-[var(--fve-surface)] in-[dialog]:bg-(--fve-surface-subtle) shadow-lg outline-none forced-colors:border-[CanvasText]"
     let popupFieldClasses = "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)] forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-[Highlight]"
     let popupControlClasses = "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)] forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-[Highlight]"
     let popupItemClasses =

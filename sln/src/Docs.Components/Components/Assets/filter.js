@@ -1,75 +1,94 @@
-import { rocket } from './datastar-rocket.1.0.5.js';
+import {rocket} from './datastar-rocket.1.0.5.js';
+import {collectionPanel} from './collection-panel.js';
 
 rocket('fve-filter', {
   mode: 'light',
-  setup: ({ host, cleanup }) => {
-    const events = new AbortController();
-    const on = (type, handler) => host.addEventListener(type, handler, { capture: true, signal: events.signal });
-    const editor = () => host.querySelector('[data-filter-editor]');
-    const categories = () => editor().querySelector('[data-categories]');
-    const current = () => editor().querySelector('[data-group]:not([hidden])');
-    const reset = (restoreFocus = false) => {
-      const group = current();
-      if (!group) return;
-      group.hidden = group.disabled = true;
-      for (const input of group.querySelectorAll('input')) {
-        if (input.type === 'checkbox' || input.type === 'radio') input.checked = input.defaultChecked;
-        else input.value = input.defaultValue;
+  setup: ({host, cleanup}) => {
+    const {panel, options, visible, count, commit} = collectionPanel(host, cleanup);
+    const fields = () => [...panel.querySelectorAll('[data-committed]')];
+    const editors = () => [...panel.querySelectorAll('[data-editor]')];
+    const categories = () => [...panel.querySelectorAll('[data-category]')];
+    let current;
+    const refresh = () => {
+      const editor = editors().find(el => el.dataset.editor === current);
+      if (!editor) current = undefined;
+      panel.querySelector('[data-groups]').hidden = !!editor;
+      for (const el of editors()) {
+        if (el.hidden !== (el !== editor)) el.hidden = el !== editor;
+        // Hidden drafts must not participate in form validation or submission.
+        if (el.disabled !== el.hidden) el.disabled = el.hidden;
       }
-      for (const row of group.querySelectorAll('[data-filter-option]')) row.hidden = false;
-      categories().hidden = false;
-      if (restoreFocus) categories().querySelector(`[aria-controls="${CSS.escape(group.id)}"]`).focus();
+      count(fields().filter(input => !input.disabled).length);
     };
-    // Share one editor so custom fields have unique IDs, even across breakpoints.
-    on('beforetoggle', event => {
-      if (!event.target.matches('dialog, [data-fve-popover-content]')) return;
-      if (event.newState === 'closed') reset();
-      if (event.target.matches('dialog')) {
-        const destination = host.querySelector(event.newState === 'open' ? '[data-mobile-editor]' : '[data-fve-popover-content]');
-        destination.append(editor());
+    const update = (name, value) => {
+      const field = fields().find(input => input.name === name);
+      if (field.value === value) return;
+      field.value = value;
+      field.disabled = !value;
+      refresh();
+      commit();
+    };
+    panel.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'touch') event.target.closest('[data-category]')?.focus({preventScroll:true});
+    }, options);
+    panel.addEventListener('pointerout', event => {
+      const row = event.target.closest('[data-category]');
+      if (row && document.activeElement === row && !row.contains(event.relatedTarget) && event.pointerType !== 'touch') {
+        row.closest('[data-groups]').focus({preventScroll:true});
       }
-    });
-    on('input', event => {
-      if (!event.target.matches('[data-filter-search]')) return;
-      const term = event.target.value.trim().toLowerCase();
-      for (const row of current().querySelectorAll('[data-filter-option]')) row.hidden = !row.textContent.toLowerCase().includes(term);
-    });
-    on('keydown', event => {
-      if (event.key === 'Enter' && event.target.matches('[data-group] input')) {
-        event.preventDefault();
-        current().querySelector('[data-apply]').click();
+    }, options);
+    panel.addEventListener('keydown', event => {
+      if (!event.target.closest('[data-groups]')) return;
+      const rows = categories(), index = rows.indexOf(event.target);
+      let next;
+      switch (event.key) {
+        case 'ArrowDown': next = (index + 1) % rows.length; break;
+        case 'ArrowUp': next = index <= 0 ? rows.length - 1 : index - 1; break;
+        case 'Home': next = 0; break;
+        case 'End': next = rows.length - 1; break;
+        default: return;
       }
-    });
-    on('click', event => {
+      event.preventDefault();
+      rows[next]?.focus();
+    }, options);
+    panel.addEventListener('click', event => {
       const button = event.target.closest('button');
-      if (!button || !editor().contains(button)) return;
-      if (button.closest('[data-categories]') && button.hasAttribute('aria-controls')) {
-        const group = document.getElementById(button.getAttribute('aria-controls'));
-        categories().hidden = true;
-        group.hidden = group.disabled = false;
-        (group.querySelector('[data-filter-search]') || group.querySelector('input:checked') || group.querySelector('input') || group.querySelector('[data-back]'))?.focus();
-        return;
+      if (!button) return;
+      if (button.hasAttribute('data-category')) {
+        current = button.dataset.category;
+        refresh();
+        const editor = document.getElementById(button.getAttribute('aria-controls'));
+        (editor.querySelector('input:not([type=hidden]),[tabindex="0"],select,textarea') ?? editor.querySelector('[data-back]')).focus();
+        host.dispatchEvent(new CustomEvent('fve-filter-edit', {bubbles:true, detail:{name:current}}));
+      } else if (button.matches('[data-back],[data-remove]')) {
+        const name = current;
+        current = undefined;
+        refresh();
+        categories().find(el => el.dataset.category === name)?.focus();
+        if (button.matches('[data-remove]')) update(name, '');
+      } else if (button.matches('[data-clear]')) {
+        for (const input of fields()) { input.disabled = true; input.value = ''; }
+        refresh(); categories()[0]?.focus(); commit();
       }
-      if (button.hasAttribute('data-back')) return reset(true);
-      if (!button.matches('[data-apply], [data-remove], [data-clear]')) return;
-      const group = current();
-      const custom = group?.querySelector('[data-custom] input');
-      let value = '';
-      if (button.hasAttribute('data-apply')) {
-        if (custom && !custom.reportValidity()) return;
-        value = custom ? custom.value : Array.from(group.querySelectorAll('input:checked'), input => input.value).join(',');
-      }
-      for (const field of host.querySelectorAll('[data-committed]')) {
-        if (group && field.name !== group.dataset.group) continue;
-        field.value = value;
-        field.disabled = !value;
-      }
-      const panel = editor().closest('dialog, [popover]');
-      if (panel.matches('dialog')) panel.close(); else panel.hidePopover();
-      host.setAttribute('data-committing', '');
-      try { host.closest('form').requestSubmit(); }
-      finally { host.removeAttribute('data-committing'); }
-    });
-    cleanup(() => events.abort());
-  },
+    }, options);
+    panel.addEventListener('fve-select-change', event => {
+      const editor = event.target.closest('[data-editor]');
+      if (editor) update(editor.dataset.editor, event.detail.values.join(','));
+    }, options);
+    panel.addEventListener('change', event => {
+      const editor = event.target.closest('[data-editor]');
+      if (!editor || event.target.closest('fve-choice-list,fve-select')) return;
+      const controls = [...editor.querySelectorAll('input:not([type=hidden]),select,textarea')];
+      if (controls.some(el => !el.checkValidity())) return;
+      const values = controls.map(el => el.value);
+      update(editor.dataset.editor, values.some(Boolean) ? values.join(',') : '');
+    }, options);
+    const reset = () => { if (!visible()) { current = undefined; refresh(); } };
+    panel.addEventListener('toggle', reset, options);
+    panel.addEventListener('close', reset, options);
+    const observer = new MutationObserver(refresh);
+    observer.observe(panel, {subtree:true, childList:true, attributes:true, attributeFilter:['data-filter-content','disabled','value']});
+    cleanup(() => observer.disconnect());
+    refresh();
+  }
 });

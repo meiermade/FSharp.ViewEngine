@@ -33,7 +33,10 @@
       <Compile Include="Components/SectionHeader.fs" />
       <Compile Include="Components/Notice.fs" />
       <Compile Include="Components/Notification.fs" />
+      <Compile Include="Components/PopoverPanel.fs" />
       <Compile Include="Components/DropdownMenu.fs" />
+      <Compile Include="Components/Collapsible.fs" />
+      <Compile Include="Components/Tree.fs" />
       <Compile Include="Components/SideNav.fs" />
       <Compile Include="Components/ColorMode.fs" />
       <Compile Include="Components/FieldFoundation.fs" />
@@ -41,6 +44,7 @@
       <Compile Include="Components/Suggestions.fs" />
       <Compile Include="Components/Input.fs" />
       <Compile Include="Components/InputGroup.fs" />
+      <Compile Include="Components/ChoiceList.fs" />
       <Compile Include="Components/Select.fs" />
       <Compile Include="Components/ButtonGroup.fs" />
       <Compile Include="Components/Breadcrumbs.fs" />
@@ -64,7 +68,9 @@
       <Compile Include="Components/CalendarRendering.fs" />
       <Compile Include="Components/MonthCalendar.fs" />
       <Compile Include="Components/DatePicker.fs" />
+      <Compile Include="Components/CollectionPanel.fs" />
       <Compile Include="Components/Filter.fs" />
+      <Compile Include="Components/Sort.fs" />
       <None Include="Components/Assets/datastar-LICENSE.txt" />
       <None Include="Components/Assets/datastar-rocket.1.0.5.js" />
       <None Include="Components/Assets/datastar.js" />
@@ -86,7 +92,9 @@
       <None Include="Components/Assets/resizable.js" />
       <None Include="Components/Assets/avatar.js" />
       <None Include="Components/Assets/notification.js" />
+      <None Include="Components/Assets/popover-panel.js" />
       <None Include="Components/Assets/dropdown-menu.js" />
+      <None Include="Components/Assets/tree.js" />
       <None Include="Components/Assets/side-nav.js" />
       <None Include="Components/Assets/select.js" />
       <None Include="Components/Assets/scroll-region.js" />
@@ -105,7 +113,9 @@
       <None Include="Components/Assets/radio.js" />
       <None Include="Components/Assets/calendar-selection.js" />
       <None Include="Components/Assets/date-picker.js" />
+      <None Include="Components/Assets/collection-panel.js" />
       <None Include="Components/Assets/filter.js" />
+      <None Include="Components/Assets/sort.js" />
       <None Include="fve.json" />
   </ItemGroup>
   <!-- fve:components:end -->

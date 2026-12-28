@@ -5,27 +5,40 @@ open Docs.Common
 module Registry =
     let changelogUrl = "https://github.com/meiermade/FSharp.ViewEngine/blob/main/CHANGELOG.md"
     let packagesUrl = "https://www.nuget.org/packages?q=FSharp.ViewEngine"
+    let projectLinks = [ "changelog", "Changelog", changelogUrl; "packages", "Packages", packagesUrl ]
+
+    let private directory path label summary pages =
+        let landing =
+            { id = path + "-overview"
+              path = "/" + path
+              aliases = []
+              navLabel = "Overview"
+              category = label
+              title = label
+              browserTitle = label + " · FSharp.ViewEngine"
+              nodes = [ Paragraph [ Text summary ] ] }
+        { label = label; pages = landing :: pages; sections = [] }
 
     let navigation =
-        [ { label = "Getting started"
-            pages = [ Home.page; Installation.page; CoreGuides.firstView ]
-            sections = [] }
-          { label = "Core concepts"
-            pages = [ CoreGuides.elementsAndAttributes; CoreGuides.composition; CoreGuides.rendering; CoreGuides.encoding; CoreGuides.accessibility; Custom.page ]
-            sections = [] }
-          { label = "Integrations"
-            pages = [ Svg.page; Datastar.page; DatastarPro.page; Htmx.page; Alpine.page; TailwindElements.page ]
-            sections = [] }
+        [ directory "getting-started" "Getting started"
+              "Start with a short example, install the library and build your first view."
+              [ Home.page; Installation.page; CoreGuides.firstView ]
+          directory "core-concepts" "Core concepts"
+              "Learn how F# values, functions and control flow fit together in an HTML view."
+              [ CoreGuides.elementsAndAttributes; CoreGuides.composition; CoreGuides.rendering; CoreGuides.encoding; CoreGuides.accessibility; Custom.page ]
+          directory "integrations" "Integrations"
+              "Add graphics and interactivity to your F# views with these integrations."
+              [ Svg.page; Datastar.page; DatastarPro.page; Htmx.page; Alpine.page; TailwindElements.page ]
           { label = "Components"
             pages = [ Docs.Catalog.ComponentRegistry.overviewRegistration; Docs.ComponentPages.Installation.View.installationRegistration ]
             sections = Catalog.navigation }
-          { label = "Guides"
-            pages = [ Scripting.page; Usage.page; Docs.Guides.ComponentPages.interactionRegistration; Docs.Guides.ComponentPages.themingRegistration; Presentations.page ]
-            sections = [] } ]
-        @ [ { label = "Project"
-              pages = [ Benchmarks.page ]
-              sections = [] }
-            { label = "Examples"; pages = [ Examples.registration ]; sections = [] } ]
+          directory "guides" "Guides"
+              "Use FSharp.ViewEngine in scripts and web apps, customize components or build a presentation."
+              [ Scripting.page; Usage.page; Docs.Guides.ComponentPages.interactionRegistration; Docs.Guides.ComponentPages.themingRegistration; Presentations.page ]
+          directory "project" "Project"
+              "Explore benchmarks, review recent changes and find published packages."
+              [ Benchmarks.page ]
+          { label = "Examples"; pages = [ Examples.registration ]; sections = [] } ]
 
     let rec private sectionPages section =
         section.pages @ (section.sections |> List.collect sectionPages)

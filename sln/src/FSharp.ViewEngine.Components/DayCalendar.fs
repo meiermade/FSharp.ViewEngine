@@ -89,7 +89,7 @@ module private DayRange =
                         _data("range-field", "duration")
                         fveSelectContent {
                             for minutes in range.durations do
-                                fveSelectItem {
+                                fveChoiceItem {
                                     _value (string minutes)
                                     string minutes + " minutes"
                                 }

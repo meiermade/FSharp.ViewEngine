@@ -92,14 +92,14 @@ module internal DatePicker =
             }
 
             fvePopoverContent {
-                _class "w-auto max-w-[calc(100vw-32px)]"
-                // Fit the available anchor area; retain a percentage fallback where stretch is unsupported.
+                // Reserve room for the grid even when enlarged presets wrap in a short anchor area.
+                _class "open:flex flex-col w-auto max-w-[calc(100vw-32px)] min-h-[min(18rem,calc(100dvh-2rem))]"
                 _style "padding:0;max-height:min(32rem,calc(100dvh - 2rem),100%);max-height:stretch;position-try-order:most-height"
                 if presets.Length > 0 then
                     div {
                         _role "group"
                         _ariaLabel "Date range presets"
-                        _class "flex flex-wrap gap-1 border-b border-[var(--fve-border)] px-3 py-2"
+                        _class [Panel.toolbar; "flex-wrap"]
                         for preset in presets do
                             button {
                                 _type "button"

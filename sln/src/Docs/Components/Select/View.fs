@@ -47,7 +47,7 @@ module View =
 
                 fveSelectContent {
                     for choice in memberOptions do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -76,7 +76,7 @@ module View =
 
                 fveSelectContent {
                     for choice in memberOptions do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -106,7 +106,7 @@ module View =
 
                 fveSelectContent {
                     for choice in memberOptions do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -137,7 +137,7 @@ module View =
 
                 fveSelectContent {
                     for choice in memberOptions do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -180,7 +180,7 @@ module View =
 
                         fveSelectContent {
                             for choice in memberOptions do
-                                fveSelectItem {
+                                fveChoiceItem {
                                     let value, label, disabled = choice
                                     _value value
                                     _label label
@@ -235,7 +235,7 @@ module View =
 
                 fveSelectContent {
                     for choice in memberOptions do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -264,7 +264,7 @@ module View =
 
                 fveSelectContent {
                     for choice in memberOptions do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -296,7 +296,7 @@ module View =
 
                 fveSelectContent {
                     for choice in memberOptions do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -328,7 +328,7 @@ module View =
                     _loading true
 
                     for choice in memberOptions do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -347,9 +347,9 @@ module View =
           _data ("query-key", key)
           _dataOn ("input", "el.lookup?.abort(); el.lookup = new AbortController()")
           _dataOn ("input", ["debounce.250ms"], $"const field = el; if (field.isConnected && !field.lookup.signal.aborted) {{ {request} }}")
-          _dataOn ("fve-select-close", "el.querySelector('[role=combobox]').lookup?.abort()")
+          _dataOn ("fve-select-close", "el.querySelector('[data-fve-select-search]').lookup?.abort()")
           _dataOn ("fve-select-open", $"""
-const field = el.querySelector('[role=combobox]');
+const field = el.querySelector('[data-fve-select-search]');
 if (field.lookup?.signal.aborted && field.getAttribute('aria-busy') === 'true') {{
     field.lookup = new AbortController();
     {request}
@@ -358,12 +358,12 @@ if (field.lookup?.signal.aborted && field.getAttribute('aria-busy') === 'true') 
 
     let retrySearch endpoint =
         fveSelectFooter {
-            button {
-                _type "button"
-                _class "w-full font-semibold text-[var(--fve-brand-text)]"
+            fveButton {
+                _type "button"; _variant ButtonVariant.Ghost
+                _class "w-full"
                 _dataOn ("click", $"""
 const select = el.closest('fve-select');
-const field = select.querySelector('[role=combobox]');
+const field = select.querySelector('[data-fve-select-search]');
 field.focus();
 field.lookup?.abort();
 field.lookup = new AbortController();
@@ -381,7 +381,7 @@ field.lookup = new AbortController();
             if failure.IsSome then retrySearch "/components/members/search"
 
             for choice in choices do
-                fveSelectItem {
+                fveChoiceItem {
                     let value, label, disabled = choice
                     _value value
                     _label label
@@ -405,12 +405,12 @@ field.lookup = new AbortController();
                 for value, label, _ in
                     (([ ("alex", "Alex Morgan", false) ])
                      |> List.distinctBy (fun (value, _, _) -> value)) do
-                    fveSelectSelectedItem {
+                    fveChoiceSelectedItem {
                         _value value
                         label
                     }
 
-                _placeholder "Search members"
+                _placeholder "Choose members"
 
                 yield! searchEvents "/components/members/search" "components_remote_members_query"
 
@@ -501,7 +501,7 @@ field.lookup = new AbortController();
 
                         fveSelectContent {
                             for choice in memberOptions do
-                                fveSelectItem {
+                                fveChoiceItem {
                                     let value, label, disabled = choice
                                     _value value
                                     _label label
@@ -557,7 +557,7 @@ field.lookup = new AbortController();
 
                 fveSelectContent {
                     for value, label in frequencyOptions do
-                        fveSelectItem {
+                        fveChoiceItem {
                             _value value
 
                             if value = "monthly" then
@@ -589,7 +589,7 @@ field.lookup = new AbortController();
                         ([ ("daily", "Daily", false)
                            ("weekly", "Weekly", false)
                            ("monthly", "Monthly", false) ]) do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -621,7 +621,7 @@ field.lookup = new AbortController();
                         ([ ("daily", "Daily", false)
                            ("weekly", "Weekly", false)
                            ("monthly", "Monthly", false) ]) do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -656,7 +656,7 @@ field.lookup = new AbortController();
 
                 fveSelectContent {
                     for choice in ([ ("csv", "CSV", false); ("json", "JSON", false); ("pdf", "PDF", false) ]) do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -699,7 +699,7 @@ field.lookup = new AbortController();
 
                         fveSelectContent {
                             for choice in selectStatusOptions do
-                                fveSelectItem {
+                                fveChoiceItem {
                                     let value, label, disabled = choice
                                     _value value
                                     _label label
@@ -756,7 +756,7 @@ field.lookup = new AbortController();
 
                 fveSelectContent {
                     for choice in selectStatusOptions do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -785,7 +785,7 @@ field.lookup = new AbortController();
 
                 fveSelectContent {
                     for choice in selectStatusOptions do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -818,7 +818,7 @@ field.lookup = new AbortController();
 
                 fveSelectContent {
                     for choice in itemOptions searchItems do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -845,7 +845,7 @@ field.lookup = new AbortController();
             _loadingMessage "Loading items"
 
             for choice in choices do
-                fveSelectItem {
+                fveChoiceItem {
                     let value, label, disabled = choice
                     _value value
                     _label label
@@ -863,7 +863,7 @@ field.lookup = new AbortController();
             fveSelect {
 
 
-                _placeholder "Search items"
+                _placeholder "Choose an item"
 
                 yield! searchEvents "/components/items/search" (fieldName + "_query")
                 itemContent ("fve-select-" + fieldName + "-popup") "" None choices
@@ -889,7 +889,7 @@ field.lookup = new AbortController();
             }
 
             fveSelect {
-                _placeholder "Search items"
+                _placeholder "Choose an item"
                 yield! searchEvents "/components/items/search" "item_query"
                 _name "item"
                 itemContent "fve-select-item-popup" "" None choices
@@ -937,39 +937,39 @@ field.lookup = new AbortController();
 
     let accountOptions =
         fveSelectContent {
-            fveSelectParentItem {
+            fveChoiceParentItem {
                 _value "assets"
                 _label "Assets"
                 _expanded true
-                fveSelectParentItem {
+                fveChoiceParentItem {
                     _value "current"
                     _label "Current assets"
                     _expanded true
-                    fveSelectItem { _value "operating"; "Operating checking" }
-                    fveSelectItem { _value "receivable"; "Accounts receivable" }
+                    fveChoiceItem { _value "operating"; "Operating checking" }
+                    fveChoiceItem { _value "receivable"; "Accounts receivable" }
                 }
-                fveSelectParentItem {
+                fveChoiceParentItem {
                     _value "reserves"
                     _label "Reserves"
-                    fveSelectItem { _value "reserve"; "Reserve checking" }
-                    fveSelectItem { _value "savings"; "Savings" }
+                    fveChoiceItem { _value "reserve"; "Reserve checking" }
+                    fveChoiceItem { _value "savings"; "Savings" }
                 }
             }
-            fveSelectParentItem {
+            fveChoiceParentItem {
                 _value "liabilities"
                 _label "Liabilities"
                 _disabled true
-                fveSelectItem { _value "card"; "Business credit card" }
-                fveSelectItem { _value "payable"; "Accounts payable" }
+                fveChoiceItem { _value "card"; "Business credit card" }
+                fveChoiceItem { _value "payable"; "Accounts payable" }
             }
-            fveSelectItem { _value "revenue"; "Revenue" }
+            fveChoiceItem { _value "revenue"; "Revenue" }
         }
 
     let accountSelect =
         fveSelect {
             _name "parentAccount"
             _ariaLabel "Parent account"
-            _placeholder "Search accounts"
+            _placeholder "Choose an account"
             _searchable true
             accountOptions
         }
@@ -1004,10 +1004,10 @@ field.lookup = new AbortController();
                 fveSelectContent {
                     _id "composed-status-content"
 
-                    fveSelectGroup {
+                    fveChoiceGroup {
                         _label "Current"
 
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = active
                             _value value
                             _label label
@@ -1026,10 +1026,10 @@ field.lookup = new AbortController();
 
                     }
 
-                    fveSelectGroup {
+                    fveChoiceGroup {
                         _label "Upcoming"
 
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = pendingChoice
                             _value value
                             _label label
@@ -1046,7 +1046,7 @@ field.lookup = new AbortController();
                             }
                         }
 
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = scheduled
                             _value value
                             _label label
@@ -1114,7 +1114,7 @@ field.lookup = new AbortController();
 
                 fveSelectContent {
                     for choice in itemOptions searchItems do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -1166,7 +1166,7 @@ field.lookup = new AbortController();
 
                 fveSelectContent {
                     for choice in itemOptions searchItems do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -1196,7 +1196,7 @@ field.lookup = new AbortController();
 
                 fveSelectContent {
                     for choice in itemOptions searchItems do
-                        fveSelectItem {
+                        fveChoiceItem {
                             let value, label, disabled = choice
                             _value value
                             _label label
@@ -1210,6 +1210,28 @@ field.lookup = new AbortController();
     let private comboboxSource = [ "searchItems"; "itemOptions" ]
     let private remoteSource = comboboxSource @ [ "searchEvents"; "retrySearch" ]
 
+    let reviewerTrigger =
+        div {
+            _class "grid justify-items-start gap-2"
+            fveSelect {
+                _id "reviewer-picker"; _name "reviewer"; _ariaLabel "Assign reviewer"; _searchable true
+                _dataOn ("fve-select-change", "document.getElementById('assigned-reviewer').textContent = evt.detail.value")
+                fveSelectTrigger {
+                    fveButton {
+                        _variant ButtonVariant.Ghost
+                        fveIcon { _name IconName.Plus; _variant IconVariant.Mini }
+                        "Assign reviewer"
+                    }
+                }
+                fveSelectContent {
+                    fveSelectHeader { "Available for review today" }
+                    for reviewer in ["Alex Morgan"; "Jamie Lee"; "Riley Chen"] do
+                        fveChoiceItem { _value reviewer; text reviewer }
+                }
+            }
+            output { _id "assigned-reviewer"; _class "text-sm"; "Unassigned" }
+        }
+
     let examples () =
             [ sample "select-default" "Basic" [ "frequencyOptions"; "defaultSelect" ] (fieldSurface defaultSelect)
               sample
@@ -1217,9 +1239,11 @@ field.lookup = new AbortController();
                   "Custom items and groups"
                   [ "composedStatusSelect" ]
                   (fieldSurface composedStatusSelect)
+              sample "select-trigger" "Custom trigger" ["reviewerTrigger"] (fieldSurface reviewerTrigger)
+              |> note (p { "Use a button when the trigger describes an action. Put context for the choices in a header so it stays visible during search." })
               sample "select-nested" "Nested items" [ "accountOptions"; "accountSelect" ] (fieldSurface accountSelect)
               |> note (p {
-                  "Use "; Html.code { "fveSelectParentItem" }; " to nest selectable items. Select a parent by its label or expand it with the chevron. Search reveals matching items and their ancestors. During search, press Alt+Right to expand a parent or Alt+Left to collapse it, even when the parent is disabled."
+                  "Use the same items and groups as "; fveLink { _href "/components/choice-list"; "Choice list" }; ". Use "; Html.code { "fveChoiceParentItem" }; " to nest selectable items. Select a parent by its label or expand it with the chevron. Search reveals matching items and their ancestors. During search, press Alt+Right to expand a parent or Alt+Left to collapse it, even when the parent is disabled."
               })
               sample
                   "select-multiple"
@@ -1231,7 +1255,7 @@ field.lookup = new AbortController();
                   "Local search"
                   (comboboxSource @ [ "staticItemCombobox" ])
                   (fieldSurface staticItemCombobox)
-              |> note (p { "Set "; Html.code { "_searchable true" }; " to filter options as you type." })
+              |> note (p { "Set "; Html.code { "_searchable true" }; " to search inside the panel. You can also start typing while the trigger has focus." })
               sample
                   "select-search-multiple"
                   "Searchable multiple selection"

@@ -15,11 +15,7 @@ open TransactionTable
 
 module internal ViewTransactions =
     let transactionsPage (query: Query) =
-        let query =
-            if List.contains query.sort [ "date-asc"; "date-desc" ] then
-                query
-            else
-                { query with sort = "date-desc" }
+        let rules = sortRules "transactions" query.sort
 
         let filters = filterValues query.account
         let accountIds =
@@ -45,10 +41,11 @@ module internal ViewTransactions =
                 && (filters.IsEmpty || involves accountIds transaction)
                 && (startDate |> Option.forall (fun date -> transaction.date >= date))
                 && (endDate |> Option.forall (fun date -> transaction.date <= date)))
-            |> (if query.sort = "date-asc" then
-                    List.sortBy (fun row -> row.date, row.id)
-                else
-                    List.sortByDescending (fun row -> row.date, row.id))
+            |> ordered rules (fun key (a:Transaction) b ->
+                match key with
+                | "amount" -> compare a.amount b.amount
+                | "description" -> compare a.description b.description
+                | _ -> compare a.date b.date) (fun a b -> compare (b.date,b.id) (a.date,a.id))
 
         let filters =
             [ { name = "status"

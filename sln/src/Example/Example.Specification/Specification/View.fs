@@ -300,7 +300,7 @@ if (url.origin === location.origin && url.pathname.startsWith('/examples/specifi
 
     let private sidebar query =
         let item key (label: string) =
-            fveSideNavItem {
+            fveTreeLinkItem {
                 _href (
                     workspaceUrl
                         (if key = "" then
@@ -313,39 +313,40 @@ if (url.origin === location.origin && url.pathname.startsWith('/examples/specifi
                 label
             }
 
-        let group label children =
-            fveSideNavGroup {
-                _label label
-                yield! (children |> List.map (fun (key, label) -> item key label))
+        let group (label:string) landing children =
+            fveTreeBranch {
+                match landing with
+                | None -> fveTreeLabelItem { label }
+                | Some key -> fveTreeLinkItem { _href (workspaceUrl ("/examples/specification/" + key) query.workspace); label }
+                fveTreeBranchContent {
+                    for key, title in children do item key title
+                }
             }
 
         [ item "" "Overview"
           item "home" "View home"
-          group
-              "Accounts"
+          group "Accounts" None
               [ for workflow in workflows do
                     if workflow.key.StartsWith("accounts/", StringComparison.Ordinal) then
                         yield workflow.key, workflow.label ]
-          group
-              "Transactions"
+          group "Transactions" None
               [ for workflow in workflows do
                     if workflow.key.StartsWith("transactions/", StringComparison.Ordinal) then
                         yield workflow.key, workflow.label ]
           item "workspace" "Select workspace"
           item "settings" "View settings"
           item "profile" "View profile"
-          fveSideNavGroup {
-              _label "Architecture"
+          fveTreeBranch {
+              fveTreeLabelItem { "Architecture" }
+              fveTreeBranchContent {
+                  item "architecture" "System context"
 
-              item "architecture" "System context"
-
-              group
-                  "Solution"
-                  [ "architecture/solution", "Overview"
-                    "architecture/solution/domain", "Example.Domain"
-                    "architecture/solution/application", "Application use cases"
-                    "architecture/solution/components", "Example.UI"
-                    "architecture/solution/server", "Example.Application" ]
+                  group "Solution" (Some "architecture/solution")
+                      [ "architecture/solution/domain", "Example.Domain"
+                        "architecture/solution/application", "Application use cases"
+                        "architecture/solution/components", "Example.UI"
+                        "architecture/solution/server", "Example.Application" ]
+              }
           } ]
 
     let render catalogDemo (page: string) (query: Query) =

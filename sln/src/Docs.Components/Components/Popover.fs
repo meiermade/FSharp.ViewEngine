@@ -65,8 +65,20 @@ type internal PopoverPartElement(kind: string, attributes: HtmlAttribute list, c
         panel.Render writer
 
 module internal Popover =
+    let slot name (classes:string) attributes children =
+        let defaults = [ _class classes; if name = "body" then _data ("fve-popover-body", "") ]
+        ComponentPart("PopoverContent", name, ComponentElement.render "div" defaults attributes children) :> HtmlElement
+
     let part kind attributes children =
-        PopoverPartElement(kind, ComponentElement.attributes attributes, children) :> HtmlElement
+        let content =
+            if kind <> "content" then children
+            else
+                let slots, other = ComponentParts.split "PopoverContent" children
+                if slots.IsEmpty then children
+                elif not other.IsEmpty || not (slots.ContainsKey "body") then
+                    invalidArg "children" "Use plain content or one fvePopoverBody with optional fvePopoverHeader and fvePopoverFooter."
+                else ["header"; "body"; "footer"] |> List.choose (fun name -> Map.tryFind name slots)
+        PopoverPartElement(kind, ComponentElement.attributes attributes, content) :> HtmlElement
 
     let render attributes (children: HtmlElement list) =
         let id = ComponentElement.required "id" attributes |> TextField.stableId
@@ -118,9 +130,9 @@ module internal Popover =
             | "top", "start" -> "block-start span-inline-end"
             | "top", "center" -> "block-start"
             | "top", _ -> "block-start span-inline-start"
-            | "bottom", "start" -> "block-end span-inline-end"
+            | "bottom", "start" -> PopoverPanel.start
             | "bottom", "center" -> "block-end"
-            | "bottom", _ -> "block-end span-inline-start"
+            | "bottom", _ -> PopoverPanel.finish
             | "start", "start" -> "inline-start span-block-end"
             | "start", "center" -> "inline-start"
             | "start", _ -> "inline-start span-block-start"
@@ -170,16 +182,15 @@ module internal Popover =
               yield _role "dialog"
               if not named then
                   yield _ariaLabelledby triggerId
-              yield _attr ("popover", "auto")
-              yield
-                  _style
-                      $"inset:auto;margin:0.5rem 0;position-anchor:{anchor};position-area:{position};position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline"
               yield _attr ("data-fve-popover-content", "")
               yield _attr ("data-fve-popover-trigger", triggerId)
               // Closed visibility must beat caller display utilities without replacing the open layout.
-              yield
-                  _class
-                      "fixed max-h-[min(32rem,calc(100dvh-2rem))] w-[min(24rem,calc(100vw-2rem))] overflow-auto rounded-[var(--fve-radius-panel)] border border-[var(--fve-border)] bg-[var(--fve-surface)] p-4 text-[var(--fve-text)] shadow-xl [&:not(:popover-open)]:hidden" ]
+              yield! PopoverPanel.attributes (Some anchor) position ""
+                         (ComponentHtml.classes [
+                             Panel.body
+                             "max-h-[min(32rem,calc(100dvh-2rem))] w-[min(24rem,calc(100vw-2rem))] p-4 [&:not(:popover-open)]:hidden"
+                             // The server can replace the slots independently of the preserved outer panel.
+                             "[&:popover-open:has(>[data-fve-popover-body])]:flex has-[>[data-fve-popover-body]]:flex-col has-[>[data-fve-popover-body]]:p-0" ]) ]
 
         ComponentElement.render
             "fve-popover"
@@ -206,3 +217,9 @@ module PopoverDsl =
     let fvePopoverTrigger = ComponentTriggerBuilder(Popover.part "trigger")
     /// Supply the same explicit _id when rendering this part alone as a Datastar response.
     let fvePopoverContent = ComponentElementBuilder(Popover.part "content")
+    /// Optional heading or controls above the scrollable body.
+    let fvePopoverHeader = ComponentElementBuilder(Popover.slot "header" (Panel.header + " p-4"))
+    /// Use one body when supplying a header or footer. Plain content needs no wrapper.
+    let fvePopoverBody = ComponentElementBuilder(Popover.slot "body" (Panel.body + " p-4"))
+    /// Optional actions below the scrollable body.
+    let fvePopoverFooter = ComponentElementBuilder(Popover.slot "footer" (Panel.footer + " flex flex-wrap items-center justify-end gap-2 p-4"))

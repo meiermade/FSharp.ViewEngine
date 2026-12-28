@@ -118,6 +118,38 @@ test('Overflow breadcrumb destinations retain native modified clicks and enhance
   await expect(page.locator('html')).toHaveAttribute('data-home-navigation', 'same-document')
 })
 
+test('Components links directly to its landing page independently of the toggle @cross-browser', async ({page}) => {
+  await page.goto('/components/select')
+  const origin = await page.evaluate(() => performance.timeOrigin)
+  const nav = page.locator('#side-nav')
+  const link = nav.getByRole('link',{name:'Components', exact:true})
+  const toggle = nav.getByLabel('Toggle Components section', {exact:true})
+  await expect(link).toHaveAttribute('href','/components')
+  await expect(nav.locator('a[href="/components"]')).toHaveCount(1)
+  const row = (await link.boundingBox())!, arrow = (await toggle.boundingBox())!
+  expect(arrow.x).toBeGreaterThanOrEqual(row.x)
+  expect(arrow.x + arrow.width).toBeLessThan(row.x + row.width)
+  const background = () => link.evaluate(el => getComputedStyle(el).backgroundColor)
+  const idle = await background()
+  await link.hover()
+  await expect.poll(background).not.toBe(idle)
+  await toggle.hover()
+  await expect.poll(background).toBe(idle)
+  await expect(toggle).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded','false')
+  await expect(page).toHaveURL(/components\/select$/)
+  await link.click()
+  await expect(page).toHaveURL(/\/components$/)
+  await expect(link).toHaveAttribute('aria-current','page')
+  await toggle.hover()
+  await expect.poll(background).not.toBe(idle)
+  await expect(toggle).toHaveAttribute('aria-expanded','false')
+  await page.goBack()
+  await expect(page).toHaveURL(/components\/select$/)
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+})
+
 test('Introduction opens on core F# code and previews the transaction total', async ({ page }) => {
   await page.goto('/')
   const main = page.getByRole('main')
@@ -249,11 +281,10 @@ test('Docs fragment targets retain focus without browser outlines when keyboard 
 
   const example = page.locator('#components-select-multiple-panel-preview')
   await example.getByRole('button', { name: 'Assigned members', exact: true }).press('Enter')
-  const clear = example.getByRole('button', { name: 'Clear Assigned members', exact: true })
+  const clear = example.getByRole('button', { name: 'Clear all Assigned members', exact: true })
   await clear.focus()
   await expect(clear).toBeFocused()
-  await expect(clear).toHaveCSS('outline-style', 'solid')
-  await expect(clear).toHaveCSS('outline-width', '2px')
+  await expect.poll(() => clear.evaluate(el => getComputedStyle(el).boxShadow)).not.toBe('none')
 })
 
 test('Button Pending example is discoverable through fragments and demonstrates a real request @cross-browser', async ({ page }) => {

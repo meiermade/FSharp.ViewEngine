@@ -249,7 +249,7 @@ module View =
 
         let items =
             [ for destination, label in destinations ->
-                  fveSideNavItem {
+                  fveTreeLinkItem {
                       _href (url destination)
                       label
                   } ]
@@ -1468,11 +1468,11 @@ module View =
                 fveSideNavHeader { _label "Gather" }
 
                 fveSideNavContent {
-                    fveSideNavSection {
+                    fveTreeSection {
                         _label "Messages"
 
                         for conversation in conversations do
-                            fveSideNavItem {
+                            fveTreeLinkItem {
                                 _href (destination conversation.id)
                                 conversation.name
                             }

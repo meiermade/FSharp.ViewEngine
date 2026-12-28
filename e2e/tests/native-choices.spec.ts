@@ -79,7 +79,7 @@ test('FileSelection always provides contextual clearing for native selections @c
 
   const multiple = page.locator('#components-file-selection-panel-preview')
   const input = multiple.getByLabel('Files', { exact: true })
-  const clearAll = multiple.getByRole('button', { name: /^Clear Files selection/, includeHidden: true })
+  const clearAll = multiple.getByRole('button', { name: /^Clear all Files selection/, includeHidden: true })
   await input.evaluate(input => {
     const wrapper = input.parentElement!
     const form = document.createElement('form')
@@ -89,6 +89,7 @@ test('FileSelection always provides contextual clearing for native selections @c
   const files = [{ name: 'one.csv', mimeType: 'text/csv', buffer: Buffer.from('one') }, { name: 'two.csv', mimeType: 'text/csv', buffer: Buffer.from('two') }]
   await input.setInputFiles(files)
   await expect(clearAll).toBeVisible()
+  await expect(clearAll).toHaveText('Clear all')
   expect(await input.evaluate((input: HTMLInputElement) => new FormData(input.form!).getAll('selectedFiles').map(file => (file as File).name))).toEqual(['one.csv', 'two.csv'])
   await input.evaluate((input: HTMLInputElement) => input.form!.reset())
   await expect(input).toHaveValue('')

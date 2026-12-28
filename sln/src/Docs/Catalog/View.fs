@@ -226,37 +226,21 @@ module View =
         |> String
 
     let private navigation (sections: NavSection list) =
-        let rec group parentId (section: NavSection) =
-            match section.pages, section.sections with
-            | [ page ], [] when String.IsNullOrEmpty parentId && section.label = page.navLabel ->
-                Nav.page page.id page.navLabel page.path page.path
-            | _ ->
-                let id =
-                    if String.IsNullOrEmpty parentId then
-                        slug section.label
-                    else
-                        parentId + "-" + slug section.label
-
-                let pages =
-                    section.pages
-                    |> List.map (fun page -> Nav.page page.id page.navLabel page.path page.path)
-
-                let groups = section.sections |> List.map (group id)
-
-                let links =
-                    if section.label = "Project" then
-                        [ Nav.externalLink "changelog" "Changelog" Registry.changelogUrl
-                          Nav.externalLink "packages" "Packages" Registry.packagesUrl ]
-                    else
-                        []
-
-                let children = pages @ groups @ links
-                let defaultOpen = section.label = "Getting started"
-                let overviewId = Docs.Catalog.ComponentRegistry.overviewRegistration.id
-
-                match section.pages |> List.tryFind (fun page -> page.id = overviewId) with
-                | Some overview -> Nav.groupWithBreadcrumb id section.label overview.path defaultOpen children
-                | None -> Nav.group id section.label defaultOpen children
+        let rec group parentId (section: NavSection) : NavNode<string> =
+            let topLevel = String.IsNullOrEmpty parentId
+            let id = if topLevel then slug section.label else parentId + "-" + slug section.label
+            let children =
+                [ for page in section.pages do Nav.page page.id page.navLabel page.path page.path
+                  for nested in section.sections do group id nested
+                  if section.label = "Project" then
+                      for key, label, href in Registry.projectLinks do Nav.externalLink key label href
+                  if section.label = "Examples" then
+                      for template in Examples.templates do
+                          Nav.externalLink ("example-" + slug template.name) template.name template.path ]
+            if topLevel then
+                Nav.groupWithBreadcrumb id section.label section.pages.Head.path (section.label = "Getting started") children
+            else
+                Nav.group id section.label false children
 
         sections |> List.map (group "")
 
@@ -403,6 +387,65 @@ module View =
         |> List.tryFindIndex (fun page -> page.id = activeId)
         |> Option.map (fun index -> DocsPager.create (linkAt (index - 1)) (linkAt (index + 1)))
 
+    let private directoryCard id (label:string) href newTab =
+        let icon, description =
+            match id with
+            | "home" -> IconName.BookOpen, "See how F# expressions become HTML."
+            | "installation" -> IconName.ArrowDownTray, "Add FSharp.ViewEngine to your project."
+            | "first-view" -> IconName.DocumentPlus, "Write, render and reuse a view."
+            | "elements-and-attributes" -> IconName.CodeBracket, "Combine HTML tags, attributes and text."
+            | "composition-control-flow" -> IconName.RectangleStack, "Build views with functions, loops and conditions."
+            | "rendering" -> IconName.Window, "Render fragments and complete documents."
+            | "encoding" -> IconName.ShieldCheck, "Know when to encode text and when to use trusted HTML."
+            | "accessibility" -> IconName.Eye, "Give controls meaningful names and keyboard behavior."
+            | "custom" -> IconName.PuzzlePiece, "Define your own elements and attributes."
+            | "svg" -> IconName.CodeBracket, "Draw scalable graphics with typed SVG elements."
+            | "datastar" -> IconName.Bolt, "Update server-rendered HTML with signals and actions."
+            | "datastar-pro" -> IconName.Bolt, "Use licensed plugins for persistence, formatting and more."
+            | "htmx" -> IconName.CodeBracket, "Request HTML fragments and swap them into the page."
+            | "alpine" -> IconName.CodeBracket, "Manage local state and events in your markup."
+            | "tailwind-elements" -> IconName.CodeBracket, "Add interactive behavior to Tailwind Plus components."
+            | "standalone-scripts" -> IconName.CommandLine, "Generate HTML from an F# script."
+            | "usage" -> IconName.Server, "Return views from Giraffe handlers."
+            | "components-interaction" -> IconName.Bolt, "Connect controls with Datastar signals."
+            | "components-theming" -> IconName.PaintBrush, "Customize colors, typography and spacing."
+            | "presentations-guide" -> IconName.PresentationChartBar, "Build a slide deck and export it to PDF."
+            | "benchmarks" -> IconName.ChartBar, "Compare rendering performance and reproduce the results."
+            | "changelog" -> IconName.Clock, "Review releases and changes on GitHub."
+            | "packages" -> IconName.ArchiveBox, "Find published versions on NuGet."
+            | _ -> IconName.DocumentText, ""
+        fveLink {
+            _href href; _variant LinkVariant.Plain
+            _ariaLabel (if newTab then label + " (opens in a new tab)" else label)
+            if newTab then _target "_blank"; _rel "noopener"
+            _class "flex min-w-0 flex-col items-start gap-2 rounded-xl border border-[var(--fve-border)] p-5 transition-colors hover:bg-[var(--fve-hover-wash)] focus-visible:outline-[var(--fve-brand-ring)] [overflow-wrap:anywhere]"
+            match integration id with
+            | Some (logo, _, _) ->
+                img { _class "mb-2 size-10 object-contain scheme-light dark:scheme-dark"; _src ("/images/integrations/" + logo); _alt "" }
+            | None -> fveIcon { _name icon; _size Size.ExtraLarge; _class "mb-2 text-[var(--fve-brand-text)]" }
+            span {
+                _class "font-semibold"
+                label
+                if newTab then fveIcon { _name IconName.ArrowTopRightOnSquare; _variant IconVariant.Micro; _class "ms-2" }
+            }
+            span { _class "text-sm leading-relaxed text-[var(--fve-muted-text)]"; description }
+        }
+
+    let private directory (page:DocPage) =
+        Registry.navigation
+        |> List.tryFind (fun section -> section.pages.Head.id = page.id)
+        |> Option.map (fun section ->
+            legacyPage page
+            |> DocumentationPage.withRightRail NoRail
+            |> DocumentationPage.withLead [
+                div {
+                    _class "grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                    for child in section.pages.Tail do directoryCard child.id child.navLabel child.path false
+                    if section.label = "Project" then
+                        for id, label, href in Registry.projectLinks do directoryCard id label href true
+                }
+            ])
+
     let private resolvePage (page: DocPage) =
         Catalog.tryPage page.path
         |> Option.orElseWith (fun () -> ComponentDocumentation.tryPage page.path)
@@ -413,6 +456,7 @@ module View =
                 None)
         |> Option.orElseWith (fun () -> ComponentCatalog.tryPage page.path)
         |> Option.orElseWith (fun () -> Showcase.tryPage page.path)
+        |> Option.orElseWith (fun () -> directory page)
         |> Option.defaultWith (fun () -> legacyPage page)
 
     let private searchIndex sections =

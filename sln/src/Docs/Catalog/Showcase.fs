@@ -256,7 +256,7 @@ module internal ComponentShowcase =
                     _value "Email"
                     fveSelectContent {
                         for channel in [ "Email"; "Text message"; "Push notification" ] do
-                            fveSelectItem { _value channel; _label channel }
+                            fveChoiceItem { _value channel; _label channel }
                     }
                 }
             }

@@ -197,7 +197,7 @@ module View =
 
                             fveSelectContent {
                                 for value, label, disabled in ([ ("all", "All types", false) ]) do
-                                    fveSelectItem {
+                                    fveChoiceItem {
                                         _value value
                                         _label label
                                         _disabled disabled
@@ -253,7 +253,7 @@ module View =
 
                         fveSelectContent {
                             for value, label, disabled in ([ ("all", "All types", false) ]) do
-                                fveSelectItem {
+                                fveChoiceItem {
                                     _value value
                                     _label label
                                     _disabled disabled
@@ -358,10 +358,17 @@ module View =
                     _data ("place-id", placeId)
                     Html.text description
                 }
-            fveInputSuggestionsFooter {
-                _class (if results |> Option.exists (not << List.isEmpty) then "text-right" else "hidden")
+            fveInputSuggestionsHeader {
+                _class (if results |> Option.exists (not << List.isEmpty) then "flex items-center justify-end gap-[10px]" else "hidden")
                 input { _type "hidden"; _name "session"; _value (string session) }
-                "Google Maps"
+                "Powered by"
+                // Official assets: https://developers.google.com/maps/documentation/places/web-service/policies#logo-attribution-variations
+                for variant, visibility in [ "DarkGray", "dark:hidden"; "White", "hidden dark:block" ] do
+                    img {
+                        _src ($"/images/integrations/GoogleMaps_Logo_{variant}.svg")
+                        _alt "Google Maps"; Html._width "87"; Html._height "16"
+                        _class ("shrink-0 " + visibility)
+                    }
             }
         }
 

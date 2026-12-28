@@ -56,7 +56,7 @@ test('account selection includes top-level rows and blocked batches delete nothi
   const assets = page.getByRole('checkbox', { name: 'Select Assets', exact: true })
   const checking = page.getByRole('checkbox', { name: 'Select Operating checking', exact: true })
   const toolbar = page.locator('[data-ledger-selection-toolbar]')
-  const clear = page.getByRole('button', { name: 'Clear selection', exact: true })
+  const clear = page.getByRole('button', { name: 'Clear all', exact: true })
   await assets.check()
   await expect(toolbar).toContainText('1 selected')
   await page.getByRole('button', { name: 'Expand Assets', exact: true }).click()
@@ -119,10 +119,12 @@ test('transaction edit preserves invalid drafts and saves only in the current wo
   const save = drawer.getByRole('button', { name: 'Save', exact: true })
   const chooseAccount = async (name: string, query: string, value: string) => {
     const account = drawer.getByRole('combobox', { name, exact: true })
-    await account.fill(query)
+    await account.click()
+    const search = drawer.getByRole('combobox', {name:'Search choices'})
+    await search.fill(query)
     await expect(drawer.getByRole('treeitem', { name: value, exact: true })).toBeVisible()
-    await account.press('Enter')
-    await expect(account).toHaveValue(new RegExp(`${value}$`))
+    await search.press('Enter')
+    await expect(account).toHaveText(new RegExp(`${value}$`))
   }
 
   await edit.click()

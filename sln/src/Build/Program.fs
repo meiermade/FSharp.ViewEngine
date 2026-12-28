@@ -422,7 +422,7 @@ Target.create "UpdateInstalledComponents" (fun _ ->
         |> Seq.toList
     dotnet slnDir (["run"; "--project"; "src/FSharp.ViewEngine.Cli"; "--"; "add"] @ selectors @ ["--config"; "src/Docs.Components/fve.json"; "--overwrite"])
     |> Async.RunSynchronously
-    dotnet slnDir ["run"; "--project"; "src/FSharp.ViewEngine.Cli"; "--"; "add"; "icon"; "button"; "field"; "chart"; "checkbox"; "input-group"; "notification"; "command"; "time-picker"; "section"; "disclosure"; "pagination"; "presentation"; "filter"; "--config"; "src/Example/Example.UI/fve.json"; "--overwrite"]
+    dotnet slnDir ["run"; "--project"; "src/FSharp.ViewEngine.Cli"; "--"; "add"; "icon"; "button"; "field"; "chart"; "checkbox"; "input-group"; "notification"; "command"; "time-picker"; "section"; "disclosure"; "pagination"; "presentation"; "filter"; "sort"; "--config"; "src/Example/Example.UI/fve.json"; "--overwrite"]
     |> Async.RunSynchronously
     dotnet slnDir ["run"; "--project"; "src/FSharp.ViewEngine.Cli"; "--"; "add"; "input"; "number-input"; "carousel"; "color-swatch"; "button"; "link"; "color-mode"; "icon"; "select"; "dropdown-menu"; "button-group"; "input-group"; "filter"; "--config"; "src/Example/Example.Ecommerce/fve.json"; "--overwrite"]
     |> Async.RunSynchronously

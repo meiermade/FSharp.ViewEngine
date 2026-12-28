@@ -1,4 +1,5 @@
 import { rocket } from './datastar-rocket.1.0.5.js';
+import './select.js';
 
 rocket('fve-calendar-selection', {
   mode: 'light',
@@ -11,6 +12,13 @@ rocket('fve-calendar-selection', {
     $$('month', settings.month); $$('start', field('start').value); $$('end', field('end')?.value || '');
     const set = (el, key, value) => { if (value == null) el.removeAttribute(key); else if (el.getAttribute(key) !== String(value)) el.setAttribute(key, String(value)); };
     const blocked = value => settings.disabled || !!(settings.minimum && value < settings.minimum) || !!(settings.maximum && value > settings.maximum) || settings.unavailable.includes(value);
+    const setCaption = (select, value) => {
+      const input = select.querySelector('[data-fve-select-values] input');
+      if (input && input.value !== value) {
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    };
     const synchronize = () => {
       if (!host.isConnected) return;
       field('start').value = $$.start; if (field('end')) field('end').value = $$.end;
@@ -29,13 +37,17 @@ rocket('fve-calendar-selection', {
       if (caption.textContent !== title) caption.textContent = title;
       host.querySelector('[data-fve-calendar-action=previous]').disabled = settings.disabled || !!(settings.minimumMonth && $$.month <= settings.minimumMonth);
       host.querySelector('[data-fve-calendar-action=next]').disabled = settings.disabled || !!(settings.maximumMonth && $$.month >= settings.maximumMonth);
+      const clear = host.querySelector('[data-fve-calendar-action=clear]');
+      if (clear) clear.disabled = settings.disabled || settings.readOnly || !($$.start || $$.end);
       const month = host.querySelector('[data-fve-calendar-month]'), year = host.querySelector('[data-fve-calendar-year]');
-      if (month) {
-        month.value = $$.month.slice(5, 7); year.value = $$.month.slice(0, 4);
-        for (const option of month.options) {
-          const candidate = $$.month.slice(0, 4) + '-' + option.value;
-          option.disabled = settings.disabled || !!(settings.minimumMonth && candidate < settings.minimumMonth) || !!(settings.maximumMonth && candidate > settings.maximumMonth);
+      if (month && year) {
+        const [yyyy, mm] = $$.month.split('-');
+        for (const option of month.querySelectorAll('[data-fve-option-value]')) {
+          const candidate = yyyy + '-' + option.dataset.fveOptionValue;
+          option.toggleAttribute('data-fve-option-disabled', candidate < settings.minimumMonth || candidate > settings.maximumMonth);
         }
+        setCaption(month, mm);
+        setCaption(year, yyyy);
       }
     };
     const changeMonth = month => { $$.month = settings.minimumMonth && month < settings.minimumMonth ? settings.minimumMonth : settings.maximumMonth && month > settings.maximumMonth ? settings.maximumMonth : month; };
@@ -74,9 +86,16 @@ rocket('fve-calendar-selection', {
       else if (value < $$.start) commit(value, $$.start, true);
       else commit($$.start, value, true);
     }, options);
-    host.addEventListener('change', event => {
-      if (event.target.matches('[data-fve-calendar-month]')) changeMonth($$.month.slice(0, 4) + '-' + event.target.value);
-      else if (event.target.matches('[data-fve-calendar-year]')) changeMonth(event.target.value + '-' + $$.month.slice(5, 7));
+    // Caption changes navigate the calendar, not the enclosing form or filter.
+    for (const type of ['input', 'change']) host.addEventListener(type, event => {
+      if (event.target.closest('fve-select')) event.stopPropagation();
+    }, options);
+    host.addEventListener('fve-select-change', event => {
+      const select = event.target;
+      if (!select.matches('[data-fve-calendar-month], [data-fve-calendar-year]')) return;
+      event.stopPropagation();
+      const [year, month] = $$.month.split('-');
+      changeMonth(select.hasAttribute('data-fve-calendar-month') ? `${year}-${event.detail.value}` : `${event.detail.value}-${month}`);
     }, options);
     host.addEventListener('keydown', event => {
       if (event.defaultPrevented || !event.target.matches('[role=gridcell]')) return;

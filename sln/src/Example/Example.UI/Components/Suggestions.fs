@@ -58,30 +58,39 @@ module internal Suggestions =
         }
 
     // Parts remain server-rendered light DOM. The owning Select initializes their IDs and behavior.
-    let internal renderContent ownerId attributes (children:HtmlElement list) (footer:HtmlElement list) isLoading (failure:string option) emptyMessage loadingMessage =
+    type Layout = InputPopup | Inline | SelectResults
+
+    let popupAttributes classes =
+        [ _attr("data-fve-select-content", ""); _tabindex -1
+          yield! PopoverPanel.attributes None PopoverPanel.start "width:anchor-size(width)"
+                     (ComponentHtml.classes ["open:flex max-h-60 flex-col overflow-hidden py-1"; classes]) ]
+
+    let internal renderContent layout ownerId attributes (header:HtmlElement list) (children:HtmlElement list) (footer:HtmlElement list) isLoading (failure:string option) emptyMessage loadingMessage =
         let ownerId =
             ownerId |> Option.orElseWith (fun () ->
                 ComponentElement.value "id" attributes |> Option.map (fun id ->
                     let stem = if id.EndsWith("-popup", StringComparison.Ordinal) then id[..id.Length - 7] elif id.EndsWith("-content", StringComparison.Ordinal) then id[..id.Length - 9] else id
                     if stem.StartsWith("fve-select-", StringComparison.Ordinal) || stem.StartsWith("fve-input-", StringComparison.Ordinal) then stem else "fve-select-" + ComponentHtml.signalToken stem))
         div {
-            _attr("data-fve-select-content", "")
             for query in ComponentElement.value "query" attributes |> Option.toList do _attr("data-fve-select-query", query)
             if isLoading then _attr("data-fve-select-loading", "")
-            _popover "auto"; _role "group"; _tabindex -1
-            _style "inset:auto; margin:0.25rem 0; position-area:block-end span-inline-end; position-try-fallbacks:flip-block, flip-inline, flip-block flip-inline; width:anchor-size(width)"
-            _class (ComponentHtml.classes [ComponentHtml.popupClasses; "fve-popup fixed z-30 open:flex max-h-60 flex-col overflow-hidden rounded-[var(--fve-radius-control)] py-1"; ComponentContent.classes attributes])
+            let classes = ComponentContent.classes attributes
+            match layout with
+            | Inline ->
+                _role "group"; _tabindex -1; _data ("fve-select-content", "")
+                _class (ComponentHtml.classes [Panel.stack; "max-h-72"; classes])
+            | SelectResults ->
+                _data ("fve-select-results", ""); _class (ComponentHtml.classes [Panel.stack; classes])
+            | InputPopup ->
+                _role "group"
+                for attr in popupAttributes classes do attr
             for attribute in partAttributes ["query"; "popover"; "role"; "tabindex"; "aria-label"; "style"; "data-fve-select-content"; "data-fve-select-query"; "data-fve-select-loading"] attributes do attribute
-            div {
-                _hidden true; _attr("data-fve-select-multiple-actions", ""); _class "flex shrink-0 items-center justify-between gap-2 py-1"
-                button { _type "button"; _tabindex 0; _attr("data-fve-select-action", "all"); _class actionClasses; "Select all" }
-                button { _type "button"; _tabindex 0; _attr("data-fve-select-action", "clear"); _class (actionClasses + " ml-auto"); "Clear selection" }
-            }
+            yield! header
             div {
                 _attr("data-fve-select-options", ""); _role "listbox"; _tabindex 0
                 match ownerId with Some id -> _id(id + "-options") | None -> ()
                 _dataPreserveAttr "id aria-label aria-multiselectable aria-required aria-busy aria-activedescendant"
-                _class "min-h-0 overflow-auto outline-none"
+                _class [Panel.body; "outline-none"]
                 if failure.IsNone then for child in children do child
             }
             p {
@@ -124,16 +133,28 @@ module internal Suggestions =
         SelectPart("footer", [], fun _ ->
             ComponentElement.render "div"
                 [ _attr("data-fve-select-footer", "")
-                  _class "mt-1 -mb-1 shrink-0 border-t border-[var(--fve-border)] bg-[var(--fve-surface-subtle)] px-[calc(var(--fve-control-padding-inline)-1px)] py-1.5 text-xs text-[var(--fve-muted-text)]" ]
+                  _class [Panel.footer; Panel.caption; "mt-1 -mb-1"] ]
                 attributes children) :> HtmlElement
-    let content attributes (children:HtmlElement list) =
-        let footer, children = children |> List.partition (function :? SelectPart as part -> part.Kind = "footer" | _ -> false)
-        if footer.Length > 1 then invalidArg "children" "Select content accepts one footer."
+    let header attributes children =
+        SelectPart("header", [], fun _ ->
+            ComponentElement.render "div"
+                [ _data ("fve-suggestions-header", "")
+                  _class [Panel.header; Panel.caption; "order-first mb-1"] ]
+                attributes children) :> HtmlElement
+
+    let contentFor layout actions attributes (children:HtmlElement list) =
+        let split kind (items:HtmlElement list) = items |> List.partition (function :? SelectPart as part -> part.Kind = kind | _ -> false)
+        let header, children = split "header" children
+        let footer, children = split "footer" children
+        if header.Length > 1 || footer.Length > 1 then invalidArg "children" "Provide at most one header and one footer."
         let items = choices children
         ChoiceSelection.validateKeys _.value items
         let optional name = ComponentElement.value name attributes |> Option.filter(String.IsNullOrWhiteSpace >> not)
         SelectPart("content", items, fun owner ->
-            let attributes = match owner, ComponentElement.attribute "id" attributes with Some owner, None -> _id(owner + "-popup") :: attributes | _ -> attributes
-            renderContent owner (ComponentHtml.safeAttributes ["loading"; "error"; "empty-message"; "loading-message"] attributes) (ownedChildren owner children)
-                (ownedChildren owner footer) (flag "loading" attributes) (optional "error")
+            let suffix = if layout = SelectResults then "-results" else "-popup"
+            let attributes = match owner, ComponentElement.attribute "id" attributes with Some owner, None -> _id(owner + suffix) :: attributes | _ -> attributes
+            renderContent layout owner (ComponentHtml.safeAttributes ["loading"; "error"; "empty-message"; "loading-message"] attributes) header (ownedChildren owner children)
+                (actions @ ownedChildren owner footer) (flag "loading" attributes) (optional "error")
                 (optional "empty-message" |> Option.defaultValue "No matching options") (optional "loading-message" |> Option.defaultValue "Loading options")) :> HtmlElement
+
+    let content = contentFor InputPopup []

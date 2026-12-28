@@ -120,12 +120,14 @@ module ComponentInstallation =
     // These are optional compositions used by this page's recipes, not component dependencies.
     let private exampleCandidates =
         function
+        | "filter" -> "input"
+        | "tree" -> "button dialog field input"
         | "button" -> "dropdown-menu input"
         | "link" -> "notice"
         | "table" -> "button dropdown-menu"
         | "input" -> "field input-group select button"
         | "textarea" -> "field"
-        | "select" -> "field button"
+        | "select" -> "field icon"
         | "field" -> "input field-group checkbox"
         | "field-group" -> "checkbox"
         | "checkbox"

@@ -15,12 +15,13 @@ module internal ViewAccounts =
     let private accountTable (query: Query) (matches: Account list) =
         let url = applicationHref query
         let records = query.records
+        let rules = sortRules "accounts" query.sort
         let compareSiblings rows =
-            match query.sort with
-            | "balance" -> List.sortByDescending _.balance rows
-            | "balance-asc" -> List.sortBy _.balance rows
-            | "name-desc" -> List.sortByDescending _.name rows
-            | _ -> List.sortBy _.name rows
+            rows |> ordered rules (fun key (a:Account) b ->
+                match key with
+                | "balance" -> compare a.balance b.balance
+                | "total" -> compare a.totalBalance b.totalBalance
+                | _ -> compare a.name b.name) (fun a b -> compare (a.name,a.id) (b.name,b.id))
 
         let matchingIds = matches |> List.map _.id |> Set.ofList
         let rec branch depth ancestors (account: Account) =
@@ -32,7 +33,7 @@ module internal ViewAccounts =
                 (account, depth, ancestors) :: descendants
             else []
 
-        let values = records.accounts |> List.filter isRoot |> List.collect (branch 0 [])
+        let values = records.accounts |> List.filter isRoot |> (if rules.IsEmpty then id else compareSiblings) |> List.collect (branch 0 [])
         let selected = selectedKeys query "accounts"
         let selection =
             RecordSelection.view (elementId query "template-accounts-selection") "accountIds" selected
@@ -76,9 +77,9 @@ module internal ViewAccounts =
 
         let headings =
             [ selection.heading
-              collectionSort query ApplicationPage.Accounts "name" "name-desc" "Account" ""
+              fveTableHead { "Account" }
               fveTableHead { "Type" }
-              collectionSort query ApplicationPage.Accounts "balance-asc" "balance" "Balance" "text-right"
+              fveTableHead { _class "text-right"; "Balance" }
               fveTableHead { _class "text-right"; "Total balance (USD)" }
               fveTableHead { _class "text-right"; "Actions" } ]
 
@@ -148,9 +149,6 @@ module internal ViewAccounts =
         RecordTable.render "Account hierarchy" attributes headings body [ selection.status ]
 
     let accountsPage (query: Query) =
-        let query =
-            if List.contains query.sort [ "name"; "name-desc"; "balance"; "balance-asc" ] then query
-            else { query with sort = "name" }
         let scopes = filterValues query.account
         let scopeIds =
             query.records.accounts

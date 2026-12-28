@@ -169,14 +169,16 @@ module Navigation =
                 commonIssues
                 @ [ if not (validPath page.href) then
                         issue "navigation.invalid-href" $"Navigation page '{page.id}' must use an absolute application path." ]
-            | ExternalLink(_, id, href) ->
+            | ExternalLink(id, _, href) ->
                 let valid =
-                    match Uri.TryCreate(href, UriKind.Absolute) with
-                    | true, uri -> uri.Scheme = Uri.UriSchemeHttps && String.IsNullOrEmpty uri.UserInfo
-                    | _ -> false
+                    if validPath href then not (href.StartsWith("//") || href.Contains('\\'))
+                    else
+                        match Uri.TryCreate(href, UriKind.Absolute) with
+                        | true, uri -> uri.Scheme = Uri.UriSchemeHttps && String.IsNullOrEmpty uri.UserInfo
+                        | _ -> false
                 commonIssues
                 @ [ if not valid then
-                        issue "navigation.invalid-external-href" $"External navigation link '{id}' must use an HTTPS URL without credentials." ]
+                        issue "navigation.invalid-external-href" $"External navigation link '{id}' must use an application path or HTTPS URL without credentials." ]
             | Group group ->
                 commonIssues
                 @ [ if List.isEmpty group.children then

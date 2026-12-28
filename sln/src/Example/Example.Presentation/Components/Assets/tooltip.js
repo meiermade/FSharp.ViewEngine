@@ -34,8 +34,14 @@ const labels = new MutationObserver(() => {
   hint.textContent = active.dataset.fveHint || active.getAttribute('aria-label');
   positionArrow();
 });
+// Automatic label hints are useful only while the label is hidden or clipped.
+const labelFits = label => label.getClientRects().length > 0 && label.scrollWidth <= label.clientWidth;
+const labelSize = new ResizeObserver(entries => {
+  if (entries.some(entry => labelFits(entry.target))) dismiss();
+});
 function dismiss() {
   clearTimeout(timer);
+  labelSize.disconnect();
   labels.disconnect();
   if (content?.matches(':popover-open')) {
     previous = active;
@@ -55,6 +61,11 @@ function show(host, immediate) {
   timer = setTimeout(() => {
     if (!host.isConnected) return dismiss();
     if (host.hasAttribute('data-fve-hint')) {
+      const label = host.hasAttribute('data-fve-hint-label') ? host : host.querySelector(':scope > [data-fve-hint-label]');
+      if (label) {
+        if (labelFits(label)) return dismiss();
+        labelSize.observe(label);
+      }
       hint.textContent = host.dataset.fveHint || host.getAttribute('aria-label');
       labels.observe(host, { attributes: true, attributeFilter: ['aria-label', 'data-fve-hint'] });
       document.body.append(hint);

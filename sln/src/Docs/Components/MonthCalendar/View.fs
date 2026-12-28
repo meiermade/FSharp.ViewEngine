@@ -287,6 +287,7 @@ module View =
                   "Month and year selectors"
                   [ "captionMonthSelection" ]
                   (calendarSurface captionMonthSelection)
+              |> note (p { "Search for a year, then choose a month. The selected date stays the same until you pick a day." })
               sample "month-calendar-states" "States" [ "pendingMonthSelection"; "readOnlyMonthSelection"; "monthCalendarStates" ] (calendarSurface monthCalendarStates) ]
 
 

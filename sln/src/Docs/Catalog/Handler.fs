@@ -57,16 +57,20 @@ module Handler =
                     else
                         View.documentWithContentAndNonce (Security.nonce context) Registry.navigation page docsPage root
                         |> respond
+                elif page.id = Docs.ComponentPages.Sort.View.sortRegistration.id then
+                    let rules = context.Request.Query["sort"].ToString()
+                    if preview then PreviewUpdate.respondWithHistory [Docs.ComponentPages.Sort.View.orderRules rules] ""
+                    else respondWithPage context page (Docs.ComponentPages.Sort.View.sortPageFor rules)
                 elif page.id = Docs.ComponentPages.Filter.View.filterRegistration.id then
                     let query key = context.Request.Query[key].ToString()
                     if preview then
-                        let projects, deadline = Docs.ComponentPages.Filter.View.previews query
-                        let owner, content =
+                        let projects, deadline, teams = Docs.ComponentPages.Filter.View.categories query
+                        let content =
                             match context.Request.Headers["X-FVE-Preview"].ToString() with
-                            | "deadline-filter-preview" -> "deadline-filter-preview", deadline
-                            | _ -> "project-filter-preview", projects
-                        PreviewUpdate.respondWithHistory [content]
-                            $"Array.from(document.getElementById('{owner}').querySelectorAll('button')).find(button => button.getClientRects().length)?.focus({{preventScroll:true}})"
+                            | "deadline-filter-preview" -> deadline
+                            | "team-filter-preview" -> teams
+                            | _ -> projects
+                        PreviewUpdate.respondWithHistory [content] ""
                     else respondWithPage context page (Docs.ComponentPages.Filter.View.filterPageFor query)
                 elif page.id = Docs.ComponentPages.Browser.View.browserRegistration.id then
                     respondWithPage context page (Docs.ComponentPages.Browser.View.browserPageFor browserState)
@@ -131,6 +135,7 @@ module Handler =
     let private interactionRoutes =
         let ids =
             [ Docs.ComponentPages.Filter.View.filterRegistration.id
+              Docs.ComponentPages.Sort.View.sortRegistration.id
               Docs.ComponentPages.Browser.View.browserRegistration.id; Docs.ComponentPages.Icon.View.iconRegistration.id
               Docs.Guides.ComponentPages.themingRegistration.id; Docs.ComponentPages.Tabs.View.tabsRegistration.id
               Docs.ComponentPages.DayCalendar.View.dayCalendarRegistration.id; Docs.ComponentPages.WeekCalendar.View.weekCalendarRegistration.id ]
@@ -175,6 +180,7 @@ module Handler =
             Docs.ComponentPages.Progress.Handler.post
             Docs.ComponentPages.AccountManagement.Handler.post Response.exampleResult
             Docs.ComponentPages.Compositions.Handler.post Response.exampleResult Docs.ComponentPages.Compositions.Page.pageExamplePageFor
+            route "/components/tree/files" >=> Docs.Common.Handler.exampleMutation Docs.ComponentPages.Tree.View.createFile
             Docs.ComponentPages.Dialog.Handler.post
             Docs.ComponentPages.Drawer.Handler.post
             Docs.ComponentPages.FormLayouts.Handler.post
@@ -202,6 +208,11 @@ module Handler =
             Docs.ComponentPages.Drawer.Handler.get
             Docs.ComponentPages.Tabs.Handler.get
             Docs.ComponentPages.Popover.View.availabilityRoute
+            Docs.ComponentPages.Popover.View.sizeRoute
+            Docs.ComponentPages.Collapsible.View.historyRoute
+            Docs.ComponentPages.Tree.View.controlsRoute
+            Docs.ComponentPages.Filter.View.teamsRoute
+            Docs.ComponentPages.ChoiceList.View.officesRoute
             Docs.ComponentPages.Select.Handler.get
             Docs.ComponentPages.TagInput.Handler.get
             Docs.ComponentPages.Button.Handler.get

@@ -1,4 +1,4 @@
-import { test, expect, specProduct } from '../fixture'
+import { test, expect, specProduct, chooseSort } from '../fixture'
 
 for (const scenario of [
   { path: '/examples/application/accounts', label: 'Geldos', link: 'Transactions', destination: '/examples/application/transactions' },
@@ -177,6 +177,21 @@ test('spec App mode follows an exact account through validation cancel and curre
   await expect(page.getByRole('heading', { name: 'View account', exact: true, level: 1 })).toBeVisible()
   expect(pageErrors).toEqual([])
 })
+
+for (const [kind,field] of [['accounts','total'],['transactions','amount']]) {
+  test(`spec App mode mirrors ${kind} sort edits without replacing the product`, async ({page}) => {
+    await page.goto(`/examples/specification/${kind}/view-${kind}?appMode=1`)
+    const sort = specProduct(page).locator('fve-sort')
+    const origin = await sort.evaluate(() => performance.timeOrigin)
+    await sort.getByRole('button',{name:'Sort',exact:true}).click()
+    await chooseSort(sort,'Add sort',field === 'total' ? 'Total balance' : 'Amount')
+    await expect(page).toHaveURL(url => url.searchParams.get('sort') === `${field}-asc` && url.searchParams.get('appMode') === '1')
+    await sort.getByRole('button',{name:'Clear all'}).click()
+    await expect(page).toHaveURL(url => !url.searchParams.has('sort'))
+    await expect(sort.locator('[data-rule]')).toHaveCount(0)
+    expect(await sort.evaluate(() => performance.timeOrigin)).toBe(origin)
+  })
+}
 
 test('spec App mode keeps active search in the current fixture and history entry @cross-browser', async ({ page }) => {
   await page.goto('/examples/specification/transactions/view-transactions?appMode=1')

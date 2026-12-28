@@ -36,6 +36,7 @@ module Catalog =
                @ [ Docs.ComponentPages.PageHeader.View.pageHeaderRegistration
                    Docs.ComponentPages.SectionHeader.View.sectionHeaderRegistration
                    Docs.ComponentPages.Section.View.sectionRegistration
+                   Docs.ComponentPages.Collapsible.View.collapsibleRegistration
                    Docs.ComponentPages.Disclosure.View.disclosureRegistration
                    Docs.ComponentPages.PageTopBar.View.pageTopBarRegistration ])
           group

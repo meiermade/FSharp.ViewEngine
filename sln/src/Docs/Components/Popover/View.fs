@@ -41,45 +41,90 @@ module View =
             }
         }
 
+    let sizePreview (width:int) (height:int) =
+        div {
+            _id "size-preview"; _ariaLabel "Size preview"
+            _class "flex max-w-full items-center justify-center rounded border border-[var(--fve-border)] bg-[var(--fve-surface-subtle)] text-sm text-[var(--fve-muted-text)]"
+            _style $"width:{width}px;height:{height}px"
+            "Preview"
+        }
+
     let previewSizePopover =
         div {
             _class "grid w-full justify-items-start gap-4"
-            _attr ("data-signals__root__ifmissing", "{_popover_preview_width: 240, _popover_preview_height: 120}")
             fvePopover {
                 _id "preview-size-popover"
                 _focusOnOpen true
-                fvePopoverTrigger { fveButton { "Preview size" } }
+                fvePopoverTrigger { fveButton { _id "preview-size-trigger"; "Preview size" } }
                 fvePopoverContent {
-                    form {
-                        _ariaLabel "Preview dimensions"
-                        _class "grid gap-3"
-                        _dataOn ("submit", "evt.preventDefault()")
-                        _dataOn ("reset", "$_popover_preview_width = 240; $_popover_preview_height = 120")
-                        h3 { _class "font-semibold"; "Preview dimensions" }
-                        p { _class "text-sm text-[var(--fve-muted-text)]"; "Changes resize the sample immediately." }
-                        for key, label, value, minimum, maximum in
-                            [ "width", "Width", "240", "120", "400"
-                              "height", "Height", "120", "64", "240" ] do
-                            fveField {
-                                fveLabel { _for ("popover-preview-" + key); label }
-                                fveInput {
-                                    _id ("popover-preview-" + key); _name key; _type InputType.Number
-                                    _value value; _min minimum; _max maximum; _required true
-                                    _dataBind ("_popover_preview_" + key, ["root"])
+                    _dataOn ("beforetoggle", """
+                        const form = el.querySelector('form');
+                        if (evt.newState === 'open') {
+                            const saved = document.getElementById('size-preview').style;
+                            form.reset();
+                            form.elements.width.value = parseInt(saved.width);
+                            form.elements.height.value = parseInt(saved.height);
+                        } else form.request?.abort()
+                    """)
+                    fvePopoverHeader { h3 { _class "font-semibold"; "Preview dimensions" } }
+                    fvePopoverBody {
+                        form {
+                            _id "preview-dimensions"; _ariaLabel "Preview dimensions"
+                            _class "grid gap-3"
+                            _method "get"; _action "/components/popover/size"; _novalidate true
+                            _dataIndicator ("_saving_size", ["root"])
+                            _dataOn ("submit", """
+                                if (!el.checkValidity()) el.querySelector(':invalid').focus();
+                                else if (!$_saving_size) @get(el.action, {contentType:'form', requestCancellation:el.request = new AbortController(), retry:'never'})
+                            """)
+                            _dataOn ("reset", "el.querySelectorAll('[aria-invalid]').forEach(field => field.removeAttribute('aria-invalid'))")
+                            for key, label, value, minimum, maximum in
+                                [ "width", "Width", "240", "120", "400"
+                                  "height", "Height", "120", "64", "240" ] do
+                                fveField {
+                                    _class "group"
+                                    fveLabel { _for ("popover-preview-" + key); label }
+                                    fveInput {
+                                        _id ("popover-preview-" + key); _name key; _type InputType.Number
+                                        _value value; _min minimum; _max maximum; _required true
+                                        _ariaDescribedby ("preview-error-" + key)
+                                        _dataOn ("invalid", "el.setAttribute('aria-invalid', 'true')")
+                                        _dataOn ("input", "if (el.validity.valid) el.removeAttribute('aria-invalid')")
+                                    }
+                                    fveFieldError {
+                                        _id ("preview-error-" + key)
+                                        _class "hidden group-has-[[aria-invalid=true]]:block"
+                                        $"Enter a whole number from {minimum} to {maximum}."
+                                    }
                                 }
-                            }
-                        fveButton { _type "reset"; "Reset size" }
+                        }
+                    }
+                    fvePopoverFooter {
+                        fveButton {
+                            _type "reset"; _form "preview-dimensions"; _class "me-auto"
+                            _variant ButtonVariant.Ghost; "Reset"
+                        }
+                        fveButton {
+                            _type "submit"; _form "preview-dimensions"; _dataAttr ("disabled", "$_saving_size")
+                            _color Color.Primary; _variant ButtonVariant.Solid; "Save"
+                        }
                     }
                 }
             }
-            div {
-                _ariaLabel "Size preview"
-                _class "flex items-center justify-center rounded border border-[var(--fve-border)] bg-[var(--fve-surface-subtle)] text-sm text-[var(--fve-muted-text)]"
-                _style "width:240px;height:120px;min-width:120px;max-width:min(400px,100%);min-height:64px;max-height:240px"
-                _dataStyle ("width", "$_popover_preview_width + 'px'")
-                _dataStyle ("height", "$_popover_preview_height + 'px'")
-                "Preview"
-            }
+            sizePreview 240 120
+        }
+
+    let sizeRoute : HttpHandler =
+        Giraffe.Core.GET >=> route "/components/popover/size"
+        >=> fun next context -> task {
+            let dimension (key:string) = Int32.TryParse(context.Request.Query[key].ToString())
+            match dimension "width", dimension "height" with
+            | (true, w), (true, h) when w >= 120 && w <= 400 && h >= 64 && h <= 240 ->
+                let ds = context.RequestServices.GetRequiredService<IDatastarService>()
+                do! ds.PatchElementsAsync(Render.toString (sizePreview w h), cancellationToken = context.RequestAborted)
+                do! ds.ExecuteScriptAsync("document.getElementById('preview-size-popover-content')?.hidePopover(); document.getElementById('preview-size-trigger')?.focus()", ExecuteScriptOptions(AutoRemove = true), context.RequestAborted)
+                return Some context
+            | _ -> return! (setStatusCode 400 >=> Giraffe.Core.text "Invalid preview dimensions.") next context
         }
 
     let alignedPopover =
@@ -155,8 +200,8 @@ module View =
 
     let examples () =
             [ sample "popover" "Content panel" [ "profilePopover" ] (centered profilePopover)
-              sample "popover-focus" "With form" [ "previewSizePopover" ] (detailsSurface previewSizePopover)
-              |> note (p { "Press Escape to return focus to the trigger." })
+              serverSample "popover-focus" "With form" [ "sizePreview"; "previewSizePopover"; "sizeRoute" ] (detailsSurface previewSizePopover)
+              |> note (p { "Save applies the dimensions. Reset fills in the defaults without saving. Close the popover to discard edits." })
               sample "popover-alignment" "Side and alignment" [ "alignedPopover" ] (centered alignedPopover)
               serverSample "popover-remote" "Server-rendered content" [ "availabilityContent"; "availabilityPopover"; "availabilityRoute" ] (centered availabilityPopover)
               |> note (p { "Return only "; Html.code { "fvePopoverContent" }; " with the same ID. The open panel keeps its placement, layout and accessible name. Give controls stable IDs to preserve focus." })

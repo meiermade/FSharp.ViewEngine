@@ -20,7 +20,7 @@ let selectField (name:string) caption values (current:string) =
         fveSelect {
             _id id; _name name; _value current; _ariaLabel caption
             fveSelectContent {
-                for value, label in values do fveSelectItem { _value value; text label }
+                for value, label in values do fveChoiceItem { _value value; text label }
             }
         }
     }
@@ -90,9 +90,9 @@ let bar (get:string -> string) =
         fveFilter {
             _id "shop-filter"
             for f in filters get do
-                fveFilterGroup {
+                fveFilterField {
                     _name f.key; _label f.label; _multiple true; _values (chosen get f)
-                    for value in f.options do fveFilterOption { _value value; Html.text value }
+                    for value in f.options do fveChoiceItem { _value value; Html.text value }
                 }
         }
         div {
