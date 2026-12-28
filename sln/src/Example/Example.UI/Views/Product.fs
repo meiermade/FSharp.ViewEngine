@@ -122,7 +122,7 @@ module Product =
                     _href docsUrl
                     _target "_blank"
                     _rel "noopener"
-                    _data ("fve-hint", "Opens in a new tab")
+                    _tooltip "Opens in a new tab"
                     "API Docs"
 
                     Layout.icon IconName.ArrowTopRightOnSquare

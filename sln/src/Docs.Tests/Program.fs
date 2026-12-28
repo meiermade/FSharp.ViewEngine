@@ -544,22 +544,15 @@ let tests =
                   "resizable bounds must be ordered"
 
               let tooltip =
-                  fveTooltip {
-                      yield _id ("help")
-                      yield _description ("Supplementary help")
-
-                      yield
-                          (button {
-                              _type "button"
-                              _ariaDescribedby ("help" + "-content")
-                              "Details"
-                          })
+                  fveButton {
+                      _tooltip "Supplementary help"
+                      "Details"
                   }
                   |> Render.toString
 
               Expect.stringContains
                   tooltip
-                  "aria-describedby=\"help-content\""
+                  "aria-describedby=\"fve-tooltip-"
                   "tooltip supplements rather than replaces the trigger name"
 
               Expect.stringContains tooltip "role=\"tooltip\"" "tooltip content has the correct role"

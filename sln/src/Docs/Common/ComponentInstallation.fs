@@ -121,6 +121,7 @@ module ComponentInstallation =
     let private exampleCandidates =
         function
         | "filter" -> "input"
+        | "tooltip" -> "button toggle-group link"
         | "tree" -> "button dialog field input"
         | "button" -> "dropdown-menu input"
         | "link" -> "notice"
@@ -168,6 +169,7 @@ module ComponentInstallation =
                     match name with
                     | "field" -> @"\bfve(?:Field|Label|FieldDescription|FieldError)\b"
                     | "select" -> @"\bfveSelect\b"
+                    | "toggle-group" -> @"\bfve(?:Multi)?ToggleGroup\b"
                     | _ -> $@"\b{builder}\b"
 
                 not (installed.Contains name) && Regex.IsMatch(source, pattern))

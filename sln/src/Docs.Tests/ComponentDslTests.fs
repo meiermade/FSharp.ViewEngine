@@ -133,7 +133,7 @@ let tests =
                     "code-block", "fveCodeBlock", "CodeBlock.create"
                     "mermaid", "fveMermaid", "Mermaid.create"
                     "fsharp-api-reference", "fveFSharpApiReference", "FSharpApiReference.create"
-                    "tooltip", "fveTooltip", "Tooltip.create"
+                    "tooltip", "fveButton", "fveTooltip"
                     "filter", "fveFilter", "Filter.create"
                     "breadcrumbs", "fveBreadcrumbs", "Breadcrumbs.create"
                     "resizable", "fveResizable", "Resizable.create"
@@ -1336,29 +1336,28 @@ let tests =
               Expect.isFalse (html.Contains "title=") "no competing native hint"
           }
 
-          test "Tooltip relationships remain explicit and theme switchers take ordinary attributes" {
+          test "Tooltip attributes work on native elements without a wrapper" {
               let tooltip =
-                  fveTooltip {
-                      _id "review-help"
-                      _description "Review the values before saving."
-                      _side TooltipSide.Bottom
-                      _delay 150
-
-                      button {
-                          _type "button"
-                          _ariaDescribedby "existing-help review-help-content"
-                          "Review"
-                      }
+                  button {
+                      _ariaDescribedby "existing-help"
+                      _tooltip "Review <draft>"
+                      _tooltipSide TooltipSide.Bottom
+                      _tooltipDelay 150
+                      "Review"
                   }
                   |> Render.toString
-
+              Expect.stringStarts tooltip "<button " "the control stays in place"
               for expected in
-                  [ "id=\"review-help-content\""
-                    "role=\"tooltip\""
-                    "aria-describedby=\"existing-help review-help-content\""
-                    "position-area:bottom" ] do
-                  Expect.stringContains tooltip expected "the caller owns the focusable control and its description IDs"
+                  [ "data-fve-tooltip=\"Review &lt;draft&gt;\""
+                    "data-fve-tooltip-side=\"bottom\""
+                    "data-fve-tooltip-delay=\"150\""
+                    "aria-describedby=\"existing-help\"" ] do
+                  Expect.stringContains tooltip expected "native tooltip attributes"
+              Expect.throws (fun () -> _tooltipDelay -1 |> ignore) "negative delays are invalid"
+              Expect.throws (fun () -> _tooltipDelay 2001 |> ignore) "delays are bounded"
+          }
 
+          test "Theme switchers take ordinary attributes" {
               let setup =
                   ColorMode.assetsWithNonce "product-appearance" ColorMode.Dark (Some "page-nonce")
                   |> Render.toString

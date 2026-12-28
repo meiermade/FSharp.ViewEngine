@@ -59,13 +59,13 @@
       "component": "tooltip",
       "path": "Components/Assets/tooltip.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "47e34f1ec38c49c327f93f3dae25a10457ab9fd781e4b453ca9c17413dad03c3"
+      "registryChecksum": "42004cfcc38ef21bae7402fc4cd271482a7c4606b5b17aeaed357c525868212d"
     },
     {
       "component": "tooltip",
       "path": "Components/Tooltip.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "900363eae0b8e32380eb5a9fdd42352c4817d6a1f3e5f4feaf002a9ca015a5de"
+      "registryChecksum": "f7d8e4f339fcf8d878d0b03df0e8a2a289a2ed9e648f6ebe520527108f1a1a51"
     },
     {
       "component": "button",
