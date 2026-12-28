@@ -53,7 +53,7 @@ for (const [surface, route, label] of [
 }
 
 for (const [width, dark] of [[1440, false], [390, true]] as const) {
-  test(`installation copy icons remain accessible at ${width}px`, async ({ page }, testInfo) => {
+  test(`installation copy icons remain accessible at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ colorScheme: dark ? 'dark' : 'light' })
     await page.goto('/components/button')
@@ -63,6 +63,5 @@ for (const [width, dark] of [[1440, false], [390, true]] as const) {
     for (const copy of await copies.all()) await expect(copy).toBeVisible()
     expect((await new AxeBuilder({ page }).include('section#installation').analyze()).violations).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    await installation.screenshot({ path: testInfo.outputPath(`installation-copy-${width}.png`) })
   })
 }

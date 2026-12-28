@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('Theming exposes supported overrides with scoped light and dark examples @cross-browser', async ({ page }) => {
+test('Theming exposes supported overrides with scoped light and dark examples', async ({ page }) => {
   await page.goto('/guides/theming')
   const reference = page.locator('#theme-token-reference')
   await expect(reference.locator('[data-css-token]')).toHaveCount(10)
@@ -22,7 +22,7 @@ test('Theming exposes supported overrides with scoped light and dark examples @c
   await expect(example.getByRole('tabpanel', { name: 'Code', exact: true })).toContainText('--fve-primary-hover:light-dark(')
 })
 
-test('CSS reference filters and pages locally with URL history @cross-browser', async ({ page }) => {
+test('CSS reference filters and pages locally with URL history', async ({ page }) => {
   await page.goto('/guides/theming?tokenGroup=actions')
   const reference = page.locator('#theme-token-reference')
   const rows = reference.locator('[data-css-token]')

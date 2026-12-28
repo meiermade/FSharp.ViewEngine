@@ -1,6 +1,6 @@
 import { test, expect } from '../fixture'
 
-test('theme builder scopes independent palettes and updates the copyable recipe @cross-browser', async ({ page }) => {
+test('theme builder scopes independent palettes and updates the copyable recipe', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/guides/theming')
   const form = page.locator('#theme-settings')
@@ -20,7 +20,7 @@ test('theme builder scopes independent palettes and updates the copyable recipe 
   await expect(page).toHaveURL('/guides/theming')
 })
 
-test('theming teaches focused recipes and leaves complete setup in Installation', { tag: '@cross-browser' }, async ({ page }) => {
+test('theming teaches focused recipes and leaves complete setup in Installation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 950 })
   await page.goto('/guides/theming#appearance')
   await expect(page).toHaveURL(/\/guides\/theming#appearance$/)
@@ -55,7 +55,7 @@ test('theming teaches focused recipes and leaves complete setup in Installation'
   await expect(page.getByRole('radiogroup', { name: 'Appearance', exact: true })).toBeVisible()
 })
 
-test('Using signals demonstrates value binding, reactive attributes and a button action', { tag: '@cross-browser' }, async ({ page }) => {
+test('Using signals demonstrates value binding, reactive attributes and a button action', async ({ page }) => {
   await page.goto('/guides/using-signals')
   await expect(page).toHaveURL(/\/guides\/using-signals$/)
   const example = page.locator('[data-docs-example="true"]').first()

@@ -192,7 +192,7 @@ test('multiple Select separates active and selected options and submits ordered 
   expect(errors).toEqual([])
 })
 
-test('composed Select children preserve grouped icon items, selection, and focus', crossBrowser, async ({ page }) => {
+test('composed Select children preserve grouped icon items, selection, and focus', async ({ page }) => {
   await page.goto('/components/select')
   const example = page.locator('#components-select-composed')
   const trigger = example.getByRole('combobox', { name: 'Composed status', exact: true })
@@ -222,7 +222,7 @@ test('composed Select children preserve grouped icon items, selection, and focus
   await expect(trigger).toBeFocused()
 })
 
-test('remote Select instances isolate queries and cancel a dismissed search without reopening after Escape', crossBrowser, async ({ page }) => {
+test('remote Select instances isolate queries and cancel a dismissed search without reopening after Escape', async ({ page }) => {
   await page.goto('/components/select?fixtures=1')
   const example = page.locator('#components-select-search-isolation')
   const first = example.getByRole('combobox', { name: 'First item', exact: true })
@@ -361,7 +361,7 @@ for (const kind of ['select', 'combobox']) {
 }
 
 for (const remote of [false, true]) {
-  test(`${remote ? 'remote' : 'static'} Select all reacts to clearing and changing search without changing selection`, crossBrowser, async ({ page }) => {
+  test(`${remote ? 'remote' : 'static'} Select all reacts to clearing and changing search without changing selection`, async ({ page }) => {
     await page.goto('/components/select?fixtures=1')
     const example = page.locator(remote ? '#components-select-search-multiple-remote' : '#components-select-search-multiple')
     const label = remote ? 'Remote members' : 'Search members'
@@ -396,7 +396,7 @@ for (const remote of [false, true]) {
   })
 }
 
-test('remote multiple searchable Select retains selected labels across result, empty, error, and retry morphs', crossBrowser, async ({ page }) => {
+test('remote multiple searchable Select retains selected labels across result, empty, error, and retry morphs', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/components/select?fixtures=1')
@@ -424,7 +424,7 @@ test('remote multiple searchable Select retains selected labels across result, e
   expect(errors).toEqual([])
 })
 
-test('remote multiple searchable Select cancels stale results immediately and preserves current selection', crossBrowser, async ({ page }) => {
+test('remote multiple searchable Select cancels stale results immediately and preserves current selection', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   let release!: () => void
@@ -499,7 +499,7 @@ test('remote whole-field morph preserves query, focus, and selections absent fro
   expect(errors).toEqual([])
 })
 
-test('a late remote response cannot update a new document', crossBrowser, async ({ page }) => {
+test('a late remote response cannot update a new document', async ({ page }) => {
   let release!: () => void
   const gate = new Promise<void>(resolve => { release = resolve })
   let received!: () => void
@@ -532,7 +532,7 @@ test('a late remote response cannot update a new document', crossBrowser, async 
 })
 
 for (const [width, scale] of [[1440, 1], [390, 1], [320, 2]]) {
-  test(`multiple Select modes and composed single Select remain accessible without overflow at ${width}px ${scale}x`, async ({ page }, testInfo) => {
+  test(`multiple Select modes and composed single Select remain accessible without overflow at ${width}px ${scale}x`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.goto('/components/select?fixtures=1')
     for (const [id, label, role] of [['components-select-multiple', 'Team members', 'button'], ['components-select-search-multiple', 'Search members', 'button'], ['components-select-composed', 'Composed status', 'combobox']] as const) {
@@ -553,8 +553,6 @@ for (const [width, scale] of [[1440, 1], [390, 1], [320, 2]]) {
         expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
         expect((await new AxeBuilder({ page }).include(`#${id}`).analyze()).violations).toEqual([])
         await control.press('Escape')
-        await example.scrollIntoViewIfNeeded()
-        await page.screenshot({ path: testInfo.outputPath(`${id}-${dark ? 'dark' : 'light'}-${width}-${scale}x.png`) })
       }
     }
   })

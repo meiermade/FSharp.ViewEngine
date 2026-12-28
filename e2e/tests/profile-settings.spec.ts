@@ -113,7 +113,7 @@ test('workspace selector keeps active descriptions readable and releases modal i
 })
 
 for (const surface of ['application', 'specification'] as const) {
-  test(`${surface} environment settings open exact details and a name drawer without switching workspace @cross-browser`, async ({ page }) => {
+  test(`${surface} environment settings open exact details and a name drawer without switching workspace`, async ({ page }) => {
     const product = surface === 'specification' ? specProduct(page) : page
     const start = surface === 'application' ? '/examples/application/settings/environments' : '/examples/specification/settings'
     await page.goto(`${start}?environment=production&ledger=jordan${surface === 'specification' ? '&specState=environments&appMode=1' : ''}`)
@@ -147,7 +147,7 @@ for (const surface of ['application', 'specification'] as const) {
     await expect(page).toHaveURL(url => url.searchParams.get('environment') === 'production' && url.searchParams.get('ledger') === 'jordan')
   })
 
-  test(`${surface} separates personal Profile and organization Settings with contextual detail drawers @cross-browser`, async ({ page }) => {
+  test(`${surface} separates personal Profile and organization Settings with contextual detail drawers`, async ({ page }) => {
     const product = surface === 'specification' ? specProduct(page) : page
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))

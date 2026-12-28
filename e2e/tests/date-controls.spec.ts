@@ -72,7 +72,7 @@ test('Compact Month calendar selects canonical single and range values with keyb
   expect(await calendar.evaluate(element => new FormData(element.closest('form')!).get('selectedDate'))).toBe('2026-09-18')
 })
 
-test('Current-day highlight is subtle, independent of selection and updated with month navigation @cross-browser', async ({ page }) => {
+test('Current-day highlight is subtle, independent of selection and updated with month navigation', async ({ page }) => {
   await page.goto('/components/month-calendar')
   const calendar = page.locator('#selected-month-calendar')
   const today = calendar.getByRole('gridcell', { name: 'Saturday, September 5, 2026', exact: true })

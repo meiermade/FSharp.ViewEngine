@@ -181,7 +181,7 @@ test('bounded table rows scroll without moving their heading @cross-browser', as
   expect(Math.abs((await header.boundingBox())!.y - top)).toBeLessThanOrEqual(1)
 })
 
-test('table examples preserve scrolling and one-tree mobile records across themes and text sizes', async ({ page }, testInfo) => {
+test('table examples preserve scrolling and one-tree mobile records across themes and text sizes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/components/table')
   const mobile = page.locator('#components-table-mobile .docs-components-preview')
@@ -225,8 +225,6 @@ test('table examples preserve scrolling and one-tree mobile records across theme
       if (width === 1440) audit.include('[data-docs-layout="gallery"]')
       else audit.include('#components-table-panel-preview').include('#components-table-mobile')
       expect((await audit.analyze()).violations).toEqual([])
-      await page.locator(width === 1440 ? '#components-table-panel-preview' : '#components-table-mobile').evaluate(element => element.scrollIntoView({ block: 'start' }))
-      await page.screenshot({ path: testInfo.outputPath(`tables-${theme.toLowerCase()}-${width}-${scale}x.png`) })
     }
   }
 })

@@ -78,7 +78,7 @@ test('filter edits commit immediately and restore through history @cross-browser
     if (new URL(request.url()).pathname === '/examples/application/accounts') requests.push(request.url())
   })
   const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true })
-  const origin = await page.evaluate(() => performance.timeOrigin)
+  const initialDocument = await page.evaluateHandle(() => document)
   const asset = page.getByRole('option', { name: 'Asset', exact: true })
   await button('Filter').click()
   await button('Type').click()
@@ -98,7 +98,7 @@ test('filter edits commit immediately and restore through history @cross-browser
   await expect(button('1 filter')).toBeVisible()
   expect(new URL(page.url()).searchParams.get('search')).toBe('checking')
   expect(new URL(page.url()).searchParams.get('sort')).toBe('balance-desc')
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
 })
 
 test('mobile filters search choices locally and retain the committed selection', async ({ page }) => {
@@ -170,7 +170,7 @@ test('overlapping filter previews commit in order and survive reload and history
 
 test('custom filter commits dates without dismissing the panel', async ({ page }) => {
   await page.goto('/components/filter?type=Active')
-  const origin = await page.evaluate(() => performance.timeOrigin)
+  const initialDocument = await page.evaluateHandle(() => document)
   const filter = page.locator('#deadline-filters')
   await filter.scrollIntoViewIfNeeded()
   const scroll = await page.locator('#main-content').evaluate(el => el.scrollTop)
@@ -182,7 +182,7 @@ test('custom filter commits dates without dismissing the panel', async ({ page }
   await input.dispatchEvent('change')
   await expect(page).toHaveURL(url => url.searchParams.get('due') === '2026-12-31' && url.searchParams.get('type') === 'Active')
   await expect(input).toBeVisible()
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
   expect(await page.locator('#main-content').evaluate(el => el.scrollTop)).toBe(scroll)
   await input.fill('2027-01-01')
   await input.dispatchEvent('change')
@@ -200,7 +200,7 @@ test('custom filter commits dates without dismissing the panel', async ({ page }
   await projects.getByRole('button', {name: '1 filter'}).click()
   await projects.getByRole('button', {name: 'Clear all'}).click()
   await expect(page).toHaveURL(/\/components\/filter$/)
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
 })
 
 test('collection filters OR their choices and AND different filters after refresh', async ({ page }) => {

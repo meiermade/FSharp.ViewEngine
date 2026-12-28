@@ -8,13 +8,13 @@ for (const [title, path, destination, selector] of [
 ] as const) {
   test(`${title} morphs the destination without replacing the document`, async ({ page }) => {
     await page.goto(path)
-    const origin = await page.evaluate(() => performance.timeOrigin)
+    const initialDocument = await page.evaluateHandle(() => document)
     const requested = page.waitForRequest(request => request.headers()['datastar-request'] === 'true' &&
       new URL(request.url()).pathname === (path.endsWith('/delete') ? path : destination))
     await page.locator(selector).first().click()
     await requested
     await expect(page).toHaveURL(url => url.pathname === destination)
-    expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+    expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
     if (destination === '/components/icon') await expect(page.locator('#icon-search')).toHaveValue('Arrow')
     if (path.endsWith('/delete')) await expect(page.locator('[data-fve-notification]')).toContainText('deleted')
   })
@@ -22,7 +22,7 @@ for (const [title, path, destination, selector] of [
 
 test('Drawer validates and confirms a save without navigating', async ({ page }) => {
   await page.goto('/components/drawer')
-  const origin = await page.evaluate(() => performance.timeOrigin)
+  const initialDocument = await page.evaluateHandle(() => document)
   const trigger = page.getByRole('button', {name: 'Edit item', exact: true})
   await trigger.click()
   const drawer = page.locator('#item-editor-drawer')
@@ -38,5 +38,5 @@ test('Drawer validates and confirms a save without navigating', async ({ page })
   await expect(trigger).toBeFocused()
   await expect(page.locator('#item-editor-result')).toContainText('Updated notes')
   await expect(page).toHaveURL(/\/components\/drawer$/)
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
 })

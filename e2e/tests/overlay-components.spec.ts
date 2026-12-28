@@ -2,7 +2,7 @@ import { test, expect } from '../fixture'
 import AxeBuilder from '@axe-core/playwright'
 
 for (const [width, scale] of [[1440, 1], [390, 1], [320, 2]]) {
-  test(`Floating panel minimizes, dismisses, restores and remains bounded at ${width}px ${scale}x text`, async ({ page }, testInfo) => {
+  test(`Floating panel minimizes, dismisses, restores and remains bounded at ${width}px ${scale}x text`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/components/floating-panel')
     await page.evaluate(scale => { document.documentElement.style.fontSize = `${100 * scale}%` }, scale)
@@ -58,7 +58,6 @@ for (const [width, scale] of [[1440, 1], [390, 1], [320, 2]]) {
         document.documentElement.dataset.theme = theme
       }, theme)
       expect((await new AxeBuilder({ page }).include('#components-floating-panel-panel-preview').analyze()).violations).toEqual([])
-      await preview.screenshot({ path: testInfo.outputPath(`floating-panel-${width}-${scale}-${theme}.png`) })
     }
   })
 }
@@ -504,13 +503,13 @@ test('Popover owns top-layer dismissal and ordinary form focus @cross-browser', 
   await expect(infoTrigger).toBeFocused()
 })
 
-test('Message rows remain accessible layout-only content @cross-browser', async ({ page }) => {
+test('Message rows remain accessible layout-only content', async ({ page }) => {
   await page.goto('/components/message')
   await expect(page.getByRole('article', { name: /^Message from / })).toHaveCount(4)
   expect((await new AxeBuilder({ page }).include('[data-docs-layout="gallery"]').analyze()).violations).toEqual([])
 })
 
-test('Consumer-authored checklists retain native destinations and Floating panel recovery @cross-browser', async ({ page }) => {
+test('Consumer-authored checklists retain native destinations and Floating panel recovery', async ({ page }) => {
   await page.goto('/components/floating-panel')
   const preview = page.locator('#components-floating-panel-checklist-panel-preview')
   await expect(preview.getByRole('heading', { name: 'Setup checklist', exact: true })).toBeVisible()
@@ -636,7 +635,7 @@ test('Notification pauses for hover and focus and works after navigation @cross-
   await expect(notification).toBeVisible()
 })
 
-test('Notification stays bottom-end, readable, and motion-safe at narrow 200% text', async ({ page }, testInfo) => {
+test('Notification stays bottom-end, readable, and motion-safe at narrow 200% text', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/components/notification')
@@ -677,6 +676,5 @@ test('Notification stays bottom-end, readable, and motion-safe at narrow 200% te
       document.documentElement.dataset.theme = theme
     }, theme)
     expect((await new AxeBuilder({ page }).include('#components-notification-panel-preview').analyze()).violations).toEqual([])
-    await preview.screenshot({ path: testInfo.outputPath(`notification-320-200-${theme}.png`) })
   }
 })

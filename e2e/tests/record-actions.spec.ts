@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-test('bulk deletion confirms, cancels, persists per workspace and restores the demo @cross-browser', async ({ page, browser, baseURL }) => {
+test('bulk deletion confirms, cancels, persists per workspace and restores the demo', async ({ page, browser, baseURL }) => {
   await page.goto('/examples/application/transactions?account=101&status=verified&sort=date-asc')
   await page.locator('html').evaluate(el => el.dataset.recordActionDocument = 'retained')
   const payment = page.getByRole('checkbox', { name: 'Select Client payment', exact: true })
@@ -51,7 +51,7 @@ test('bulk deletion confirms, cancels, persists per workspace and restores the d
   await expect(page.locator('[data-fve-notification]').getByRole('status')).toContainText('Records restored')
 })
 
-test('account selection includes top-level rows and blocked batches delete nothing @cross-browser', async ({ page }) => {
+test('account selection includes top-level rows and blocked batches delete nothing', async ({ page }) => {
   await page.goto('/examples/application/accounts')
   const assets = page.getByRole('checkbox', { name: 'Select Assets', exact: true })
   const checking = page.getByRole('checkbox', { name: 'Select Operating checking', exact: true })

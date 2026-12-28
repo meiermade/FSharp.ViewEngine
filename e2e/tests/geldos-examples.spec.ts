@@ -1,7 +1,7 @@
 import { test, expect, chooseChartDates } from '../fixture'
 import AxeBuilder from '@axe-core/playwright'
 
-test('Marketing is a standalone Geldos example with connected product navigation @cross-browser', async ({ page }) => {
+test('Marketing is a standalone Geldos example with connected product navigation', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/examples')
@@ -71,7 +71,7 @@ test('Marketing product screenshot follows the chosen theme without changing its
   }
 })
 
-test('Account detail uses shared section rhythm, paginated records and chart date navigation @cross-browser', async ({ page }) => {
+test('Account detail uses shared section rhythm, paginated records and chart date navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 })
   await page.goto('/examples/application/accounts/101')
   const sections = page.locator('main [data-fve-section-stack] > section')

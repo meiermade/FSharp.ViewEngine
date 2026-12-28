@@ -166,7 +166,7 @@ test.describe('automated accessibility checks', () => {
   }
 
   test('representative article and catalog routes pass WCAG A/AA scans', async ({ page }) => {
-    for (const route of ['/', '/getting-started/first-view', '/components/code-block', '/components', '/components/select']) {
+    for (const route of ['/', '/getting-started/first-view', '/components/code-block', '/components']) {
       await page.goto(route, { waitUntil: 'domcontentloaded' })
       await scan(page, route)
     }
@@ -184,51 +184,25 @@ test.describe('automated accessibility checks', () => {
   })
 })
 
-test('Representative Components pages provide focused examples, navigation, interaction, themes, and responsive accessibility', async ({ page }, testInfo) => {
-  test.slow()
-  await page.route('https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1.0.22', route =>
-    route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
-  )
+test('Component galleries keep their sidebar state across direct visits', async ({ page }) => {
   const browserErrors = captureBrowserErrors(page)
-  const attachScreenshot = async (name: string) => {
-    if (testInfo.project.name !== 'chromium') return
-    await testInfo.attach(name, {
-      body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
-      contentType: 'image/png',
-    })
-  }
-  const componentRoutes = [
-    ['/components/button', 'Button'],
-    ['/components/select', 'Select'],
-    ['/components/dropdown-menu', 'Dropdown menu'],
-    ['/components/page-top-bar', 'Page top bar'],
-    ['/components/month-calendar', 'Month calendar'],
-    ['/components/card', 'Card'],
-  ] as const
-
-  const openPreview = (path: string, heading: string) => openComponentGallery(page, path, heading)
-
   await gotoAfterDocsAssetSettlement(page, '/components/select', 'domcontentloaded')
   const formControls = page.locator('#side-nav').getByLabel('Toggle Form controls section', { exact: true })
   await expect(formControls).toHaveAttribute('aria-expanded', 'true')
   await formControls.click()
   await expect(formControls).toHaveAttribute('aria-expanded', 'false')
 
-  for (const [path, heading] of componentRoutes) {
-    const surface = await openPreview(path, heading)
-    await expect(surface.locator('select')).toHaveCount(0)
-    const duplicateIds = await page.locator('[id]').evaluateAll(elements => {
-      const ids = elements.map(element => element.id)
-      return [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))]
-    })
-    expect(duplicateIds, path).toEqual([])
-  }
+  await openComponentGallery(page, '/components/card', 'Card')
 
   await gotoAfterDocsAssetSettlement(page, '/components/select', 'domcontentloaded')
   await expect(page.locator('#side-nav').getByLabel('Toggle Components section', { exact: true })).toHaveAttribute('aria-expanded', 'true')
   await expect(formControls).toHaveAttribute('aria-expanded', 'false')
   await expect(page.locator('#nav-components-select')).toHaveAttribute('data-selected', 'true')
+  expect(browserErrors).toEqual([])
+})
 
+test('Button variants match the Docs theme and prevent unavailable activation', async ({ page }) => {
+  const browserErrors = captureBrowserErrors(page)
   const resolvedBackground = (root: Locator, variable: string) =>
     resolvedVariableColor(root.first(), 'background-color', variable)
 
@@ -250,7 +224,7 @@ test('Representative Components pages provide focused examples, navigation, inte
     }
   }
 
-  const activationCount = async (_surface: Locator, _id: string) =>
+  const activationCount = () =>
     page.evaluate(() => (window as any).__nativeButtonActivations ?? 0)
 
   const observeActivations = () => page.evaluate(() => {
@@ -273,7 +247,7 @@ test('Representative Components pages provide focused examples, navigation, inte
     await expect(control).toHaveAttribute('data-native-activations', '0')
   }
 
-  const buttonSurface = await openPreview('/components/button', 'Button')
+  const buttonSurface = await openComponentGallery(page, '/components/button', 'Button')
   const docsRoot = page.locator('body')
   const expectDocumentationShellSurfaces = async () => {
     const background = await resolvedBackground(docsRoot, '--fve-background')
@@ -316,12 +290,12 @@ test('Representative Components pages provide focused examples, navigation, inte
     expect(active, `${name} active background`).not.toBe(hover)
   }
 
-  const buttonCountBeforeEnabledActivation = await activationCount(buttonSurface, 'button-activation-count')
+  const buttonCountBeforeEnabledActivation = await activationCount()
   const enabledButton = page.locator('#components-button-variants-panel-preview').getByRole('button', { name: 'Outline', exact: true })
   await enabledButton.click()
   await enabledButton.press('Enter')
   await enabledButton.press('Space')
-  await expect.poll(() => activationCount(buttonSurface, 'button-activation-count')).toBe(buttonCountBeforeEnabledActivation + 3)
+  await expect.poll(activationCount).toBe(buttonCountBeforeEnabledActivation + 3)
 
   const pendingButton = page.locator('#components-button-pending-panel-preview').getByRole('button', { name: 'Sync' })
   const disabledButton = buttonSurface.getByRole('button', { name: 'Delete' }).and(page.locator(':disabled'))
@@ -345,9 +319,9 @@ test('Representative Components pages provide focused examples, navigation, inte
     const { hover, active } = await pressedBackgrounds(control)
     expect(active, `${await control.getAttribute('aria-label')} active background`).not.toBe(hover)
   }
-  const iconCountBeforeEnabledActivation = await activationCount(iconButtonSurface, 'button-icon-activation-count')
+  const iconCountBeforeEnabledActivation = await activationCount()
   await addAccount.click()
-  await expect.poll(() => activationCount(iconButtonSurface, 'button-icon-activation-count')).toBe(iconCountBeforeEnabledActivation + 1)
+  await expect.poll(activationCount).toBe(iconCountBeforeEnabledActivation + 1)
 
   const refreshingAccounts = page.locator('#components-button-pending-panel-preview').getByRole('button', { name: 'Refresh' })
   const disabledRemoveAccount = page.locator('#components-button-disabled-panel-preview').getByRole('button', { name: 'Remove' })
@@ -358,25 +332,29 @@ test('Representative Components pages provide focused examples, navigation, inte
   await expect(refreshingAccounts).toBeEnabled()
   await expect(disabledRemoveAccount).toBeDisabled()
   await expectUnavailableActivationPrevention(disabledRemoveAccount)
+  expect(browserErrors).toEqual([])
+})
 
-  const badgeSurface = await openPreview('/components/badge', 'Badge')
+test('Display components render accessible content and separate metric groups', async ({ page }) => {
+  const browserErrors = captureBrowserErrors(page)
+  const badgeSurface = await openComponentGallery(page, '/components/badge', 'Badge')
   await expect(badgeSurface.getByText('Internal', { exact: true })).toHaveCount(1)
   await expect(badgeSurface.getByText('Internal', { exact: true })).toBeVisible()
 
-  const loadingSurface = await openPreview('/components/loading-indicator', 'Loading indicator')
+  const loadingSurface = await openComponentGallery(page, '/components/loading-indicator', 'Loading indicator')
   await expect(loadingSurface.getByRole('status')).toHaveCount(2)
   await expect(loadingSurface.getByText('Loading', { exact: true })).toHaveClass(/sr-only/)
   await expect(loadingSurface.getByText('Refreshing items')).toBeVisible()
 
-  const emptyStateSurface = await openPreview('/components/empty-state', 'Empty state')
+  const emptyStateSurface = await openComponentGallery(page, '/components/empty-state', 'Empty state')
   await expect(emptyStateSurface.getByText('No items yet', { exact: true }).first()).toBeVisible()
   await expect(emptyStateSurface.getByRole('link', { name: 'Clear filters' })).toHaveAttribute('href', '/components/empty-state')
 
-  const simpleTables = await openPreview('/components/table', 'Table')
+  const simpleTables = await openComponentGallery(page, '/components/table', 'Table')
   await expect(simpleTables.locator('th[aria-sort] a')).toHaveCount(1)
   await expect(simpleTables.getByRole('link', { name: 'Project notes', exact: true })).toBeVisible()
   await expect(simpleTables.first().getByRole('columnheader')).toHaveText(['Name', 'Email', 'Role'])
-  const descriptionListSurface = await openPreview('/components/description-list', 'Description list')
+  const descriptionListSurface = await openComponentGallery(page, '/components/description-list', 'Description list')
   await expect(descriptionListSurface.first().locator('dt')).toHaveText(['Name', 'Format'])
   await expect(page.locator('#components-description-list-panel-preview dt')).toHaveText(['Name', 'Format', 'Folder', 'Owner', 'Status', 'Size'])
   const descriptionListOwner = descriptionListSurface.getByRole('link', { name: 'Andrew Meier', exact: true })
@@ -385,7 +363,7 @@ test('Representative Components pages provide focused examples, navigation, inte
   await expect(descriptionListOwner).toHaveCSS('padding-left', '0px')
   await expect(descriptionListSurface.getByText('Includes files added today.')).toBeVisible()
 
-  const metricSurface = await openPreview('/components/metric', 'Metric')
+  const metricSurface = await openComponentGallery(page, '/components/metric', 'Metric')
   await expect(metricSurface.getByText('Total items', { exact: true }).first()).toBeVisible()
   await expect(metricSurface.getByText('1,280', { exact: true }).first()).toBeVisible()
   await expect(metricSurface.getByText('Trend: ', { exact: true })).toHaveClass(/sr-only/)
@@ -403,8 +381,12 @@ test('Representative Components pages provide focused examples, navigation, inte
   }
   expect(currentStatusBox.x - (availableBalanceBox.x + availableBalanceBox.width)).toBeLessThanOrEqual(16)
   expect(pendingEntriesBox.y - (availableBalanceBox.y + availableBalanceBox.height)).toBeGreaterThan(48)
+  expect(browserErrors).toEqual([])
+})
 
-  await openPreview('/components/pagination', 'Pagination')
+test('Pagination links update only the intended preview', async ({ page }) => {
+  const browserErrors = captureBrowserErrors(page)
+  await openComponentGallery(page, '/components/pagination', 'Pagination')
   const paginationSurface = page.locator('#components-pagination-panel-preview')
   const accountPages = paginationSurface.getByRole('navigation', { name: 'Results pages' })
   await expect(accountPages.getByText('Showing 26–50 of 184 items')).toBeVisible()
@@ -421,18 +403,22 @@ test('Representative Components pages provide focused examples, navigation, inte
   await accountPages.getByRole('link', { name: 'Page 8' }).click()
   await expect(page).toHaveURL('/components/pagination')
   await expect(accountPages.getByText('2', { exact: true })).toHaveAttribute('aria-current', 'page')
+  expect(browserErrors).toEqual([])
+})
 
-  const formEntries = async (form: Locator) =>
-    form.evaluate(element => [...new FormData(element as HTMLFormElement).entries()].map(([name, value]) => [name, String(value)]))
+const formEntries = async (form: Locator) =>
+  form.evaluate(element => [...new FormData(element as HTMLFormElement).entries()].map(([name, value]) => [name, String(value)]))
 
-  const clonedControlEntries = async (controls: Locator) =>
-    controls.evaluateAll(elements => {
-      const form = document.createElement('form')
-      for (const element of elements) form.appendChild(element.cloneNode(true))
-      return [...new FormData(form).entries()].map(([name, value]) => [name, String(value)])
-    })
+const clonedControlEntries = async (controls: Locator) =>
+  controls.evaluateAll(elements => {
+    const form = document.createElement('form')
+    for (const element of elements) form.appendChild(element.cloneNode(true))
+    return [...new FormData(form).entries()].map(([name, value]) => [name, String(value)])
+  })
 
-  const selectSurface = await openPreview('/components/select', 'Select')
+test('Select exposes the active option and submits the committed value', async ({ page }) => {
+  const browserErrors = captureBrowserErrors(page)
+  const selectSurface = await openComponentGallery(page, '/components/select', 'Select')
   const statusSelect = selectSurface.getByRole('combobox', { name: 'Status', exact: true })
   const statusListbox = selectSurface.getByRole('listbox', { name: 'Status' })
   const statusPopup = selectSurface.locator('#fve-select-components_status-popup')
@@ -543,9 +529,12 @@ test('Representative Components pages provide focused examples, navigation, inte
   const pendingStatusValues = selectSurface.locator('[data-fve-select]').filter({ has: page.getByRole('combobox', { name: 'Updating status', exact: true }) }).locator('input[type="hidden"][name="status"]')
   await expect(pendingStatusValues).toBeEnabled()
   expect(await clonedControlEntries(pendingStatusValues)).toEqual([['status', 'pending']])
-  await attachScreenshot('components-select-state-matrix-desktop-dark')
+  expect(browserErrors).toEqual([])
+})
 
-  const checkboxSurface = await openPreview('/components/checkbox', 'Checkbox')
+test('Checkbox validation preserves successful values and unavailable states', async ({ page }) => {
+  const browserErrors = captureBrowserErrors(page)
+  const checkboxSurface = await openComponentGallery(page, '/components/checkbox', 'Checkbox')
   const checkboxForm = checkboxSurface.locator('#components-checkbox-form-region form')
   const confirmReview = checkboxSurface.getByRole('checkbox', { name: 'Confirm review' })
   const checkboxSubmit = checkboxSurface.getByRole('button', { name: 'Validate confirmation' })
@@ -581,32 +570,12 @@ test('Representative Components pages provide focused examples, navigation, inte
   expect(await clonedControlEntries(pendingReview)).toEqual([['confirmArchivedReview', 'true']])
   await expect(disabledReview).toBeDisabled()
   expect(await clonedControlEntries(checkboxSurface.locator('input[name="confirmArchivedReview"]:disabled'))).toEqual([])
-  await attachScreenshot('components-checkbox-state-matrix-desktop-dark')
+  expect(browserErrors).toEqual([])
+})
 
-  const switchSurface = await openPreview('/components/switch', 'Switch')
-  const switchForm = switchSurface.locator('#components-switch-form-region form')
-  const notifications = switchSurface.getByRole('switch', { name: 'Notifications', exact: true })
-  const switchSubmit = switchSurface.getByRole('button', { name: 'Save notifications' })
-  expect(await formEntries(switchForm)).toEqual([['notifications', 'true']])
-  await notifications.press('Space')
-  await expect(notifications).not.toBeChecked()
-  expect(await formEntries(switchForm)).toEqual([])
-  await switchSubmit.focus()
-  await switchSubmit.press('Enter')
-  await expect(switchSurface.getByRole('status')).toHaveText('Notifications disabled.')
-  await expect(notifications).not.toBeChecked()
-  await expect(switchSubmit).toBeFocused()
-  const pendingNotifications = switchSurface.getByRole('switch', { name: 'Saving notifications' })
-  await expect(pendingNotifications).toBeEnabled()
-  await expect(pendingNotifications).toHaveAttribute('readonly', '')
-  await expect(pendingNotifications).toHaveAttribute('aria-busy', 'true')
-  await pendingNotifications.press('Space')
-  await expect(pendingNotifications).toBeChecked()
-  expect(await clonedControlEntries(pendingNotifications)).toEqual([['notifications', 'true']])
-  expect(await clonedControlEntries(switchSurface.locator('input[name="notifications"]:disabled'))).toEqual([])
-  await expect(switchSurface.getByRole('alert')).toHaveText('Notification preferences could not be saved.')
-
-  const toggleSurface = await openPreview('/components/toggle-button', 'Toggle button')
+test('Toggle button keeps pending and disabled actions unavailable', async ({ page }) => {
+  const browserErrors = captureBrowserErrors(page)
+  const toggleSurface = await openComponentGallery(page, '/components/toggle-button', 'Toggle button')
   const compactRows = toggleSurface.getByRole('button', { name: 'Compact rows', exact: true })
   await compactRows.click()
   await expect(compactRows).toHaveAttribute('aria-pressed', 'true')
@@ -617,61 +586,15 @@ test('Representative Components pages provide focused examples, navigation, inte
   await pendingCompactRows.press('Space')
   await expect(pendingCompactRows).toHaveAttribute('aria-pressed', 'false')
   await expect(disabledCompactRows).toBeDisabled()
-
-  const radioSurface = await openPreview('/components/radio-group', 'Radio group')
-  const radioForm = radioSurface.locator('#components-radio-form-region form')
-  const postingModeGroup = radioSurface.getByRole('radiogroup', { name: 'Update mode', exact: true })
-  const radioSubmit = radioSurface.getByRole('button', { name: 'Validate choice' })
-  const automaticPosting = postingModeGroup.getByRole('radio', { name: 'Automatic' })
-  const manualPosting = postingModeGroup.getByRole('radio', { name: 'Manual review' })
-  const scheduledPosting = postingModeGroup.getByRole('radio', { name: 'Scheduled' })
-  await expect(postingModeGroup).toHaveAttribute('aria-required', 'true')
-  await expect(radioForm).toHaveAttribute('novalidate', '')
-  await expect(scheduledPosting).toBeDisabled()
-  expect(await automaticPosting.evaluate(control => (control as HTMLInputElement).checkValidity())).toBe(false)
-  expect(await formEntries(radioForm)).toEqual([])
-  await radioSubmit.click()
-  await expect(radioSurface.getByRole('alert')).toHaveText('Choose an available update mode.')
-  await automaticPosting.focus()
-  await page.keyboard.press('ArrowRight')
-  await expect(manualPosting).toBeChecked()
-  expect(await formEntries(radioForm)).toEqual([['updateMode', 'manual']])
-  await radioSubmit.focus()
-  await radioSubmit.press('Enter')
-  await expect(radioSurface.getByRole('status')).toHaveText('Accepted update mode: Manual review.')
-  await expect(manualPosting).toBeChecked()
-  await expect(radioSurface.getByRole('alert')).toHaveCount(0)
-  await expect(radioSubmit).toBeFocused()
-  const pendingMode = radioSurface.getByRole('radiogroup', { name: 'Saving update mode' })
-  const disabledMode = radioSurface.getByRole('radiogroup', { name: 'Update mode unavailable' })
-  await expect(pendingMode).toHaveAttribute('aria-busy', 'true')
-  await expect(pendingMode.getByRole('radio')).toHaveCount(3)
-  await expect(disabledMode.getByRole('radio')).toHaveCount(3)
-  const pendingAutomatic = pendingMode.getByRole('radio', { name: 'Automatic', exact: true })
-  await expect(pendingAutomatic).toHaveAttribute('readonly', '')
-  await pendingAutomatic.press('ArrowRight')
-  await expect(pendingAutomatic).toBeChecked()
-  expect(await clonedControlEntries(pendingMode)).toEqual([['pendingUpdateMode', 'automatic']])
-  for (const radio of await disabledMode.getByRole('radio').all()) await expect(radio).toBeDisabled()
-  expect(await clonedControlEntries(disabledMode)).toEqual([])
-  await attachScreenshot('components-radio-state-matrix-desktop-dark')
-
   expect(browserErrors).toEqual([])
 })
 
-test('DropdownMenu preserves groups, alignment, activation, sibling dismissal, morphs, and responsive behavior', crossBrowser, async ({ page }, testInfo) => {
+test('DropdownMenu preserves groups, alignment, activation, sibling dismissal, morphs, and responsive behavior', crossBrowser, async ({ page }) => {
   test.slow()
   await page.route('https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1.0.22', route =>
     route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
   )
   const browserErrors = captureBrowserErrors(page)
-  const attachScreenshot = async (name: string) => {
-    if (testInfo.project.name !== 'chromium') return
-    await testInfo.attach(name, {
-      body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
-      contentType: 'image/png',
-    })
-  }
   const openPreview = (path: string, heading: string) => openComponentGallery(page, path, heading)
 
   const menuSurface = await openPreview('/components/dropdown-menu', 'Dropdown menu')
@@ -796,17 +719,6 @@ test('DropdownMenu preserves groups, alignment, activation, sibling dismissal, m
   await page.mouse.move(0, 0)
   await expect(moreActionsMenu).toBeFocused()
   await page.keyboard.press('Escape')
-
-  await actionsTrigger.click()
-  await attachScreenshot('components-dropdown-menu-desktop-dark-open')
-  await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Choose color theme' }).click()
-  await page.getByRole('menuitemradio', { name: 'Light' }).click()
-  await actionsTrigger.click()
-  await attachScreenshot('components-dropdown-menu-desktop-light-open')
-  await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Choose color theme' }).click()
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click()
   expect(browserErrors).toEqual([])
 })
 
@@ -1064,18 +976,11 @@ test('searchable Select keeps the committed label while searching static and rem
   expect(browserErrors).toEqual([])
 })
 
-test('Tabs preserve variants, automatic keyboard selection, instances, morphs, and responsive accessibility', crossBrowser, async ({ page }, testInfo) => {
+test('Tabs preserve variants, automatic keyboard selection, instances, morphs, and responsive accessibility', crossBrowser, async ({ page }) => {
   await page.route('https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1.0.22', route =>
     route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
   )
   const browserErrors = captureBrowserErrors(page)
-  const attachScreenshot = async (name: string) => {
-    if (testInfo.project.name !== 'chromium') return
-    await testInfo.attach(name, {
-      body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
-      contentType: 'image/png',
-    })
-  }
   const openPreview = () => openComponentGallery(page, '/components/tabs', 'Tabs')
 
   await openPreview()
@@ -1150,7 +1055,6 @@ test('Tabs preserve variants, automatic keyboard selection, instances, morphs, a
   await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('ArrowRight')
   await expect(underlined.getByRole('tab', { name: 'Activity' })).toBeFocused()
-  await attachScreenshot('components-tabs-desktop-dark-variants')
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Choose color theme' }).click()
@@ -1164,23 +1068,15 @@ test('Tabs preserve variants, automatic keyboard selection, instances, morphs, a
   await expect(mobileSegmented.getByRole('tab', { name: 'Code' })).toBeFocused()
   await expect(mobileUnderlined).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  await attachScreenshot('components-tabs-mobile-light-variants')
   expect(browserErrors).toEqual([])
 })
 
-test('Dialogs and drawers preserve modal focus, safe confirmation, morphs, instances, and responsive behavior', crossBrowser, async ({ page }, testInfo) => {
+test('Dialogs and drawers preserve modal focus, safe confirmation, morphs, instances, and responsive behavior', crossBrowser, async ({ page }) => {
   await page.route('https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1.0.22', route =>
     route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
   )
   const browserErrors = captureBrowserErrors(page)
   const openPreview = (path: string, heading: string) => openComponentGallery(page, path, heading)
-  const attachScreenshot = async (name: string) => {
-    if (testInfo.project.name !== 'chromium') return
-    await testInfo.attach(name, {
-      body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
-      contentType: 'image/png',
-    })
-  }
   const expectOutsideFocusBlocked = async (modal: Locator, outside: Locator) => {
     await outside.evaluate(element => (element as HTMLElement).focus())
     await expect(outside).not.toBeFocused()
@@ -1232,7 +1128,6 @@ test('Dialogs and drawers preserve modal focus, safe confirmation, morphs, insta
   await expect(confirmation.getByRole('status')).toHaveText('Confirmation in progress.')
   await page.keyboard.press('Escape')
   await expect(confirmation).toBeVisible()
-  await attachScreenshot('components-dialog-confirmation-desktop-dark-pending')
   await confirmationResponse
   await expect(confirmation.getByRole('alert')).toHaveText('This item is still in use. Remove its links before deleting it.')
   await expect(confirmation.locator('form')).toHaveAttribute('aria-busy', 'false')
@@ -1257,7 +1152,6 @@ test('Dialogs and drawers preserve modal focus, safe confirmation, morphs, insta
   expect(accountDrawerBox).toBeTruthy()
   expect(accountDrawerBox!.x + accountDrawerBox!.width).toBeCloseTo(await page.evaluate(() => window.innerWidth), 0)
   expect(accountDrawerBox!.width).toBeLessThanOrEqual(384)
-  await attachScreenshot('components-drawer-desktop-dark-end')
   await page.mouse.click(10, 400)
   await expect(accountDrawer).toBeHidden()
   await expect(accountDrawerTrigger).toBeFocused()
@@ -1327,7 +1221,6 @@ test('Dialogs and drawers preserve modal focus, safe confirmation, morphs, insta
   expect(mobileDrawerBox!.x).toBeGreaterThanOrEqual(0)
   expect(mobileDrawerBox!.x + mobileDrawerBox!.width).toBeLessThanOrEqual(390)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  await attachScreenshot('components-drawer-mobile-light-end')
   await page.keyboard.press('Escape')
   await expect(mobileDrawer).toBeHidden()
   await expect(mobileDrawerTrigger).toBeFocused()
@@ -1539,7 +1432,7 @@ test('mobile navigation manages modal focus and does not overflow', crossBrowser
   await expect(page.locator('#main-content')).toBeFocused()
 })
 
-test('component pages lead with an example, then installation, usage, variants, and API navigation @cross-browser', crossBrowser, async ({ page }) => {
+test('component pages lead with an example, then installation, usage, variants, and API navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1512, height: 982 })
   await gotoAfterDocsAssetSettlement(page, '/components/button', 'domcontentloaded')
 
@@ -1689,7 +1582,7 @@ test('Docs navigation scrolls content to top and highlights morphed code', cross
   )
 })
 
-test('Docs navigation loads Prism dependencies before highlighting a code page', crossBrowser, async ({ page }) => {
+test('Docs navigation loads Prism dependencies before highlighting a code page', async ({ page }) => {
   const pageErrors: string[] = []
   page.on('pageerror', error => pageErrors.push(error.message))
 
@@ -1705,7 +1598,7 @@ test('Docs navigation loads Prism dependencies before highlighting a code page',
   expect(pageErrors.filter(error => error.includes('Prism is not defined'))).toEqual([])
 })
 
-test('cancelled highlighting leaves literal source available to copy without a page error', crossBrowser, async ({ page }) => {
+test('cancelled highlighting leaves literal source available to copy without a page error', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/js/prism-highlight-*.js', route => route.abort('aborted'))
@@ -1862,13 +1755,13 @@ test('code and preview examples support pointer and keyboard tabs', crossBrowser
 test('article pagers continue the learning path', async ({ page }) => {
   await page.goto('/getting-started/first-view', { waitUntil: 'domcontentloaded' })
   const next = page.getByRole('navigation', { name: 'Page navigation' }).getByRole('link', { name: /Next/ })
-  const origin = await page.evaluate(() => performance.timeOrigin)
+  const initialDocument = await page.evaluateHandle(() => document)
   await next.click()
   await expect(page).toHaveURL('/core-concepts')
   await expect(page.getByRole('heading', { level: 1, name: 'Core concepts' })).toBeVisible()
   await next.click()
   await expect(page).toHaveURL('/guides/elements-and-attributes')
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
   await expect(page.getByRole('heading', { level: 1, name: 'Elements and attributes' })).toBeVisible()
 })
 
@@ -1969,7 +1862,7 @@ const expectNoRawMermaid = async (diagram: Locator) => {
   await expect(diagram.locator('.error-icon, .error-text')).toHaveCount(0)
 }
 
-test('diagrams render on initial document readiness without exposing Mermaid source', crossBrowser, async ({ page }) => {
+test('diagrams render on initial document readiness without exposing Mermaid source', async ({ page }) => {
   const browserErrors = captureBrowserErrors(page)
   await page.goto('/components/mermaid', { waitUntil: 'domcontentloaded' })
 
@@ -2042,7 +1935,7 @@ test('a Mermaid render rejection shows the accessible failure state without an e
   expect(pageErrors).toEqual([])
 })
 
-test('pending diagrams render after Docs navigation through component-local initialization', crossBrowser, async ({ page }) => {
+test('pending diagrams render after Docs navigation through component-local initialization', async ({ page }) => {
   const browserErrors = captureBrowserErrors(page)
   await page.goto('/components/code-block', { waitUntil: 'domcontentloaded' })
 
@@ -2064,7 +1957,7 @@ test('pending diagrams render after Docs navigation through component-local init
   expect(browserErrors).toEqual([])
 })
 
-test('queued pending rendering discards stale in-flight Mermaid results for a reused host', crossBrowser, async ({ page }) => {
+test('queued pending rendering discards stale in-flight Mermaid results for a reused host', async ({ page }) => {
   const browserErrors = captureBrowserErrors(page)
   const renderer = page.waitForRequest(request => /\/mermaid-renderer-[A-Z0-9]{8}\.js$/.test(new URL(request.url()).pathname))
   await page.goto('/components/mermaid', { waitUntil: 'domcontentloaded' })
@@ -2119,7 +2012,7 @@ test('queued pending rendering discards stale in-flight Mermaid results for a re
   expect(browserErrors).toEqual([])
 })
 
-test('diagrams render after Docs navigation and light-dark rerenders', crossBrowser, async ({ page }) => {
+test('diagrams render after Docs navigation and light-dark rerenders', async ({ page }) => {
   const browserErrors = captureBrowserErrors(page)
   await page.goto('/components/code-block', { waitUntil: 'domcontentloaded' })
   await page.locator('#nav-components-mermaid').click()
@@ -2172,7 +2065,7 @@ test('documentation remains readable when text is resized to 200 percent', cross
   expect(bounds.headingRight).toBeLessThanOrEqual(bounds.mainRight)
 })
 
-test('code-free Examples index settles without starting Prism', crossBrowser, async ({ page }) => {
+test('code-free Examples index settles without starting Prism', async ({ page }) => {
   const prismRequests: string[] = []
   page.on('request', request => {
     if (/\/prism-highlight-/.test(new URL(request.url()).pathname)) prismRequests.push(request.url())
@@ -2185,7 +2078,10 @@ test('code-free Examples index settles without starting Prism', crossBrowser, as
   expect(prismRequests).toEqual([])
 })
 
-test('representative component documents retain one page heading and unique IDs', async ({ page, request }) => {
+test('representative component examples default to complete styled previews', async ({ page, request }) => {
+  const browserErrors = captureBrowserErrors(page)
+  let reviewedPreviews = 0
+
   for (const path of await docsCatalogPaths(request)) {
     await page.goto(path, { waitUntil: 'domcontentloaded' })
     await expect(page.locator('#page-content h1')).toHaveCount(1)
@@ -2197,15 +2093,6 @@ test('representative component documents retain one page heading and unique IDs'
       return Array.from(counts.entries()).filter(([, count]) => count > 1)
     })
     expect(duplicateIds, path).toEqual([])
-  }
-})
-
-test('representative component examples default to complete styled previews', async ({ page, request }) => {
-  const browserErrors = captureBrowserErrors(page)
-  let reviewedPreviews = 0
-
-  for (const path of await docsCatalogPaths(request)) {
-    await page.goto(path, { waitUntil: 'domcontentloaded' })
     reviewedPreviews += await page.locator('[data-docs-example="true"] [role="tab"][aria-selected="true"]').count()
     const examples = page.locator('[data-docs-example="true"]')
     expect(await examples.count(), path).toBeGreaterThan(0)

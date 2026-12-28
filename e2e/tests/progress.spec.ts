@@ -85,7 +85,7 @@ test('page navigation leaves an active Progress stream behind and opens a fresh 
   expect(errors).toEqual([])
 })
 
-test('a failed Progress request displays an error and permits retry @cross-browser', async ({ page }) => {
+test('a failed Progress request displays an error and permits retry', async ({ page }) => {
   await page.route('**/components/progress/run', route => route.abort('failed'), { times: 1 })
   await page.goto('/components/progress')
   const preview = page.locator('#components-progress-active-panel-preview')

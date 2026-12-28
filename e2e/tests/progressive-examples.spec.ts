@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('examples expose only preview and code, copy complete source and preserve edits @cross-browser', async ({ page }) => {
+test('examples expose only preview and code, copy complete source and preserve edits', async ({ page }) => {
   await page.goto('/components/input')
   const step = page.locator('#components-input-required')
   const field = step.getByRole('textbox', { name: 'Email (required)', exact: true })

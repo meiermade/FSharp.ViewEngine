@@ -5,7 +5,7 @@ for (const [path, text, marker] of [
   ['/custom', 'emit their values without encoding.', 'disc'],
   ['/docs/previews/sections--prose--and-lists', 'Add the package', 'decimal'],
 ]) {
-  test(`Docs ${marker} markers survive Preflight in light, dark, narrow and resized layouts`, async ({ page }, testInfo) => {
+  test(`Docs ${marker} markers survive Preflight in light, dark, narrow and resized layouts`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(path)
@@ -24,7 +24,6 @@ for (const [path, text, marker] of [
           await expect(item).toHaveCSS('list-style-type', marker)
         }
         expect((await new AxeBuilder({ page }).include('#list-marker-under-test').analyze()).violations).toEqual([])
-        await list.screenshot({ path: testInfo.outputPath(`${marker}-${theme.toLowerCase()}-${width}.png`) })
       }
     }
     await page.setViewportSize({ width: 320, height: 1000 })

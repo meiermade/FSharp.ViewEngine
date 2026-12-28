@@ -2,7 +2,7 @@ import { expect, test } from '../fixture'
 
 const root = '/examples/ecommerce'
 
-test('shopper can recover from a decline and reopen the matching order @cross-browser', async ({ page }) => {
+test('shopper can recover from a decline and reopen the matching order', async ({ page }) => {
   await page.goto(root)
   const requests: string[] = []
   page.on('request', request => {
@@ -233,7 +233,7 @@ test('compact sort expands for long options without widening the toolbar', async
   expect((await trigger.boundingBox())!.width).toBe(closed.width)
 })
 
-test('filter choices, sorting and search share a reloadable shop URL @cross-browser', async ({ page }) => {
+test('filter choices, sorting and search share a reloadable shop URL', async ({ page }) => {
   await page.goto(`${root}/shop?q=race`)
   await page.getByRole('button', { name: 'Filter', exact: true }).click()
   await page.getByRole('button', { name: 'Color', exact: true }).click()

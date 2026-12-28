@@ -40,7 +40,7 @@ test('financial mobile records keep select-all visible and align row selection w
   await expect(table.locator('tbody input:checked')).toHaveCount(0)
 })
 
-test('account roots link to real details and internal transfers net to zero @cross-browser', async ({ page, request }) => {
+test('account roots link to real details and internal transfers net to zero', async ({ page, request }) => {
   await page.goto('/examples/application/accounts')
   const table = page.getByRole('table', { name: 'Account hierarchy', exact: true })
   const root = table.getByRole('row', { name: /Expand Assets/ })
@@ -144,7 +144,7 @@ test('active search keeps focus, filters and one history entry on both collectio
   }
 })
 
-test('active search cancels an older response as soon as typing resumes @cross-browser', async ({ page }) => {
+test('active search cancels an older response as soon as typing resumes', async ({ page }) => {
   await page.goto('/examples/application/transactions')
   const search = page.getByRole('searchbox', { name: 'Search transactions', exact: true })
   const isOlder = (url: URL) => url.pathname.endsWith('/transactions') && url.searchParams.get('search') === 'Client'

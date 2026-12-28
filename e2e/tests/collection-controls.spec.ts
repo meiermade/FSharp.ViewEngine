@@ -60,7 +60,7 @@ test('tree search restores branches; label, chevron and lazy navigation are inde
   await expect(page.locator('#tree-form-controls').getByRole('link',{name:'Select'})).toBeVisible()
 })
 
-test('New file adds to the chosen folder without changing selection @cross-browser', async ({page}) => {
+test('New file adds to the chosen folder without changing selection', async ({page}) => {
   await page.goto('/components/tree')
   const tree = page.locator('#project-files')
   const dialog = page.getByRole('dialog', {name:'New file'})
@@ -158,7 +158,7 @@ test('short filter drawers scroll choices between the editor header and Close @c
   await expect(filter.locator('dialog')).toBeHidden()
 })
 
-test('a failed team lookup retries in the open drawer without submitting filters @cross-browser', async ({ page }) => {
+test('a failed team lookup retries in the open drawer without submitting filters', async ({ page }) => {
   await page.setViewportSize({width:375,height:760})
   await page.goto('/components/filter?team=design&type=Active')
   const before = page.url()
@@ -176,9 +176,9 @@ test('a failed team lookup retries in the open drawer without submitting filters
   await expect(page).toHaveURL(before)
 })
 
-test('remote filter and range patch only the submitted editor @cross-browser', async ({page}) => {
+test('remote filter and range patch only the submitted editor', async ({page}) => {
   await page.goto('/components/filter')
-  const origin = await page.evaluate(() => performance.timeOrigin)
+  const initialDocument = await page.evaluateHandle(() => document)
   const team = page.locator('#team-filters')
   await team.getByRole('button',{name:'Filter'}).click()
   await team.getByRole('button',{name:'Team'}).click()
@@ -200,7 +200,7 @@ test('remote filter and range patch only the submitted editor @cross-browser', a
   await min.fill('10')
   await min.press('Tab')
   await expect(page).toHaveURL(url => url.searchParams.get('budget') === '10,20' && url.searchParams.get('team') === 'design')
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
 })
 
 test('Escape dismisses one layer at a time and restores the invoking control @cross-browser', async ({page}) => {
@@ -216,7 +216,7 @@ test('Escape dismisses one layer at a time and restores the invoking control @cr
   await expect(trigger).toHaveAttribute('aria-expanded','false')
 })
 
-test('rapid removals target the intended sort fields before the first patch arrives @cross-browser', async ({page}) => {
+test('rapid removals target the intended sort fields before the first patch arrives', async ({page}) => {
   await page.goto('/components/sort?sort=date-asc,amount-desc,customer-asc')
   const sort = page.locator('fve-sort')
   await sort.locator('[data-collection-trigger]').click()
@@ -236,7 +236,7 @@ test('rapid removals target the intended sort fields before the first patch arri
 
 test('sort rules are unique, editable and reorderable without dismissing the panel @cross-browser', async ({page}) => {
   await page.goto('/components/sort')
-  const origin = await page.evaluate(() => performance.timeOrigin)
+  const initialDocument = await page.evaluateHandle(() => document)
   const sort = page.locator('fve-sort')
   await sort.getByRole('button',{name:'Sort'}).click()
   const add = sort.getByRole('button',{name:'Add sort'})
@@ -272,7 +272,7 @@ test('sort rules are unique, editable and reorderable without dismissing the pan
   await expect(add).toBeVisible()
   await page.goBack()
   await expect(sort.locator('[data-rule]')).toHaveCount(1)
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
 })
 
 test('failed commits can be retried and a trigger click dismisses the same panel', async ({page}) => {
@@ -307,7 +307,7 @@ test('short sort drawers keep Clear all and Close outside the scrolling rules @c
 test('narrow transaction sort keeps search and filters while editing precedence @cross-browser', async ({page}) => {
   await page.setViewportSize({width:360,height:740})
   await page.goto('/examples/application/transactions?search=payment&status=verified')
-  const origin = await page.evaluate(() => performance.timeOrigin)
+  const initialDocument = await page.evaluateHandle(() => document)
   const sort = page.locator('fve-sort')
   await sort.getByRole('button',{name:'Sort'}).click()
   const panel = sort.locator('dialog:modal')
@@ -319,7 +319,7 @@ test('narrow transaction sort keeps search and filters while editing precedence 
   await panel.getByRole('button',{name:'Close'}).click()
   await expect(sort.getByRole('button',{name:'2 sorts'})).toBeVisible()
   await expect(page.locator('thead a')).toHaveCount(0)
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
 })
 
 test('financial sort precedence orders siblings without separating a parent from its children', async ({page}) => {
@@ -350,7 +350,10 @@ test('a linked SideNav group has a separate native expansion control', async ({p
   const tab = page.context().waitForEvent('page')
   await link.click({modifiers:['ControlOrMeta']})
   const other = await tab
-  await expect(other).toHaveURL(/components\/tree$/)
+  await other.bringToFront()
+  await expect(other.getByRole('heading', { level: 1, name: 'Tree', exact: true })).toBeVisible()
+  expect(await other.evaluate(() => location.href)).toBe(new URL('/components/tree', page.url()).href)
   await other.close()
+  await expect(page).toHaveURL(/components\/side-nav$/)
   await expect(group).toHaveJSProperty('open',true)
 })

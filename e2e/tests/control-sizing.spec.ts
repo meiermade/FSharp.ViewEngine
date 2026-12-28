@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 for (const width of [1440, 390]) {
-  test(`size inheritance and explicit overrides align controls at ${width}px`, async ({ page }, testInfo) => {
+  test(`size inheritance and explicit overrides align controls at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' })
     await page.goto('/components/input?fixtures=1', { waitUntil: 'domcontentloaded' })
@@ -30,12 +30,11 @@ for (const width of [1440, 390]) {
     }
     await expect(example.getByText('Standard search', { exact: true })).toHaveCSS('font-size', '14px')
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    if (testInfo.project.name === 'chromium') await example.screenshot({ path: testInfo.outputPath(`control-sizes-${width}.png`) })
   })
 }
 
 
-test('Button sizes give text and icons independent comfortable horizontal and vertical insets @cross-browser', async ({ page }) => {
+test('Button sizes give text and icons independent comfortable horizontal and vertical insets', async ({ page }) => {
   await page.goto('/components/button')
   const example = page.locator('#components-button-sizes-panel-preview')
   for (const [name, height, font, inline, block] of [

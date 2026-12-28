@@ -94,7 +94,7 @@ test('Catalog Command ranks Table in Components and morphs the destination @cros
   }
 })
 
-test('Catalog search separates guides, components and examples without flooding page-name queries @cross-browser', async ({ page }) => {
+test('Catalog search separates guides, components and examples without flooding page-name queries', async ({ page }) => {
   await page.goto('/components/installation')
   await page.keyboard.press(shortcut)
   const dialog = page.getByRole('dialog', { name: 'Search documentation', exact: true })
@@ -140,7 +140,7 @@ for (const [name, start, term, destination] of [
   ['specification', '/examples/specification?organization=example-household&environment=production&ledger=alex', 'Example.Domain', '/examples/specification/architecture/solution/domain'],
   ['documentation', '/examples/documentation', 'Create account', '/examples/documentation/create-account'],
 ] as const) {
-  test(`Template ${name} search supports click, shortcuts and Datastar navigation @cross-browser`, async ({ page }) => {
+  test(`Template ${name} search supports click, shortcuts and Datastar navigation`, async ({ page }) => {
     await page.goto(start)
     const trigger = page.getByRole('button', { name: `Search ${name}`, exact: true })
     await expect(trigger.locator('svg')).toBeVisible()

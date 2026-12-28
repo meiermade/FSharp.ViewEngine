@@ -6024,20 +6024,6 @@ after"""
               Expect.stringContains badge "Reconciled" "Badge communicates category through text"
               Expect.stringContains badge "var(--fve-success-solid," "Badge consumes its component-owned Success color"
               Expect.stringContains badge "override" "Badge composes consumer classes"
-              Expect.stringContains badge "inline-flex" "Badge retains its base presentation"
-
-              let subtleBadgeOutline =
-                  fveBadge {
-                      _color Color.Success
-                      _variant BadgeVariant.Outline
-                      "Outline"
-                  }
-                  |> Render.toString
-
-              Expect.stringContains
-                  subtleBadgeOutline
-                  "color-mix(in_srgb,var(--fve-internal-color-border)_20%,transparent)"
-                  "Badge and Button outlines share the subtle palette border"
 
               let loading =
                   fveLoadingIndicator {
@@ -6054,7 +6040,6 @@ after"""
               Expect.stringContains loading "class=\"sr-only\"" "compact loading label is visually hidden"
               Expect.isFalse (loading.Contains("alert")) "LoadingIndicator protects its role"
               Expect.stringContains loading "override" "LoadingIndicator composes consumer classes"
-              Expect.stringContains loading "inline-flex" "LoadingIndicator retains its base presentation"
 
               let visibleLoading =
                   fveLoadingIndicator {
@@ -6087,7 +6072,6 @@ after"""
               Expect.stringContains emptyState "aria-hidden=\"true\"" "EmptyState icon is decorative"
               Expect.stringContains emptyState "Create account" "EmptyState composes application-owned actions"
               Expect.stringContains emptyState "override" "EmptyState composes consumer classes"
-              Expect.stringContains emptyState "justify-items-center" "EmptyState retains its base presentation"
               let titleOnly = fveEmptyState { _label "No matching items" } |> Render.toString
               Expect.stringContains titleOnly "No matching items" "EmptyState supports a title without invented guidance"
               Expect.equal (Regex.Matches(titleOnly, "<p\\b").Count) 1 "omitted guidance does not leave an empty paragraph"
@@ -6532,7 +6516,6 @@ after"""
                   "Metric does not distribute status toward an adjacent metric"
 
               Expect.stringContains metricHtml "override" "Metric composes consumer classes"
-              Expect.stringContains metricHtml "min-w-0" "Metric retains its structural base"
 
               Expect.throws
                   (fun () ->

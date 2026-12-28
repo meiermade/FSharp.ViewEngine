@@ -1,6 +1,6 @@
 import { test, expect } from '../fixture'
 
-test('top-level Guides keep workflows separate and support navigation, history and search @cross-browser', async ({ page }) => {
+test('top-level Guides keep workflows separate and support navigation, history and search', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/guides/scripts')

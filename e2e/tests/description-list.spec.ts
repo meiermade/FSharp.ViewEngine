@@ -49,7 +49,7 @@ test('description lists show full-width detail grids with shared label and value
 })
 
 for (const [width, scale] of [[1440, 1], [800, 1], [390, 1], [320, 2]]) {
-  test(`description lists retain readable fields across themes at ${width}px and ${scale}x text`, async ({ page }, testInfo) => {
+  test(`description lists retain readable fields across themes at ${width}px and ${scale}x text`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.goto('/components/description-list?fixtures=1')
     if (scale === 2) await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
@@ -72,7 +72,6 @@ for (const [width, scale] of [[1440, 1], [800, 1], [390, 1], [320, 2]]) {
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       expect((await new AxeBuilder({ page }).include('[data-docs-layout="gallery"]').analyze()).violations).toEqual([])
-      if (width !== 800) await page.screenshot({ path: testInfo.outputPath(`description-list-${theme.toLowerCase()}-${width}-${scale}x.png`) })
     }
   })
 }

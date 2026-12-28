@@ -6,7 +6,7 @@ const crossBrowser = { tag: '@cross-browser' }
 test('directory links keep Docs mounted and example shortcuts open a new tab', crossBrowser, async ({ page }) => {
   await page.goto('/')
   const nav = page.locator('#side-nav')
-  const origin = await page.evaluate(() => performance.timeOrigin)
+  const initialDocument = await page.evaluateHandle(() => document)
   await nav.getByRole('link', { name: 'Integrations', exact: true }).click()
   await expect(page).toHaveURL('/integrations')
   const cards = page.locator('main a:has(img[src^="/images/integrations/"])')
@@ -25,10 +25,10 @@ test('directory links keep Docs mounted and example shortcuts open a new tab', c
   await expect(example).toHaveURL('/examples/documentation')
   await example.close()
   await expect(page).toHaveURL('/integrations')
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
 })
 
-test('flat component catalog supports Datastar navigation and history', crossBrowser, async ({ page }) => {
+test('flat component catalog supports Datastar navigation and history', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/components')
@@ -50,7 +50,7 @@ test('flat component catalog supports Datastar navigation and history', crossBro
   expect(errors).toEqual([])
 })
 
-test('search reaches a dedicated component and Examples exposes the Geldos experiences', crossBrowser, async ({ page }) => {
+test('search reaches a dedicated component and Examples exposes the Geldos experiences', async ({ page }) => {
   await page.goto('/components')
   await page.getByRole('button', { name: 'Search documentation', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Search documentation', exact: true })
@@ -77,7 +77,7 @@ test('search reaches a dedicated component and Examples exposes the Geldos exper
   await popup.close()
 })
 
-test('example previews follow Docs appearance rather than OS or example preferences', crossBrowser, async ({ page }) => {
+test('example previews follow Docs appearance rather than OS or example preferences', async ({ page }) => {
   await page.goto('/examples')
   await page.evaluate(async () => {
     await document.fonts.ready

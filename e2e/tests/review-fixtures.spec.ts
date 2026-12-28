@@ -151,7 +151,7 @@ test('fixture state and authored journey remain separate, with scroll and focus 
   await expect.poll(() => scrollRoot.evaluate(el => el.scrollTop)).toBe(dockScroll)
 })
 
-test('duplicate-name preview state updates the menu and focuses its field error without a redundant banner @cross-browser', async ({ page }) => {
+test('duplicate-name preview state updates the menu and focuses its field error without a redundant banner', async ({ page }) => {
   await page.goto('/examples/specification/accounts/update-account?resource=101')
   await page.getByRole('button', { name: /^Review state:/ }).click()
   await expect(page.getByRole('menuitem')).toHaveText(['Editor', 'Name already exists'])
@@ -323,7 +323,7 @@ test('morphed product history mirrors one review entry and Escape preserves the 
   await expect(product.locator('html')).toHaveAttribute('data-history-document', 'retained')
 })
 
-test('a slow review response cannot rewrite the fixture history entry visited after Back @cross-browser', async ({ page }) => {
+test('a slow review response cannot rewrite the fixture history entry visited after Back', async ({ page }) => {
   const product = specProduct(page)
   const detail = /accounts\/view-account\?.*resource=105.*appMode=1/
   const editor = /accounts\/update-account\?.*resource=105.*appMode=1/

@@ -118,9 +118,9 @@ test('Overflow breadcrumb destinations retain native modified clicks and enhance
   await expect(page.locator('html')).toHaveAttribute('data-home-navigation', 'same-document')
 })
 
-test('Components links directly to its landing page independently of the toggle @cross-browser', async ({page}) => {
+test('Components links directly to its landing page independently of the toggle', async ({page}) => {
   await page.goto('/components/select')
-  const origin = await page.evaluate(() => performance.timeOrigin)
+  const initialDocument = await page.evaluateHandle(() => document)
   const nav = page.locator('#side-nav')
   const link = nav.getByRole('link',{name:'Components', exact:true})
   const toggle = nav.getByLabel('Toggle Components section', {exact:true})
@@ -147,7 +147,7 @@ test('Components links directly to its landing page independently of the toggle 
   await expect(toggle).toHaveAttribute('aria-expanded','false')
   await page.goBack()
   await expect(page).toHaveURL(/components\/select$/)
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
 })
 
 test('Introduction opens on core F# code and previews the transaction total', async ({ page }) => {
@@ -287,7 +287,7 @@ test('Docs fragment targets retain focus without browser outlines when keyboard 
   await expect.poll(() => clear.evaluate(el => getComputedStyle(el).boxShadow)).not.toBe('none')
 })
 
-test('Button Pending example is discoverable through fragments and demonstrates a real request @cross-browser', async ({ page }) => {
+test('Button Pending example is discoverable through fragments and demonstrates a real request', async ({ page }) => {
   await page.goto('/components/button#components-button-pending')
   const section = page.locator('#components-button-pending')
   const heading = section.getByRole('heading', { name: 'Pending', exact: true })
@@ -395,7 +395,7 @@ test('saved sidebar disclosures are restored before the application bundle can p
   await expect(guides).toHaveAttribute('aria-expanded', 'true')
 })
 
-test('sidebar first-paint preparation keeps native defaults when storage is unavailable @cross-browser', async ({ browser, baseURL }) => {
+test('sidebar first-paint preparation keeps native defaults when storage is unavailable', async ({ browser, baseURL }) => {
   const blocked = await browser.newContext({ baseURL })
   await blocked.addInitScript(() => {
     Object.defineProperty(Storage.prototype, 'getItem', { value() { throw new DOMException('Unavailable', 'SecurityError') } })

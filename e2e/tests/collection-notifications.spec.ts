@@ -8,7 +8,7 @@ const tableY = async (page: import('@playwright/test').Page) => page.locator('ta
   return y
 })
 
-test('collection notifications never shift tables and are delivered once @cross-browser', async ({ page }) => {
+test('collection notifications never shift tables and are delivered once', async ({ page }) => {
   for (const scenario of [
     { kind: 'accounts', record: 'Unassigned expense', width: 1440, color: 'light', scale: '100%', title: '1 account deleted' },
     { kind: 'transactions', record: 'Office supplies', width: 320, color: 'dark', scale: '200%', title: '1 transaction deleted' },
@@ -84,7 +84,7 @@ test('Specification delivers action feedback only inside its product document', 
   await expect(office).toBeVisible()
 })
 
-test('a genuinely stale selection produces a persistent dismissible notification without moving the table @cross-browser', async ({ page }) => {
+test('a genuinely stale selection produces a persistent dismissible notification without moving the table', async ({ page }) => {
   await page.goto('/examples/application/transactions')
   const before = await tableY(page)
   await page.getByRole('checkbox', { name: 'Select Office supplies', exact: true }).check()
