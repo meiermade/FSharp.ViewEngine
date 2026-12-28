@@ -124,7 +124,7 @@ module View =
         div {
             _class (ComponentsTheme.className theme + " min-h-screen bg-[var(--fve-background)] text-[var(--fve-text)]")
             header {
-                _class "flex flex-wrap items-center justify-between gap-4 border-b border-[var(--fve-border)] px-6 py-4"
+                _class "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[var(--fve-border)] px-4 py-3 sm:px-6 md:py-4"
                 h1 {
                     _class "m-0 flex min-w-0 items-center gap-1 text-base font-semibold"
                     logo (asset "presentation/geldos.svg") "size-6 shrink-0"
@@ -132,7 +132,7 @@ module View =
                 }
                 nav {
                     _ariaLabel "Presentation navigation"
-                    _class "flex items-center gap-4"
+                    _class "flex flex-wrap items-center gap-4"
                     fveLink { _href links.application; _native true; "Application" }
                     yield! actions
                 }

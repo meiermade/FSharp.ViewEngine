@@ -49,10 +49,11 @@ module View =
         header {
             _class "bg-[var(--fve-background)]"
             div {
-                _class "mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6"
+                _class "mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3 sm:px-6 md:py-4"
                 brand
                 nav {
-                    _ariaLabel "Product"; _class "hidden items-center gap-1 md:flex"
+                    _ariaLabel "Product"
+                    _class "order-last flex w-full flex-wrap items-center justify-between gap-1 md:order-none md:w-auto"
                     navigation docsUrl
                     for action in actions do action
                 }
@@ -60,15 +61,6 @@ module View =
                     _ariaLabel "Account"; _class "flex min-w-0 flex-wrap items-center justify-end gap-2"
                     link login "Log in"
                     fveLink { _href signup; _variant LinkVariant.Solid; _size Size.Medium; "Sign up" }
-                }
-                details {
-                    _class "w-full md:hidden"
-                    summary { _class "min-h-9 cursor-pointer py-2 text-sm font-semibold"; "Menu" }
-                    nav {
-                        _ariaLabel "Mobile product"; _class "flex flex-wrap items-center gap-2 py-3"
-                        navigation docsUrl
-                        for action in actions do action
-                    }
                 }
             }
         }
