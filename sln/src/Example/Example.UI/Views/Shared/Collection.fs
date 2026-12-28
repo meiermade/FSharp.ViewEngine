@@ -194,6 +194,7 @@ if (evt.target.name === 'search') {
 }
                         """
                     )
+                    _dataOn ("popstate", ["window"], "el.searchPending = false")
                     _dataOn ("input", ["debounce.200ms"], "if (evt.target.name === 'search' && el.searchPending) el.requestSubmit()")
                     _dataOn ("compositionend", "if (evt.target.name === 'search') evt.target.dispatchEvent(new Event('input', { bubbles: true }))")
                     _dataOn (
@@ -209,13 +210,14 @@ if (evt.detail.type === 'started' && evt.detail.el !== el) {
                         "submit",
                         """
 el.searchPending = false;
-el.searchRequest?.abort();
 const field = el.elements.namedItem('search');
-if (el.querySelector('[data-committing]')) {
-    @get(el.getAttribute('action'), { contentType: 'form', retry: 'never' });
-} else if (field.value !== field.defaultValue) {
-    el.searchRequest = new AbortController();
-    @get(el.getAttribute('action'), { contentType: 'form', headers: { 'X-FVE-Search': '1' }, requestCancellation: el.searchRequest, retry: 'never' });
+const commit = el.querySelector('[data-committing]');
+if (commit || field.value !== field.defaultValue) {
+    window.fveNavigationRequest?.abort();
+    window.fveNavigationRequest = new AbortController();
+    el.searchRequest = commit ? null : window.fveNavigationRequest;
+    const headers = commit ? {} : { 'X-FVE-Search': '1' };
+    @get(el.getAttribute('action'), { contentType: 'form', headers, requestCancellation: window.fveNavigationRequest, retry: 'never' });
 }
                         """
                     )
