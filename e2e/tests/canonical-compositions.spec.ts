@@ -1,3 +1,4 @@
+import type { Route } from '@playwright/test'
 import { test, expect } from '../fixture'
 
 test('SideNav retains independent nested choices through navigation, history and refresh @cross-browser', async ({ page }) => {
@@ -94,7 +95,23 @@ test('filter edits commit immediately and restore through history @cross-browser
   await button(/^Type.*2 selected/).click()
   await button('Remove').click()
   await expect(button('Filter')).toBeVisible()
+  await expect(page).toHaveURL(url => !url.searchParams.has('accountType'))
   await page.goBack()
+  await expect(page).toHaveURL(url => url.searchParams.get('accountType') === 'Asset,Liability')
+  await expect(button('1 filter')).toBeVisible()
+
+  // Back during a second removal must win even if the request finishes late.
+  const held = Promise.withResolvers<Route>()
+  await page.route(url => url.pathname === '/examples/application/accounts' && !url.searchParams.has('accountType'),
+    route => held.resolve(route), { times: 1 })
+  await button(/^Type.*2 selected/).click()
+  await button('Remove').click()
+  const removal = await held.promise
+  await page.goBack()
+  await expect(button('Type Asset')).toBeVisible()
+  await removal.continue()
+  expect(await removal.request().response()).toBeNull()
+  await expect(page).toHaveURL(url => url.searchParams.get('accountType') === 'Asset')
   await expect(button('1 filter')).toBeVisible()
   expect(new URL(page.url()).searchParams.get('search')).toBe('checking')
   expect(new URL(page.url()).searchParams.get('sort')).toBe('balance-desc')

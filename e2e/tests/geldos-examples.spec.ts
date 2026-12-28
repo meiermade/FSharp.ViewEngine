@@ -20,6 +20,11 @@ test('Marketing is a standalone Geldos example with connected product navigation
   await expect(site.getByRole('heading', { name: 'Sign up for Geldos', exact: true })).toBeVisible()
   await expect(site.getByRole('main').locator('form')).toHaveCount(0)
   await site.getByRole('main').getByRole('link', { name: 'Back to Geldos', exact: true }).click()
+  await site.setViewportSize({ width: 320, height: 720 })
+  const product = site.getByRole('navigation', { name: 'Product', exact: true })
+  for (const name of ['Features', 'Pricing', 'Docs', 'View example source on GitHub']) {
+    await expect(product.getByRole('link', { name, exact: true })).toBeInViewport()
+  }
   await site.evaluate(() => { document.documentElement.dataset.marketingNavigation = 'same-document' })
   await site.getByRole('banner').getByRole('link', { name: 'Features', exact: true }).click()
   await expect(site).toHaveURL('/examples/marketing#features')
