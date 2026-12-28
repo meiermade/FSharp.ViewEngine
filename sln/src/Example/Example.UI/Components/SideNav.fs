@@ -163,58 +163,6 @@ module internal SideNavRow =
                 |> DropdownMenu.render
             | _ -> invalidArg "menu" "A navigation menu row requires fveDropdownMenu content."
 
-type internal SideNavNodeKind =
-    | Item
-    | Section
-    | Group
-
-/// <summary>A typed navigation link, static section, or collapsible group.</summary>
-/// <category>side-nav</category>
-[<NoEquality; NoComparison>]
-type internal SideNavNode =
-    private
-        { kind: SideNavNodeKind
-          id: string option
-          label: string
-          body: HtmlElement option
-          destination: string option
-          leading: HtmlElement option
-          badge: HtmlElement option
-          action: HtmlElement option
-          children: SideNavNode list
-          expanded: bool
-          expandedSignal: string option
-          attributes: HtmlAttribute list }
-
-module internal SideNavNodes =
-    let create kind label destination children =
-        if String.IsNullOrWhiteSpace label then
-            invalidArg (nameof label) "A side-navigation label is required."
-
-        if kind <> SideNavNodeKind.Item && List.isEmpty children then
-            invalidArg (nameof children) "A navigation section or group requires at least one child."
-
-        { kind = kind
-          id = None
-          label = label
-          body = None
-          destination = destination
-          leading = None
-          badge = None
-          action = None
-          children = children
-          expanded = false
-          expandedSignal = None
-          attributes = [] }
-
-    /// An existing host-owned expansion signal, without a leading dollar sign.
-    let withExpandedSignal (signal: string) (node: SideNavNode) =
-        if not (System.Text.RegularExpressions.Regex.IsMatch(signal, "^[a-zA-Z_][a-zA-Z0-9_]*$")) then
-            invalidArg (nameof signal) "An expansion signal must be a valid Datastar identifier."
-
-        { node with
-            expandedSignal = Some signal }
-
 /// <category>side-nav</category>
 [<RequireQualifiedAccess>]
 type SideNavWidth =
@@ -226,7 +174,7 @@ type SideNavWidth =
 [<NoEquality; NoComparison>]
 type internal SideNavContentConfig =
     private
-        { items: SideNavNode list
+        { items: Tree.Node list
           attributes: HtmlAttribute list }
 
 /// <summary>Ordered links, sections, and groups for the independently scrolling content slot.</summary>
@@ -234,9 +182,9 @@ type internal SideNavContentConfig =
 [<RequireQualifiedAccess>]
 module internal SideNavContent =
     let destinations items =
-        let rec destinationsFor (item: SideNavNode) =
-            [ yield! item.destination |> Option.toList
-              for child in item.children do
+        let rec destinationsFor (item: Tree.Node) =
+            [ yield! item.Destination |> Option.toList
+              for child in item.Children do
                   yield! destinationsFor child ]
 
         items |> List.collect destinationsFor
@@ -299,263 +247,7 @@ module internal SideNavView =
             | Some expression -> [ _dataClass ("hidden", expression) ]
             | None -> []
 
-        let rec containsCurrent (item: SideNavNode) =
-            (match config.current, item.destination with
-             | Some current, Some destination -> destination = current
-             | _ ->
-                 config.current.IsNone
-                 && ComponentElement.value "aria-current" item.attributes = Some "page")
-            || List.exists containsCurrent item.children
-
-        let rec hasLeading (item: SideNavNode) =
-            item.leading.IsSome || List.exists hasLeading item.children
-
-        let reserveLeading = items config |> List.exists hasLeading
-
-        let leading (item: SideNavNode) =
-            match item.leading with
-            | Some content ->
-                span {
-                    _ariaHidden true
-                    _class "flex size-5 shrink-0 items-center justify-center [&>svg]:size-5"
-                    content
-                }
-            | None when reserveLeading ->
-                span {
-                    for attribute in hiddenWhenCollapsed do
-                        attribute
-
-                    _ariaHidden true
-                    _class "size-5 shrink-0"
-                }
-            | None -> empty
-
-        let label (item: SideNavNode) =
-            span {
-                for attribute in hiddenWhenCollapsed do
-                    attribute
-
-                _class "min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere]"
-                item.body |> Option.defaultWith (fun () -> Html.text item.label)
-            }
-
-        let badge (item: SideNavNode) =
-            match item.badge with
-            | Some content ->
-                span {
-                    for attribute in hiddenWhenCollapsed do
-                        attribute
-
-                    _class "shrink-0"
-                    content
-                }
-            | None -> empty
-
-        let action (item: SideNavNode) =
-            match item.action with
-            | Some content ->
-                span {
-                    for attribute in hiddenWhenCollapsed do
-                        attribute
-
-                    _attr ("data-fve-side-nav-action", "")
-                    _class "shrink-0"
-                    content
-                }
-            | None -> empty
-
-        let itemClasses kind current =
-            ComponentHtml.classes
-                [ "flex min-h-[var(--fve-navigation-min-height)] min-w-0 flex-1 items-center rounded-[var(--fve-radius-control)] py-[var(--fve-navigation-padding-block)] text-sm leading-5 font-semibold no-underline outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fve-brand-ring)]"
-                  if reserveLeading then "px-2 gap-3"
-                  elif kind = SideNavNodeKind.Group then "pl-2 pr-2.5 gap-1"
-                  else "pl-3 pr-2.5 gap-1"
-                  if current then
-                      "bg-[var(--fve-brand-subtle)] text-[var(--fve-brand-text)]"
-                  else
-                      "text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] hover:text-[var(--fve-text)] " ]
-
-        let rec renderItem path (item: SideNavNode) =
-            let itemId = item.id |> Option.defaultValue (config.id + "-item-" + path)
-
-            let current =
-                match config.current, item.destination with
-                | Some current, Some destination -> destination = current
-                | _ ->
-                    config.current.IsNone
-                    && ComponentElement.value "aria-current" item.attributes = Some "page"
-
-            li {
-                if item.kind = SideNavNodeKind.Section then
-                    _class "mt-5 first:mt-0"
-
-                match item.kind with
-                | SideNavNodeKind.Item ->
-                    div {
-                        _class "flex min-w-0 items-center gap-1"
-
-                        match item.destination with
-                        | Some destination ->
-                            fveLink {
-                                _variant LinkVariant.Plain
-                                _id itemId
-                                _href destination
-                                _ariaLabel item.label
-                                _data ("fve-hint", item.label)
-
-                                if current then
-                                    _ariaCurrent "page"
-
-                                _class (
-                                    ComponentHtml.classes
-                                        [ itemClasses item.kind current; ComponentContent.classes item.attributes ]
-                                )
-
-                                for attribute in
-                                    ComponentHtml.safeAttributes
-                                        [ "id"; "href"; "aria-current"; "aria-label"; "title"; "class" ]
-                                        item.attributes do
-                                    attribute
-
-                                leading item
-                                label item
-                                badge item
-                            }
-                        | None ->
-                            span {
-                                _ariaDisabled true
-                                _ariaLabel item.label
-                                _data ("fve-hint", item.label)
-
-                                _class (
-                                    ComponentHtml.classes
-                                        [ itemClasses item.kind false
-                                          "cursor-not-allowed opacity-50"
-                                          ComponentContent.classes item.attributes ]
-                                )
-
-                                for attribute in
-                                    ComponentHtml.safeAttributes
-                                        [ "aria-disabled"; "aria-label"; "title"; "class"; "href" ]
-                                        item.attributes do
-                                    attribute
-
-                                leading item
-                                label item
-                                badge item
-                            }
-
-                        action item
-                    }
-                | SideNavNodeKind.Section ->
-                    section {
-                        _id (itemId + "-section")
-
-                        for attribute in ComponentHtml.safeAttributes [ "id" ] item.attributes do
-                            attribute
-
-                        h2 {
-                            _id itemId
-
-                            for attribute in hiddenWhenCollapsed do
-                                attribute
-
-                            _class (ComponentHtml.classes [
-                                "pr-2.5 pb-2 text-xs font-medium text-[var(--fve-muted-text)]"
-                                if reserveLeading then "pl-2" else "pl-3" ])
-                            item.label
-                        }
-
-                        ul {
-                            _id (itemId + "-children")
-                            _ariaLabel item.label
-                            _role "list"
-                            _class "grid min-w-0 gap-px"
-
-                            for index, child in List.indexed item.children do
-                                renderItem (path + "-" + string index) child
-                        }
-                    }
-                | SideNavNodeKind.Group ->
-                    let expanded =
-                        string (item.expanded || containsCurrent item) |> _.ToLowerInvariant()
-
-                    let groupKey = item.id |> Option.defaultValue (path + ":" + item.label)
-                    details {
-                        if item.expanded || containsCurrent item then
-                            _open true
-
-                        _id (itemId + "-group")
-                        _ariaLabel item.label
-                        _attr ("data-fve-side-nav-group", groupKey)
-                        _attr ("data-fve-side-nav-default-open", expanded)
-                        // This adapter targets an explicitly caller-owned signal, never private widget state.
-                        match item.expandedSignal with
-                        | Some signal ->
-                            _attr ("data-fve-side-nav-external", "")
-                            // Core 2026.8.2 has no object/modifier overload; keyed HTML attributes lose caller-owned casing.
-                            _attr ("data-signals__ifmissing", $"{{{signal}: {expanded}}}")
-                            _dataAttr ("open", $"${signal}")
-                            _dataOn ("fve-side-nav-toggle", $"${signal} = evt.detail.open")
-                        | None -> ()
-                        _dataPreserveAttr "open"
-                        _class "group/navigation-item"
-
-                        summary {
-                            _id itemId
-                            _ariaLabel ("Toggle " + item.label + " section")
-                            _ariaControls (itemId + "-children")
-                            _ariaExpanded (item.expanded || containsCurrent item)
-                            _data ("fve-hint", item.label)
-
-                            _class (
-                                itemClasses item.kind false
-                                + " cursor-pointer list-none [&::-webkit-details-marker]:hidden "
-                                + ComponentContent.classes item.attributes
-                                + (if containsCurrent item then
-                                       " text-[var(--fve-text)]"
-                                   else
-                                       "")
-                            )
-
-                            for attribute in
-                                ComponentHtml.safeAttributes
-                                    [ "id"; "aria-label"; "aria-expanded"; "aria-controls"; "title"; "class" ]
-                                    item.attributes do
-                                attribute
-
-                            span {
-                                for attribute in hiddenWhenCollapsed do
-                                    attribute
-
-                                _ariaHidden true
-                                _class ("size-4 shrink-0 [[open]>summary>&]:rotate-90 [&>svg]:size-4" + if reserveLeading then " order-last" else "")
-
-                                raw
-                                    """<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 4.96a.75.75 0 0 1 1.06 0l4.51 4.51a.75.75 0 0 1 0 1.06l-4.51 4.51a.75.75 0 1 1-1.06-1.06L11.19 10 7.21 6.02a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>"""
-                            }
-
-                            leading item
-                            label item
-                            badge item
-                            action item
-                        }
-
-                        ul {
-                            _id (itemId + "-children")
-                            _role "list"
-
-                            for attribute in hiddenWhenCollapsed do
-                                attribute
-
-                            _class
-                                "ml-[calc(1rem-0.5px)] mt-0.5 grid min-w-0 gap-px border-l border-[var(--fve-border)] pl-1"
-
-                            for index, child in List.indexed item.children do
-                                renderItem (path + "-" + string index) child
-                        }
-                    }
-            }
+        let reserveLeading = Tree.hasIcons (items config)
 
         (Html.el "fve-side-nav") {
             _id config.id
@@ -656,13 +348,7 @@ module internal SideNavView =
                         attribute
                 | None -> ()
 
-                ul {
-                    _role "list"
-                    _class "grid min-w-0 gap-px"
-
-                    for index, item in List.indexed (items config) do
-                        renderItem (string index) item
-                }
+                Tree.render (Some config.id) config.current hiddenWhenCollapsed config.label [] (items config)
             }
         }
 
@@ -702,13 +388,6 @@ module internal SideNav =
             None
             None
             config
-
-type internal SideNavNodeElement(node: SideNavNode) =
-    inherit HtmlElement()
-    member _.Node = node
-
-    override _.Render _ =
-        invalidOp "Side-navigation items belong inside fveSideNavContent, fveSideNavSection or fveSideNavGroup."
 
 type internal SideNavPartElement(kind: string, attributes: HtmlAttribute list, children: HtmlElement list) =
     inherit HtmlElement()
@@ -761,69 +440,6 @@ module internal SideNavElements =
 
     let decoration role attributes children =
         ComponentPart("SideNavDecoration", role, slot attributes children) :> HtmlElement
-
-    let private nodes (children: HtmlElement list) =
-        children
-        |> List.choose (function
-            | :? SideNavNodeElement as node -> Some node.Node
-            | :? NoopElement -> None
-            | _ -> invalidArg "children" "Use side-navigation items, groups or sections.")
-
-    let private flag name attributes =
-        match ComponentElement.attribute name attributes with
-        | Some { Value = ValueNone } -> true
-        | Some { Value = ValueSome value } -> value <> "false"
-        | None -> false
-
-    let node kind attributes children =
-        let parts, body = ComponentParts.split "SideNavDecoration" children
-
-        let label =
-            if kind = SideNavNodeKind.Item then
-                ComponentElement.value "label" attributes
-                |> Option.defaultWith (fun () ->
-                    ComponentContent.plainText "Rich side-navigation items without _label" body)
-            else
-                ComponentElement.required "label" attributes
-
-        let destination =
-            if flag "disabled" attributes || flag "aria-disabled" attributes then
-                None
-            else
-                ComponentElement.value "href" attributes
-
-        let node =
-            SideNavNodes.create kind label destination (if kind = SideNavNodeKind.Item then [] else nodes body)
-
-        let node =
-            { node with
-                id = ComponentElement.value "id" attributes
-                body =
-                    if kind = SideNavNodeKind.Item && not body.IsEmpty then
-                        Some(ComponentContent.fragment body)
-                    else
-                        None
-                leading = Map.tryFind "leading" parts
-                badge = Map.tryFind "badge" parts
-                action = Map.tryFind "action" parts
-                expanded = ComponentElement.value "expanded" attributes = Some "true"
-                attributes =
-                    ComponentHtml.safeAttributes
-                        [ "id"
-                          "href"
-                          "label"
-                          "disabled"
-                          "aria-disabled"
-                          "expanded"
-                          "expanded-signal" ]
-                        attributes }
-
-        let node =
-            ComponentElement.value "expanded-signal" attributes
-            |> Option.map (fun signal -> SideNavNodes.withExpandedSignal signal node)
-            |> Option.defaultValue node
-
-        SideNavNodeElement(node) :> HtmlElement
 
     let row attributes children =
         let parts, body = ComponentParts.split "SideNavDecoration" children
@@ -884,7 +500,7 @@ module internal SideNavElements =
         let content =
             optional "content"
             |> Option.map (fun part ->
-                { SideNavContent.create (nodes part.Children) with
+                { SideNavContent.create (Tree.nodes part.Children) with
                     attributes = part.Attributes })
 
         let header =
@@ -946,28 +562,17 @@ module SideNavDsl =
     let fveSideNavHeaderCompact =
         ComponentElementBuilder(SideNavElements.part "header-compact")
 
+    /// Renders a Tree with the navigation shell's current route, compact mode and saved expansion.
     let fveSideNavContent = ComponentElementBuilder(SideNavElements.part "content")
     let fveSideNavContext = ComponentElementBuilder(SideNavElements.part "context")
 
     let fveSideNavMobileContext =
         ComponentElementBuilder(SideNavElements.part "mobile-context")
 
-    let fveSideNavItem =
-        ComponentElementBuilder(SideNavElements.node SideNavNodeKind.Item)
-
-    let fveSideNavGroup =
-        ComponentElementBuilder(SideNavElements.node SideNavNodeKind.Group)
-
-    let fveSideNavSection =
-        ComponentElementBuilder(SideNavElements.node SideNavNodeKind.Section)
-
     let fveSideNavRow = ComponentElementBuilder(SideNavElements.row)
 
     let fveSideNavLeading =
         ComponentElementBuilder(SideNavElements.decoration "leading")
-
-    let fveSideNavBadge = ComponentElementBuilder(SideNavElements.decoration "badge")
-    let fveSideNavAction = ComponentElementBuilder(SideNavElements.decoration "action")
 
     let fveSideNavTrailing =
         ComponentElementBuilder(SideNavElements.decoration "trailing")

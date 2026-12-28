@@ -1,4 +1,5 @@
 import { rocket } from './datastar-rocket.1.0.5.js';
+import { popoverPanel } from './popover-panel.js';
 
 rocket('fve-dropdown-menu', {
   mode: 'light',
@@ -7,9 +8,9 @@ rocket('fve-dropdown-menu', {
     const menu = () => [...host.querySelectorAll('[role=menu]')].find(el => el.closest('fve-dropdown-menu') === host);
     const trigger = () => host.ownerDocument.getElementById(menu()?.getAttribute('aria-labelledby'));
     const items = () => [...menu().querySelectorAll(':is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox]):not([aria-disabled=true])')].filter(item => item.getClientRects().length);
-    const unavailable = () => !trigger() || trigger().disabled || trigger().getAttribute('aria-disabled') === 'true';
+    const panel = popoverPanel(host, menu, trigger, events.signal);
     let pointerX = NaN, pointerY = NaN, position;
-    $$('open', false); $$('typeahead', ''); $$('typeaheadTime', 0);
+    $$('typeahead', ''); $$('typeaheadTime', 0);
     const clearPosition = () => {
       if (!position) return;
       position = undefined;
@@ -32,20 +33,18 @@ rocket('fve-dropdown-menu', {
       position();
     };
     const hide = (restore = false) => {
-      if (menu()?.matches(':popover-open')) menu().hidePopover();
+      panel.hide(restore);
       clearPosition(); $$.typeahead = '';
-      if (restore) trigger()?.focus();
     };
     const show = focus => {
-      if (unavailable()) return;
-      if (!menu().matches(':popover-open')) { menu().showPopover({ source: trigger() }); preparePosition(); }
+      if (panel.unavailable()) return;
+      if (!panel.visible()) { panel.show(); preparePosition(); }
       if (focus === 'first') items()[0]?.focus();
       else if (focus === 'last') items().at(-1)?.focus();
       else menu().focus({ preventScroll: true });
     };
     // This guard persists independently of caller __once or callback bindings.
     host.addEventListener('click', event => {
-      if (trigger()?.contains(event.target) && unavailable()) event.preventDefault();
       const item = event.target.closest('[data-fve-menu-label]');
       if (item?.getAttribute('aria-disabled') === 'true') { event.preventDefault(); event.stopPropagation(); }
     }, { ...options, capture: true });
@@ -56,20 +55,19 @@ rocket('fve-dropdown-menu', {
       }
       if (trigger()?.contains(event.target)) {
         event.preventDefault(); $$.typeahead = '';
-        menu().matches(':popover-open') ? hide() : show(event.detail === 0 ? 'first' : 'panel');
+        panel.visible() ? hide() : show(event.detail === 0 ? 'first' : 'panel');
       } else if (event.target.closest('[data-fve-menu-label]:not([role=menuitemcheckbox])')) hide(true);
     }, options);
     host.addEventListener('keydown', event => {
       if (event.defaultPrevented) return;
       if (trigger()?.contains(event.target)) {
-        if (unavailable()) return;
+        if (panel.unavailable()) return;
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); show(event.key === 'ArrowDown' ? 'first' : 'last'); }
         return;
       }
       if (!menu()?.contains(event.target)) return;
       const available = items(), index = available.indexOf(document.activeElement);
-      if (event.key === 'Escape') { event.preventDefault(); hide(true); }
-      else if (event.key === 'Tab') hide();
+      if (event.key === 'Tab') hide();
       else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault(); const start = index < 0 ? (event.key === 'ArrowDown' ? -1 : 0) : index;
         available.at((start + (event.key === 'ArrowDown' ? 1 : -1) + available.length) % available.length)?.focus();
@@ -95,16 +93,9 @@ rocket('fve-dropdown-menu', {
     window.addEventListener('pointermove', event => { pointerX = event.clientX; pointerY = event.clientY; }, options);
     window.addEventListener('scroll', () => position?.(), { ...options, capture: true });
     window.addEventListener('resize', () => position?.(), options);
-    host.addEventListener('datastar-scope-children', () => {
-      $$.open = menu()?.matches(':popover-open') || false;
-      trigger()?.setAttribute('aria-expanded', String($$.open));
-    }, options);
-    host.addEventListener('beforetoggle', event => {
-      if (event.target !== menu()) return;
-      $$.open = event.newState === 'open'; trigger()?.setAttribute('aria-expanded', String($$.open));
-      if (!$$.open) $$.typeahead = '';
+    host.addEventListener('toggle', event => {
+      if (event.target === menu() && event.newState === 'closed') { clearPosition(); $$.typeahead = ''; }
     }, { ...options, capture: true });
-    host.addEventListener('toggle', event => { if (event.target === menu() && event.newState === 'closed') clearPosition(); }, { ...options, capture: true });
     cleanup(() => { events.abort(); clearPosition(); });
   },
 });

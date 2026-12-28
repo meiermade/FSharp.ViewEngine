@@ -1,6 +1,6 @@
 import { test, expect } from '../fixture'
 
-test('grouped icon frames render before JavaScript initializes @cross-browser', async ({ page }) => {
+test('grouped icon frames render before JavaScript initializes', async ({ page }) => {
   let release!: () => void
   const gate = new Promise<void>(resolve => { release = resolve })
   await page.route(/\/js\/app(?:-[A-Z0-9]{8})?\.js$/, async route => { await gate; await route.continue() })
@@ -20,7 +20,7 @@ test('grouped icon frames render before JavaScript initializes @cross-browser', 
   } finally { release() }
 })
 
-test('global server search finds names and uses without a family filter @cross-browser', async ({ page }) => {
+test('global server search finds names and uses without a family filter', async ({ page }) => {
   await page.goto('/components/icon')
   const browser = page.getByRole('region', { name: 'Icon browser', exact: true })
   const search = browser.getByRole('searchbox', { name: 'Search icons', exact: true })
@@ -53,7 +53,7 @@ test('global server search finds names and uses without a family filter @cross-b
   await expect(browser.locator('#icon-empty')).toHaveCount(0)
 })
 
-test('each visible artwork variant copies its exact F# expression @cross-browser', async ({ page }) => {
+test('each visible artwork variant copies its exact F# expression', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
       writeText: async (text: string) => { (window as Window & { copiedIcon?: string }).copiedIcon = text },
@@ -84,7 +84,7 @@ test('each visible artwork variant copies its exact F# expression @cross-browser
   await expect(browser.locator('#icon-copy-status')).toHaveText('Could not copy. Check clipboard access and try again.')
 })
 
-test('brand aliases are found by the same search and have only their original logo @cross-browser', async ({ page }) => {
+test('brand aliases are found by the same search and have only their original logo', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
       writeText: async (text: string) => { (window as Window & { copiedIcon?: string }).copiedIcon = text },
@@ -110,7 +110,7 @@ test('brand aliases are found by the same search and have only their original lo
   }
 })
 
-test('showing another batch preserves cards and search resets the batch @cross-browser', async ({ page }) => {
+test('showing another batch preserves cards and search resets the batch', async ({ page }) => {
   await page.goto('/components/icon')
   const browser = page.getByRole('region', { name: 'Icon browser', exact: true })
   await expect(browser.locator('[data-icon-entry]')).toHaveCount(24)

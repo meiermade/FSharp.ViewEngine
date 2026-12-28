@@ -14,7 +14,7 @@ rocket('fve-file-selection', {
       if (!input || !clear) return;
       const labelled = (input.getAttribute('aria-labelledby') || '').split(/\s+/).map(id => input.ownerDocument.getElementById(id)?.textContent?.trim()).filter(Boolean).join(' ');
       const label = labelled || input.getAttribute('aria-label')?.trim() || [...(input.labels || [])].map(label => label.textContent.trim()).filter(Boolean).join(' ') || 'file';
-      const name = 'Clear ' + label + ' selection' + (input.files.length === 1 ? ': ' + input.files[0].name : '');
+      const name = (input.multiple ? 'Clear all ' : 'Clear ') + label + ' selection' + (input.files.length === 1 ? ': ' + input.files[0].name : '');
       if (clear.getAttribute('aria-label') !== name) clear.setAttribute('aria-label', name);
       clear.hidden = input.files.length === 0;
     };

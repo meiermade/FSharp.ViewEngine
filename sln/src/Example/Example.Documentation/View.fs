@@ -28,19 +28,20 @@ module View =
     let private href page = home + "/" + page
 
     let private accountsNav =
-        [ href "accounts", "Overview"
-          href "list-accounts", "List accounts"
+        [ href "list-accounts", "List accounts"
           href "create-account", "Create account"
           href "update-account", "Update account"
           href "delete-account", "Delete account" ]
 
     let private transactionsNav =
-        [ href "transactions", "Overview"
-          href "list-transactions", "List transactions"
+        [ href "list-transactions", "List transactions"
           href "get-transaction", "Get transaction"
           href "delete-transaction", "Delete transaction" ]
 
-    let private groups = [ "", [ home, "Overview" ]; "Accounts", accountsNav; "Transactions", transactionsNav ]
+    let private resources = [ "Accounts", href "accounts", accountsNav; "Transactions", href "transactions", transactionsNav ]
+    let private groups =
+        [ "", [ home, "Overview" ]
+          for label, landing, links in resources do label, (landing,label) :: links ]
     let navigation = groups |> List.collect snd
 
     let title =
@@ -347,12 +348,12 @@ module View =
                 resourceOverview page
                     [ "Accounts classify financial activity in a ledger. Each account has a type, a currency, and an optional parent account. A parent groups related accounts for reporting."
                       "The balance is the activity recorded directly against the account. The total balance includes its own balance and the balances of all its descendants." ]
-                    "Transactions" "transactions" accountsNav.Tail "Example account" (accountPayload account)
+                    "Transactions" "transactions" accountsNav "Example account" (accountPayload account)
             | "transactions" ->
                 resourceOverview page
                     [ "A transaction records a dated movement of money from one account to another. The source and destination account IDs identify the two sides, and the amount is a positive value in USD."
                       "The verification status tells you whether the transaction has been confirmed. Use the account filter on the list endpoint to find transactions involving an account on either side." ]
-                    "Accounts" "accounts" transactionsNav.Tail "Example transaction" (transactionPayload transaction)
+                    "Accounts" "accounts" transactionsNav "Example transaction" (transactionPayload transaction)
             | "list-accounts" ->
                 operation
                     page
@@ -556,16 +557,25 @@ module View =
                     })
 
         let current = if page = "" then home else href page
-        let belongsTo = List.exists (fst >> (=) current)
         let resource =
-            if belongsTo accountsNav then Some (href "accounts", "Accounts")
-            elif belongsTo transactionsNav then Some (href "transactions", "Transactions")
-            else None
+            resources |> List.tryPick (fun (label, landing, links) ->
+                if current = landing || List.exists (fst >> (=) current) links then Some (landing,label) else None)
+        let sections =
+            [ fveTreeLinkItem { _href home; "Overview" }
+              for label, landing, links in resources do
+                  fveTreeBranch {
+                      _expanded true
+                      fveTreeLinkItem { _href landing; label }
+                      fveTreeBranchContent {
+                          for url, title in links do fveTreeLinkItem { _href url; title }
+                      }
+                  } ]
 
-        Layout.shell
+        Layout.shellWithNavigation
             "Geldos Docs"
             current
-            groups
+            sections
+            home
             resource
             (title page)
             (fragment {

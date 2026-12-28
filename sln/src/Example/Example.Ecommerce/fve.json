@@ -47,7 +47,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "bd8922f62d73c13a03a298a8cae3d3f146495af26910ddf53c8130f7d410f7dc"
+      "registryChecksum": "f47edb391eb140db414bc5cb191955db30ae0346e086a2a15d2e0c416ecb87dc"
     },
     {
       "component": "field-foundation",
@@ -59,7 +59,7 @@
       "component": "tooltip",
       "path": "Components/Assets/tooltip.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "613ce0b2e5735b36e650eb42d3525060a64d46cd03d563eab353b4236f62b1a5"
+      "registryChecksum": "47e34f1ec38c49c327f93f3dae25a10457ab9fd781e4b453ca9c17413dad03c3"
     },
     {
       "component": "tooltip",
@@ -170,6 +170,18 @@
       "registryChecksum": "a162091791adab09f451030c4bb06745c1ba25ce5fecf4b585fae5f55cefa187"
     },
     {
+      "component": "popover-panel",
+      "path": "Components/Assets/popover-panel.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "7540231a5b26927edee395b71ced7554349e8790f806631e52eccdaf2c8e6532"
+    },
+    {
+      "component": "popover-panel",
+      "path": "Components/PopoverPanel.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "27586126802f061cf8e45e21166fa6c45d0e078dadec9bea7cddc199167d93e4"
+    },
+    {
       "component": "choice-selection",
       "path": "Components/ChoiceSelection.fs",
       "registryVersion": "0.0.0-local",
@@ -179,31 +191,37 @@
       "component": "suggestions",
       "path": "Components/Suggestions.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "bf95903bab36312d9b9a8c2e224cbd5e66fe927dd99a5e4218c682ed3e74b8ab"
+      "registryChecksum": "60adc08861e66134adcd21e784fce4349b2f42cf5c12f391bc9eac91a9ac45b9"
     },
     {
       "component": "suggestions",
       "path": "Components/Assets/select.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "921a194fc93b55fed53f4c65fff99ccaefd24b206bc545c68b827c4069766020"
+      "registryChecksum": "e79e476ed55ec82a6aaa7f1de00073125ea37fd01c9ce3173e5666a3946d220f"
+    },
+    {
+      "component": "choice-list",
+      "path": "Components/ChoiceList.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "63b2fd51cb080a0677dca0e1503d3680e874529867f91665767d2aabe2e4669a"
     },
     {
       "component": "select",
       "path": "Components/Select.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "eacc875fc267face5d1f180565947fb21233f6bc4afa3edf6cb717b8f6c02942"
+      "registryChecksum": "8518ff5c05ae74989573af6b59d059e065f40dd70c386aa5605534610ada4677"
     },
     {
       "component": "dropdown-menu",
       "path": "Components/Assets/dropdown-menu.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "78dc890551002fd5f212b9f807bc3f559c0af8e7f745c6fd2b9f9c06d9657366"
+      "registryChecksum": "6545431f051afcaf577a0183110d828f966fb30c745d0f8d4465b1d2e1ff9449"
     },
     {
       "component": "dropdown-menu",
       "path": "Components/DropdownMenu.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "3ede4ed3d1408e42c78bd5663d200d31d63b1bdc1681a568f3c8a1117c5a4e21"
+      "registryChecksum": "bddcc1ed88c72ad37983e448db0f312cf0dea96b3f499b6102e69594333ffcd0"
     },
     {
       "component": "input-group",
@@ -239,55 +257,31 @@
       "component": "input",
       "path": "Components/Input.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "d108e45f0bf0af2220244b5916b346a88b196308a142ada82d8f8a163a3e5ac4"
+      "registryChecksum": "e79a2fbdc0561a1e9411699073972985ccc7f84504bd56b36806b5fb3c122fd9"
     },
     {
-      "component": "popover",
-      "path": "Components/Assets/popover.js",
+      "component": "collection-panel",
+      "path": "Components/Assets/collection-panel.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "61a9a08df273f98a0d5decca7509d73e55ad0824f51e60f263297ffc0fd8cfa0"
+      "registryChecksum": "43c3e2a10ab05f72795b27f3db2be40cf8664e67a68eefdd8b70293ab54cbd14"
     },
     {
-      "component": "popover",
-      "path": "Components/Popover.fs",
+      "component": "collection-panel",
+      "path": "Components/CollectionPanel.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "ffc0bc02e7e67f93ea01afbc4c20cbc0a2af50dcf8fc27e9e3d64fe67a0a053c"
-    },
-    {
-      "component": "native-overlay",
-      "path": "Components/Assets/native-overlay.js",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "65f8330a14d5a2930cd6d0b6608e0edd12b4ee4858b4c6fb28b552fea00b2e62"
-    },
-    {
-      "component": "native-overlay",
-      "path": "Components/NativeOverlay.fs",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "877552669b48fe13c84c6b7893906171cc109723bb099ea608849a8c84474ed3"
-    },
-    {
-      "component": "drawer",
-      "path": "Components/Assets/drawer.js",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "a6e56e20c6aefe8537375e1846a9d72f27efd43539b5457eaf0852a2da152fd8"
-    },
-    {
-      "component": "drawer",
-      "path": "Components/Drawer.fs",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "4e59f58758ef3fed2e59d0a9933f8dc0bee0559aeeb55ca965a006b0703ad5ef"
+      "registryChecksum": "090c7a3ab93b3ed0ebfd0964d28ca11cfd120d6409603fabae13014740d3f5f2"
     },
     {
       "component": "filter",
       "path": "Components/Assets/filter.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "0007fa014ebbca405f19c81c489eac36257d86f33a23e9c62ac5cc661f2c60d3"
+      "registryChecksum": "e57d62f05c6b4481fb9bf2c56ccde073862856f6feb9266b92bef5385d126356"
     },
     {
       "component": "filter",
       "path": "Components/Filter.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "e139cd978b2dca96088297a6c5ce90cb8c3f85ce81eb90fa3048d7ca9c0a1958"
+      "registryChecksum": "d8940a9cccabad4ce21cb3a9fdad19ae5551e79e134e265116833c23cb2a3d66"
     }
   ],
   "modules": [
@@ -301,8 +295,7 @@
     "Components/Assets/dropdown-menu.js",
     "Components/Assets/link.js",
     "Components/Assets/masked-value.js",
-    "Components/Assets/popover.js",
-    "Components/Assets/drawer.js",
+    "Components/Assets/collection-panel.js",
     "Components/Assets/filter.js"
   ],
   "frontend": {

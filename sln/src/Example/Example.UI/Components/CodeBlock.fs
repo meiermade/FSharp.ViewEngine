@@ -95,7 +95,7 @@ module internal CopyableCode =
                     div {
                         _class "flex min-w-0 items-center justify-between gap-3 rounded-t-xl border border-[var(--fve-border)] bg-[var(--fve-surface-subtle)] px-3 py-2"
                         for name in Option.toList fileName do
-                            span { _class "min-w-0 truncate font-mono text-sm text-[var(--fve-text)]"; _tabindex 0; _data ("fve-hint", name); name }
+                            span { _class "min-w-0 truncate font-mono text-sm text-[var(--fve-text)]"; _tabindex 0; _data ("fve-hint", name); _data ("fve-hint-label", ""); name }
                         div {
                             _class "ms-auto flex shrink-0 gap-1"
                             if download then

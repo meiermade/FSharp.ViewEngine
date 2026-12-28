@@ -2,7 +2,7 @@ import { test, expect } from '../fixture'
 import AxeBuilder from '@axe-core/playwright'
 
 for (const [width, scale] of [[1440, 1], [390, 1], [320, 2]]) {
-  test(`Floating panel minimizes, dismisses, restores and remains bounded at ${width}px ${scale}x text`, async ({ page }, testInfo) => {
+  test(`Floating panel minimizes, dismisses, restores and remains bounded at ${width}px ${scale}x text`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/components/floating-panel')
     await page.evaluate(scale => { document.documentElement.style.fontSize = `${100 * scale}%` }, scale)
@@ -58,7 +58,6 @@ for (const [width, scale] of [[1440, 1], [390, 1], [320, 2]]) {
         document.documentElement.dataset.theme = theme
       }, theme)
       expect((await new AxeBuilder({ page }).include('#components-floating-panel-panel-preview').analyze()).violations).toEqual([])
-      await preview.screenshot({ path: testInfo.outputPath(`floating-panel-${width}-${scale}-${theme}.png`) })
     }
   })
 }
@@ -144,6 +143,28 @@ for (const [key, fromClose] of [['Shift+Tab', true], ['Tab', false]] as const) {
     await expect(fromClose ? last : close).toBeFocused()
   })
 }
+
+test('Automatic hints only repeat hidden or truncated labels', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/components/popover')
+  const link = page.getByRole('complementary', { name: 'Documentation navigation', exact: true }).getByRole('link', { name: 'Tooltip', exact: true })
+  const hint = page.locator('body > [popover]:popover-open')
+  await link.hover()
+  await page.clock.fastForward(500)
+  await expect(hint).toHaveCount(0)
+
+  await page.goto('/components/code-block')
+  const file = page.getByText('src/Balance.fsx', { exact: true }).first()
+  await file.focus()
+  await page.clock.fastForward(500)
+  await expect(hint).toHaveCount(0)
+  await file.blur()
+  await file.evaluate(el => { el.style.maxWidth = '4ch' })
+  await file.focus()
+  await expect(hint).toHaveText('src/Balance.fsx')
+  await file.evaluate(el => el.style.removeProperty('max-width'))
+  await expect(hint).toHaveCount(0)
+})
 
 test('Control tooltips preserve descriptions and disabled keyboard behavior @cross-browser', async ({ page, browserName }) => {
   await page.goto('/components/tooltip')
@@ -371,6 +392,41 @@ test('Popover stays hidden when closed and preserves caller grid or flex layout 
   }
 })
 
+test('Popover morphs server content without losing its trigger, placement or focus @cross-browser', async ({ page }) => {
+  await page.goto('/components/popover')
+  const trigger = page.getByRole('button', { name: 'Availability', exact: true })
+  const panel = page.getByRole('dialog', { name: 'Availability' })
+  const toggle = panel.getByRole('button')
+  await trigger.click()
+  await expect(toggle).toBeFocused()
+  const original = await panel.elementHandle()
+  const placement = await panel.getAttribute('style')
+  await page.keyboard.press('Enter')
+  await expect(toggle).toHaveText('Show summary')
+  await expect(toggle).toBeFocused()
+  expect(await original.evaluate(el => el.isConnected && el.matches(':popover-open'))).toBe(true)
+  await expect(panel).toHaveAttribute('style', placement!)
+  await expect(panel).toHaveCSS('display', 'grid')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+
+  // Hold the next response until the user has dismissed the panel.
+  let release!: () => void
+  const hold = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/components/popover/availability*', async route => {
+    await hold
+    await route.continue()
+  })
+  const requested = page.waitForRequest('**/components/popover/availability*')
+  await page.keyboard.press('Enter')
+  await requested
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  release()
+  await expect(page.locator('#availability-toggle')).toHaveText('Show locations')
+  await expect(panel).toBeHidden()
+  await expect(trigger).toBeFocused()
+})
+
 test('Popover owns top-layer dismissal and ordinary form focus @cross-browser', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/components/popover')
@@ -383,19 +439,50 @@ test('Popover owns top-layer dismissal and ordinary form focus @cross-browser', 
   const height = dialog.getByRole('spinbutton', { name: 'Height', exact: true })
   const sample = preview.getByLabel('Size preview', { exact: true })
   await expect(width).toBeFocused()
+  await dialog.evaluate(el => { el.style.maxHeight = '220px' })
+  const body = dialog.locator('[data-fve-popover-body]')
+  await body.evaluate(el => { el.scrollTop = el.scrollHeight })
+  expect(await body.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+  await expect(dialog.getByRole('heading', { name: 'Preview dimensions' })).toBeInViewport({ratio:1})
+  const reset = dialog.getByRole('button', { name: 'Reset', exact: true })
+  const save = dialog.getByRole('button', { name: 'Save', exact: true })
+  await expect(reset).toBeInViewport({ratio:1})
+  await expect(save).toBeInViewport({ratio:1})
+  await dialog.evaluate(el => { el.style.maxHeight = '' })
   await width.fill('300')
   await width.press('Tab')
   await expect(height).toBeFocused()
+  await height.fill('1999')
+  await save.click()
+  await expect(dialog.getByText('Enter a whole number from 64 to 240.')).toBeVisible()
+  await expect(height).toBeFocused()
   await height.fill('160')
+  await expect(sample).toHaveCSS('height', '120px')
+  await height.press('Enter')
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
   await expect(sample).toHaveCSS('height', '160px')
   await expect.poll(() => sample.evaluate(el => (el as HTMLElement).style.width)).toBe('300px')
+  await trigger.click()
   await height.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
-  const reset = dialog.getByRole('button', { name: 'Reset size', exact: true })
   await expect(reset).toBeFocused()
   await reset.press('Space')
   await expect(width).toHaveValue('240')
   await expect(height).toHaveValue('120')
+  await expect(sample).toHaveCSS('height', '160px')
+  await page.keyboard.press('Escape')
+  await trigger.click()
+  await expect(width).toHaveValue('300')
+  await expect(height).toHaveValue('160')
+  await width.fill('280')
+  await page.locator('main h1').click()
+  await trigger.click()
+  await expect(width).toHaveValue('300')
+  await reset.click()
+  await save.click()
+  await expect(dialog).toBeHidden()
   await expect(sample).toHaveCSS('height', '120px')
+  await trigger.click()
   const bounds = (await dialog.boundingBox())!
   expect(bounds.x).toBeGreaterThanOrEqual(0)
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(390)
@@ -416,13 +503,13 @@ test('Popover owns top-layer dismissal and ordinary form focus @cross-browser', 
   await expect(infoTrigger).toBeFocused()
 })
 
-test('Message rows remain accessible layout-only content @cross-browser', async ({ page }) => {
+test('Message rows remain accessible layout-only content', async ({ page }) => {
   await page.goto('/components/message')
   await expect(page.getByRole('article', { name: /^Message from / })).toHaveCount(4)
   expect((await new AxeBuilder({ page }).include('[data-docs-layout="gallery"]').analyze()).violations).toEqual([])
 })
 
-test('Consumer-authored checklists retain native destinations and Floating panel recovery @cross-browser', async ({ page }) => {
+test('Consumer-authored checklists retain native destinations and Floating panel recovery', async ({ page }) => {
   await page.goto('/components/floating-panel')
   const preview = page.locator('#components-floating-panel-checklist-panel-preview')
   await expect(preview.getByRole('heading', { name: 'Setup checklist', exact: true })).toBeVisible()
@@ -548,7 +635,7 @@ test('Notification pauses for hover and focus and works after navigation @cross-
   await expect(notification).toBeVisible()
 })
 
-test('Notification stays bottom-end, readable, and motion-safe at narrow 200% text', async ({ page }, testInfo) => {
+test('Notification stays bottom-end, readable, and motion-safe at narrow 200% text', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/components/notification')
@@ -589,6 +676,5 @@ test('Notification stays bottom-end, readable, and motion-safe at narrow 200% te
       document.documentElement.dataset.theme = theme
     }, theme)
     expect((await new AxeBuilder({ page }).include('#components-notification-panel-preview').analyze()).violations).toEqual([])
-    await preview.screenshot({ path: testInfo.outputPath(`notification-320-200-${theme}.png`) })
   }
 })

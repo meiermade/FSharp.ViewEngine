@@ -31,7 +31,7 @@ test('Rocket enhancement keeps caller bindings outside private per-instance stat
   await expect(page.locator('#scope-first')).toHaveAttribute('data-open', 'true')
 })
 
-test('Native buttons and Chart retain application bindings in their content @cross-browser', async ({ page }) => {
+test('Native buttons and Chart retain application bindings in their content', async ({ page }) => {
   await page.goto('/components/button')
   await page.evaluate(() => {
     const region = document.createElement('section')

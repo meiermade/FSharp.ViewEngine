@@ -237,7 +237,7 @@ module internal MonthCalendarSelectionRendering =
             _tabindex 0
 
             _class (
-                "@container/calendar grid w-[18rem] max-w-full min-w-0 gap-3 overflow-x-auto rounded-[var(--fve-radius-panel)] bg-[var(--fve-surface)] p-[12px] text-[var(--fve-text)] "
+                Panel.stack + " @container/calendar w-[18rem] max-w-full gap-3 rounded-[var(--fve-radius-panel)] bg-[var(--fve-surface)] p-[12px] text-[var(--fve-text)] "
                 + ComponentContent.classes config.attributes
             )
 
@@ -307,60 +307,38 @@ module internal MonthCalendarSelectionRendering =
                     div {
                         _class "col-start-2 flex min-h-9 min-w-0 flex-wrap items-center justify-center gap-1.5 text-sm font-medium @max-[14rem]/calendar:col-start-1 @max-[14rem]/calendar:col-span-3 @max-[14rem]/calendar:row-start-1"
 
-                        span {
-                            _class "relative inline-flex"
-
-                            select {
-                                _ariaLabel "Month"
-                                _disabled unavailableState
-                                _value (config.displayMonth.Month.ToString("00", CultureInfo.InvariantCulture))
-                                _attr ("data-fve-calendar-month", "")
-
-                                _class
-                                    "h-8 w-20 appearance-none rounded-[var(--fve-radius-control)] bg-transparent py-1 pr-6 pl-2 text-sm font-medium [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:opacity-50"
-
+                        let captionTrigger key (label:string) =
+                            fveSelectTrigger {
+                                fveButton {
+                                    _type "button"; _variant ButtonVariant.Ghost; _class "px-2!"
+                                    span { _id (config.id + "-" + key + "-label"); _data ("fve-select-label", ""); label }
+                                    ChoiceList.chevron
+                                }
+                            }
+                        fveSelect {
+                            _id (config.id + "-month"); _ariaLabel "Month"; _data ("fve-calendar-month", "")
+                            _value (monthValue.Substring(5)); _disabled unavailableState
+                            _position SelectPosition.TriggerStart
+                            _ariaDescribedby (config.id + "-month-label")
+                            captionTrigger "month" monthNames[config.displayMonth.Month - 1]
+                            fveSelectContent {
                                 for month in 1..12 do
-                                    let value = month.ToString("00", CultureInfo.InvariantCulture)
-
-                                    option {
-                                        _value value
-
-                                        if month = config.displayMonth.Month then
-                                            _selected true
-
+                                    fveChoiceItem {
+                                        _value (month.ToString("00", CultureInfo.InvariantCulture))
                                         monthNames[month - 1]
                                     }
                             }
-
-                            raw
-                                """<svg viewBox="0 0 20 20" fill="currentColor" class="pointer-events-none absolute top-1/2 right-1.5 size-3.5 -translate-y-1/2 text-[var(--fve-muted-text)]" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>"""
                         }
-
-                        span {
-                            _class "relative inline-flex"
-
-                            select {
-                                _ariaLabel "Year"
-                                _disabled unavailableState
-                                _value (string config.displayMonth.Year)
-                                _attr ("data-fve-calendar-year", "")
-
-                                _class
-                                    "h-8 w-20 appearance-none rounded-[var(--fve-radius-control)] bg-transparent py-1 pr-6 pl-2 text-sm font-medium [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:opacity-50"
-
+                        fveSelect {
+                            _id (config.id + "-year"); _ariaLabel "Year"; _data ("fve-calendar-year", "")
+                            _value (monthValue.Substring(0, 4)); _disabled unavailableState
+                            _position SelectPosition.TriggerEnd; _searchable true
+                            _ariaDescribedby (config.id + "-year-label")
+                            captionTrigger "year" (string config.displayMonth.Year)
+                            fveSelectContent {
                                 for year in minimumYear..maximumYear do
-                                    option {
-                                        _value (string year)
-
-                                        if year = config.displayMonth.Year then
-                                            _selected true
-
-                                        string year
-                                    }
+                                    fveChoiceItem { _value (year.ToString("0000", CultureInfo.InvariantCulture)); string year }
                             }
-
-                            raw
-                                """<svg viewBox="0 0 20 20" fill="currentColor" class="pointer-events-none absolute top-1/2 right-1.5 size-3.5 -translate-y-1/2 text-[var(--fve-muted-text)]" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>"""
                         }
                     }
 
@@ -378,7 +356,7 @@ module internal MonthCalendarSelectionRendering =
                 }
             }
 
-            CompactMonth.render config.label weekdayNames 6 "min-w-0 gap-1 @max-[14rem]/calendar:gap-0" (fun index ->
+            CompactMonth.render config.label weekdayNames 6 (Panel.body + " min-h-18! gap-1 @max-[14rem]/calendar:gap-0") (fun index ->
                 let date = config.displayMonth.AddDays(index - initialOffset)
                 let value = dateValue date
                 let selected = selectedValue = value || endValue = value
@@ -422,28 +400,26 @@ module internal MonthCalendarSelectionRendering =
                 })
 
             if config.clearable || config.today.IsSome then
-                let actionClass = "rounded-[var(--fve-radius-control)] px-2 py-1 text-sm font-medium text-[var(--fve-brand-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:opacity-50"
                 div {
-                    _class "flex min-w-0 items-center justify-between gap-2"
+                    _class [Panel.footer; "-mx-[12px] -mb-[12px] flex min-w-0 items-center justify-between gap-2 px-2 py-1"]
                     if config.clearable then
-                        button {
-                            _type "button"
-                            _disabled unavailableState
+                        fveButton {
+                            _type "button"; _variant ButtonVariant.Ghost
+                            _disabled (unavailableState || config.readOnly || (selectedDate.IsNone && endDate.IsNone))
                             if config.readOnly then _ariaDisabled true
                             _attr ("data-fve-calendar-action", "clear")
-                            _class actionClass
                             "Clear"
                         }
                     match config.today with
                     | None -> ()
                     | Some today ->
-                        button {
-                            _type "button"
+                        fveButton {
+                            _type "button"; _variant ButtonVariant.Ghost
                             _ariaLabel ("Select today, " + today.ToString("D", culture))
                             _disabled (config.readOnly || isBlocked today)
                             _data ("value", dateValue today)
                             _attr ("data-fve-calendar-action", "today")
-                            _class (actionClass + " ms-auto")
+                            _class "ms-auto"
                             "Today"
                         }
                 }
@@ -1061,9 +1037,10 @@ module internal MonthCalendar =
                             let popupId = config.id + "-" + dateId + "-events"
 
                             let content =
-                                fragment {
-                                    header {
-                                        _class "mb-3 flex items-start justify-between gap-3"
+                                fvePopoverContent {
+                                    _ariaLabel (label + " events")
+                                    fvePopoverHeader {
+                                        _class "flex items-start justify-between gap-3"
 
                                         h4 {
                                             _class "text-sm font-semibold"
@@ -1085,14 +1062,15 @@ module internal MonthCalendar =
                                         }
                                     }
 
-                                    ol {
-                                        _class "m-0 grid list-none gap-1 p-0"
-
-                                        for event in events do
-                                            li {
-                                                _attr ("data-event", event.id)
-                                                eventLink false None event
-                                            }
+                                    fvePopoverBody {
+                                        ol {
+                                            _class "m-0 grid list-none gap-1 p-0"
+                                            for event in events do
+                                                li {
+                                                    _attr ("data-event", event.id)
+                                                    eventLink false None event
+                                                }
+                                        }
                                     }
                                 }
 
@@ -1118,11 +1096,7 @@ module internal MonthCalendar =
 
                                     }
 
-                                yield
-                                    fvePopoverContent {
-                                        yield _ariaLabel ((label + " events"))
-                                        yield (content: HtmlElement)
-                                    }
+                                yield content
                             }
                     }
             }

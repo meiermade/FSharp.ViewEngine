@@ -3,7 +3,32 @@ import AxeBuilder from '@axe-core/playwright'
 
 const crossBrowser = { tag: '@cross-browser' }
 
-test('flat component catalog supports Datastar navigation and history', crossBrowser, async ({ page }) => {
+test('directory links keep Docs mounted and example shortcuts open a new tab', crossBrowser, async ({ page }) => {
+  await page.goto('/')
+  const nav = page.locator('#side-nav')
+  const initialDocument = await page.evaluateHandle(() => document)
+  await nav.getByRole('link', { name: 'Integrations', exact: true }).click()
+  await expect(page).toHaveURL('/integrations')
+  const cards = page.locator('main a:has(img[src^="/images/integrations/"])')
+  await expect(cards).toHaveCount(6)
+  await cards.filter({ hasText: 'Datastar Pro' }).click()
+  await expect(page).toHaveURL('/extensions/datastar-pro')
+  await page.goBack()
+  await expect(page).toHaveURL('/integrations')
+  await nav.getByLabel('Toggle Examples section', { exact: true }).click()
+  const shortcuts = nav.locator('a[href^="/examples/"][target="_blank"]')
+  await expect(shortcuts).toHaveCount(6)
+  const documentation = nav.getByRole('link', { name: 'Documentation', exact: true })
+  await expect(documentation).toHaveAccessibleDescription('Opens in a new tab')
+  await expect(documentation.locator('svg')).toBeVisible()
+  const [example] = await Promise.all([page.waitForEvent('popup'), documentation.click()])
+  await expect(example).toHaveURL('/examples/documentation')
+  await example.close()
+  await expect(page).toHaveURL('/integrations')
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
+})
+
+test('flat component catalog supports Datastar navigation and history', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/components')
@@ -25,7 +50,7 @@ test('flat component catalog supports Datastar navigation and history', crossBro
   expect(errors).toEqual([])
 })
 
-test('search reaches a dedicated component and Examples exposes the Geldos experiences', crossBrowser, async ({ page }) => {
+test('search reaches a dedicated component and Examples exposes the Geldos experiences', async ({ page }) => {
   await page.goto('/components')
   await page.getByRole('button', { name: 'Search documentation', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Search documentation', exact: true })
@@ -52,7 +77,7 @@ test('search reaches a dedicated component and Examples exposes the Geldos exper
   await popup.close()
 })
 
-test('example previews follow Docs appearance rather than OS or example preferences', crossBrowser, async ({ page }) => {
+test('example previews follow Docs appearance rather than OS or example preferences', async ({ page }) => {
   await page.goto('/examples')
   await page.evaluate(async () => {
     await document.fonts.ready
@@ -80,7 +105,7 @@ test('example previews follow Docs appearance rather than OS or example preferen
 
 test('component and example indexes reflow with narrow enlarged text', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 960 })
-  for (const path of ['/components', '/examples']) {
+  for (const path of ['/components', '/integrations', '/core-concepts', '/examples']) {
     await page.goto(path)
     await page.evaluate(() => {
       document.documentElement.classList.add('dark')

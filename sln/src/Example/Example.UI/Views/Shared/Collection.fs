@@ -128,6 +128,28 @@ module internal Collection =
           value: string
           options: (string * string) list }
 
+    let private sortFields kind =
+        if kind = "accounts" then [ "name", "Name", "text"; "balance", "Balance", "number"; "total", "Total balance", "number" ]
+        else [ "date", "Date", "date"; "amount", "Amount", "number"; "description", "Description", "text" ]
+
+    let sortRules kind (value:string) =
+        let fields = sortFields kind
+        value.Split(',')
+        |> Array.choose (fun token ->
+            let token = if token = "balance" then "balance-desc" else token
+            fields |> List.tryPick (fun (key,_,_) ->
+                if token = key + "-asc" then Some(key, false)
+                elif token = key + "-desc" then Some(key, true)
+                else None))
+        |> Array.distinctBy fst |> Array.toList
+
+    let ordered rules compareField fallback =
+        List.sortWith (fun a b ->
+            rules |> List.tryPick (fun (key,desc) ->
+                let result = if desc then compareField key b a else compareField key a b
+                if result = 0 then None else Some result)
+            |> Option.defaultWith (fun () -> fallback a b))
+
     let collection (query: Query) kind (filters: CollectionFilter list) matchCount (rows: HtmlElement) =
         let page =
             if kind = "accounts" then
@@ -189,7 +211,7 @@ if (evt.detail.type === 'started' && evt.detail.el !== el) {
 el.searchPending = false;
 el.searchRequest?.abort();
 const field = el.elements.namedItem('search');
-if (el.querySelector('fve-filter[data-committing]')) {
+if (el.querySelector('[data-committing]')) {
     @get(el.getAttribute('action'), { contentType: 'form', retry: 'never' });
 } else if (field.value !== field.defaultValue) {
     el.searchRequest = new AbortController();
@@ -217,7 +239,7 @@ if (el.querySelector('fve-filter[data-committing]')) {
                             resource = "" }
 
                     for name, value in collectionQueryPairs query do
-                        if name <> "search" && not (filters |> List.exists (fun f -> f.name = name)) then
+                        if name <> "search" && name <> "sort" && not (filters |> List.exists (fun f -> f.name = name)) then
                             hidden name value
 
                     div {
@@ -272,14 +294,27 @@ if (el.querySelector('fve-filter[data-committing]')) {
                     fveFilter {
                         _id (elementId query ("template-" + kind + "-filter"))
                         for filter in filters do
-                            fveFilterGroup {
+                            fveFilterField {
                                 _name filter.name
                                 _label filter.label
                                 _multiple true
                                 _values (filterValues filter.value)
-                                for value, label in filter.options do
-                                    fveFilterOption { _value value; Html.text label }
+                                if filter.name = "account" then
+                                    _searchable true; _placeholder "Search accounts"
+                                    yield! accountChoices query.records.accounts
+                                else
+                                    for value, label in filter.options do
+                                        fveChoiceItem { _value value; Html.text label }
                             }
+                    }
+                    fveSort {
+                        _id (elementId query ("template-" + kind + "-sort"))
+                        fveSortContent {
+                            _id (elementId query ("template-" + kind + "-rules"))
+                            _value (sortRules kind query.sort |> List.map (fun (key,desc) -> key + (if desc then "-desc" else "-asc")) |> String.concat ",")
+                            for key,label,fieldType in sortFields kind do
+                                fveSortField { _name key; _label label; _type fieldType }
+                        }
                     }
                 }
 
@@ -298,14 +333,14 @@ if (el.querySelector('fve-filter[data-committing]')) {
                     deleteSelected
 
                     fveButton {
-                        _variant ButtonVariant.Outline
+                        _variant ButtonVariant.Ghost
 
                         _dataOn (
                             "click",
                             $"document.getElementById('{selectionId}').dispatchEvent(new CustomEvent('fve-selection-clear')); requestAnimationFrame(() => el.closest('[data-ledger-collection]').querySelector('input[type=search]').focus())"
                         )
 
-                        "Clear selection"
+                        "Clear all"
                     }
                 }
 

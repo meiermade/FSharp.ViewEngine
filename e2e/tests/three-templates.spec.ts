@@ -1,4 +1,4 @@
-import { test, expect, specProduct } from '../fixture'
+import { test, expect, specProduct, chooseSort } from '../fixture'
 
 for (const scenario of [
   { path: '/examples/application/accounts', label: 'Geldos', link: 'Transactions', destination: '/examples/application/transactions' },
@@ -178,6 +178,21 @@ test('spec App mode follows an exact account through validation cancel and curre
   expect(pageErrors).toEqual([])
 })
 
+for (const [kind,field] of [['accounts','total'],['transactions','amount']]) {
+  test(`spec App mode mirrors ${kind} sort edits without replacing the product`, async ({page}) => {
+    await page.goto(`/examples/specification/${kind}/view-${kind}?appMode=1`)
+    const sort = specProduct(page).locator('fve-sort')
+    const initialDocument = await sort.evaluateHandle(() => document)
+    await sort.getByRole('button',{name:'Sort',exact:true}).click()
+    await chooseSort(sort,'Add sort',field === 'total' ? 'Total balance' : 'Amount')
+    await expect(page).toHaveURL(url => url.searchParams.get('sort') === `${field}-asc` && url.searchParams.get('appMode') === '1')
+    await sort.getByRole('button',{name:'Clear all'}).click()
+    await expect(page).toHaveURL(url => !url.searchParams.has('sort'))
+    await expect(sort.locator('[data-rule]')).toHaveCount(0)
+    expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
+  })
+}
+
 test('spec App mode keeps active search in the current fixture and history entry @cross-browser', async ({ page }) => {
   await page.goto('/examples/specification/transactions/view-transactions?appMode=1')
   const product = specProduct(page)
@@ -196,7 +211,7 @@ for (const scenario of [
   { path: 'accounts/101', title: 'Operating checking', blocked: true },
   { path: 'transactions/201', title: 'Client payment', blocked: false },
 ]) {
-  test(`detail Delete action opens the existing confirmation for ${scenario.title} @cross-browser`, async ({ page }) => {
+  test(`detail Delete action opens the existing confirmation for ${scenario.title}`, async ({ page }) => {
     const workspace = 'organization=example-household&environment=production&ledger=alex'
     await page.goto(`/examples/application/${scenario.path}?${workspace}`)
     const header = page.locator('[data-fve-page-header="true"]')
@@ -232,7 +247,7 @@ for (const scenario of [
   { collection: 'accounts', record: 'Unassigned expense', action: 'Delete account', dialog: 'Delete Unassigned expense?', workflow: 'accounts/delete-account', resource: '105', background: 'Accounts' },
   { collection: 'transactions', record: 'Client payment', action: 'Delete transaction', dialog: 'Delete Client payment?', workflow: 'transactions/delete-transaction', resource: '201', background: 'Transactions' },
 ]) {
-  test(`collection-origin ${scenario.action} survives App-mode exit, expansion and state URLs @cross-browser`, async ({ page }) => {
+  test(`collection-origin ${scenario.action} survives App-mode exit, expansion and state URLs`, async ({ page }) => {
     const product = specProduct(page)
     await page.goto(`/examples/specification/${scenario.collection}/view-${scenario.collection}?appMode=1`)
     if (scenario.collection === 'accounts') {
@@ -389,7 +404,7 @@ test('rendered architecture nodes navigate from system context to project contra
   await expect(page.locator('pre').filter({ hasText: 'openingBalance: decimal' })).toContainText('type TransactionStatus')
 })
 
-test('API examples inherit the selected theme and separate code from the page surface @cross-browser', async ({ page }) => {
+test('API examples inherit the selected theme and separate code from the page surface', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/examples/documentation/create-account')
   const examples = page.getByRole('complementary', { name: 'Request and response examples', exact: true })

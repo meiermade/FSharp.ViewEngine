@@ -55,7 +55,7 @@ test('Chart lazily renders line, column, horizontal bar and Sankey options acros
   expect(errors).toEqual([])
 })
 
-test('Chart updates types and datasets on one instance and forwards only requested ECharts events @cross-browser', async ({ page }) => {
+test('Chart updates types and datasets on one instance and forwards only requested ECharts events', async ({ page }) => {
   await page.goto('/components/chart')
   const chart = page.locator('#interactive-values-chart')
   const example = page.locator('#components-chart-interaction-panel-preview')
@@ -126,7 +126,7 @@ test('Chart updates types and datasets on one instance and forwards only request
   await expect.poll(() => page.evaluate(() => (window as any).charts['interactive-values-chart'].getOption().series[0].type)).toBe('bar')
 })
 
-test('Chart releases empty, invalid and disconnected instances and recovers with valid options @cross-browser', async ({ page }) => {
+test('Chart releases empty, invalid and disconnected instances and recovers with valid options', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/components/chart')

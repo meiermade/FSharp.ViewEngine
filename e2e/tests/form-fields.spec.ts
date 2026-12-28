@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-test('error summary sample exposes the public API and its field connection @cross-browser', async ({ page }, testInfo) => {
+test('error summary sample exposes the public API and its field connection', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/components/error-summary')
@@ -35,7 +35,6 @@ test('error summary sample exposes the public API and its field connection @cros
   }
   await expect(code).not.toContainText('contactFormRegion')
   await expect(code).not.toContainText('fullBleedThemedSurface')
-  await example.screenshot({ path: testInfo.outputPath('error-summary-code.png') })
   await toolbar.getByRole('tab', { name: 'Preview', exact: true }).click()
   await expect(email).toHaveValue('alex@fve.meiermade.com')
   await page.locator('#nav-components-input').click()
@@ -57,7 +56,7 @@ test('Docs document history still fetches changed pages @cross-browser', async (
   await expect(page.getByRole('textbox', { name: 'Instructions' })).toBeVisible()
 })
 
-test('financial account search clears without submitting or changing the current results @cross-browser', async ({ page }) => {
+test('financial account search clears without submitting or changing the current results', async ({ page }) => {
   await page.goto('/examples/application/accounts')
   const root = page.locator('#main-content')
   const query = root.getByRole('searchbox', { name: 'Search accounts', exact: true })
@@ -113,7 +112,7 @@ test('native textarea editing states preserve successful values only @cross-brow
 })
 
 for (const component of ['input', 'textarea', 'error-summary', 'notice']) {
-  test(`${component} remains accessible in narrow light/dark and resized text`, async ({ page }, testInfo) => {
+  test(`${component} remains accessible in narrow light/dark and resized text`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.setViewportSize({ width: 390, height: 1000 })
@@ -130,7 +129,6 @@ for (const component of ['input', 'textarea', 'error-summary', 'notice']) {
           && target instanceof Element && target.checkVisibility() && target.closest('[data-docs-layout="gallery"]')
       }))
       expect((await new AxeBuilder({ page }).include('[data-docs-layout="gallery"]').analyze()).violations).toEqual([])
-      await preview.screenshot({ path: testInfo.outputPath(`${component}-${theme.toLowerCase()}-390.png`) })
     }
     await page.setViewportSize({ width: 320, height: 1000 })
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })

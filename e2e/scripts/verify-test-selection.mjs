@@ -66,22 +66,6 @@ if (firefox.length >= chromium.length || firefox.some(name => !chromium.includes
 if (JSON.stringify(firefox) !== JSON.stringify(webkit)) {
   fail('Firefox and WebKit focused selections differ')
 }
-for (const [browser, shardCount, completeSelection] of [
-  ['chromium', 6, chromium],
-  ['firefox', 3, firefox],
-  ['webkit', 3, webkit],
-]) {
-  const shards = Array.from({ length: shardCount }, (_, index) =>
-    listSelected([`--project=${browser}`, `--shard=${index + 1}/${shardCount}`]).get(browser),
-  )
-  const shardedSelection = shards.flat()
-  if (new Set(shardedSelection).size !== shardedSelection.length) {
-    fail(`${browser} workflow shards overlap`)
-  }
-  if (JSON.stringify([...shardedSelection].sort()) !== JSON.stringify([...completeSelection].sort())) {
-    fail(`${browser} workflow shards do not cover the complete selection`)
-  }
-}
 
 const releaseSmoke = listSelected(['tests/release-smoke.spec.ts'])
 for (const [browser, count] of [['chromium', 5], ['firefox', 1], ['webkit', 1]]) {

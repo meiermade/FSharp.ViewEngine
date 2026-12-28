@@ -49,10 +49,13 @@ test('SideNav aligns plain items at every depth and retains guide gutters @cross
       const svg = details.querySelector(':scope > summary svg')! as SVGSVGElement
       const ul = details.querySelector(':scope > ul')!, box = ul.getBoundingClientRect(), border = parseFloat(getComputedStyle(ul).borderLeftWidth)
       const center = new DOMPoint(10, 10).matrixTransform(svg.getScreenCTM()!).x
-      return { alignment: Math.abs(box.left + border / 2 - center), gutters: [...ul.children].map(li => li.querySelector('summary, a')!).map(row => row.getBoundingClientRect().left - box.left - border) }
+      return { alignment: Math.abs(box.left + border / 2 - center), gutters: [...ul.children].map(li => li.querySelector('[data-tree-control]')!).map(row => row.getBoundingClientRect().left - box.left - border) }
     })
-    return { insets: links.map(link => getComputedStyle(link).paddingLeft), root: Math.abs(labelX('Home') - edge(documentation)), nested: Math.abs(labelX('Specification') - edge(components)), guides }
+    const parentLabel = (toggle: Element) => toggle.closest('li')!.querySelector('[data-fve-hint-label]')!.getBoundingClientRect().left
+    const offsets = [parentLabel(documentation) - labelX('Specification'), parentLabel(components) - labelX('Button')]
+    return { offsets, insets: links.map(link => getComputedStyle(link).paddingLeft), root: Math.abs(labelX('Home') - edge(documentation)), nested: Math.abs(labelX('Specification') - edge(components)), guides }
   })
+  for (const offset of geometry.offsets) expect(Math.abs(offset)).toBeLessThanOrEqual(0.5)
   expect(new Set(geometry.insets).size).toBe(1)
   expect(geometry.root).toBeLessThan(0.5)
   expect(geometry.nested).toBeLessThan(0.5)
@@ -68,44 +71,37 @@ test('SideNav aligns plain items at every depth and retains guide gutters @cross
   await expect(nav.getByRole('link', { name: 'Button', exact: true })).toBeVisible()
 })
 
-test('filter edits stay local until Apply and restore through history @cross-browser', async ({ page }) => {
+test('filter edits commit immediately and restore through history @cross-browser', async ({ page }) => {
   await page.goto('/examples/application/accounts?search=checking&sort=balance')
   const requests: string[] = []
   page.on('request', request => {
     if (new URL(request.url()).pathname === '/examples/application/accounts') requests.push(request.url())
   })
   const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true })
-  const asset = page.getByRole('checkbox', { name: 'Asset', exact: true })
+  const initialDocument = await page.evaluateHandle(() => document)
+  const asset = page.getByRole('option', { name: 'Asset', exact: true })
   await button('Filter').click()
   await button('Type').click()
-  await asset.check()
-  await button('Back to filters').click()
-  await expect(button('Type')).toBeFocused()
-  await button('Type').click()
-  await expect(asset).not.toBeChecked()
-  await asset.check()
-  await page.keyboard.press('Escape')
-  await expect(button('Filter')).toBeFocused()
-  await button('Filter').click()
-  await button('Type').click()
-  await expect(asset).not.toBeChecked()
-  await asset.check()
-  await page.getByRole('checkbox', { name: 'Liability', exact: true }).check()
-  expect(requests).toHaveLength(0)
-  await button('Apply').click()
+  await asset.click()
+  await expect(page).toHaveURL(url => url.searchParams.get('accountType') === 'Asset')
+  await expect(asset).toHaveAttribute('aria-selected', 'true')
+  await expect(button('Apply')).toHaveCount(0)
+  await page.getByRole('option', { name: 'Liability', exact: true }).click()
   await expect(page).toHaveURL(url => url.searchParams.get('accountType') === 'Asset,Liability' && !url.searchParams.has('filters'))
-  expect(requests).toHaveLength(1)
-  await button('1 filter').click()
+  expect(requests).toHaveLength(2)
+  await button('Back to filters').click()
+  await expect(button(/^Type.*2 selected/)).toBeFocused()
   await button(/^Type.*2 selected/).click()
   await button('Remove').click()
   await expect(button('Filter')).toBeVisible()
   await page.goBack()
   await expect(button('1 filter')).toBeVisible()
   expect(new URL(page.url()).searchParams.get('search')).toBe('checking')
-  expect(new URL(page.url()).searchParams.get('sort')).toBe('balance')
+  expect(new URL(page.url()).searchParams.get('sort')).toBe('balance-desc')
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
 })
 
-test('mobile filters search choices locally and reset on dismissal', async ({ page }) => {
+test('mobile filters search choices locally and retain the committed selection', async ({ page }) => {
   await page.setViewportSize({width: 320, height: 740})
   await page.goto('/components/filter')
   const filter = page.locator('#project-filters')
@@ -113,18 +109,14 @@ test('mobile filters search choices locally and reset on dismissal', async ({ pa
   await button('Filter').click()
   await expect(filter.locator('dialog')).toBeVisible()
   await button('Owner').click()
-  await filter.getByRole('searchbox').fill('mor')
-  await expect(filter.getByRole('radio')).toHaveCount(1)
-  await filter.getByRole('radio').check()
-  await button('Close').click()
-  await button('Filter').click()
-  await button('Owner').click()
-  await expect(filter.getByRole('searchbox')).toHaveValue('')
-  await expect(filter.getByRole('radio', {name: 'Morgan'})).not.toBeChecked()
-  await filter.getByRole('radio', {name: 'Morgan'}).check()
-  await button('Apply').click()
+  await filter.getByRole('combobox').fill('mor')
+  await expect(filter.getByRole('option')).toHaveCount(1)
+  await filter.getByRole('option').click()
   await expect(page).toHaveURL(/owner=Morgan/)
-  await expect(button('1 filter')).toBeVisible()
+  await button('Close').click()
+  await button('1 filter').click()
+  await filter.getByRole('button', {name: /^Owner/}).click()
+  await expect(filter.getByRole('option', {name: 'Morgan'})).toHaveAttribute('aria-selected', 'true')
 })
 
 test('a custom search input does not filter its own label', async ({ page }) => {
@@ -133,7 +125,7 @@ test('a custom search input does not filter its own label', async ({ page }) => 
   await filter.getByRole('button', { name: 'Filter', exact: true }).click()
   await filter.getByRole('button', { name: 'Due before' }).click()
   // Exercise the custom input slot without adding a regression-only Docs example.
-  const input = filter.locator('[data-custom] input')
+  const input = filter.locator('[data-editor=due] input')
   await input.evaluate((el: HTMLInputElement) => { el.type = 'search' })
   await input.fill('unrelated text')
   await expect(input).toBeVisible()
@@ -154,13 +146,12 @@ test('overlapping filter previews commit in order and survive reload and history
   try {
     await projects.getByRole('button', { name: 'Filter', exact: true }).click()
     await projects.getByRole('button', { name: 'Status' }).click()
-    await projects.getByRole('checkbox', {name: 'Active', exact: true}).check()
-    await projects.getByRole('button', {name: 'Apply'}).click()
+    await projects.getByRole('option', {name: 'Active', exact: true}).click()
     await first
     await deadline.getByRole('button', {name: 'Filter', exact: true}).click()
     await deadline.getByRole('button', {name: 'Due before'}).click()
     await deadline.locator('input[type=date]').fill('2027-01-01')
-    await deadline.getByRole('button', {name: 'Apply'}).click()
+    await deadline.locator('input[type=date]').dispatchEvent('change')
   } finally {
     release()
   }
@@ -177,9 +168,9 @@ test('overlapping filter previews commit in order and survive reload and history
   await expect(deadline.getByRole('button', {name: '1 filter'})).toBeVisible()
 })
 
-test('custom filter commits a date and restores the applied value after cancellation', async ({ page }) => {
+test('custom filter commits dates without dismissing the panel', async ({ page }) => {
   await page.goto('/components/filter?type=Active')
-  const origin = await page.evaluate(() => performance.timeOrigin)
+  const initialDocument = await page.evaluateHandle(() => document)
   const filter = page.locator('#deadline-filters')
   await filter.scrollIntoViewIfNeeded()
   const scroll = await page.locator('#main-content').evaluate(el => el.scrollTop)
@@ -188,17 +179,17 @@ test('custom filter commits a date and restores the applied value after cancella
   await button('Filter').click()
   await button('Due before').click()
   await input.fill('2026-12-31')
-  await button('Apply').click()
+  await input.dispatchEvent('change')
   await expect(page).toHaveURL(url => url.searchParams.get('due') === '2026-12-31' && url.searchParams.get('type') === 'Active')
-  await expect(button('1 filter')).toBeFocused()
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+  await expect(input).toBeVisible()
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
   expect(await page.locator('#main-content').evaluate(el => el.scrollTop)).toBe(scroll)
-  await button('1 filter').click()
-  await button(/^Due before/).click()
   await input.fill('2027-01-01')
+  await input.dispatchEvent('change')
+  await expect(page).toHaveURL(/due=2027-01-01/)
   await button('Back to filters').click()
   await button(/^Due before/).click()
-  await expect(input).toHaveValue('2026-12-31')
+  await expect(input).toHaveValue('2027-01-01')
   await button('Remove').click()
   await expect(page).toHaveURL(/\/components\/filter\?type=Active$/)
   await page.goBack()
@@ -209,7 +200,7 @@ test('custom filter commits a date and restores the applied value after cancella
   await projects.getByRole('button', {name: '1 filter'}).click()
   await projects.getByRole('button', {name: 'Clear all'}).click()
   await expect(page).toHaveURL(/\/components\/filter$/)
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
 })
 
 test('collection filters OR their choices and AND different filters after refresh', async ({ page }) => {
@@ -221,8 +212,7 @@ test('collection filters OR their choices and AND different filters after refres
   const trigger = page.getByRole('button', { name: '2 filters', exact: true })
   await trigger.click()
   await page.getByRole('button', { name: /^Verification/ }).click()
-  await page.getByRole('checkbox', { name: 'Verified', exact: true }).uncheck()
-  await page.getByRole('button', { name: 'Apply', exact: true }).click()
+  await page.getByRole('option', { name: 'Verified', exact: true }).click()
   await expect(page).toHaveURL(url => url.searchParams.get('status') === 'unverified')
   await expect(table.getByRole('link', { name: 'Client payment', exact: true })).toHaveCount(0)
   await expect(table.getByRole('link', { name: 'Office supplies', exact: true })).toBeVisible()

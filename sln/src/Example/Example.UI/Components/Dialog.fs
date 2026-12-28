@@ -16,7 +16,7 @@ module internal Dialog =
         ComponentPart(
             "Dialog",
             "footer",
-            ComponentElement.render "div" [ _class "mt-6 flex justify-end gap-3" ] attributes children
+            ComponentElement.render "div" [ _class "mt-6 flex shrink-0 justify-end gap-3" ] attributes children
         )
         :> HtmlElement
 
@@ -97,7 +97,7 @@ module internal Dialog =
  ]
                     attributes)
                 [ div {
-                      _class "p-6"
+                      _class [Panel.stack; "max-h-[inherit] p-6"]
 
                       h2 {
                           _id titleId
@@ -115,7 +115,7 @@ module internal Dialog =
                       | None -> ()
 
                       div {
-                          _class "mt-4"
+                          _class [Panel.body; "-mx-1 mt-3 p-1"]
                           body
                       }
 

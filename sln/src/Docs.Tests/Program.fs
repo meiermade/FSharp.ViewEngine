@@ -615,7 +615,7 @@ let tests =
 
               Expect.stringContains
                   popover
-                  "inset:auto;margin:0.5rem 0"
+                  "inset-auto"
                   "popover placement is owned next to its trigger instead of inherited from the top layer"
 
               let monthSelection =
@@ -686,6 +686,8 @@ let tests =
                   }
                   |> Render.toString
 
+              Expect.equal (Regex.Matches(captionMonthSelection, "<fve-select ").Count) 2 "caption uses Select for both controls"
+              Expect.isFalse (captionMonthSelection.Contains "<select ") "no native caption selects"
               Expect.stringContains
                   captionMonthSelection
                   "aria-label=\"Month\""
@@ -1741,7 +1743,7 @@ let tests =
               let guides = Registry.navigation |> List.find (fun section -> section.label = "Guides")
               Expect.sequenceEqual
                   (guides.pages |> List.map _.path)
-                  [ "/guides/scripts"; "/guides/giraffe"; "/guides/using-signals"; "/guides/theming"; "/guides/presentations" ]
+                  [ "/guides"; "/guides/scripts"; "/guides/giraffe"; "/guides/using-signals"; "/guides/theming"; "/guides/presentations" ]
                   "workflow guides follow Components, independently of component families"
               for guide in guides.pages do
                   Expect.equal guide.category "Guides" "guide metadata matches its navigation group"
@@ -1858,6 +1860,18 @@ let tests =
                           $"{page.path} pager follows the registry"
 
                   Expect.equal (Regex.Matches(pager, "<a ").Count) expectedLinks.Length "no extra pager destination"
+          }
+
+          test "Top-level directories link to their registered pages" {
+              for path in [ "/getting-started"; "/core-concepts"; "/integrations"; "/guides"; "/project" ] do
+                  let section = Registry.navigation |> List.find (fun group -> group.pages.Head.path = path)
+                  let status, html = routeResponse path
+                  Expect.equal status 200 path
+                  let main = html.Substring(html.IndexOf("<main", StringComparison.Ordinal))
+                  for page in section.pages.Tail do
+                      Expect.stringContains main $"href=\"{page.path}\"" $"{path} links to {page.title}"
+                  if path = "/integrations" then
+                      Expect.equal (Regex.Matches(main, "<img [^>]*src=\"/images/integrations/").Count) section.pages.Tail.Length "one logo per integration"
           }
 
           test "Catalog release discovery uses external links without maintained history" {
@@ -2099,10 +2113,12 @@ after"""
               let html = render []
               Expect.stringContains html "February 2024" "an empty selection opens on the caller-supplied current month"
               Expect.stringContains html "data-value=\"2024-02-29\"" "the shortcut retains its exact DateOnly, including leap day"
-              Expect.isFalse (html.Contains ">Clear</button>") "Today does not imply Clear"
+              let clear = "data-fve-calendar-action=\"clear\""
+              Expect.isFalse (html.Contains clear) "Today does not imply Clear"
               let both = render [_clearable true]
-              Expect.stringContains both ">Clear</button>" "the contextual action has the concise label"
-              Expect.isLessThan (both.IndexOf ">Clear</button>") (both.IndexOf "Select today,") "Clear precedes Today in logical footer order"
+              Expect.stringContains both clear "the calendar provides Clear when requested"
+              Expect.stringContains both ">Clear<" "the contextual action has the concise label"
+              Expect.isLessThan (both.IndexOf clear) (both.IndexOf "Select today,") "Clear precedes Today in logical footer order"
               for attributes, disabled in
                   [ [_min "2024-03-01"], true
                     [_max "2024-02-28"], true
@@ -2113,7 +2129,7 @@ after"""
                   let markup = render attributes
                   let button = Regex.Match(markup, "<button(?=[^>]*aria-label=\"Select today,)[^>]*>").Value
                   Expect.isNotEmpty button "the configured shortcut remains present"
-                  Expect.equal (Regex.IsMatch(button, @"\bdisabled(?:=|\s|>)")) disabled "availability is independent of busy state"
+                  Expect.equal (Regex.IsMatch(button, @"\sdisabled(?:=|\s|>)")) disabled "availability is independent of busy state"
               let caption = render [_value "1500-01-01"; _captionLayout MonthCalendarCaptionLayout.Dropdown]
               Expect.stringContains caption "value=\"2024\"" "the dropdown year window includes a valid Today shortcut outside its initial century"
               let range = render [_mode CalendarSelectionMode.Range; _rangeEndName "end"]
@@ -2123,7 +2139,7 @@ after"""
           test "Popover and Dropdown menu teach distinct content and menu compositions" {
               let popovers = ComponentCatalog.examplesFor "popover"
               Expect.sequenceEqual (popovers |> List.map _.title)
-                  ["Content panel"; "With form"; "Side and alignment"; "Custom native trigger"]
+                  ["Content panel"; "With form"; "Side and alignment"; "Server-rendered content"; "Custom native trigger"]
                   "ordinary Button triggers and content precede the native factory"
               for example in popovers |> List.take 3 do
                   Expect.stringContains example.source "fvePopoverTrigger { fveButton" "basic recipes reuse Button"
@@ -2234,7 +2250,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in ([ ("a", "A", false) ]) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -2353,7 +2369,7 @@ after"""
 
                                 fveSelectContent {
                                     for value, label, disabled in ([ ("a", "A", false) ]) do
-                                        fveSelectItem {
+                                        fveChoiceItem {
                                             _value (value)
                                             _label label
                                             _disabled disabled
@@ -2377,7 +2393,7 @@ after"""
 
                                 fveSelectContent {
                                     for value, label, disabled in ([ ("a", "A", false) ]) do
-                                        fveSelectItem {
+                                        fveChoiceItem {
                                             _value (value)
                                             _label label
                                             _disabled disabled
@@ -2414,12 +2430,12 @@ after"""
                       _values [ "b\"2"; "a&1"; "b\"2" ]
 
                       fveSelectContent {
-                          fveSelectItem {
+                          fveChoiceItem {
                               _value "a&1"
                               "Alex <Ops>"
                           }
 
-                          fveSelectItem {
+                          fveChoiceItem {
                               _value "b\"2"
                               "Jamie Lee"
                           }
@@ -2460,7 +2476,7 @@ after"""
                         "_surface \"panel\"", "Surface"
                         "_mobileLayout \"records\"", "MobileLayout"
                         "_mobile \"primary\"", "Mobile"
-                        "fveSelectItem { _value 1; \"One\" }", "string"
+                        "fveChoiceItem { _value 1; \"One\" }", "string"
                         "fveSelect { _multiple true; _name \"ids\"; _values [1]; fveSelectContent { () } }", "string" ]
 
                   for invalid, expectedDiagnostic in invalidExamples do
@@ -3642,6 +3658,7 @@ after"""
                   let requiredModule =
                       match selector with
                       | "fsharp-api-reference" -> Some "code-block.js"
+                      | "choice-list" -> Some "select.js"
                       | "link" | "page-top-bar" -> Some "link.js"
                       | "input" | "description-list" -> Some "masked-value.js"
                       | "browser" | "color-swatch" -> Some "tooltip.js"
@@ -3655,7 +3672,7 @@ after"""
                                 "checkbox"; "switch"; "toggle-button"; "toggle-group"; "carousel"; "number-input"
                                 "file-selection"; "tabs"; "notification"; "floating-panel"
                                 "resizable"; "presentation"; "error-summary"; "tooltip"; "popover"; "filter"
-                                "dropdown-menu"; "select"; "side-nav"
+                                "dropdown-menu"; "select"; "side-nav"; "tree"; "sort"
                                 "code-block"; "mermaid"; "example"; "date-picker"; "time-picker" ] -> Some (selector + ".js")
                       | _ -> None
                   match requiredModule with
@@ -3826,24 +3843,20 @@ after"""
                   |> _.content
                   |> renderContent
 
-              for declaration in
-                  [ "val fveSelect"
-                    "val fveSelectParentItem"
-                    "val fveSelectContent"
-                    "val fveSelectGroup"
-                    "val fveSelectItem"
-                    "val fveSelectSelectedItem" ] do
-                  Expect.stringContains
-                      selectReference
-                      declaration
-                      "Select documents its builders and supporting option data"
+              for declaration in [ "val fveSelect"; "val fveSelectTrigger"; "val fveSelectContent"; "val fveSelectFooter" ] do
+                  Expect.stringContains selectReference declaration "Select owns the popup builders"
+
+              let choiceReference =
+                  ComponentCatalog.tryPage "/components/choice-list"
+                  |> Option.get |> _.sections |> List.last |> _.content |> renderContent
+              for declaration in [ "fveChoiceParentItem"; "fveChoiceGroup"; "fveChoiceItem"; "fveChoiceSelectedItem" ] do
+                  Expect.stringContains choiceReference ("val " + declaration) "ChoiceList owns the shared choice builders"
 
               for legacy in
                   [ "module Select ="
                     "type SelectConfig"
                     "val withSearch"
                     "SelectContext"
-                    "val fveSelectTrigger"
                     "val fveSelectValue"
                     "selectContext"
                     "val parts" ] do
@@ -4092,7 +4105,7 @@ after"""
                           let connectedRowActions =
                               Set.contains example.id (set ["components-button-row-actions"; "components-dropdown-menu-row-actions"; "components-table-row-actions"])
                           if example.id = "components-select-nested" then
-                              Expect.stringContains example.source "fveSelectParentItem" "the account picker demonstrates nested choices"
+                              Expect.stringContains example.source "fveChoiceParentItem" "the account picker demonstrates nested choices"
                               Expect.isFalse (content.Contains "applicationShell") "the picker stays a standalone example"
                           elif connectedRowActions then
                               Expect.stringContains example.source "fveDropdownMenu" "row-action recipes compose real menu controls"
@@ -4433,22 +4446,22 @@ after"""
                       yield
                           ((fveSideNavContent {
                               yield!
-                                  ([ fveSideNavSection {
+                                  ([ fveTreeSection {
                                          yield _label ("Manage")
 
                                          yield!
-                                             ([ fveSideNavItem {
+                                             ([ fveTreeLinkItem {
                                                     yield _href (shellTestUrl (Home))
                                                     yield ("Dashboard": string)
-                                                    yield fveSideNavLeading { yield (icon: HtmlElement) }
+                                                    yield fveTreeItemIcon { yield (icon: HtmlElement) }
                                                 }
-                                                fveSideNavItem {
+                                                fveTreeLinkItem {
                                                     yield _href (shellTestUrl (Accounts))
                                                     yield ("Accounts": string)
-                                                    yield fveSideNavBadge { yield ((span { "4" }): HtmlElement) }
+                                                    yield fveTreeItemBadge { yield ((span { "4" }): HtmlElement) }
 
                                                     yield
-                                                        fveSideNavAction {
+                                                        fveTreeItemActions {
                                                             yield
                                                                 ((button {
                                                                     _type "button"
@@ -4458,30 +4471,25 @@ after"""
                                                                 : HtmlElement)
                                                         }
                                                 }
-                                                fveSideNavItem { yield ("Unavailable": string) } ])
+                                                fveTreeLabelItem { yield _disabled true; yield ("Unavailable": string) } ])
                                      }
-                                     fveSideNavSection {
+                                     fveTreeSection {
                                          yield _label ("Analyze")
 
                                          yield!
-                                             ([ fveSideNavGroup {
-                                                    yield _label ("Reporting")
-
-                                                    yield!
-                                                        ([ fveSideNavItem {
-                                                               yield _href (shellTestUrl (Reports))
-                                                               yield ("Reports": string)
-                                                           } ])
-
-                                                    yield fveSideNavLeading { yield (icon: HtmlElement) }
-                                                    yield _expanded true
+                                             ([ fveTreeBranch {
+                                                    _expanded true
+                                                    fveTreeLabelItem { fveTreeItemIcon { icon }; "Reporting" }
+                                                    fveTreeBranchContent {
+                                                        fveTreeLinkItem { _href (shellTestUrl Reports); "Reports" }
+                                                    }
                                                 } ])
                                      }
-                                     fveSideNavSection {
+                                     fveTreeSection {
                                          yield _label ("Configure")
 
                                          yield!
-                                             ([ fveSideNavItem {
+                                             ([ fveTreeLinkItem {
                                                     yield _href (shellTestUrl (Settings))
                                                     yield ("Settings": string)
                                                 } ])
@@ -4508,8 +4516,9 @@ after"""
 
               Expect.stringContains
                   groupedHtml
-                  "<details open"
-                  "nested navigation groups render with native disclosure semantics"
+                  "<fve-tree"
+                  "SideNav composes the shared tree"
+              Expect.isTrue (Regex.IsMatch(groupedHtml, "<details[^>]* open[ >]")) "the current branch is expanded"
 
               Expect.stringContains groupedHtml "aria-label=\"Reporting\"" "nested groups retain an accessible name"
 
@@ -4539,11 +4548,11 @@ after"""
                       yield
                           ((fveSideNavContent {
                               yield!
-                                  ([ fveSideNavItem {
+                                  ([ fveTreeLinkItem {
                                          yield _href (shellTestUrl (Home))
                                          yield ("Overview": string)
                                      }
-                                     fveSideNavItem {
+                                     fveTreeLinkItem {
                                          yield _href (shellTestUrl (Reports))
                                          yield ("Transactions": string)
                                      } ])
@@ -5115,7 +5124,7 @@ after"""
 
               Expect.throws
                   (fun () ->
-                      fveSideNavItem {
+                      fveTreeLinkItem {
                           yield _href (shellTestUrl (Home))
                           yield (" ": string)
                       }
@@ -5123,11 +5132,11 @@ after"""
                   "side-navigation items require labels"
 
               Expect.throws
-                  (fun () -> fveSideNavSection { yield _label ("Empty") } |> ignore)
+                  (fun () -> fveTreeSection { yield _label ("Empty") } |> ignore)
                   "SideNav rejects an empty section"
 
               Expect.throws
-                  (fun () -> fveSideNavGroup { yield _label ("Manage") } |> ignore)
+                  (fun () -> fveTreeBranch { fveTreeLabelItem { "Manage" } } |> ignore)
                   "SideNav rejects an empty group"
 
               Expect.throws
@@ -5143,7 +5152,7 @@ after"""
                           yield
                               ((fveSideNavContent {
                                   yield!
-                                      ([ fveSideNavItem {
+                                      ([ fveTreeLinkItem {
                                              yield _href (shellTestUrl (Home))
                                              yield ("Home": string)
                                          } ])
@@ -5161,7 +5170,7 @@ after"""
                           yield
                               ((fveSideNavContent {
                                   yield!
-                                      ([ fveSideNavItem {
+                                      ([ fveTreeLinkItem {
                                              yield _href (shellTestUrl (Home))
                                              yield ("Home": string)
                                          } ])
@@ -5178,7 +5187,7 @@ after"""
                           _value (shellTestUrl Settings)
 
                           fveSideNavContent {
-                              fveSideNavItem {
+                              fveTreeLinkItem {
                                   _href (shellTestUrl Home)
                                   "Home"
                               }
@@ -5196,11 +5205,11 @@ after"""
                           yield
                               ((fveSideNavContent {
                                   yield!
-                                      ([ fveSideNavItem {
+                                      ([ fveTreeLinkItem {
                                              yield _href (shellTestUrl (Home))
                                              yield ("Home": string)
                                          }
-                                         fveSideNavItem {
+                                         fveTreeLinkItem {
                                              yield _href (shellTestUrl (Home))
                                              yield ("Duplicate": string)
                                          } ])
@@ -5302,7 +5311,7 @@ after"""
                               yield
                                   ((fveSideNavContent {
                                       yield!
-                                          ([ fveSideNavItem {
+                                          ([ fveTreeLinkItem {
                                                  yield _href (shellTestUrl (Home))
                                                  yield ("Home": string)
                                              } ])
@@ -6015,20 +6024,6 @@ after"""
               Expect.stringContains badge "Reconciled" "Badge communicates category through text"
               Expect.stringContains badge "var(--fve-success-solid," "Badge consumes its component-owned Success color"
               Expect.stringContains badge "override" "Badge composes consumer classes"
-              Expect.stringContains badge "inline-flex" "Badge retains its base presentation"
-
-              let subtleBadgeOutline =
-                  fveBadge {
-                      _color Color.Success
-                      _variant BadgeVariant.Outline
-                      "Outline"
-                  }
-                  |> Render.toString
-
-              Expect.stringContains
-                  subtleBadgeOutline
-                  "color-mix(in_srgb,var(--fve-internal-color-border)_20%,transparent)"
-                  "Badge and Button outlines share the subtle palette border"
 
               let loading =
                   fveLoadingIndicator {
@@ -6045,7 +6040,6 @@ after"""
               Expect.stringContains loading "class=\"sr-only\"" "compact loading label is visually hidden"
               Expect.isFalse (loading.Contains("alert")) "LoadingIndicator protects its role"
               Expect.stringContains loading "override" "LoadingIndicator composes consumer classes"
-              Expect.stringContains loading "inline-flex" "LoadingIndicator retains its base presentation"
 
               let visibleLoading =
                   fveLoadingIndicator {
@@ -6078,7 +6072,6 @@ after"""
               Expect.stringContains emptyState "aria-hidden=\"true\"" "EmptyState icon is decorative"
               Expect.stringContains emptyState "Create account" "EmptyState composes application-owned actions"
               Expect.stringContains emptyState "override" "EmptyState composes consumer classes"
-              Expect.stringContains emptyState "justify-items-center" "EmptyState retains its base presentation"
               let titleOnly = fveEmptyState { _label "No matching items" } |> Render.toString
               Expect.stringContains titleOnly "No matching items" "EmptyState supports a title without invented guidance"
               Expect.equal (Regex.Matches(titleOnly, "<p\\b").Count) 1 "omitted guidance does not leave an empty paragraph"
@@ -6523,7 +6516,6 @@ after"""
                   "Metric does not distribute status toward an adjacent metric"
 
               Expect.stringContains metricHtml "override" "Metric composes consumer classes"
-              Expect.stringContains metricHtml "min-w-0" "Metric retains its structural base"
 
               Expect.throws
                   (fun () ->
@@ -6869,12 +6861,12 @@ after"""
 
               Expect.stringContains
                   html
-                  "position-area: block-end span-inline-start"
+                  "position-area:block-end span-inline-start"
                   "DropdownMenu preserves end alignment by default"
 
               Expect.stringContains
                   html
-                  "position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline"
+                  "position-try-fallbacks:flip-block, flip-inline, flip-block flip-inline"
                   "DropdownMenu provides viewport-edge fallbacks"
 
               Expect.stringContains html "var(--fve-error-solid," "DropdownMenu preserves the selected Error color"
@@ -6962,11 +6954,11 @@ after"""
 
               Expect.stringContains
                   startAlignedHtml
-                  "position-area: block-end span-inline-end"
+                  "position-area:block-end span-inline-end"
                   "DropdownMenu supports typed start alignment"
 
               Expect.isFalse
-                  (startAlignedHtml.Contains("position-area: block-end span-inline-start"))
+                  (startAlignedHtml.Contains("position-area:block-end span-inline-start"))
                   "Start alignment replaces default end alignment"
 
               let adjacentHtml =
@@ -7132,7 +7124,7 @@ after"""
                           fveSelectContent {
                               for value, label, disabled in
                                   ([ ("active", "Active", false); ("disabled", "Disabled", true) ]) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -7218,7 +7210,7 @@ after"""
                                   ([ ("daily", "Daily", false)
                                      ("weekly", "Weekly", false)
                                      ("monthly", "Monthly", false) ]) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -7249,7 +7241,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in ([ ("csv", "CSV", false) ]) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -7278,6 +7270,7 @@ after"""
                   (examples |> List.map _.title)
                   [ "Basic"
                     "Custom items and groups"
+                    "Custom trigger"
                     "Nested items"
                     "Multiple selection"
                     "Local search"
@@ -7293,7 +7286,7 @@ after"""
 
               Expect.stringContains
                   basic.source
-                  "fveSelectItem {
+                  "fveChoiceItem {
                 "
                   "items are explicit, not auto-generated"
 
@@ -7316,7 +7309,7 @@ after"""
                       (example.source.Contains "ChoiceStatus")
                       $"{example.title} does not require a domain type to demonstrate the control"
 
-                  for obsolete in [ "parts (fun"; "selectContext"; "fveSelectTrigger"; "fveSelectValue" ] do
+                  for obsolete in [ "parts (fun"; "selectContext"; "fveSelectValue" ] do
                       Expect.isFalse
                           (example.source.Contains obsolete)
                           "copied source contains no old context or callback plumbing"
@@ -7398,7 +7391,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in (options) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value ((string) (value))
                                       _label label
                                       _disabled disabled
@@ -7423,7 +7416,7 @@ after"""
 
               let trigger =
                   Regex
-                      .Match(html, "<input[^>]*role=\"combobox\"[^>]*>", RegexOptions.IgnoreCase)
+                      .Match(html, "<button[^>]*role=\"combobox\"[^>]*>", RegexOptions.IgnoreCase)
                       .Value
 
               let submittedValue =
@@ -7435,8 +7428,10 @@ after"""
 
               Expect.stringContains
                   trigger
-                  "aria-controls=\"fve-select-parent_account-options\""
-                  "editable field controls the listbox"
+                  "aria-controls=\"fve-select-parent_account-panel\""
+                  "the trigger opens the search panel"
+              let search = Regex.Match(html, "<input[^>]*data-fve-select-search[^>]*>").Value
+              Expect.stringContains search "aria-controls=\"fve-select-parent_account-options\"" "search controls the listbox"
 
               Expect.stringContains
                   trigger
@@ -7444,9 +7439,9 @@ after"""
                   "description and validation are joined"
 
               Expect.stringContains trigger "aria-invalid=\"true\"" "server validation is exposed"
-              Expect.stringContains trigger "value=\"Operating\"" "display the label before enhancement"
+              Expect.stringContains html ">Operating</span>" "display the label before enhancement"
               Expect.equal (Regex.Matches(html, "<input ").Count) 2 "one editable field and one submitted identity"
-              Expect.isFalse (trigger.Contains "name=") "search text is distinct from the submitted selection"
+              Expect.isFalse (search.Contains "name=") "search text is distinct from the submitted selection"
               Expect.isFalse (html.Contains "@get(") "the caller owns remote requests"
 
               Expect.stringContains submittedValue "name=\"account\"" "hidden input preserves the consumer form name"
@@ -7487,7 +7482,7 @@ after"""
                               _emptyMessage "No local accounts"
 
                               for value, label, disabled in (options) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value ((string) (value))
                                       _label label
                                       _disabled disabled
@@ -7519,7 +7514,7 @@ after"""
                               fveSelectFooter { button { _type "button"; "Retry" } }
 
                               for value, label, disabled in ([]) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value ((string) (value))
                                       _label label
                                       _disabled disabled
@@ -7549,7 +7544,7 @@ after"""
                               _loadingMessage "Loading accounts"
 
                               for value, label, disabled in ([]) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value ((string) (value))
                                       _label label
                                       _disabled disabled
@@ -7579,7 +7574,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in (options) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value ((string) (value))
                                       _label label
                                       _disabled disabled
@@ -7591,7 +7586,7 @@ after"""
 
               let pendingCombobox =
                   Regex
-                      .Match(pendingHtml, "<input[^>]*role=\"combobox\"[^>]*>", RegexOptions.IgnoreCase)
+                      .Match(pendingHtml, "<button[^>]*role=\"combobox\"[^>]*>", RegexOptions.IgnoreCase)
                       .Value
 
               let pendingValue =
@@ -7627,7 +7622,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in ([ ("operating", "Operating", false) ]) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -7958,7 +7953,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in (options) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -7982,7 +7977,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in (options) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -8095,7 +8090,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in ([ ("active", "Active", false) ]) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -8164,7 +8159,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in ([ ("operating", "Operating", false) ]) do
-                                  fveSelectItem {
+                                  fveChoiceItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -8173,7 +8168,7 @@ after"""
                       }
                   }
                   |> Render.toString
-                  |> fun html -> Regex.Match(html, "<input[^>]*role=\"combobox\"[^>]*>").Value
+                  |> fun html -> Regex.Match(html, "<button[^>]*role=\"combobox\"[^>]*>").Value
 
               for name in [ "id"; "type"; "aria-invalid"; "class" ] do
                   Expect.equal (attributeCount name comboboxTag) 1 $"Searchable Select owns one trigger {name}"

@@ -21,8 +21,8 @@
       <Compile Include="Components/Kbd.fs" />
       <Compile Include="Components/Separator.fs" />
       <Compile Include="Components/Skeleton.fs" />
-      <Compile Include="Components/FileSelection.fs" />
       <Compile Include="Components/Button.fs" />
+      <Compile Include="Components/FileSelection.fs" />
       <Compile Include="Components/Link.fs" />
       <Compile Include="Components/Badge.fs" />
       <Compile Include="Components/LoadingIndicator.fs" />
@@ -55,7 +55,10 @@
       <Compile Include="Components/Notification.fs" />
       <Compile Include="Components/ChoiceSelection.fs" />
       <Compile Include="Components/ToggleGroup.fs" />
+      <Compile Include="Components/PopoverPanel.fs" />
       <Compile Include="Components/DropdownMenu.fs" />
+      <Compile Include="Components/Collapsible.fs" />
+      <Compile Include="Components/Tree.fs" />
       <Compile Include="Components/SideNav.fs" />
       <Compile Include="Components/ColorMode.fs" />
       <Compile Include="Components/FieldFoundation.fs" />
@@ -63,6 +66,7 @@
       <Compile Include="Components/Popover.fs" />
       <Compile Include="Components/CalendarRendering.fs" />
       <Compile Include="Components/Suggestions.fs" />
+      <Compile Include="Components/ChoiceList.fs" />
       <Compile Include="Components/Select.fs" />
       <Compile Include="Components/InputGroup.fs" />
       <Compile Include="Components/TimePicker.fs" />
@@ -91,7 +95,9 @@
       <Compile Include="Components/NumberInput.fs" />
       <Compile Include="Components/ColorSwatch.fs" />
       <Compile Include="Components/Carousel.fs" />
+      <Compile Include="Components/CollectionPanel.fs" />
       <Compile Include="Components/Filter.fs" />
+      <Compile Include="Components/Sort.fs" />
       <None Include="Components/Assets/datastar-LICENSE.txt" />
       <None Include="Components/Assets/datastar-rocket.1.0.5.js" />
       <None Include="Components/Assets/datastar.js" />
@@ -101,8 +107,8 @@
       <None Include="Components/Assets/mermaid.js" />
       <None Include="Components/Assets/mermaid-renderer.js" />
       <None Include="Components/Assets/native-control.js" />
-      <None Include="Components/Assets/file-selection.js" />
       <None Include="Components/Assets/button.js" />
+      <None Include="Components/Assets/file-selection.js" />
       <None Include="Components/Assets/link.js" />
       <None Include="Components/Assets/echarts-LICENSE.txt" />
       <None Include="Components/Assets/echarts-NOTICE.txt" />
@@ -120,7 +126,9 @@
       <None Include="Components/Assets/example.js" />
       <None Include="Components/Assets/notification.js" />
       <None Include="Components/Assets/toggle-group.js" />
+      <None Include="Components/Assets/popover-panel.js" />
       <None Include="Components/Assets/dropdown-menu.js" />
+      <None Include="Components/Assets/tree.js" />
       <None Include="Components/Assets/side-nav.js" />
       <None Include="Components/Assets/floating-panel.js" />
       <None Include="Components/Assets/popover.js" />
@@ -143,7 +151,9 @@
       <None Include="Components/Assets/presentation.js" />
       <None Include="Components/Assets/number-input.js" />
       <None Include="Components/Assets/carousel.js" />
+      <None Include="Components/Assets/collection-panel.js" />
       <None Include="Components/Assets/filter.js" />
+      <None Include="Components/Assets/sort.js" />
       <None Include="fve.json" />
   </ItemGroup>
   <!-- fve:components:end -->

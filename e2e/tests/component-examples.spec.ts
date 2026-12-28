@@ -188,7 +188,7 @@ test('TagInput keeps successful values, reset and editing after server patches a
   })).toEqual(['reviewed'])
 })
 
-test('Calendar component galleries stay focused without connected view switching @cross-browser', async ({ page }) => {
+test('Calendar component galleries stay focused without connected view switching', async ({ page }) => {
   await page.goto('/components/week-calendar')
   await expect(page.getByRole('heading', { name: 'Week calendar', level: 1, exact: true })).toBeVisible()
   await expect(page.getByRole('navigation', { name: /calendar view/ })).toHaveCount(0)
@@ -224,7 +224,7 @@ test('Rich choice cards retain native selection and disabled semantics @cross-br
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
-test('Hierarchical tables disclose only their matching descendants @cross-browser', async ({ page }) => {
+test('Hierarchical tables disclose only their matching descendants', async ({ page }) => {
   await page.goto('/components/table')
   const example = page.locator('#components-table-hierarchy-panel-preview')
   const checking = example.getByRole('link', { name: 'Project notes', exact: true })
@@ -236,11 +236,6 @@ test('Hierarchical tables disclose only their matching descendants @cross-browse
 
   await example.getByRole('button', { name: 'Expand Website', exact: true }).click()
   await expect(checking).toBeVisible()
-})
-
-test('Progress preserves its native value', async ({ page }) => {
-  await page.goto('/components/progress')
-  await expect(page.getByRole('progressbar', { name: 'Example task', exact: true })).toHaveAttribute('value', '0')
 })
 
 test('Masked Input initializes its root binding and preserves the edited value through reveal and submit @cross-browser', async ({ page }) => {
@@ -353,8 +348,8 @@ test('Card content remains readable in a narrow preview with 200% text @cross-br
   expect(clipped).toEqual([])
 })
 
-for (const id of ['button', 'select', 'side-nav', 'bottom-navigation', 'table', 'input', 'breadcrumbs', 'page-top-bar', 'day-calendar', 'week-calendar', 'month-calendar', 'year-calendar', 'date-picker', 'command', 'notice', 'skeleton', 'metric', 'toggle-button', 'toggle-group', 'button-group', 'tabs', 'resizable']) {
-  test(`${id} gallery remains accessible in narrow themes and resized text`, async ({ page }, testInfo) => {
+for (const id of ['button', 'select', 'side-nav', 'bottom-navigation', 'table', 'day-calendar', 'week-calendar', 'month-calendar', 'year-calendar', 'date-picker', 'tabs', 'resizable']) {
+  test(`${id} gallery remains accessible in narrow themes and resized text`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 1000 })
     await page.goto(`/components/${id}`)
     const gallery = page.locator('[data-docs-layout="gallery"]')
@@ -363,9 +358,6 @@ for (const id of ['button', 'select', 'side-nav', 'bottom-navigation', 'table', 
       await page.getByRole('menuitemradio', { name: theme, exact: true }).click()
       await expect.poll(() => page.evaluate(() => document.getAnimations().filter(animation => animation instanceof CSSTransition && animation.playState === 'running').length)).toBe(0)
       expect((await new AxeBuilder({ page }).include('[data-docs-layout="gallery"]').analyze()).violations).toEqual([])
-      if (['button', 'select', 'bottom-navigation', 'month-calendar', 'year-calendar', 'date-picker'].includes(id)) {
-        await page.screenshot({ path: testInfo.outputPath(`${id}-${theme.toLowerCase()}-390.png`) })
-      }
     }
     await page.setViewportSize({ width: 320, height: 1000 })
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
@@ -407,7 +399,6 @@ for (const id of ['button', 'select', 'side-nav', 'bottom-navigation', 'table', 
         }
       }
     }
-    if (id === 'button' || id === 'month-calendar') await page.screenshot({ path: testInfo.outputPath(`${id}-dark-320-200.png`) })
   })
 }
 

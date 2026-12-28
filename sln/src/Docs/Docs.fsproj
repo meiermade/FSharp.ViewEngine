@@ -106,6 +106,10 @@
     <Compile Include="Components/Resizable/View.fs" />
     <Compile Include="Components/Tooltip/View.fs" />
     <Compile Include="Components/Filter/View.fs" />
+    <Compile Include="Components/Collapsible/View.fs" />
+    <Compile Include="Components/Tree/View.fs" />
+    <Compile Include="Components/ChoiceList/View.fs" />
+    <Compile Include="Components/Sort/View.fs" />
     <Compile Include="Components/Popover/View.fs" />
     <Compile Include="Components/MonthCalendar/View.fs" />
     <Compile Include="Components/TimePicker/View.fs" />
@@ -252,6 +256,10 @@
     <EmbeddedResource Include="Components/BottomNavigation/View.fs" LogicalName="Docs.ComponentSources.052.BottomNavigation.fs" Visible="false" />
     <EmbeddedResource Include="Components/Resizable/View.fs" LogicalName="Docs.ComponentSources.053.Resizable.fs" Visible="false" />
     <EmbeddedResource Include="Components/Tooltip/View.fs" LogicalName="Docs.ComponentSources.054.Tooltip.fs" Visible="false" />
+    <EmbeddedResource Include="Components/Collapsible/View.fs" LogicalName="Docs.ComponentSources.Collapsible.fs" Visible="false" />
+    <EmbeddedResource Include="Components/Tree/View.fs" LogicalName="Docs.ComponentSources.Tree.fs" Visible="false" />
+    <EmbeddedResource Include="Components/ChoiceList/View.fs" LogicalName="Docs.ComponentSources.ChoiceList.fs" Visible="false" />
+    <EmbeddedResource Include="Components/Sort/View.fs" LogicalName="Docs.ComponentSources.Sort.fs" Visible="false" />
     <EmbeddedResource Include="Components/Filter/View.fs" LogicalName="Docs.ComponentSources.Filter.fs" Visible="false" />
     <EmbeddedResource Include="Components/Popover/View.fs" LogicalName="Docs.ComponentSources.055.Popover.fs" Visible="false" />
     <EmbeddedResource Include="Components/Shared/CalendarExamples.fs" LogicalName="Docs.ComponentSources.056.Calendar.fs" Visible="false" />

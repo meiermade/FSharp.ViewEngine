@@ -76,7 +76,11 @@
     "number-input",
     "color-swatch",
     "carousel",
-    "filter"
+    "filter",
+    "collapsible",
+    "tree",
+    "choice-list",
+    "sort"
   ],
   "files": [
     {
@@ -107,7 +111,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "c2186a365912c9a5a17072c96518f6e13a8b60d300f8612627fc2d2bdb5ee4b8"
+      "registryChecksum": "59fbaa0d622e35b9141c6d8dddb8c1eb46774154304eda7fc756224b1161d5a7"
     },
     {
       "component": "card",
@@ -125,7 +129,7 @@
       "component": "tooltip",
       "path": "Components/Assets/tooltip.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "613ce0b2e5735b36e650eb42d3525060a64d46cd03d563eab353b4236f62b1a5"
+      "registryChecksum": "47e34f1ec38c49c327f93f3dae25a10457ab9fd781e4b453ca9c17413dad03c3"
     },
     {
       "component": "tooltip",
@@ -137,7 +141,7 @@
       "component": "browser",
       "path": "Components/Browser.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "27da1539a79d778706874d605e8f5316b4515ffde3189223025bfee0f4d31183"
+      "registryChecksum": "d2763bbe7d908cb8651ddabb1e0bbea71564f28878018224fc320057fe412e2e"
     },
     {
       "component": "phone",
@@ -161,7 +165,7 @@
       "component": "code-block",
       "path": "Components/CodeBlock.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "eaeab0f7297222987bc513853f5426180e19759b8e3c3153b7035c7ae6362122"
+      "registryChecksum": "66ef69a4bc2481493ae475821da8e7a5049225097fb5f2d6944f6d690bd58030"
     },
     {
       "component": "mermaid",
@@ -206,18 +210,6 @@
       "registryChecksum": "809d74e70a94cff643a8744d059b672fd55715c552ac52482e10ff41d859b312"
     },
     {
-      "component": "file-selection",
-      "path": "Components/Assets/file-selection.js",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "6a8b663d5a53f6be3cc564b1f8a859609ac76347f6741b29efe4d9735073dbd2"
-    },
-    {
-      "component": "file-selection",
-      "path": "Components/FileSelection.fs",
-      "registryVersion": "0.0.0-local",
-      "registryChecksum": "2a74d9cc23e1f491aa603141f9cba075f4a6e3b13893520b984797aecdb37f8f"
-    },
-    {
       "component": "button",
       "path": "Components/Assets/button.js",
       "registryVersion": "0.0.0-local",
@@ -228,6 +220,18 @@
       "path": "Components/Button.fs",
       "registryVersion": "0.0.0-local",
       "registryChecksum": "8eda0f8ca3484a81bc5877e3ab7d1cf4fd3d6bc6195f24e09a75b6630e4d7ff9"
+    },
+    {
+      "component": "file-selection",
+      "path": "Components/Assets/file-selection.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "cd73c81cb96c8efc2820c03028a9a5f01b5e8e8e17918dad5f293142c9ffc8ac"
+    },
+    {
+      "component": "file-selection",
+      "path": "Components/FileSelection.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "44457ae8cc8f7d522053089500929dda739918b61381cf50c0f782e6522ff7b6"
     },
     {
       "component": "link",
@@ -524,16 +528,46 @@
       "registryChecksum": "2182ae18393d3fe17e1386081fdb5d886597a17dac20fc2540a781b95910244b"
     },
     {
+      "component": "popover-panel",
+      "path": "Components/Assets/popover-panel.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "7540231a5b26927edee395b71ced7554349e8790f806631e52eccdaf2c8e6532"
+    },
+    {
+      "component": "popover-panel",
+      "path": "Components/PopoverPanel.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "b960e257b96866b4c8a374450692f9d932e6a98a779e4d985ac683265ae21e80"
+    },
+    {
       "component": "dropdown-menu",
       "path": "Components/Assets/dropdown-menu.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "78dc890551002fd5f212b9f807bc3f559c0af8e7f745c6fd2b9f9c06d9657366"
+      "registryChecksum": "6545431f051afcaf577a0183110d828f966fb30c745d0f8d4465b1d2e1ff9449"
     },
     {
       "component": "dropdown-menu",
       "path": "Components/DropdownMenu.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "5cc58d3620551ae78abdae7b09dcd1baa71bb386f4cde1c547c5e3d0df251519"
+      "registryChecksum": "2fce70144c9007a420934b768c891f11640cc2b859309100eb9468a81d18fdd9"
+    },
+    {
+      "component": "collapsible",
+      "path": "Components/Collapsible.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "0a4f6dbac5dd93a52fc2b9f64bcc95ab851103ef0e4269be754523eaa22b26f2"
+    },
+    {
+      "component": "tree",
+      "path": "Components/Assets/tree.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "92f3566675c2f19cf71e2113d07c52a94fe4f9c72a5636c48e9b87e7d379810d"
+    },
+    {
+      "component": "tree",
+      "path": "Components/Tree.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "ef04dfb42861f52b38356d0e8762004f8d915856ce8b54ab28a7f6c3a8323e3f"
     },
     {
       "component": "side-nav",
@@ -545,7 +579,7 @@
       "component": "side-nav",
       "path": "Components/SideNav.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "210d1d8d8cd5545a2e31ccd51816302259b790e701cff9aee017a684dca94092"
+      "registryChecksum": "39e79d67f7f72bcdb88cb49c58e32b5a42fee69243f92d896ae931a43e3e16fe"
     },
     {
       "component": "color-mode",
@@ -569,19 +603,19 @@
       "component": "floating-panel",
       "path": "Components/FloatingPanel.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "e209f040b8249e97e1f415f5bdd86326875e43e6a5be5aa85becaeff6734c178"
+      "registryChecksum": "9a71cdb2267b2c5db42846199d7a3294ced81094d8fca132d538c5b718c093c7"
     },
     {
       "component": "popover",
       "path": "Components/Assets/popover.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "61a9a08df273f98a0d5decca7509d73e55ad0824f51e60f263297ffc0fd8cfa0"
+      "registryChecksum": "b9af5d6035d1729209268ba4002c6f268514f736c4cb7582d10a87f737b22f8f"
     },
     {
       "component": "popover",
       "path": "Components/Popover.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "aa01f449a9347599b26bb378b68af6fb57f9bc0fa8a04b986d05530a967791d9"
+      "registryChecksum": "203b350266e7e6de55f2461adc7c04199970259a5074c7e3e535331162044554"
     },
     {
       "component": "scroll-region",
@@ -593,25 +627,31 @@
       "component": "calendar-rendering",
       "path": "Components/CalendarRendering.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "46b4de103e2abdb245dba8876d4b2fc152774c0c0a4de201834bebe7666491e4"
+      "registryChecksum": "bc9d7f3e9a7f45e19333b14d6e78707bccf873c48acfdcf65922e513f97f2e9f"
     },
     {
       "component": "suggestions",
       "path": "Components/Suggestions.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "243dffacd94712621488d09ad3a50216fffacf9eae985644f2a42393a363809f"
+      "registryChecksum": "487b71d5b3a0c77b640a875817af0dce318b7ae68149c491abe7562435e0de19"
     },
     {
       "component": "suggestions",
       "path": "Components/Assets/select.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "921a194fc93b55fed53f4c65fff99ccaefd24b206bc545c68b827c4069766020"
+      "registryChecksum": "e79e476ed55ec82a6aaa7f1de00073125ea37fd01c9ce3173e5666a3946d220f"
+    },
+    {
+      "component": "choice-list",
+      "path": "Components/ChoiceList.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "6f270e38aa75738af6a38cab0930cdd0e7ae7709ceee56bf6615098a405016c8"
     },
     {
       "component": "select",
       "path": "Components/Select.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "9a88fc902120d387256dd633bce80e9006c2da2b0d6b22905bf4f2c47ec9541a"
+      "registryChecksum": "1b7311f341172e581ad3deab4c1298f997a03182383480e77706008650a6ca3d"
     },
     {
       "component": "input-group",
@@ -641,7 +681,7 @@
       "component": "day-calendar",
       "path": "Components/DayCalendar.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "37659a9dcabe52a67b27d2eab16a1dc4768f1b63792d92ff0b0f3ce982c258d1"
+      "registryChecksum": "522a89e5c7682dd0956497b248eae2714d5bbb3c673ef1b99ed4546cf062237c"
     },
     {
       "component": "week-calendar",
@@ -653,13 +693,13 @@
       "component": "month-calendar",
       "path": "Components/Assets/calendar-selection.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "b760eafa0d6c68bce14998b01bfcaf0a89be261e3121a1ea3ae733e291c87a36"
+      "registryChecksum": "2457a542f0c0dcc2d26bee8d48df9a269a2a19dd4ea809c853f1783a12938616"
     },
     {
       "component": "month-calendar",
       "path": "Components/MonthCalendar.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "439c2593e67710e8d581fea0154117e54e7ea7ee47f101fe973532f6169021c4"
+      "registryChecksum": "80883bac10b082b331bf25e1ddb9956f1ceae6a686ec9ed6c204f21826655707"
     },
     {
       "component": "message",
@@ -671,7 +711,7 @@
       "component": "input",
       "path": "Components/Input.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "a7eed94066cccb4a6acc80059077a514ac7f5318072f2ff7b48a4f524bf3fd3e"
+      "registryChecksum": "07623ce2f1a0a8b19912ce8994cc6b52790c11f10dfc7b2a70aa7b0c9abd0d79"
     },
     {
       "component": "textarea",
@@ -713,7 +753,7 @@
       "component": "date-picker",
       "path": "Components/DatePicker.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "a49430100df0d12902d4393a51c6790757c044d51cd091e646ab74937033fbcf"
+      "registryChecksum": "7ef77686949dbe3fdc1a1eacdd9f79eade3f67904ad56b144672d407e35caa7a"
     },
     {
       "component": "breadcrumbs",
@@ -725,7 +765,7 @@
       "component": "breadcrumbs",
       "path": "Components/Breadcrumbs.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "f200b881f73f4135812254724f89b1f45b32c6e01b6fe979039815e097bc52dd"
+      "registryChecksum": "4b1494d7e650be32ed954e3cf3fa35d28cd5b840c798ead2158e4b8cde1c8d91"
     },
     {
       "component": "native-overlay",
@@ -749,7 +789,7 @@
       "component": "dialog",
       "path": "Components/Dialog.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "7b366eadc7aba052f145b3ea79fcf62e148af5980bc24bbcc49b2bb8337c2385"
+      "registryChecksum": "bb108d9ca0d4c18ba6fb0c70c69cac8ab8bffdfd88ec6e79456ce10ff9d0c904"
     },
     {
       "component": "drawer",
@@ -761,7 +801,7 @@
       "component": "drawer",
       "path": "Components/Drawer.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "70a8b958fe59a5da422753f0f46f46077b76d9ef4d726070388745e238526589"
+      "registryChecksum": "62481f47e83732ea0528e052894fe8bbcacaadfc2ff16de32727aa3b73afc7ae"
     },
     {
       "component": "command",
@@ -773,7 +813,7 @@
       "component": "command",
       "path": "Components/Command.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "b9029db5a9d8dddff0e3833397a8633a9d26857720da9b20766368ec8a950fa3"
+      "registryChecksum": "54028463bc6d1f6b7d6db8d27a9c02e689e09d1dbf909b3b1f8ca3ecb611e531"
     },
     {
       "component": "section",
@@ -878,16 +918,40 @@
       "registryChecksum": "cb27bcf0ab890dce5b72e5a402cb91157121486618f08264f9408228ad3f20f5"
     },
     {
+      "component": "collection-panel",
+      "path": "Components/Assets/collection-panel.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "43c3e2a10ab05f72795b27f3db2be40cf8664e67a68eefdd8b70293ab54cbd14"
+    },
+    {
+      "component": "collection-panel",
+      "path": "Components/CollectionPanel.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "d7f16ea611d0a6ff9bee8acccb9ebd721b74608261b5481ff7a69e92097a1f30"
+    },
+    {
       "component": "filter",
       "path": "Components/Assets/filter.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "0007fa014ebbca405f19c81c489eac36257d86f33a23e9c62ac5cc661f2c60d3"
+      "registryChecksum": "e57d62f05c6b4481fb9bf2c56ccde073862856f6feb9266b92bef5385d126356"
     },
     {
       "component": "filter",
       "path": "Components/Filter.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "b4645d3eb3dd894a41e870a7a51aa989fd844256e29eceb626ab47dc5031f376"
+      "registryChecksum": "87ebe7982b6db660d44e6586d64db22fdd619073879ad1b2670e26e005185273"
+    },
+    {
+      "component": "sort",
+      "path": "Components/Assets/sort.js",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "8fbedd172118293ea7579a514e236e48a46706164a7be9e5806c58ef0b5ee0ce"
+    },
+    {
+      "component": "sort",
+      "path": "Components/Sort.fs",
+      "registryVersion": "0.0.0-local",
+      "registryChecksum": "3985c327bcf75cac37e66f41d525e88f948a925d1c7ab6654fa63d0f25dc3a99"
     }
   ],
   "modules": [
@@ -895,8 +959,8 @@
     "Components/Assets/tooltip.js",
     "Components/Assets/code-block.js",
     "Components/Assets/mermaid.js",
-    "Components/Assets/file-selection.js",
     "Components/Assets/button.js",
+    "Components/Assets/file-selection.js",
     "Components/Assets/link.js",
     "Components/Assets/chart.js",
     "Components/Assets/masked-value.js",
@@ -912,6 +976,7 @@
     "Components/Assets/notification.js",
     "Components/Assets/toggle-group.js",
     "Components/Assets/dropdown-menu.js",
+    "Components/Assets/tree.js",
     "Components/Assets/side-nav.js",
     "Components/Assets/floating-panel.js",
     "Components/Assets/popover.js",
@@ -929,7 +994,9 @@
     "Components/Assets/presentation.js",
     "Components/Assets/number-input.js",
     "Components/Assets/carousel.js",
-    "Components/Assets/filter.js"
+    "Components/Assets/collection-panel.js",
+    "Components/Assets/filter.js",
+    "Components/Assets/sort.js"
   ],
   "frontend": {
     "root": "../Docs",

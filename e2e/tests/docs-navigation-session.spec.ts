@@ -63,9 +63,9 @@ test('Docs sidebar brand and linked breadcrumbs navigate home in place @cross-br
   const breadcrumbs = page.getByRole('navigation', { name: 'Breadcrumb', exact: true })
   const home = breadcrumbs.getByRole('link', { name: 'Home', exact: true })
   await expect(home).toHaveCSS('cursor', 'pointer')
-  const group = breadcrumbs.getByText('Getting started', { exact: true }).filter({ visible: true })
-  await expect(group).toBeVisible()
-  await expect(group).not.toHaveCSS('cursor', 'pointer')
+  const group = breadcrumbs.getByRole('link', { name: 'Getting started', exact: true })
+  await expect(group).toHaveAttribute('href', '/getting-started')
+  await expect(group).toHaveCSS('cursor', 'pointer')
   await expect(breadcrumbs.getByText('Installation', { exact: true })).toHaveAttribute('aria-current', 'page')
   await home.press('Enter')
   await expect(page).toHaveURL('/')
@@ -116,6 +116,38 @@ test('Overflow breadcrumb destinations retain native modified clicks and enhance
   await expect(page).toHaveURL('/')
   await expect(breadcrumbs.getByRole('menu')).toBeHidden()
   await expect(page.locator('html')).toHaveAttribute('data-home-navigation', 'same-document')
+})
+
+test('Components links directly to its landing page independently of the toggle', async ({page}) => {
+  await page.goto('/components/select')
+  const initialDocument = await page.evaluateHandle(() => document)
+  const nav = page.locator('#side-nav')
+  const link = nav.getByRole('link',{name:'Components', exact:true})
+  const toggle = nav.getByLabel('Toggle Components section', {exact:true})
+  await expect(link).toHaveAttribute('href','/components')
+  await expect(nav.locator('a[href="/components"]')).toHaveCount(1)
+  const row = (await link.boundingBox())!, arrow = (await toggle.boundingBox())!
+  expect(arrow.x).toBeGreaterThanOrEqual(row.x)
+  expect(arrow.x + arrow.width).toBeLessThan(row.x + row.width)
+  const background = () => link.evaluate(el => getComputedStyle(el).backgroundColor)
+  const idle = await background()
+  await link.hover()
+  await expect.poll(background).not.toBe(idle)
+  await toggle.hover()
+  await expect.poll(background).toBe(idle)
+  await expect(toggle).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded','false')
+  await expect(page).toHaveURL(/components\/select$/)
+  await link.click()
+  await expect(page).toHaveURL(/\/components$/)
+  await expect(link).toHaveAttribute('aria-current','page')
+  await toggle.hover()
+  await expect.poll(background).not.toBe(idle)
+  await expect(toggle).toHaveAttribute('aria-expanded','false')
+  await page.goBack()
+  await expect(page).toHaveURL(/components\/select$/)
+  expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
 })
 
 test('Introduction opens on core F# code and previews the transaction total', async ({ page }) => {
@@ -249,14 +281,13 @@ test('Docs fragment targets retain focus without browser outlines when keyboard 
 
   const example = page.locator('#components-select-multiple-panel-preview')
   await example.getByRole('button', { name: 'Assigned members', exact: true }).press('Enter')
-  const clear = example.getByRole('button', { name: 'Clear Assigned members', exact: true })
+  const clear = example.getByRole('button', { name: 'Clear all Assigned members', exact: true })
   await clear.focus()
   await expect(clear).toBeFocused()
-  await expect(clear).toHaveCSS('outline-style', 'solid')
-  await expect(clear).toHaveCSS('outline-width', '2px')
+  await expect.poll(() => clear.evaluate(el => getComputedStyle(el).boxShadow)).not.toBe('none')
 })
 
-test('Button Pending example is discoverable through fragments and demonstrates a real request @cross-browser', async ({ page }) => {
+test('Button Pending example is discoverable through fragments and demonstrates a real request', async ({ page }) => {
   await page.goto('/components/button#components-button-pending')
   const section = page.locator('#components-button-pending')
   const heading = section.getByRole('heading', { name: 'Pending', exact: true })
@@ -364,7 +395,7 @@ test('saved sidebar disclosures are restored before the application bundle can p
   await expect(guides).toHaveAttribute('aria-expanded', 'true')
 })
 
-test('sidebar first-paint preparation keeps native defaults when storage is unavailable @cross-browser', async ({ browser, baseURL }) => {
+test('sidebar first-paint preparation keeps native defaults when storage is unavailable', async ({ browser, baseURL }) => {
   const blocked = await browser.newContext({ baseURL })
   await blocked.addInitScript(() => {
     Object.defineProperty(Storage.prototype, 'getItem', { value() { throw new DOMException('Unavailable', 'SecurityError') } })

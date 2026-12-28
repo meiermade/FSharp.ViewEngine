@@ -234,7 +234,7 @@ module View =
                                 ([ ("document", "Document", false)
                                    ("image", "Image", false)
                                    ("folder", "Folder", false) ]) do
-                                fveSelectItem {
+                                fveChoiceItem {
                                     _value value
                                     _label label
                                     _disabled disabled

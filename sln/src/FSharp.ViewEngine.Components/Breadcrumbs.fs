@@ -95,7 +95,7 @@ module internal Breadcrumbs =
                             if index > 0 then separator
                             if index = currentIndex then
                                 ComponentElement.render "span"
-                                    [ _ariaCurrent "page"; _tabindex -1; _data ("fve-hint", item.Label)
+                                    [ _ariaCurrent "page"; _tabindex -1; _data ("fve-hint", item.Label); _data ("fve-hint-label", "")
                                       _class "block min-w-0 truncate px-1 py-1 font-semibold text-[var(--fve-text)]" ]
                                     (ComponentHtml.safeAttributes [ "href"; "aria-current" ] item.Attributes)
                                     item.Children
@@ -103,6 +103,7 @@ module internal Breadcrumbs =
                                 fveLink {
                                     _tabindex 0
                                     _data ("fve-hint", item.Label)
+                                    _data ("fve-hint-label", "")
                                     yield! item.Attributes
                                     _variant LinkVariant.Plain
                                     _class "block cursor-pointer rounded-[var(--fve-radius-control)] px-1 py-1 hover:text-[var(--fve-text)] focus-visible:outline-[var(--fve-brand-ring)]"
@@ -110,7 +111,7 @@ module internal Breadcrumbs =
                                 }
                             else
                                 ComponentElement.render "span"
-                                    [ _data ("fve-hint", item.Label); _tabindex -1; _class "block px-1 py-1" ]
+                                    [ _data ("fve-hint", item.Label); _data ("fve-hint-label", ""); _tabindex -1; _class "block px-1 py-1" ]
                                     item.Attributes item.Children
                         }
                 } ]

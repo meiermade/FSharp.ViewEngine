@@ -40,7 +40,7 @@ module FloatingPanelAttributes =
 
 module internal FloatingPanel =
     let footer attributes children =
-        ComponentPart("FloatingPanel", "footer", ComponentElement.render "div" [_class "shrink-0 border-t border-[var(--fve-border)] p-4"] attributes children) :> HtmlElement
+        ComponentPart("FloatingPanel", "footer", ComponentElement.render "div" [_class [Panel.footer; "p-4"]] attributes children) :> HtmlElement
 
     let private configuration attributes children =
         let parts, body = ComponentParts.split "FloatingPanel" children
@@ -78,7 +78,7 @@ module internal FloatingPanel =
                     if config.state <> FloatingPanelState.Open then yield _style "display:none" ]
                 for attribute in ComponentElement.attributes (defaults @ config.attributes) do attribute
                 header {
-                    _class "fve-floating-panel-header flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-[var(--fve-border)] p-4 max-[30rem]:px-3"
+                    _class [Panel.header; "fve-floating-panel-header flex flex-wrap items-start justify-between gap-3 p-4 max-[30rem]:px-3"]
                     div {
                         _class "fve-floating-panel-heading min-w-0 flex-1 max-[20rem]:basis-full"
                         h2 {
@@ -111,7 +111,7 @@ module internal FloatingPanel =
                     }
                 }
                 div {
-                    _class "fve-floating-panel-body min-h-0 overflow-y-auto p-4 max-[30rem]:px-3"
+                    _class [Panel.body; "fve-floating-panel-body p-4 max-[30rem]:px-3"]
                     config.body
                 }
                 match config.footer with

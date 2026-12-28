@@ -159,12 +159,13 @@ if (link && !evt.defaultPrevented && evt.button === 0 && !evt.ctrlKey && !evt.me
         (Html.el "fve-command") {
             _id config.id
             _data ("fve-command", "true")
-            _class [ "flex min-h-0 min-w-0 w-full flex-col overflow-hidden text-[var(--fve-text)]"
+            _class [ Panel.stack
+                     "w-full overflow-hidden text-[var(--fve-text)]"
                      if framed then "rounded-[var(--fve-radius-panel)] border border-[var(--fve-border)] bg-[var(--fve-surface)]"
                      ComponentContent.classes config.attributes ]
             for attribute in ComponentHtml.safeAttributes [ "id"; "class" ] config.attributes do attribute
             div {
-                _class "flex shrink-0 items-center gap-2 border-b border-[var(--fve-border)] px-3"
+                _class [Panel.header; "flex items-center gap-2 px-3"]
                 svg {
                     _viewBox "0 0 24 24"
                     _fill "none"
@@ -193,7 +194,7 @@ if (link && !evt.defaultPrevented && evt.button === 0 && !evt.ctrlKey && !evt.me
                 _role "listbox"
                 _hidden (not hasItems)
                 _ariaLabel config.label
-                _class "max-h-[min(24rem,calc(100dvh-8rem))] min-h-0 overflow-y-auto p-1"
+                _class [Panel.body; "max-h-[min(24rem,calc(100dvh-8rem))] p-1"]
                 for groupIndex, group in config.groups |> List.indexed do
                     div {
                         _role "group"

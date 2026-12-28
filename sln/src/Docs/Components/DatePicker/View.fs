@@ -292,6 +292,7 @@ module View =
                   "Month and year selectors"
                   [ "captionDatePicker" ]
                   (fieldSurface captionDatePicker)
+              |> note (p { "For dates far from the current month, type a year in the year selector to jump directly to it." })
               sample
                   "date-picker-bounds"
                   "Bounds and unavailable dates"

@@ -67,22 +67,22 @@ module View =
                 header
 
                 fveSideNavContent {
-                    fveSideNavItem {
+                    fveTreeLinkItem {
                         _href (shellLayoutUrl Dashboard)
                         "Dashboard"
-                        fveSideNavLeading { navigationGlyph }
+                        fveTreeItemIcon { navigationGlyph }
                     }
 
-                    fveSideNavItem {
+                    fveTreeLinkItem {
                         _href (shellLayoutUrl Projects)
                         "Projects"
-                        fveSideNavLeading { navigationGlyph }
+                        fveTreeItemIcon { navigationGlyph }
                     }
 
-                    fveSideNavItem {
+                    fveTreeLinkItem {
                         _href (shellLayoutUrl Preferences)
                         "Settings"
-                        fveSideNavLeading { navigationGlyph }
+                        fveTreeItemIcon { navigationGlyph }
                     }
                 }
 

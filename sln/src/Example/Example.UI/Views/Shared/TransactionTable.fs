@@ -43,10 +43,7 @@ module internal TransactionTable =
             [ match selection with
               | Some selection -> selection.heading
               | None -> ()
-              if selectable then
-                  collectionSort query ApplicationPage.Transactions "date-asc" "date-desc" "Date" ""
-              else
-                  fveTableHead { "Date" }
+              fveTableHead { "Date" }
               fveTableHead { "Description" }
               fveTableHead { "Status" }
               fveTableHead { "Accounts" }

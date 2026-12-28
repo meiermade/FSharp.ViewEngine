@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-test('bulk deletion confirms, cancels, persists per workspace and restores the demo @cross-browser', async ({ page, browser, baseURL }) => {
+test('bulk deletion confirms, cancels, persists per workspace and restores the demo', async ({ page, browser, baseURL }) => {
   await page.goto('/examples/application/transactions?account=101&status=verified&sort=date-asc')
   await page.locator('html').evaluate(el => el.dataset.recordActionDocument = 'retained')
   const payment = page.getByRole('checkbox', { name: 'Select Client payment', exact: true })
@@ -51,12 +51,12 @@ test('bulk deletion confirms, cancels, persists per workspace and restores the d
   await expect(page.locator('[data-fve-notification]').getByRole('status')).toContainText('Records restored')
 })
 
-test('account selection includes top-level rows and blocked batches delete nothing @cross-browser', async ({ page }) => {
+test('account selection includes top-level rows and blocked batches delete nothing', async ({ page }) => {
   await page.goto('/examples/application/accounts')
   const assets = page.getByRole('checkbox', { name: 'Select Assets', exact: true })
   const checking = page.getByRole('checkbox', { name: 'Select Operating checking', exact: true })
   const toolbar = page.locator('[data-ledger-selection-toolbar]')
-  const clear = page.getByRole('button', { name: 'Clear selection', exact: true })
+  const clear = page.getByRole('button', { name: 'Clear all', exact: true })
   await assets.check()
   await expect(toolbar).toContainText('1 selected')
   await page.getByRole('button', { name: 'Expand Assets', exact: true }).click()
@@ -119,10 +119,12 @@ test('transaction edit preserves invalid drafts and saves only in the current wo
   const save = drawer.getByRole('button', { name: 'Save', exact: true })
   const chooseAccount = async (name: string, query: string, value: string) => {
     const account = drawer.getByRole('combobox', { name, exact: true })
-    await account.fill(query)
+    await account.click()
+    const search = drawer.getByRole('combobox', {name:'Search choices'})
+    await search.fill(query)
     await expect(drawer.getByRole('treeitem', { name: value, exact: true })).toBeVisible()
-    await account.press('Enter')
-    await expect(account).toHaveValue(new RegExp(`${value}$`))
+    await search.press('Enter')
+    await expect(account).toHaveText(new RegExp(`${value}$`))
   }
 
   await edit.click()

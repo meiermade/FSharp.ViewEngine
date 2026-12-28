@@ -454,9 +454,9 @@ module Layout =
             else "Geldos"
 
         let item destination glyph (text: string) =
-            fveSideNavItem {
+            fveTreeLinkItem {
                 _href (url destination)
-                fveSideNavLeading { icon glyph }
+                fveTreeItemIcon { icon glyph }
                 text
             }
 
@@ -506,7 +506,7 @@ module Layout =
 
                             sidebarMark
 
-                            span { _class "truncate"; "Geldos" }
+                            span { _class "truncate"; _data ("fve-hint-label", ""); "Geldos" }
                         }
                     }
 
@@ -932,7 +932,7 @@ module Layout =
             }
         }
 
-    let private shellWithNavigation (name: string) current sections overview (resource: (string * string) option) (title: string) actions content =
+    let shellWithNavigation (name: string) current sections overview (resource: (string * string) option) (title: string) actions content =
         let crumbs =
             [ fveBreadcrumbItem {
                   _href overview
@@ -947,28 +947,6 @@ module Layout =
                       fveBreadcrumbItem { title } ]
 
         documentationShell name current sections crumbs None actions [] true content
-
-    let shell (name: string) (current: string) (groups: (string * (string * string) list) list) resource title actions content =
-        let sections =
-            groups
-            |> List.collect (fun (label, items) ->
-                let items =
-                    items
-                    |> List.map (fun (href, label) ->
-                        fveSideNavItem {
-                            _href href
-                            label
-                        })
-
-                if label = "" then
-                    items
-                else
-                    [ fveSideNavSection {
-                          _label label
-                          yield! items
-                      } ])
-
-        shellWithNavigation name current sections (groups.Head |> snd |> List.head |> fst) resource title actions content
 
     let applicationShell page current (query: Query) (title: string) (actions: HtmlElement) (content: HtmlElement) =
         let url = applicationHref query

@@ -151,7 +151,7 @@ test('fixture state and authored journey remain separate, with scroll and focus 
   await expect.poll(() => scrollRoot.evaluate(el => el.scrollTop)).toBe(dockScroll)
 })
 
-test('duplicate-name preview state updates the menu and focuses its field error without a redundant banner @cross-browser', async ({ page }) => {
+test('duplicate-name preview state updates the menu and focuses its field error without a redundant banner', async ({ page }) => {
   await page.goto('/examples/specification/accounts/update-account?resource=101')
   await page.getByRole('button', { name: /^Review state:/ }).click()
   await expect(page.getByRole('menuitem')).toHaveText(['Editor', 'Name already exists'])
@@ -182,10 +182,13 @@ test('the same iframe and table viewport retain scroll through expansion and res
   await expect.poll(() => rows.evaluate(el => el.scrollTop)).toBe(50)
   await frame.getByRole('link', { name: /^Expand / }).click()
   await expect(page.locator('[data-fve-browser-expanded=true]')).toBeVisible()
+  // The old scroll offset can still match before expansion restores it and focuses Restore.
+  const restore = frame.getByRole('link', { name: /^Restore / })
+  await expect(restore).toBeFocused()
   await expect(product.locator('html')).toHaveAttribute('data-review-document', 'retained')
   await expect.poll(() => rows.evaluate(el => el.scrollTop)).toBe(50)
   await rows.evaluate(el => { el.scrollTop = 40 })
-  await frame.getByRole('link', { name: /^Restore / }).click()
+  await restore.click()
   await expect(frame.getByRole('link', { name: /^Expand / })).toBeFocused()
   await expect(product.locator('html')).toHaveAttribute('data-review-document', 'retained')
   await expect.poll(() => rows.evaluate(el => el.scrollTop)).toBe(40)
@@ -320,7 +323,7 @@ test('morphed product history mirrors one review entry and Escape preserves the 
   await expect(product.locator('html')).toHaveAttribute('data-history-document', 'retained')
 })
 
-test('a slow review response cannot rewrite the fixture history entry visited after Back @cross-browser', async ({ page }) => {
+test('a slow review response cannot rewrite the fixture history entry visited after Back', async ({ page }) => {
   const product = specProduct(page)
   const detail = /accounts\/view-account\?.*resource=105.*appMode=1/
   const editor = /accounts\/update-account\?.*resource=105.*appMode=1/

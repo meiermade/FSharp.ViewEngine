@@ -53,7 +53,7 @@ module Examples =
             screenshot = "/images/examples/application.png"
             darkScreenshot = "/images/examples/application-dark.png" }
           { template = Template.Documentation
-            name = "Docs"
+            name = "Documentation"
             path = "/examples/documentation"
             description =
               "Resource overviews and endpoint references, with parameters beside copyable cURL requests and JSON responses."

@@ -21,6 +21,10 @@ export const test = base.extend<{ loadDiagnostics: LoadDiagnostics }>({
   }, { auto: true }],
 })
 export const specProduct = (page: Page) => page.frameLocator('#spec-product-frame')
+export async function chooseSort(sort: Locator, label: string, option: string) {
+  await sort.getByRole(label === 'Add sort' ? 'button' : 'combobox', { name: label, exact: true }).click()
+  await sort.getByRole('option', { name: option, exact: true }).click()
+}
 export async function chooseChartDates(toolbar: Locator, first: string, last: string) {
   await toolbar.getByRole('button', { name: /^Date range / }).click()
   await toolbar.getByRole('gridcell', { name: first, exact: true }).click()

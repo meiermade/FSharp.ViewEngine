@@ -258,7 +258,7 @@ module internal CalendarRendering =
                     }
                     fvePopoverContent {
                         _class "[overflow-wrap:normal]"
-                        div {
+                        fvePopoverHeader {
                             _class "flex items-start justify-between gap-3 @max-[24rem]/fve-calendar:flex-col-reverse"
                             h3 { _class "text-base font-semibold"; event.title }
                             button {
@@ -270,10 +270,14 @@ module internal CalendarRendering =
                                 raw """<svg viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true"><path d="M5.22 5.22a.75.75 0 0 1 1.06 0L10 8.94l3.72-3.72a.75.75 0 0 1 1.06 1.06L11.06 10l3.72 3.72a.75.75 0 0 1-1.06 1.06L10 11.06l-3.72 3.72a.75.75 0 0 1-1.06-1.06L8.94 10 5.22 6.28a.75.75 0 0 1 0-1.06Z"/></svg>"""
                             }
                         }
-                        p { _class "mt-1 text-sm text-[var(--fve-muted-text)]"; format "dddd, MMMM d" event.date + " · " + timeLabel }
-                        match event.detail with Some detail -> p { _class "mt-3 text-sm"; detail } | None -> ()
-                        div { _class "mt-3 text-sm"; content }
-                        a { _href (resolve event.destination); _class "mt-4 inline-flex min-h-8 items-center font-medium text-[var(--fve-brand-text)] underline underline-offset-4"; "View event" }
+                        fvePopoverBody {
+                            p { _class "text-sm text-[var(--fve-muted-text)]"; format "dddd, MMMM d" event.date + " · " + timeLabel }
+                            match event.detail with Some detail -> p { _class "mt-3 text-sm"; detail } | None -> ()
+                            div { _class "mt-3 text-sm"; content }
+                        }
+                        fvePopoverFooter {
+                            a { _href (resolve event.destination); _class "inline-flex min-h-8 items-center font-medium text-[var(--fve-brand-text)] underline underline-offset-4"; "View event" }
+                        }
                     }
                 }
         section {

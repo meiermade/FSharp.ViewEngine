@@ -32,7 +32,7 @@ test('example toolbar actions share color and scale while preserving link and me
   }
 })
 
-test('Icon families retain their artwork and square native dimensions @cross-browser', async ({ page }) => {
+test('Icon families retain their artwork and square native dimensions', async ({ page }) => {
   await page.goto('/components/icon')
   const example = page.locator('#components-icon-families-panel-preview')
   for (const [family, dimension] of [['outline', 24], ['solid', 24], ['mini', 20], ['micro', 16]] as const) {

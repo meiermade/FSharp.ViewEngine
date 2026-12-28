@@ -36,7 +36,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "662997083f58a57dfe1bcfecb430336f2fd8f9d5eace605c2ff8df506e1cd8fc"
+      "registryChecksum": "2dc8fafab481fddacec764ca14dca4c60e9471442d926ca4d852d258b5763eb3"
     },
     {
       "component": "slide",
@@ -48,7 +48,7 @@
       "component": "tooltip",
       "path": "Components/Assets/tooltip.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "613ce0b2e5735b36e650eb42d3525060a64d46cd03d563eab353b4236f62b1a5"
+      "registryChecksum": "47e34f1ec38c49c327f93f3dae25a10457ab9fd781e4b453ca9c17413dad03c3"
     },
     {
       "component": "tooltip",

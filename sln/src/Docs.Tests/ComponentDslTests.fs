@@ -35,6 +35,22 @@ let tests =
               Expect.equal renderedIds ids "native identities are not normalized or collapsed"
           }
 
+          test "standalone Sort content keeps the first valid direction for each field in priority order" {
+              let rules =
+                  fveSortContent {
+                      _id "invoice-rules"; _value "unknown-asc,date-desc,total-asc,date-asc,total-sideways"
+                      fveSortField { _name "total"; _label "Total"; _type "number" }
+                      fveSortField { _name "date"; _label "Date"; _type "date" }
+                  }
+              let html = Render.toString rules
+              Expect.stringContains html "id=\"invoice-rules\"" "a direct response has its own target"
+              Expect.stringContains html "value=\"date-desc,total-asc\"" "the submitted order is independent of field registration order"
+              Expect.isFalse (html.Contains "<dialog") "a patch leaves the open overlay mounted"
+              let full = fveSort { _id "invoice-sort"; rules } |> Render.toString
+              Expect.stringContains full "aria-label=\"2 sorts\"" "the trigger count is correct before enhancement"
+              Expect.stringContains full html "direct and nested responses use identical content"
+          }
+
           test "readonly native controls retain their owners, native flags and caller events" {
               let attributes =
                   [ _id "readonly-event-contract"; _name "value"; _ariaLabel "Readonly value"; _readonly true
@@ -1454,7 +1470,7 @@ let tests =
               let items () =
                   fveSelectContent {
                       for status in [ Active; Paused ] do
-                          fveSelectItem {
+                          fveChoiceItem {
                               _value (encodeStatus status)
                               string status
                           }
@@ -1521,17 +1537,38 @@ let tests =
                       _required true
                       fveInputSuggestions {
                           fveInputSuggestion { _value "Main St"; "Main Street" }
-                          fveInputSuggestionsFooter { "Address provider" }
+                          fveInputSuggestionsHeader { "Address provider" }
+                          fveInputSuggestionsFooter { "Enter manually" }
                       }
                   }
                   |> Render.toString
               Expect.equal (Regex.Matches(html, "name=\"street\"").Count) 1 "no duplicate hidden identity"
               Expect.stringContains html "value=\"Unlisted street\"" "manual input survives server validation"
-              Expect.stringContains html "data-fve-select-footer" "provider content is supported"
+              let listbox = html.IndexOf "data-fve-select-options"
+              let addresses = Docs.ComponentPages.Input.View.addressResults System.Guid.Empty "Main" (Some ["place", "Main Street"]) |> Render.toString
+              Expect.stringContains addresses "Powered by" "the address example credits its provider"
+              Expect.stringContains addresses "alt=\"Google Maps\"" "the provider logo has an accessible name"
+              Expect.isLessThan (addresses.IndexOf "Powered by") (addresses.IndexOf "data-fve-select-options") "attribution stays above Google results"
+              Expect.stringContains html "Address provider" "the header renders"
+              Expect.isLessThan (html.IndexOf "Address provider") listbox "attribution precedes the scrollable list"
+              Expect.isGreaterThan (html.IndexOf "Enter manually") listbox "footer content follows the list"
               Expect.isFalse (html.Contains("type=\"hidden\"")) "the text control submits its current value"
               Expect.throws (fun () ->
                   fveInput { _id "secret"; _masked true; fveInputSuggestions { () } }
                   |> Render.toString |> ignore) "masked fields cannot suggest text"
+          }
+
+          test "Select binds the supplied trigger to the panel and owns the search field" {
+              let markup =
+                  fveSelect {
+                      _name "reviewer"; _searchable true
+                      fveSelectTrigger { fveButton { _type "submit"; _variant ButtonVariant.Ghost; "Assign reviewer" } }
+                      fveSelectContent { _id "reviewer-results"; fveChoiceItem { _value "alex"; "Alex" } }
+                  } |> Render.toString
+              let trigger = Regex.Match(markup, "<button[^>]*data-fve-select-trigger-control[^>]*>").Value
+              Expect.stringContains trigger "type=\"button\"" "opening Select cannot submit its form"
+              Expect.stringContains trigger "popovertarget=\"fve-select-reviewer-panel\"" "the custom trigger opens the same panel"
+              Expect.isLessThan (markup.IndexOf "data-fve-select-search") (markup.IndexOf "id=\"reviewer-results\"") "search stays outside independently replaceable results"
           }
 
           test "remote Select retains selected labels independently of its current result page" {
@@ -1545,7 +1582,7 @@ let tests =
                       _filter false
                       _values [ "active" ]
 
-                      fveSelectSelectedItem {
+                      fveChoiceSelectedItem {
                           _value "active"
                           "Active account"
                       }
@@ -1553,7 +1590,7 @@ let tests =
                       fveSelectContent {
                           _query "Paused"
 
-                          fveSelectItem {
+                          fveChoiceItem {
                               _value "paused"
                               "Paused account"
                           }
@@ -1573,7 +1610,7 @@ let tests =
                       _id "fve-select-remote_statuses-popup"
                       _query "Paused"
 
-                      fveSelectItem {
+                      fveChoiceItem {
                           _value "paused"
                           "Paused account"
                       }
@@ -1592,16 +1629,16 @@ let tests =
                       _value "active"
 
                       fveSelectContent {
-                          fveSelectGroup {
+                          fveChoiceGroup {
                               _label "Statuses"
 
-                              fveSelectItem {
+                              fveChoiceItem {
                                   _value "active"
                                   _label "Active"
                                   strong { "Active" }
                               }
 
-                              fveSelectItem {
+                              fveChoiceItem {
                                   _value "paused"
                                   _disabled true
                                   "Paused"
@@ -1630,7 +1667,7 @@ let tests =
 
               Expect.throws
                   (fun () ->
-                      fveSelectItem {
+                      fveChoiceItem {
                           _value "rich"
                           strong { "Rich" }
                       }
@@ -1649,12 +1686,12 @@ let tests =
                       | None -> ()
 
                       fveSelectContent {
-                          fveSelectItem {
+                          fveChoiceItem {
                               _value "active"
                               "Active"
                           }
 
-                          fveSelectItem {
+                          fveChoiceItem {
                               _value "paused"
                               "Paused"
                           }
@@ -1682,12 +1719,12 @@ let tests =
                             _name "duplicate"
 
                             fveSelectContent {
-                                fveSelectItem {
+                                fveChoiceItem {
                                     _value "same"
                                     "One"
                                 }
 
-                                fveSelectItem {
+                                fveChoiceItem {
                                     _value "same"
                                     "Two"
                                 }
@@ -2040,6 +2077,28 @@ let tests =
                   "native-button helpers take an ID, not a configuration object"
           }
 
+          test "Standalone Popover content needs a stable target and does not create a second popover" {
+              let patch = fvePopoverContent { _id "details-panel"; "Updated" } |> Render.toString
+              Expect.stringContains patch "id=\"details-panel\"" "targets the existing panel"
+              Expect.isFalse (patch.Contains "popover=\"") "the owner provides the top-layer element"
+              Expect.throws (fun () -> fvePopoverContent { "Missing target" } |> Render.toString |> ignore) "missing ID"
+              Expect.throws (fun () -> fvePopoverTrigger { fveButton { "Open" } } |> Render.toString |> ignore) "the trigger still needs an owner"
+          }
+
+          test "Structured Popover content can be patched without mixing slots and loose children" {
+              let patch =
+                  fvePopoverContent {
+                      _id "details-panel"
+                      fvePopoverHeader { "Inventory" }
+                      fvePopoverBody { "In stock" }
+                      fvePopoverFooter { "Updated today" }
+                  } |> Render.toString
+              Expect.stringContains patch "data-fve-popover-body" "standalone content retains the scrollable region"
+              Expect.throws (fun () -> fvePopoverContent { fvePopoverHeader { "No body" } } |> ignore) "a structured panel needs a body"
+              Expect.throws (fun () -> fvePopoverContent { fvePopoverBody { "One" }; fvePopoverBody { "Two" } } |> ignore) "only one body"
+              Expect.throws (fun () -> fvePopoverContent { fvePopoverBody { "One" }; "Two" } |> ignore) "loose children would be lost"
+          }
+
           test "Popover parts own native attributes and infer naming from visible triggers" {
               let html =
                   fvePopover {
@@ -2165,12 +2224,12 @@ let tests =
                       _required true
 
                       fveSelectContent {
-                          fveSelectItem {
+                          fveChoiceItem {
                               _value "csv"
                               "CSV"
                           }
 
-                          fveSelectItem {
+                          fveChoiceItem {
                               _value "json"
                               "JSON"
                           }

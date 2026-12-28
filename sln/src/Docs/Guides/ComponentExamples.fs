@@ -287,7 +287,7 @@ module ComponentGuideExamples =
                 fveLabel { _for id; text caption }
                 fveSelect {
                     _id id; _name name; _value current
-                    fveSelectContent { for option:string in names do fveSelectItem { _value option; option } }
+                    fveSelectContent { for option:string in names do fveChoiceItem { _value option; option } }
                 }
             }
         div {

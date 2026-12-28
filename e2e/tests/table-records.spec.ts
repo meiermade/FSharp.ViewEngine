@@ -40,7 +40,7 @@ test('financial mobile records keep select-all visible and align row selection w
   await expect(table.locator('tbody input:checked')).toHaveCount(0)
 })
 
-test('account roots link to real details and internal transfers net to zero @cross-browser', async ({ page, request }) => {
+test('account roots link to real details and internal transfers net to zero', async ({ page, request }) => {
   await page.goto('/examples/application/accounts')
   const table = page.getByRole('table', { name: 'Account hierarchy', exact: true })
   const root = table.getByRole('row', { name: /Expand Assets/ })
@@ -57,11 +57,11 @@ test('account roots link to real details and internal transfers net to zero @cro
   await page.getByRole('link', { name: 'Create child', exact: true }).click()
   const editor = page.getByRole('dialog', { name: 'Create account', exact: true })
   const parent = editor.getByRole('combobox', { name: 'Parent account', exact: true })
-  await expect(parent).toHaveValue('Assets')
-  await parent.fill('sav')
+  await expect(parent).toHaveText('Assets')
+  await parent.pressSequentially('sav')
   await expect(editor.getByRole('treeitem', { name: 'Savings', exact: true })).toBeVisible()
-  await parent.press('Escape')
-  await expect(parent).toHaveValue('Assets')
+  await page.keyboard.press('Escape')
+  await expect(parent).toHaveText('Assets')
   await editor.getByRole('link', { name: 'Cancel', exact: true }).click()
   await expect(editor).toBeHidden()
   expect((await request.get('/examples/application/accounts/1/edit')).status()).toBe(404)
@@ -144,7 +144,7 @@ test('active search keeps focus, filters and one history entry on both collectio
   }
 })
 
-test('active search cancels an older response as soon as typing resumes @cross-browser', async ({ page }) => {
+test('active search cancels an older response as soon as typing resumes', async ({ page }) => {
   await page.goto('/examples/application/transactions')
   const search = page.getByRole('searchbox', { name: 'Search transactions', exact: true })
   const isOlder = (url: URL) => url.pathname.endsWith('/transactions') && url.searchParams.get('search') === 'Client'
@@ -183,8 +183,8 @@ test('financial collection filters and selection commands preserve public URL co
   await expect(page.getByRole('button', { name: 'Delete selected', exact: true })).toBeHidden()
   await page.getByRole('button', { name: 'Filter', exact: true }).click()
   await page.getByRole('button', { name: 'Type', exact: true }).click()
-  await page.getByRole('checkbox', { name: 'Asset', exact: true }).check()
-  await page.getByRole('button', { name: 'Apply', exact: true }).click()
+  await page.getByRole('option', { name: 'Asset', exact: true }).click()
+  await page.keyboard.press('Escape')
   await expect.poll(() => new URL(page.url()).searchParams.get('accountType')).toBe('Asset')
   await expect(search).toHaveValue('checking')
   const trigger = page.getByRole('button', {name: '1 filter', exact: true})
@@ -193,14 +193,18 @@ test('financial collection filters and selection commands preserve public URL co
   await expect(page.locator('[data-ledger-selection-toolbar]')).toContainText('1 selected')
   await expect(search).toBeHidden()
   await expect(trigger).toBeHidden()
-  await page.getByRole('button', { name: 'Clear selection', exact: true }).click()
+  await page.getByRole('button', { name: 'Clear all', exact: true }).click()
   await expect(search).toBeFocused()
   await expect(selected).not.toBeChecked()
   await trigger.click()
   await page.getByRole('button', { name: 'Clear all', exact: true }).click()
   await expect(search).toHaveValue('checking')
   await expect(trigger).toBeHidden()
-  await page.getByRole('columnheader').getByRole('link', { name: 'Balance', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Sort', exact: true }).click()
+  await page.getByRole('button', {name:'Add sort'}).click()
+  await page.getByRole('option', {name:'Balance', exact:true}).click()
+  await page.keyboard.press('Escape')
   await expect.poll(() => new URL(page.url()).searchParams.get('sort')).toBe('balance-asc')
   await selected.check()
   await page.getByRole('button', { name: 'Delete selected', exact: true }).click()

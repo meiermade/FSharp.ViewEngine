@@ -39,7 +39,7 @@ const contrast = (state: ReturnType<typeof paint>) => {
 const difference = (a: ReturnType<typeof paint>, b: ReturnType<typeof paint>) => Math.max(...(['background', 'foreground'] as const).flatMap(key => a[key].slice(0, 3).map((value, i) => Math.abs(value - b[key][i]))))
 
 for (const kind of ['button', 'link'] as const) for (const mode of ['light', 'dark'] as const) {
-  test(`${kind} every built-in color and variant has readable, distinguishable ${mode} interaction states @cross-browser`, async ({ page }) => {
+  test(`${kind} every built-in color and variant has readable, distinguishable ${mode} interaction states`, async ({ page }) => {
     // Each journey measures rest, hover and press for 28–35 controls (about 65s locally).
     test.setTimeout(90_000)
     await page.emulateMedia({ colorScheme: mode })

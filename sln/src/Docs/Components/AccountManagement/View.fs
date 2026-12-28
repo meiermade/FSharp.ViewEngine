@@ -342,11 +342,11 @@ module View =
 
                         fveFilter {
                             _id "workspace-filters"
-                            fveFilterGroup {
+                            fveFilterField {
                                 _name "accountType"; _label "Account type"
                                 if workspace.filterType <> "all" then _value workspace.filterType
                                 for title in [ "Asset"; "Liability"; "Equity"; "Revenue"; "Expense" ] do
-                                    fveFilterOption { _value (title.ToLowerInvariant()); Html.text title }
+                                    fveChoiceItem { _value (title.ToLowerInvariant()); Html.text title }
                             }
                         }
                     }
@@ -567,7 +567,7 @@ module View =
                                 for value, label, disabled in
                                     ([ for kind in [ "Asset"; "Liability"; "Equity"; "Revenue"; "Expense" ] ->
                                            (kind, kind, false) ]) do
-                                    fveSelectItem {
+                                    fveChoiceItem {
                                         _value value
                                         _label label
                                         _disabled disabled

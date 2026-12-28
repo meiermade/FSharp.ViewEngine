@@ -22,7 +22,7 @@ module internal ViewAccounts =
                   "Multiple types"
                   ApplicationPage.Accounts
                   [ "accountType", "Asset,Liability" ]
-              state "sorted" "Balance descending" ApplicationPage.Accounts [ "sort", "balance" ]
+              state "sorted" "Total balance, then name within each branch" ApplicationPage.Accounts [ "sort", "total-desc,name-asc" ]
               state "selected" "Rows selected" ApplicationPage.Accounts [ "state", "selected" ]
               state "empty" "No matches" ApplicationPage.Accounts [ "search", "No matching account" ] ]
           sequence =

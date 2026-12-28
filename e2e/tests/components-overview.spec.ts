@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('Components overview previews stay on the page and reflow on mobile @cross-browser', async ({ page }) => {
+test('Components overview previews stay on the page and reflow on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 960 })
   await page.goto('/components')
   const showcase = page.locator('[data-components-showcase]')

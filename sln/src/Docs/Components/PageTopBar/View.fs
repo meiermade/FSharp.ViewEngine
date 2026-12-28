@@ -118,12 +118,12 @@ module View =
                         _ariaLabel "Workspace"
 
                         fveSideNavContent {
-                            fveSideNavItem {
+                            fveTreeLinkItem {
                                 _href "/components"
                                 "Home"
                             }
 
-                            fveSideNavItem {
+                            fveTreeLinkItem {
                                 _href "/components/table"
                                 "Items"
                             }

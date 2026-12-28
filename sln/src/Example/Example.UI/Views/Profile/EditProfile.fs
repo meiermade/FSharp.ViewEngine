@@ -200,7 +200,7 @@ module internal EditProfile =
                             fveSelectContent {
                                 for value, label, disabled in
                                     (options |> List.map (fun (value, label) -> (value, label, false))) do
-                                    fveSelectItem {
+                                    fveChoiceItem {
                                         _value value
                                         _label label
                                         _disabled disabled

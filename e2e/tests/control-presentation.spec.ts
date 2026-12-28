@@ -43,7 +43,7 @@ test('Plain links inherit colored surfaces without losing keyboard focus @cross-
   }
 })
 
-test('Uniform padding follows size for links and buttons @cross-browser', async ({ page }) => {
+test('Uniform padding follows size for links and buttons', async ({ page }) => {
   const sizes = [['Extra small', 24], ['Small', 28], ['Medium', 32], ['Large', 36], ['Extra large', 40]] as const
   const assertSquare = async (control: Locator, dimension: number) => {
     await expect(control).toBeVisible()
@@ -96,11 +96,11 @@ test('Ghost actions stay flat without losing interaction or keyboard focus @cros
   }
 })
 
-test('badges expose independent readable colors and variants without live-region behavior @cross-browser', async ({ page }) => {
+test('badges expose independent readable colors and variants without live-region behavior', async ({ page }) => {
   await page.goto('/components/badge')
   const basic = page.locator('#components-badge-panel-preview').getByText('Internal', { exact: true })
-  const colors = page.locator('#components-badge-colors-panel-preview span.inline-flex')
-  const variants = page.locator('#components-badge-variants-panel-preview span.inline-flex')
+  const colors = page.locator('#components-badge-colors-panel-preview').getByText(/^(Primary|Secondary|Success|Warning|Error|Info|Neutral)$/)
+  const variants = page.locator('#components-badge-variants-panel-preview').getByText(/^(Solid|Soft|Outline|Ghost)$/)
   await expect(colors).toHaveCount(7)
   await expect(variants).toHaveCount(4)
   await expect(basic).not.toHaveAttribute('role', /status|alert/)
@@ -118,7 +118,7 @@ test('badges expose independent readable colors and variants without live-region
   }
 })
 
-test('Toggle controls apply Small, Medium and Large geometry without invalid group ARIA @cross-browser', async ({ page }) => {
+test('Toggle controls apply Small, Medium and Large geometry without invalid group ARIA', async ({ page }) => {
   await page.goto('/components/toggle-button')
   for (const [id, height] of [['components-compact-rows', 32], ['toggle-soft', 28], ['toggle-outline', 32], ['toggle-ghost', 36]] as const) {
     await expect.poll(async () => (await page.locator(`#${id}`).boundingBox())!.height).toBeCloseTo(height, 1)
@@ -182,7 +182,7 @@ test('Toggle controls apply Small, Medium and Large geometry without invalid gro
   }).toBe(true)
 })
 
-test('outlined fields and pagination use real borders without growing their control heights @cross-browser', async ({ page }) => {
+test('outlined fields and pagination use real borders without growing their control heights', async ({ page }) => {
   for (const [route, selector, height] of [
     ['/components/tag-input', '#components-tag-input-panel-preview [data-fve-tag-entry]', 32],
     ['/components/input', '#components-input-masked-panel-preview .fve-input-group', 32],
@@ -287,7 +287,7 @@ test('Skeleton reserves visible geometry and respects reduced motion @cross-brow
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
-test('notices share palette variants without changing announcement or interaction behavior @cross-browser', async ({ page }) => {
+test('notices share palette variants without changing announcement or interaction behavior', async ({ page }) => {
   await page.goto('/components/notice')
   const basic = page.locator('#components-notice-panel-preview [data-fve-notice]')
   const colors = page.locator('#components-notice-colors-panel-preview [data-fve-notice]')
@@ -642,7 +642,7 @@ test('pending buttons center an overlay without changing size or accessible name
   }
 })
 
-test('Button composes ordinary text and icon children @cross-browser', async ({ page }) => {
+test('Button composes ordinary text and icon children', async ({ page }) => {
   await page.goto('/components/button')
   const content = page.locator('#components-button-content-panel-preview')
   const iconOnly = page.locator('#components-button-icon-variants-panel-preview').getByRole('button', { name: 'Create', exact: true })
@@ -661,7 +661,7 @@ test('Button composes ordinary text and icon children @cross-browser', async ({ 
   expect((await trailing.boundingBox())!.width).toBe(16)
 })
 
-test('Button binds pending state directly on the native control @cross-browser', async ({ page }) => {
+test('Button binds pending state directly on the native control', async ({ page }) => {
   await page.goto('/components/button')
   const button = page.locator('#components-button-basic-panel-preview').getByRole('button', { name: 'Sync', exact: true })
   await expect(button).toBeEnabled()

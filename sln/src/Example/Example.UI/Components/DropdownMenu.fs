@@ -241,8 +241,8 @@ module internal DropdownMenu =
 
         let positionArea =
             match config.alignment with
-            | DropdownMenuAlignment.Start -> "block-end span-inline-end"
-            | DropdownMenuAlignment.End -> "block-end span-inline-start"
+            | DropdownMenuAlignment.Start -> PopoverPanel.start
+            | DropdownMenuAlignment.End -> PopoverPanel.finish
 
         let itemContent (content: MenuItemContent) =
             [ if content.pending then
@@ -493,20 +493,12 @@ module internal DropdownMenu =
 
             div {
                 _id menuId
-                _popover "auto"
                 _role "menu"
                 _tabindex -1
                 _ariaLabelledby triggerId
                 _attr ("data-fve-position-area", positionArea)
 
-                _style
-                    $"inset: auto; margin: 0.5rem 0; position-anchor: {anchor}; position-area: {positionArea}; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; width: min(16rem, calc(100vw - 2rem))"
-
-                _class (
-                    ComponentHtml.classes
-                        [ ComponentHtml.popupClasses
-                          "fve-popup fixed z-30 overflow-hidden rounded-[var(--fve-radius-control)] py-1" ]
-                )
+                for attr in PopoverPanel.attributes (Some anchor) positionArea "width: min(16rem, calc(100vw - 2rem))" (Panel.body + " max-h-[calc(100dvh-2rem)] py-1") do attr
 
                 for index, item in config.items |> List.indexed do
                     renderEntry (string index) item

@@ -14,29 +14,32 @@ module internal Controls =
     let selectOptions (options: (string * string) list) selected =
         fveSelectContent {
             if not (options |> List.exists (fst >> (=) selected)) then
-                fveSelectItem { _value selected; _label "Unavailable value" }
+                fveChoiceItem { _value selected; _label "Unavailable value" }
             for value, label in options do
-                fveSelectItem { _value value; _label label }
+                fveChoiceItem { _value value; _label label }
         }
 
-    let accountOptions (accounts: Account list) selected =
+    let accountChoices (accounts: Account list) =
         let byParent = accounts |> List.groupBy _.parentId |> Map.ofList
         let rec items parent : HtmlElement list =
             [ for account in Map.tryFind parent byParent |> Option.defaultValue [] |> List.sortBy _.name do
                   let children = items (Some account.id)
                   if children.IsEmpty then
-                      fveSelectItem { _value (string account.id); _label account.name }
+                      fveChoiceItem { _value (string account.id); _label account.name }
                   else
-                      fveSelectParentItem {
+                      fveChoiceParentItem {
                           _value (string account.id)
                           _label account.name
                           _expanded (isRoot account)
                           yield! children
                       } ]
+        items None
+
+    let accountOptions (accounts: Account list) selected =
         fveSelectContent {
             if not (accounts |> List.exists (fun row -> string row.id = selected)) then
-                fveSelectItem { _value selected; _label "Unavailable value"; _disabled true }
-            yield! items None
+                fveChoiceItem { _value selected; _label "Unavailable value"; _disabled true }
+            yield! accountChoices accounts
         }
 
     let title (query: Query) =
@@ -150,31 +153,3 @@ module internal Controls =
         elif query.state <> "selected" then []
         elif kind = "accounts" then [ "101"; "102" ]
         else [ "201"; "203" ]
-
-    let collectionSort query page ascending descending (label: string) (alignment: string) =
-        let next = if query.sort = ascending then descending else ascending
-        let href = collectionHref { query with sort = next; state = "" } page
-
-        fveTableHead {
-            _class alignment
-
-            if query.sort = ascending then
-                _ariaSort "ascending"
-            elif query.sort = descending then
-                _ariaSort "descending"
-
-            fveLink {
-                _href href
-                _variant LinkVariant.Plain
-                _class "fve-table-sort-control"
-                label
-
-                span {
-                    _ariaHidden true
-
-                    if query.sort = ascending then "↑"
-                    elif query.sort = descending then "↓"
-                    else "↕"
-                }
-            }
-        }

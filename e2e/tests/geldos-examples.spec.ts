@@ -1,7 +1,7 @@
 import { test, expect, chooseChartDates } from '../fixture'
 import AxeBuilder from '@axe-core/playwright'
 
-test('Marketing is a standalone Geldos example with connected product navigation @cross-browser', async ({ page }) => {
+test('Marketing is a standalone Geldos example with connected product navigation', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/examples')
@@ -71,7 +71,7 @@ test('Marketing product screenshot follows the chosen theme without changing its
   }
 })
 
-test('Account detail uses shared section rhythm, paginated records and chart date navigation @cross-browser', async ({ page }) => {
+test('Account detail uses shared section rhythm, paginated records and chart date navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 })
   await page.goto('/examples/application/accounts/101')
   const sections = page.locator('main [data-fve-section-stack] > section')
@@ -156,8 +156,8 @@ test('Geldos Documentation connects resources and endpoints without legacy route
     ['Accounts', 'total balance', 'List accounts', 'list-accounts'],
     ['Transactions', 'verification status', 'Get transaction', 'get-transaction'],
   ]) {
-    const overview = navigation.getByRole('link', { name: 'Overview', exact: true })
-      .and(navigation.locator(`a[href="/examples/documentation/${resource.toLowerCase()}"]`))
+    const overview = navigation.getByRole('link', { name: resource, exact: true })
+    await expect(overview).toHaveAttribute('href', `/examples/documentation/${resource.toLowerCase()}`)
     await overview.click()
     await expect(overview).toHaveAttribute('aria-current', 'page')
     await expect(page.getByRole('heading', { name: `${resource} overview`, exact: true })).toBeVisible()

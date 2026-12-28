@@ -1,5 +1,46 @@
 import { expect, test, type Locator } from '@playwright/test'
 
+test('anchored panels share a surface and only modal drawers dim the page @cross-browser', async ({ page }) => {
+  const desktop = { width: 1440, height: 880 }
+  let reference: string[] | undefined
+  const backdrop = (panel: Locator) => panel.evaluate(el => getComputedStyle(el, '::backdrop').backgroundColor)
+  for (const [route, selector] of [
+    ['dropdown-menu', '#components-dropdown-menu-panel-preview [popovertarget]'],
+    ['popover', '[popovertarget=profile-popover-content]'],
+    ['select?fixtures=1', '#components-select-search-multiple [popovertarget]'],
+    ['input', '#street-address'],
+    ['filter', '#project-filters-trigger'],
+    ['sort', '#orders-sort-trigger'],
+  ]) {
+    await page.setViewportSize(desktop)
+    await page.goto(`/components/${route}`)
+    const trigger = page.locator(selector).first()
+    await trigger.evaluate(el => el.scrollIntoView({ block: 'center' }))
+    if (route === 'input') await trigger.fill('Main')
+    else await trigger.click()
+    const panel = page.locator('.fve-popup:popover-open')
+    await expect(panel).toBeVisible()
+    const surface = await panel.evaluate(el => {
+      const css = getComputedStyle(el)
+      return [css.backgroundColor, css.border, css.borderRadius, css.boxShadow]
+    })
+    reference ??= surface
+    expect(surface, route).toEqual(reference)
+    expect(await backdrop(panel)).toBe('rgba(0, 0, 0, 0)')
+    await expect.poll(async () => {
+      const box = await panel.boundingBox(), button = await trigger.boundingBox()
+      return Math.round(Math.max(box!.y - button!.y - button!.height, button!.y - box!.y - box!.height))
+    }).toBe(8)
+    if (route === 'filter' || route === 'sort') {
+      await page.setViewportSize({ width: 375, height: 800 })
+      const drawer = page.locator('dialog:modal')
+      await expect(drawer).toBeVisible()
+      expect(await backdrop(drawer)).not.toBe('rgba(0, 0, 0, 0)')
+      await expect.poll(() => drawer.evaluate(el => el.getBoundingClientRect().bottom)).toBe(800)
+    }
+  }
+})
+
 async function paint(locator: Locator) {
   return locator.evaluate(element => {
     const style = getComputedStyle(element)
@@ -33,7 +74,7 @@ for (const fixture of [
     page.on('pageerror', error => errors.push(error.message))
     await page.goto('/components/select?fixtures=1')
     const example = page.locator(`#${fixture.id}`)
-    await example.getByRole(fixture.searchable ? 'combobox' : 'button', { name: fixture.label, exact: true }).click()
+    await example.getByRole('button', { name: fixture.label, exact: true }).click()
     const active = example.locator('[role="option"][data-active="true"]')
     const riley = example.getByRole('option', { name: 'Riley Chen', exact: true })
     const jamie = example.getByRole('option', { name: 'Jamie Lee', exact: true })
@@ -70,7 +111,7 @@ for (const fixture of [
       await expect(search).toBeFocused()
     }
     await page.keyboard.press('Escape')
-    await example.getByRole(fixture.searchable ? 'combobox' : 'button', { name: fixture.label, exact: true }).click()
+    await example.getByRole('button', { name: fixture.label, exact: true }).click()
     await expect(active).toHaveCount(0)
     expect(errors).toEqual([])
   })
@@ -225,7 +266,7 @@ test('popup focus retains system-color boundaries and active-target outlines in 
   for (const kind of ['select', 'searchable-select', 'dropdown-menu']) {
     await page.goto(kind === 'dropdown-menu' ? '/components/dropdown-menu' : '/components/select?fixtures=1')
     const example = page.locator(kind === 'dropdown-menu' ? '#components-dropdown-menu-panel-preview' : kind === 'searchable-select' ? '#components-select-search-multiple' : '#components-select-multiple')
-    const control = kind === 'dropdown-menu' ? example.getByRole('button', { name: 'Actions', exact: true }) : example.getByRole(kind === 'select' ? 'button' : 'combobox', { name: kind === 'select' ? 'Team members' : 'Search members', exact: true })
+    const control = kind === 'dropdown-menu' ? example.getByRole('button', { name: 'Actions', exact: true }) : example.getByRole('button', { name: kind === 'select' ? 'Team members' : 'Search members', exact: true })
     if (kind !== 'dropdown-menu') {
       await page.keyboard.press('Tab')
       await control.focus()
@@ -252,7 +293,7 @@ test('popup focus retains system-color boundaries and active-target outlines in 
 
 for (const dark of [false, true]) {
   for (const viewport of [{ width: 1440, height: 1000, scale: 1 }, { width: 320, height: 900, scale: 2 }]) {
-    test(`popup focus uses distinct fills ${dark ? 'dark' : 'light'} ${viewport.width}px ${viewport.scale}x`, async ({ page }, testInfo) => {
+    test(`popup focus uses distinct fills ${dark ? 'dark' : 'light'} ${viewport.width}px ${viewport.scale}x`, async ({ page }) => {
       const errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))
       await page.setViewportSize(viewport)
@@ -263,7 +304,7 @@ for (const dark of [false, true]) {
           document.documentElement.style.fontSize = `${scale * 100}%`
         }, { dark, scale: viewport.scale })
         const example = page.locator(kind === 'dropdown-menu' ? '#components-dropdown-menu-panel-preview' : kind === 'searchable-select' ? '#components-select-search-multiple' : '#components-select-multiple')
-        const control = kind === 'dropdown-menu' ? example.getByRole('button', { name: 'Actions', exact: true }) : example.getByRole(kind === 'select' ? 'button' : 'combobox', { name: kind === 'select' ? 'Team members' : 'Search members', exact: true })
+        const control = kind === 'dropdown-menu' ? example.getByRole('button', { name: 'Actions', exact: true }) : example.getByRole('button', { name: kind === 'select' ? 'Team members' : 'Search members', exact: true })
         if (kind !== 'dropdown-menu') {
           await page.keyboard.press('Tab')
           await control.focus()
@@ -326,7 +367,6 @@ for (const dark of [false, true]) {
           await expect.poll(async () => (await paint(riley)).background).toEqual(rest.background)
           await expect(active).toHaveCount(0)
         }
-        await popup.screenshot({ path: testInfo.outputPath(`${kind}-${dark ? 'dark' : 'light'}-${viewport.width}-${viewport.scale}x.png`) })
         await page.keyboard.press('Escape')
         await expect(popup).toBeHidden()
         await expect(control).toBeFocused()

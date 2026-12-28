@@ -52,6 +52,10 @@ open Docs.ComponentPages.Drawer.View
 open Docs.ComponentPages.FloatingPanel.View
 open Docs.ComponentPages.Tooltip.View
 open Docs.ComponentPages.Filter.View
+open Docs.ComponentPages.ChoiceList.View
+open Docs.ComponentPages.Collapsible.View
+open Docs.ComponentPages.Sort.View
+open Docs.ComponentPages.Tree.View
 open Docs.ComponentPages.Popover.View
 open Docs.ComponentPages.PageTopBar.View
 open Docs.ComponentPages.PageHeader.View
@@ -123,7 +127,9 @@ module ComponentRegistry =
           tagInputRegistration
           errorSummaryRegistration
           selectRegistration
+          choiceListRegistration
           filterRegistration
+          sortRegistration
           timePickerRegistration
           datePickerRegistration
           checkboxRegistration
@@ -133,6 +139,7 @@ module ComponentRegistry =
 
     let navigationRegistrations =
         [ breadcrumbsRegistration
+          treeRegistration
           sideNavRegistration
           tabsRegistration
           paginationRegistration
@@ -145,7 +152,7 @@ module ComponentRegistry =
           popoverRegistration
           tooltipRegistration ]
 
-    let compositionRegistrations = [ pageTopBarRegistration; pageHeaderRegistration; sectionRegistration; disclosureRegistration ]
+    let compositionRegistrations = [ pageTopBarRegistration; pageHeaderRegistration; sectionRegistration; collapsibleRegistration; disclosureRegistration ]
 
     let frameRegistrations =
         [ browserRegistration; phoneRegistration; resizableRegistration; slideRegistration; presentationRegistration ]

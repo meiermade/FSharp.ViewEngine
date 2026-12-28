@@ -290,7 +290,7 @@ module private NavigationView =
         let rec item =
             function
             | NavNode.Page page ->
-                fveSideNavItem {
+                fveTreeLinkItem {
                     _href page.href
                     page.label
                     _id (prefix + page.id)
@@ -299,12 +299,12 @@ module private NavigationView =
                     _data ("selected", string (page.id = activeId) |> _.ToLowerInvariant())
                 }
             | NavNode.ExternalLink(id, label, href) ->
-                fveSideNavItem {
+                fveTreeLinkItem {
                     _href href
                     label
                     _id (prefix + id)
 
-                    fveSideNavBadge {
+                    fveTreeItemBadge {
                         span {
                             _id (prefix + id + "-hint")
                             _class "flex size-4 items-center justify-center"
@@ -323,13 +323,27 @@ module private NavigationView =
                     _ariaDescribedby (prefix + id + "-hint")
                 }
             | NavNode.Group group ->
-                fveSideNavGroup {
-                    _label group.label
+                // The landing page still belongs to the route, search and breadcrumb model.
+                let landing =
+                    group.children |> List.tryPick (function
+                        | NavNode.Page page when Some page.href = group.breadcrumbHref -> Some page
+                        | _ -> None)
+                fveTreeBranch {
                     _id (prefix + group.id)
                     _expanded group.defaultOpen
-
-                    for child in group.children do
-                        item child
+                    match landing with
+                    | None -> fveTreeLabelItem { group.label }
+                    | Some page ->
+                        fveTreeLinkItem {
+                            _href page.href
+                            _data ("docs-nav-link", "true")
+                            _data ("selected", string (page.id = activeId) |> _.ToLowerInvariant())
+                            group.label
+                        }
+                    fveTreeBranchContent {
+                        for child in group.children do
+                            if not (landing |> Option.exists (fun page -> page.id = NavNode.id child)) then item child
+                    }
                 }
 
         let header =

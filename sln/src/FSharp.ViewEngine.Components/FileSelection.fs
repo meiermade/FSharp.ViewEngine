@@ -27,15 +27,13 @@ module internal FileSelection =
             input {
                 for attribute in ComponentElement.attributes (defaults @ (ComponentHtml.safeAttributes (if disabled || readOnly then ["required"] else []) attributes |> ComponentHtml.outerSignals)) do attribute
             }
-            button {
-                _type "button"
+            fveButton {
+                _type "button"; _variant ButtonVariant.Ghost
                 _id (id + "-clear")
                 _dataPreserveAttr "hidden aria-label"
                 _attr ("data-fve-file-clear", "")
-                _ariaLabel "Clear file selection"
                 _hidden true
-                _class "min-h-[var(--fve-control-min-height)] shrink-0 rounded-[var(--fve-radius-control)] px-2 text-[length:var(--fve-control-font-size)] leading-[var(--fve-control-line-height)] text-[var(--fve-muted-text)] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:hover:bg-[linear-gradient(var(--fve-hover-wash),var(--fve-hover-wash))] [&:not([readonly])]:not-disabled:not-aria-disabled:not-aria-busy:active:bg-[linear-gradient(var(--fve-pressed-wash),var(--fve-pressed-wash))] hover:text-[var(--fve-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)] disabled:opacity-50"
-                "Clear"
+                if flag "multiple" then "Clear all" else "Clear"
             }
         }
 

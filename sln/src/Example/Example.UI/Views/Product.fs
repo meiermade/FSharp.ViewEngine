@@ -54,12 +54,6 @@ module Product =
         }
 
     let render (docsUrl: string) page (query: Query) =
-        let query =
-            if page = ApplicationPage.Transactions && query.sort = "name" then
-                { query with sort = "date-desc" }
-            else
-                query
-
         let url = applicationHref query
         let background = backgroundPage query page
 

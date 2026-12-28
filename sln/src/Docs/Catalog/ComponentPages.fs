@@ -66,6 +66,10 @@ open Docs.ComponentPages.Drawer.View
 open Docs.ComponentPages.FloatingPanel.View
 open Docs.ComponentPages.Tooltip.View
 open Docs.ComponentPages.Filter.View
+open Docs.ComponentPages.ChoiceList.View
+open Docs.ComponentPages.Collapsible.View
+open Docs.ComponentPages.Sort.View
+open Docs.ComponentPages.Tree.View
 open Docs.ComponentPages.Popover.View
 open Docs.ComponentPages.PageTopBar.View
 open Docs.ComponentPages.PageHeader.View
@@ -109,6 +113,10 @@ module ComponentCatalog =
         | "resizable" -> Docs.ComponentPages.Resizable.View.examples ()
         | "tooltip" -> Docs.ComponentPages.Tooltip.View.examples ()
         | "filter" -> Docs.ComponentPages.Filter.View.examples ()
+        | "choice-list" -> Docs.ComponentPages.ChoiceList.View.examples ()
+        | "collapsible" -> Docs.ComponentPages.Collapsible.View.examples ()
+        | "sort" -> Docs.ComponentPages.Sort.View.examples ()
+        | "tree" -> Docs.ComponentPages.Tree.View.examples ()
         | "popover" -> Docs.ComponentPages.Popover.View.examples ()
         | "message" -> Docs.ComponentPages.Message.View.examples ()
         | "loading-indicator" -> Docs.ComponentPages.LoadingIndicator.View.examples ()
@@ -237,6 +245,10 @@ module ComponentCatalog =
           floatingPanelRegistration.path, floatingPanelPage
           tooltipRegistration.path, tooltipPage
           filterRegistration.path, filterPage
+          choiceListRegistration.path, choiceListPage
+          collapsibleRegistration.path, collapsiblePage
+          sortRegistration.path, sortPage
+          treeRegistration.path, treePage
           popoverRegistration.path, popoverPage
           pageTopBarRegistration.path, pageTopBarPage
           pageHeaderRegistration.path, pageHeaderPage

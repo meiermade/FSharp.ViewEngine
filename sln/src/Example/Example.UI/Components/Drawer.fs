@@ -64,7 +64,7 @@ module internal Drawer =
             "footer",
             ComponentElement.render
                 "div"
-                [ _class "flex shrink-0 flex-wrap justify-end gap-3 border-t border-[var(--fve-border)] p-5" ]
+                [ _class [Panel.footer; "flex flex-wrap justify-end gap-3 p-5"] ]
                 attributes
                 children
         )
@@ -178,7 +178,7 @@ module internal Drawer =
  ]
                     attributes)
                 [ div {
-                      _class "flex h-full flex-col"
+                      _class [Panel.stack; "h-full"]
 
                       if navigation then
                           h2 { _id titleId; _class "sr-only"; title }
@@ -187,7 +187,7 @@ module internal Drawer =
                           | None -> ()
                       else
                           div {
-                              _class "flex shrink-0 items-start justify-between gap-4 border-b border-[var(--fve-border)] p-5"
+                              _class [Panel.header; "flex items-start justify-between gap-4 p-5"]
                               div {
                                   _class "min-w-0 flex-1"
                                   h2 { _id titleId; _class "text-lg font-semibold [overflow-wrap:anywhere]"; title }
@@ -201,7 +201,7 @@ module internal Drawer =
 
                       div {
                           _class (ComponentHtml.classes [
-                              "min-h-0 overflow-y-auto"
+                              Panel.body
                               if not footerAfterContent then "flex-1"
                               if not navigation then
                                   if footerAfterContent then "px-5 pt-5 pb-3" else "p-5" ])

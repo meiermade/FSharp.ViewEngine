@@ -1,6 +1,9 @@
 import { rocket } from './datastar-rocket.1.0.5.js';
+import { popoverPanel } from './popover-panel.js';
 
 function setup({ host, $$, effect, cleanup }) {
+    const inline = host.localName === 'fve-choice-list';
+    const owners = 'fve-select,fve-input-suggestions,fve-choice-list';
     const suggesting = host.localName === 'fve-input-suggestions';
     let highlightFirst = false, hidingEmpty = false;
     const events = new AbortController(), options = { signal: events.signal };
@@ -10,9 +13,11 @@ function setup({ host, $$, effect, cleanup }) {
     let settings = readSettings(), baseline = settings.initial, frame;
     let pointerX = NaN, pointerY = NaN;
     const fieldId = host.dataset.fveSelectField;
-    const trigger = () => host.querySelector('[data-fve-select-trigger-control]');
-    const popup = () => [...host.querySelectorAll('[data-fve-select-content]')].find(el => el.closest('fve-select,fve-input-suggestions') === host);
+    const trigger = () => inline && !settings.searchable ? listbox() : host.querySelector('[data-fve-select-trigger-control]');
+    const popup = () => [...host.querySelectorAll('[data-fve-select-content]')].find(el => el.closest(owners) === host);
     const listbox = () => popup()?.querySelector('[data-fve-select-options]');
+    const results = () => popup()?.querySelector('[data-fve-select-results]') || popup();
+    const search = () => inline || suggesting ? trigger() : popup()?.querySelector('[data-fve-select-search]');
     const rowSelector = '[data-fve-option-value]';
     const allOptions = () => [...(listbox()?.querySelectorAll(rowSelector) || [])];
     const selectable = item => !item.hasAttribute('data-fve-option-disabled') && !settings.blocked.includes(item.dataset.fveOptionValue);
@@ -33,14 +38,14 @@ function setup({ host, $$, effect, cleanup }) {
     const text = (node, value) => { if (node && node.textContent !== value) node.textContent = value; };
     const name = () => {
       const control = trigger();
-      return control?.getAttribute('aria-labelledby')?.split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ') || control?.getAttribute('aria-label') || [...(control?.labels || [])].map(label => label.textContent.trim()).join(' ') || settings.label;
+      return control?.getAttribute('aria-labelledby')?.split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ') || control?.getAttribute('aria-label') || [...(control?.labels || [])].map(label => label.textContent.trim()).join(' ') || settings.label || control?.textContent.trim() || 'Choices';
     };
     const initial = [...host.querySelectorAll('[data-fve-select-values] input')].map(field => ({ value: field.value, label: field.dataset.fveChoiceLabel || settings.initial.find(item => item.value === field.value)?.label || '' })).filter(item => settings.multiple || item.label);
     let committed = trigger()?.value;
-    $$('selected', initial); $$('query', settings.query); $$('open', false);
+    $$('selected', initial); $$('query', settings.query); $$('open', inline);
     $$('active', ''); $$('typeahead', ''); $$('typeaheadTime', 0);
     const ready = () => {
-      const panel = popup();
+      const panel = results();
       return panel && !panel.hasAttribute('data-fve-select-loading') && (!panel.hasAttribute('data-fve-select-query') || panel.dataset.fveSelectQuery === $$.query);
     };
     const visible = () => allOptions().filter(item => !item.disabled && !item.closest('[hidden]'));
@@ -102,17 +107,18 @@ function setup({ host, $$, effect, cleanup }) {
     };
     const position = () => {
       const panel = popup(), control = trigger();
-      if (!panel?.isConnected || !control || !panel.matches(':popover-open')) return;
+      if (!panel?.isConnected || !control || !overlay.visible()) return;
       const scroll = listbox() || panel, bounds = control.getBoundingClientRect(), viewport = window.visualViewport;
       const top = (viewport?.offsetTop || 0) + 8, bottom = (viewport?.offsetTop || 0) + (viewport?.height || innerHeight) - 8;
-      panel.style.positionArea = settings.position; panel.style.margin = '0.25rem 0'; panel.style.translate = '';
+      panel.style.positionArea = settings.position; panel.style.margin = ''; panel.style.translate = '';
       panel.style.top = 'auto'; panel.style.bottom = 'auto'; panel.style.left = 'auto'; panel.style.right = 'auto';
       const leftEdge = (viewport?.offsetLeft || 0) + 8, rightEdge = (viewport?.offsetLeft || 0) + (viewport?.width || innerWidth) - 8;
       const available = Math.max(0, rightEdge - leftEdge);
       panel.style.minWidth = Math.min(bounds.width, available) + 'px';
       panel.style.maxWidth = available + 'px';
       panel.style.width = suggesting ? 'anchor-size(width)' : 'max-content'; panel.style.maxHeight = '';
-      const limit = parseFloat(getComputedStyle(panel).maxHeight), padding = parseFloat(getComputedStyle(panel).paddingTop) || 0;
+      const style = getComputedStyle(panel), gap = parseFloat(style.marginTop);
+      const limit = parseFloat(style.maxHeight), padding = parseFloat(style.paddingTop) || 0;
       panel.style.maxHeight = Math.max(0, Math.min(limit, bottom - top)) + 'px';
       if (settings.aligned && scroll.getAttribute('role') !== 'tree' && !matchMedia('(pointer: coarse)').matches) {
         scroll.scrollTop = 0;
@@ -131,9 +137,9 @@ function setup({ host, $$, effect, cleanup }) {
           }
         }
       }
-      const below = Math.max(0, bottom - bounds.bottom), above = Math.max(0, bounds.top - top), useBelow = below >= panel.offsetHeight || below >= above;
+      const below = Math.max(0, bottom - bounds.bottom - gap), above = Math.max(0, bounds.top - top - gap), useBelow = below >= panel.offsetHeight || below >= above;
       panel.style.positionArea = useBelow ? settings.position : settings.position.replace('block-end', 'block-start');
-      panel.style.maxHeight = Math.max(0, Math.min(limit, (useBelow ? below : above) - 4)) + 'px';
+      panel.style.maxHeight = Math.max(0, Math.min(limit, useBelow ? below : above)) + 'px';
       const box = panel.getBoundingClientRect();
       const shift = Math.max(leftEdge, Math.min(box.left, rightEdge - box.width)) - box.left;
       // A left inset can change the browser's anchor fallback and move the popup again.
@@ -149,8 +155,8 @@ function setup({ host, $$, effect, cleanup }) {
       const selected = panel.querySelector('[role=option][aria-selected=true]');
       if (selected) { const itemTop = selected.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop; scroll.scrollTop = Math.max(0, itemTop + selected.offsetHeight / 2 - scroll.clientHeight / 2); }
     };
-    const positionSoon = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(position); };
-    const syncSelection = (control, selected) => {
+    const positionSoon = () => { if (inline) return; cancelAnimationFrame(frame); frame = requestAnimationFrame(position); };
+    const syncSelection = selected => {
       const values = host.querySelector('[data-fve-select-values]');
       const needed = settings.multiple || selected.length ? selected : [{ value: '', label: '' }];
       const fields = [...values.querySelectorAll('input')];
@@ -161,43 +167,35 @@ function setup({ host, $$, effect, cleanup }) {
         if (field.name !== settings.name) field.name = settings.name;
         if (field.value !== choice.value) field.value = choice.value;
         set(field, 'data-fve-choice-label', choice.label);
-        if (field.disabled !== settings.disabled) field.disabled = settings.disabled;
+        const disabled = settings.disabled || !settings.name;
+        if (field.disabled !== disabled) field.disabled = disabled;
       });
       for (const field of fields.slice(needed.length)) field.remove();
       const summary = selected.length ? selected.slice(0, 2).map(item => item.label).join(', ') + (selected.length > 2 ? ' + ' + (selected.length - 2) + ' more' : '') : settings.placeholder;
       text(host.querySelector('[data-fve-select-label]'), summary);
-      if (settings.searchable) {
-        const display = $$.open ? $$.query : selected.length ? summary : '';
-        if (control.value !== display) control.value = display;
-        // Keep the identifying leaf visible when the complete path does not fit.
-        const path = selected.length === 1 && summary.includes(' / ') && listbox()?.querySelector('[data-fve-branch]');
-        if (!$$.open && path && control.clientWidth && control.scrollWidth > control.clientWidth) {
-          const parts = display.split(' / ');
-          if (parts.length > 2) control.value = `${parts[0]} / … / ${parts.at(-1)}`;
-          if (control.scrollWidth > control.clientWidth) control.value = `… / ${parts.at(-1)}`;
-          if (control.scrollWidth > control.clientWidth) control.value = parts.at(-1);
-        }
-        control.placeholder = $$.open && selected.length ? (path ? summary.split(' / ').at(-1) : summary) : settings.placeholder;
-      }
+      const input = settings.searchable && search();
+      if (input && input.value !== $$.query) input.value = $$.query;
       text(host.querySelector('[data-fve-select-announcement]'), selected.length + ' selected');
     };
     const synchronize = () => {
       const panel = popup(), control = trigger();
       if (!host.isConnected || !control || !panel || !listbox()) return;
       const label = name(), selected = $$.selected;
-      if (!suggesting) syncSelection(control, selected);
+      if (!suggesting) syncSelection(selected);
+      const editor = settings.searchable ? search() : control;
+      if (!editor) return;
       const loaded = ready();
       panel.id ||= fieldId + '-popup'; listbox().id ||= fieldId + '-options';
-      set(control, 'aria-controls', listbox().id);
-      if (!settings.searchable) set(control, 'popovertarget', panel.id);
-      else {
+      if (editor !== listbox()) set(editor, 'aria-controls', listbox().id);
+      if (!inline && !suggesting) set(control, 'popovertarget', panel.id);
+      if (inline && !settings.searchable) listbox().tabIndex = settings.unavailable ? -1 : 0;
+      if (settings.searchable) {
         const pending = suggesting ? panel.hasAttribute('data-fve-select-loading') : !loaded;
-        set(control, 'aria-busy', settings.pending || ($$.open && pending) ? 'true' : null);
+        set(editor, 'aria-busy', settings.pending || ($$.open && pending) ? 'true' : null);
         listbox().tabIndex = -1;
         const clearSearch = host.querySelector('[data-fve-select-action=clear-search]');
         set(clearSearch, 'aria-label', 'Clear Search ' + label);
         hidden(clearSearch, !$$.open || !$$.query);
-        hidden(host.querySelector('[data-fve-select-chevron]'), $$.open && !!$$.query);
       }
       set(panel, 'aria-label', label + ' options'); set(listbox(), 'aria-label', label);
       set(listbox(), 'aria-multiselectable', settings.multiple ? 'true' : null); set(listbox(), 'aria-required', settings.required);
@@ -207,7 +205,7 @@ function setup({ host, $$, effect, cleanup }) {
       const tree = items.some(item => item.hasAttribute('data-fve-branch'));
       if (!suggesting) {
         set(listbox(), 'role', tree ? 'tree' : 'listbox');
-        set(control, 'aria-haspopup', tree ? 'tree' : 'listbox');
+        if (editor !== listbox()) set(editor, 'aria-haspopup', tree ? 'tree' : 'listbox');
       }
       if (tree) filterTree(items, loaded, query);
       for (const item of items) {
@@ -229,12 +227,14 @@ function setup({ host, $$, effect, cleanup }) {
         }
       }
       for (const group of listbox().querySelectorAll('[role=group][aria-label]')) hidden(group, !group.querySelector('[data-fve-option-label]:not([hidden])'));
-      hidden(panel.querySelector('[data-fve-select-multiple-actions]'), !settings.multiple);
-      const all = panel.querySelector('[data-fve-select-action=all]'), clear = panel.querySelector('[data-fve-select-action=clear]');
-      const actionLabel = settings.searchable && !settings.filter ? 'Select all results' : 'Select all';
-      text(all, actionLabel); set(all, 'aria-label', actionLabel + ' ' + label);
-      all.disabled = settings.unavailable || !loaded || !items.some(option => matches(option) && option.getAttribute('aria-selected') !== 'true');
-      set(clear, 'aria-label', 'Clear ' + label); clear.disabled = settings.unavailable || !selected.length;
+      if (settings.multiple) {
+        hidden(panel.querySelector('[data-fve-select-multiple-actions]'), inline && !!host.closest('fve-filter'));
+        const all = panel.querySelector('[data-fve-select-action=all]'), clear = panel.querySelector('[data-fve-select-action=clear]');
+        set(all, 'aria-label', (settings.searchable && !settings.filter ? 'Select all results ' : 'Select all ') + label);
+        all.disabled = settings.unavailable || !loaded || !items.some(option => matches(option) && option.getAttribute('aria-selected') !== 'true');
+        set(clear, 'aria-label', 'Clear all ' + label);
+        clear.disabled = settings.unavailable || !selected.length;
+      }
       hidden(panel.querySelector('[data-fve-select-busy]'), loaded); hidden(panel.querySelector('[data-fve-select-error]'), !loaded);
       hidden(panel.querySelector('[data-fve-select-footer]'), !loaded);
       const anyMatch = items.some(item => !item.hidden);
@@ -242,13 +242,14 @@ function setup({ host, $$, effect, cleanup }) {
       const currentResults = loaded && (anyMatch || panel.hasAttribute('data-fve-select-query'));
       const expanded = $$.open && !settings.unavailable && (!suggesting || (currentResults && control.matches(':focus')));
       const active = expanded && $$.active && items.some(i => i.id === $$.active && !i.disabled && !i.closest('[hidden]')) ? $$.active : null;
-      set(control, 'aria-expanded', expanded);
-      if (settings.searchable || !settings.multiple) set(control, 'aria-activedescendant', active);
+      if (inline && control !== listbox()) set(control, 'aria-expanded', expanded);
+      if (editor.matches('[role=combobox]')) set(editor, 'aria-activedescendant', active);
       set(listbox(), 'aria-activedescendant', active);
-      if (expanded && !panel.matches(':popover-open')) { panel.showPopover({ source: control }); positionSoon(); }
-      else if (!expanded && panel.matches(':popover-open')) {
+      if (inline) return;
+      if (expanded && !overlay.visible()) { overlay.show(); positionSoon(); }
+      else if (!expanded && overlay.visible()) {
         hidingEmpty = suggesting && $$.open;
-        panel.hidePopover();
+        overlay.hide();
         hidingEmpty = false;
       }
     };
@@ -262,7 +263,7 @@ function setup({ host, $$, effect, cleanup }) {
       }
       host.dispatchEvent(new CustomEvent('fve-select-change', { bubbles: true, detail: { value: values[0] || '', values, selected: choices, option } }));
     };
-    const focusContent = () => (settings.searchable ? trigger() : listbox())?.focus();
+    const focusContent = () => (settings.searchable ? search() : listbox())?.focus({preventScroll:true});
     const activate = item => { $$.active = item?.id || ''; queueMicrotask(() => { if (item?.isConnected && $$.open) row(item).scrollIntoView({ block: 'nearest' }); }); };
     const preferred = () => visible().find(item => item.getAttribute('aria-selected') === 'true') || visible()[0];
     const open = () => {
@@ -273,7 +274,7 @@ function setup({ host, $$, effect, cleanup }) {
         }
       }
       $$.open = true; synchronize();
-      (settings.multiple && !settings.searchable ? listbox() : trigger()).focus();
+      if (settings.searchable || !trigger().matches('[role=combobox]')) focusContent(); else trigger().focus();
     };
     const choose = item => {
       if (!item || item.disabled || settings.unavailable || !ready()) return;
@@ -293,7 +294,7 @@ function setup({ host, $$, effect, cleanup }) {
         return;
       }
       if (settings.multiple) { changed($$.selected.some(item => item.value === value) ? $$.selected.filter(item => item.value !== value) : [...$$.selected, { value, label }], item); focusContent(); }
-      else { $$.open = false; trigger().focus(); changed([{ value, label }], item); }
+      else { $$.open = inline; trigger().focus(); changed([{ value, label }], item); }
     };
     host.addEventListener('input', event => {
       if (!settings.multiple && event.target.matches('[data-fve-select-values] input')) {
@@ -301,7 +302,7 @@ function setup({ host, $$, effect, cleanup }) {
         $$.selected = item ? [choiceOf(item)] : [];
         synchronize(); return;
       }
-      if (!settings.searchable || event.target !== trigger() || settings.unavailable) return;
+      if (!settings.searchable || event.target !== search() || settings.unavailable) return;
       // Notify native bindings on acceptance without starting another search.
       if (suggesting && !event.isTrusted && event.inputType === 'insertReplacementText') return;
       $$.query = event.target.value; $$.active = '';
@@ -311,16 +312,13 @@ function setup({ host, $$, effect, cleanup }) {
       positionSoon();
     }, options);
     host.addEventListener('change', event => {
-      if (!settings.searchable || event.target !== trigger()) return;
+      if (!settings.searchable || event.target !== search()) return;
       // Ignore search drafts and the browser's blur event after an explicit selection.
       if (!suggesting || event.target.value === committed) event.stopPropagation();
       else committed = event.target.value;
     }, { ...options, capture: true });
-    host.addEventListener('focusin', event => {
-      if (event.target === trigger() && settings.searchable && !suggesting && !$$.open) trigger().select();
-    }, options);
     host.addEventListener('focusout', event => {
-      if (settings.searchable && !host.contains(event.relatedTarget)) { highlightFirst = false; $$.open = false; }
+      if ((settings.searchable || settings.multiple) && !host.contains(event.relatedTarget)) { highlightFirst = false; $$.open = inline; }
     }, options);
     host.addEventListener('click', event => {
       const item = event.target.closest('[data-fve-option-value]');
@@ -328,11 +326,11 @@ function setup({ host, $$, effect, cleanup }) {
     }, { ...options, capture: true });
     host.addEventListener('mousedown', event => { if (event.target.closest('[data-fve-option-value], [data-fve-branch-row], [data-fve-select-action]')) event.preventDefault(); }, options);
     host.addEventListener('click', event => {
-      if (event.defaultPrevented || event.target.closest('fve-select,fve-input-suggestions') !== host) return;
-      if (trigger()?.contains(event.target)) {
-        if (settings.searchable) { if (!suggesting && !$$.open) open(); return; }
+      if (event.defaultPrevented || event.target.closest(owners) !== host) return;
+      if (!inline && trigger()?.contains(event.target)) {
+        if (suggesting) return;
         event.preventDefault();
-        if ($$.open) $$.open = false; else { open(); if (!settings.multiple) activate(preferred()); }
+        if ($$.open) $$.open = false; else { open(); if (!settings.multiple && !settings.searchable) activate(preferred()); }
         return;
       }
       const item = event.target.closest(rowSelector);
@@ -345,7 +343,7 @@ function setup({ host, $$, effect, cleanup }) {
       if (!action || settings.unavailable) return;
       switch (action.dataset.fveSelectAction) {
         case 'clear-search': {
-          const control = trigger();
+          const control = search();
           control.focus(); control.value = '';
           control.dispatchEvent(new Event('input', { bubbles: true }));
           break;
@@ -358,20 +356,30 @@ function setup({ host, $$, effect, cleanup }) {
       }
     }, options);
     host.addEventListener('keydown', event => {
-      if (event.defaultPrevented || event.isComposing || settings.unavailable || event.target.closest('fve-select,fve-input-suggestions') !== host) return;
+      if (event.defaultPrevented || event.isComposing || settings.unavailable || event.target.closest(owners) !== host) return;
+      if (inline && (event.key === 'Tab' || event.key === 'Escape' || (event.altKey && event.key === 'ArrowUp'))) return;
       const searching = settings.searchable, onTrigger = event.target === trigger();
-      if (suggesting && !popup().matches(':popover-open') && event.key !== 'Escape') return;
-      if (searching && $$.open && event.key === 'Tab') {
-        // Top-layer popovers do not follow the input in every browser's tab order.
-        const first = popup().querySelector('[data-fve-select-multiple-actions]:not([hidden]) button:enabled, [data-fve-select-footer]:not([hidden]) :is(button:enabled,a[href])');
-        if (first && onTrigger && !event.shiftKey) { event.preventDefault(); first.focus(); return; }
-        if (event.target === first && event.shiftKey) { event.preventDefault(); trigger().focus(); return; }
+      if (searching && onTrigger && !inline && !suggesting && !$$.open && event.key.length === 1 && event.key !== ' ' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+        event.preventDefault();
+        open();
+        const input = search();
+        input.value = event.key;
+        input.dispatchEvent(new InputEvent('input', { bubbles:true, data:event.key, inputType:'insertText' }));
         return;
       }
-      if (!onTrigger && event.target !== listbox() && event.key !== 'Escape') return;
+      if (suggesting && !overlay.visible() && event.key !== 'Escape') return;
+      if ((searching || settings.multiple) && $$.open && event.key === 'Tab') {
+        // Top-layer popovers do not follow the input in every browser's tab order.
+        const source = searching ? search() : listbox();
+        const first = popup().querySelector('[data-fve-select-multiple-actions]:not([hidden]) button:enabled, [data-fve-select-footer]:not([hidden]) :is(button:enabled,a[href])');
+        if (first && event.target === source && !event.shiftKey) { event.preventDefault(); first.focus(); return; }
+        if (event.target === first && event.shiftKey) { event.preventDefault(); source.focus(); return; }
+        return;
+      }
+      if (!onTrigger && event.target !== search() && event.target !== listbox() && event.key !== 'Escape') return;
       const available = visible(), index = available.findIndex(item => item.id === $$.active), key = event.key;
       if (key === 'Escape' && $$.open) { highlightFirst = false; event.preventDefault(); event.stopPropagation(); $$.open = false; $$.typeahead = ''; synchronize(); trigger().focus(); }
-      else if (key === 'Tab' && $$.open) { if (!settings.multiple) choose(available[index]); else trigger().focus(); $$.open = false; }
+      else if (key === 'Tab' && $$.open) { choose(available[index]); $$.open = false; }
       else if (event.altKey && key === 'ArrowUp' && $$.open && !searching) { event.preventDefault(); if (!settings.multiple) choose(available[index]); else { $$.open = false; synchronize(); trigger().focus(); } }
       else if ($$.open && index >= 0 && (key === 'ArrowLeft' || key === 'ArrowRight') && (!searching || !$$.query || event.altKey) && listbox().getAttribute('role') === 'tree') {
         const item = available[index], right = key === 'ArrowRight';
@@ -388,6 +396,7 @@ function setup({ host, $$, effect, cleanup }) {
         else activate(available[Math.max(0, Math.min(available.length - 1, (index < 0 ? 0 : index + (key === 'ArrowDown' ? 1 : -1))))]);
       } else if ((key === 'Home' || key === 'End') && !searching) { event.preventDefault(); open(); activate(key === 'Home' ? visible()[0] : visible().at(-1)); }
       else if (!searching && (key === 'PageUp' || key === 'PageDown')) { event.preventDefault(); open(); activate(visible()[Math.max(0, Math.min(visible().length - 1, index < 0 ? 0 : index + (key === 'PageDown' ? 10 : -10)))]); }
+      else if (key === 'Enter' && searching && !suggesting && event.target === search() && index < 0) event.preventDefault();
       else if (key === 'Enter' && (!searching || ($$.open && index >= 0)) || !searching && key === ' ') { event.preventDefault(); if ($$.open && index >= 0) choose(available[index]); else { open(); activate(preferred()); } }
       else if (!searching && key.length === 1 && key !== ' ' && !event.altKey && !event.ctrlKey && !event.metaKey) {
         event.preventDefault(); $$.typeahead = Date.now() - $$.typeaheadTime > 700 ? key.toLowerCase() : $$.typeahead + key.toLowerCase(); $$.typeaheadTime = Date.now(); open();
@@ -402,6 +411,8 @@ function setup({ host, $$, effect, cleanup }) {
     }, options);
     host.addEventListener('pointerout', event => { const item = event.target.closest(rowSelector); if (item && !item.contains(event.relatedTarget) && moved(event) && $$.active === item.id) $$.active = ''; }, options);
     window.addEventListener('pointermove', event => { pointerX = event.clientX; pointerY = event.clientY; }, options);
+    // Handle combobox keys before the panel's generic Escape behavior.
+    const overlay = inline ? null : popoverPanel(host, popup, trigger, events.signal);
     host.addEventListener('beforetoggle', event => {
       if (event.target !== popup() || hidingEmpty) return;
       $$.open = event.newState === 'open';
@@ -411,10 +422,7 @@ function setup({ host, $$, effect, cleanup }) {
       }
       if (!suggesting) host.dispatchEvent(new CustomEvent($$.open ? 'fve-select-open' : 'fve-select-close', { bubbles: true, detail: { query: $$.query } }));
     }, { ...options, capture: true });
-    window.addEventListener('resize', () => {
-      if (!$$.open && !suggesting && settings.searchable) syncSelection(trigger(), $$.selected);
-      positionSoon();
-    }, options);
+    window.addEventListener('resize', positionSoon, options);
     window.addEventListener('scroll', event => { if (!(event.target instanceof Node && popup()?.contains(event.target))) positionSoon(); }, { ...options, capture: true });
     const reconcile = () => {
       if (!host.isConnected) return;
@@ -424,7 +432,7 @@ function setup({ host, $$, effect, cleanup }) {
       }
       if (next.query !== settings.query) $$.query = next.query;
       settings = next;
-      if (settings.unavailable) $$.open = false;
+      if (settings.unavailable) $$.open = inline;
       if ($$.active && !listbox()?.contains(document.getElementById($$.active))) $$.active = '';
       synchronize();
       if ($$.open) positionSoon();
@@ -440,12 +448,13 @@ function setup({ host, $$, effect, cleanup }) {
         if (event.defaultPrevented || !host.isConnected) return;
         highlightFirst = false;
         if (suggesting) committed = trigger().value;
-        $$.selected = baseline; $$.query = settings.query; $$.active = ''; $$.open = false; synchronize();
+        $$.selected = baseline; $$.query = settings.query; $$.active = ''; $$.open = inline; synchronize();
       });
     }, { ...options, capture: true });
     effect(synchronize);
     cleanup(() => { events.abort(); observer.disconnect(); cancelAnimationFrame(frame); });
 }
 
+rocket('fve-choice-list', { mode: 'light', setup });
 rocket('fve-select', { mode: 'light', setup });
 rocket('fve-input-suggestions', { mode: 'light', setup });

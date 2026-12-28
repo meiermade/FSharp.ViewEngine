@@ -151,7 +151,7 @@ module ExistingProjectConsumer =
             _value "/"
 
             fveSideNavContent {
-                fveSideNavItem {
+                fveTreeLinkItem {
                     _href "/"
                     "Home"
                 }
@@ -220,11 +220,11 @@ module ExistingProjectConsumer =
                     _value (encodeCurrency USD)
 
                     fveSelectContent {
-                        fveSelectGroup {
+                        fveChoiceGroup {
                             _label "Currencies"
 
                             for currency, label in [ USD, "US Dollar"; EUR, "Euro" ] do
-                                fveSelectItem {
+                                fveChoiceItem {
                                     _value (encodeCurrency currency)
                                     label
                                 }
@@ -247,12 +247,12 @@ module ExistingProjectConsumer =
                     _searchable true
 
                     fveSelectContent {
-                        fveSelectItem {
+                        fveChoiceItem {
                             _value "alex"
                             "Alex"
                         }
 
-                        fveSelectItem {
+                        fveChoiceItem {
                             _value "jamie"
                             "Jamie"
                         }
@@ -385,7 +385,7 @@ module ExistingProjectConsumer =
         fveSelectContent {
             _id "fve-select-currency-popup"
 
-            fveSelectItem {
+            fveChoiceItem {
                 _value (encodeCurrency EUR)
                 "Euro"
             }

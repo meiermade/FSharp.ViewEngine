@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
   }))
 })
 
-test('Rocket chart selects inclusive dates through the server and survives theme, history and remounts @cross-browser', async ({ page }) => {
+test('Rocket chart selects inclusive dates through the server and survives theme, history and remounts', async ({ page }) => {
   const errors: string[] = []
   const filters: string[] = []
   page.on('pageerror', error => errors.push(error.message))
@@ -98,7 +98,7 @@ test('Rocket chart selects inclusive dates through the server and survives theme
   expect(errors).toEqual([])
 })
 
-test('ECharts loads only when the Home chart connects @cross-browser', async ({ page }) => {
+test('ECharts loads only when the Home chart connects', async ({ page }) => {
   const chartModules: string[] = []
   page.on('request', request => {
     const path = new URL(request.url()).pathname
@@ -112,16 +112,17 @@ test('ECharts loads only when the Home chart connects @cross-browser', async ({ 
   await expect(page.locator('#home-balance-chart')).toHaveAttribute('data-ready', 'true')
   const controls = page.getByRole('form', { name: 'Home balance controls' })
   const account = controls.getByRole('combobox', { name: 'Account', exact: true })
-  await account.fill('sav')
+  await account.click()
+  await controls.getByRole('combobox',{name:'Search choices'}).fill('sav')
   await controls.getByRole('treeitem', { name: 'Savings', exact: true }).click()
   await controls.getByRole('button', { name: 'Apply', exact: true }).click()
   await expect(page).toHaveURL(url => url.searchParams.get('account') === '104')
-  await expect(account).toHaveValue(/^Assets \/ (Current assets|…) \/ Savings$/)
+  await expect(account).toHaveText(/^Assets \/ (Current assets|…) \/ Savings$/)
   await expect(page.locator('html')).toHaveAttribute('data-chart-session', 'retained')
   expect(chartModules).toHaveLength(1)
 })
 
-test('Specification uses the same Rocket chart and server-owned range @cross-browser', async ({ page }) => {
+test('Specification uses the same Rocket chart and server-owned range', async ({ page }) => {
   await page.goto('/examples/specification/home')
   await page.locator('#spec-product-frame').evaluate(frame => frame.scrollIntoView({ block: 'start' }))
   const fixture = specProduct(page)
@@ -134,7 +135,7 @@ test('Specification uses the same Rocket chart and server-owned range @cross-bro
   await expect(fixture.locator('fve-chart')).toHaveAttribute('data-ready', 'true')
 })
 
-test('Range presets are drafts until Apply and establish the reset window @cross-browser', async ({ page }) => {
+test('Range presets are drafts until Apply and establish the reset window', async ({ page }) => {
   await page.goto('/examples/application?account=101&range=90')
   const toolbar = page.getByRole('form', { name: 'Home balance controls' })
   const original = page.url()

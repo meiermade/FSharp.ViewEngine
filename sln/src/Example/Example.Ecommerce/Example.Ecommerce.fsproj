@@ -21,17 +21,17 @@
       <Compile Include="Components/Carousel.fs" />
       <Compile Include="Components/ColorSwatch.fs" />
       <Compile Include="Components/ColorMode.fs" />
+      <Compile Include="Components/PopoverPanel.fs" />
       <Compile Include="Components/ChoiceSelection.fs" />
       <Compile Include="Components/Suggestions.fs" />
+      <Compile Include="Components/ChoiceList.fs" />
       <Compile Include="Components/Select.fs" />
       <Compile Include="Components/DropdownMenu.fs" />
       <Compile Include="Components/InputGroup.fs" />
       <Compile Include="Components/Link.fs" />
       <Compile Include="Components/MaskedValue.fs" />
       <Compile Include="Components/Input.fs" />
-      <Compile Include="Components/Popover.fs" />
-      <Compile Include="Components/NativeOverlay.fs" />
-      <Compile Include="Components/Drawer.fs" />
+      <Compile Include="Components/CollectionPanel.fs" />
       <Compile Include="Components/Filter.fs" />
       <None Include="Components/Assets/datastar-LICENSE.txt" />
       <None Include="Components/Assets/datastar-rocket.1.0.5.js" />
@@ -45,13 +45,12 @@
       <None Include="Components/Assets/bootstrap-icons.1.13.1.provenance.json" />
       <None Include="Components/Assets/number-input.js" />
       <None Include="Components/Assets/carousel.js" />
+      <None Include="Components/Assets/popover-panel.js" />
       <None Include="Components/Assets/select.js" />
       <None Include="Components/Assets/dropdown-menu.js" />
       <None Include="Components/Assets/link.js" />
       <None Include="Components/Assets/masked-value.js" />
-      <None Include="Components/Assets/popover.js" />
-      <None Include="Components/Assets/native-overlay.js" />
-      <None Include="Components/Assets/drawer.js" />
+      <None Include="Components/Assets/collection-panel.js" />
       <None Include="Components/Assets/filter.js" />
       <None Include="fve.json" />
   </ItemGroup>

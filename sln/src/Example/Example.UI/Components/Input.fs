@@ -57,4 +57,6 @@ module InputDsl =
     /// The value fills the field; a label or rich content can describe the suggestion.
     let fveInputSuggestion = ComponentElementBuilder(Suggestions.item)
     /// Provider attribution or supporting content outside the listbox.
+    /// Context or attribution pinned above the scrolling suggestions.
+    let fveInputSuggestionsHeader = ComponentElementBuilder(Suggestions.header)
     let fveInputSuggestionsFooter = ComponentElementBuilder(Suggestions.footer)
