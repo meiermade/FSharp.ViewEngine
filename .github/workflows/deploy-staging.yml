@@ -3,17 +3,15 @@ on:
   push:
     branches:
       - main
-  workflow_dispatch:
 
 concurrency:
-  group: fsharp-viewengine-delivery
+  group: fsharp.viewengine-delivery
   queue: max
   cancel-in-progress: false
 
 jobs:
   deploy:
     name: Deploy protected staging candidate
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-26.04
     environment:
       name: staging
@@ -24,6 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         timeout-minutes: 5
+        with:
+          persist-credentials: false
       - name: Resolve deployment source
         id: source
         timeout-minutes: 1
@@ -33,10 +33,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: |
-            pulumi/package-lock.json
-            e2e/package-lock.json
+          package-manager-cache: false
       # Pulumi ESC supplies CLOUDSDK_AUTH_ACCESS_TOKEN to the Pulumi process.
       # setup-gcloud cannot detect token overrides: https://github.com/google-github-actions/setup-gcloud/issues/731
       - name: Install GKE auth plugin
@@ -46,11 +43,11 @@ jobs:
           install_components: gke-gcloud-auth-plugin
       - name: Install Pulumi packages
         timeout-minutes: 5
-        run: npm ci
+        run: npm ci --ignore-scripts
         working-directory: ./pulumi
       - name: Install E2E packages
         timeout-minutes: 5
-        run: npm ci
+        run: npm ci --ignore-scripts
         working-directory: ./e2e
       - name: Authenticate Pulumi
         timeout-minutes: 5
@@ -117,6 +114,21 @@ jobs:
         run: >-
           pulumi env run meiermade/fsharpviewengine/e2e-dev --
           bash scripts/test-release-smoke.sh
+      - name: Record accepted Docs and Example images
+        env:
+          IMAGE: ${{ steps.deploy.outputs.imageDigest }}
+          EXAMPLE_IMAGE: ${{ steps.deploy.outputs.exampleImageDigest }}
+        run: |
+          jq -n --arg repository "$GITHUB_REPOSITORY" --arg release "$GITHUB_RUN_ID:$GITHUB_RUN_ATTEMPT" \
+            --arg commit "$GITHUB_SHA" --arg image "$IMAGE" --arg exampleImage "$EXAMPLE_IMAGE" \
+            '{repository:$repository, release:$release, commit:$commit, image:$image, exampleImage:$exampleImage}' > "$RUNNER_TEMP/staging.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: staging-accepted-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/staging.json
+          if-no-files-found: error
+      - name: Show release for review
+        run: printf 'Release %s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload credential-free E2E diagnostics
         if: ${{ failure() || cancelled() }}
         timeout-minutes: 5

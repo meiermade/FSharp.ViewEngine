@@ -2,6 +2,10 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
+      release:
+        description: Reviewed staging release (run_id:attempt)
+        required: true
+        type: string
       packages:
         description: Projects to release (Auto selects changed projects)
         required: true
@@ -19,14 +23,23 @@ permissions:
 
 concurrency:
   # Keep staging stable while a release accepts and promotes its pinned digest.
-  group: fsharp-viewengine-delivery
+  group: fsharp.viewengine-delivery
   queue: max
   cancel-in-progress: false
 
 jobs:
+  preflight:
+    runs-on: ubuntu-26.04
+    permissions: {}
+    steps:
+      - name: Require exact main before privileged work
+        run: |
+          test "$GITHUB_REPOSITORY" = meiermade/FSharp.ViewEngine
+          test "$GITHUB_REF" = refs/heads/main
+
   candidate:
     name: Pin accepted candidate and independent release versions
-    if: github.repository == 'meiermade/FSharp.ViewEngine' && github.ref == 'refs/heads/main'
+    needs: preflight
     runs-on: ubuntu-26.04
     timeout-minutes: 12
     permissions:
@@ -47,25 +60,35 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
           fetch-tags: true
-      - name: Setup dotnet
+      - &dotnet
+        name: Setup dotnet
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 11.0.x
-      - name: Restore release tooling
+      - &restore
+        name: Restore release tooling
         working-directory: ./sln
         run: |
           dotnet tool restore
           dotnet paket install
           dotnet restore src/Build/Build.fsproj
-      - name: Authenticate Pulumi
+      - &gcloud
+        name: Install GKE auth plugin
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        with:
+          install_components: gke-gcloud-auth-plugin
+      - &auth
+        name: Authenticate Pulumi
         uses: pulumi/auth-actions@273044cc19e63ea565285da8edd4e059126a0bdb # v2.1.2
         with:
           organization: meiermade
           requested-token-type: urn:pulumi:token-type:access_token:personal
           scope: user:meiermade
-      - name: Setup Pulumi CLI
+      - &pulumi
+        name: Setup Pulumi CLI
         uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
         with:
           pulumi-version: 3.276.0
@@ -75,6 +98,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PACKAGE_SELECTION: ${{ inputs.packages }}
+          STAGING_RELEASE: ${{ inputs.release }}
           RELEASE_PLAN_PATH: ${{ runner.temp }}/transaction/transaction.json
         run: ./fake.sh ResolveReleaseTransaction --single-target
       - name: Pin the transaction before building or publishing
@@ -91,17 +115,19 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.candidate.outputs.commit }}
-      - name: Setup Node
+          persist-credentials: false
+      - &node
+        name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: e2e/package-lock.json
-      - name: Install E2E packages
-        run: npm ci
+          package-manager-cache: false
+      - &e2e
+        name: Install E2E packages
+        run: npm ci --ignore-scripts
         working-directory: ./e2e
       - name: Verify intentional browser selection
         run: npm run test:selection
@@ -113,35 +139,17 @@ jobs:
   acceptance:
     name: Retry-free staging release smoke
     needs: [candidate, selection]
-    if: needs.candidate.outputs.bundle != 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.candidate.outputs.commit }}
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: e2e/package-lock.json
-      - name: Install E2E packages
-        run: npm ci
-        working-directory: ./e2e
-      - name: Authenticate Pulumi
-        uses: pulumi/auth-actions@273044cc19e63ea565285da8edd4e059126a0bdb # v2.1.2
-        with:
-          organization: meiermade
-          requested-token-type: urn:pulumi:token-type:access_token:personal
-          scope: user:meiermade
-      - name: Setup Pulumi CLI
-        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
-        with:
-          pulumi-version: 3.276.0
+      - *checkout
+      - *node
+      - *e2e
+      - *auth
+      - *pulumi
       - name: Run protected staging smoke without retries
         working-directory: ./e2e
         env:
@@ -170,7 +178,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.candidate.outputs.commit }}
+          persist-credentials: false
           fetch-depth: 0
           fetch-tags: true
       - name: Setup dotnet
@@ -307,20 +315,61 @@ jobs:
           path: release
           if-no-files-found: error
 
+  gate:
+    # The NuGet release environment has no Pulumi grant. Revalidate live state here.
+    name: Recheck reviewed staging after packaging
+    needs: [candidate, acceptance, package]
+    if: >-
+      !cancelled() && needs.candidate.result == 'success' && needs.acceptance.result == 'success' &&
+      (needs.package.result == 'success' || (needs.package.result == 'skipped' && needs.candidate.outputs.bundle == 'true'))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    outputs:
+      attempt: ${{ steps.checked.outputs.attempt }}
+    steps:
+      - *checkout
+      - *dotnet
+      - *restore
+      - *gcloud
+      - *auth
+      - *pulumi
+      - &verify
+        name: Check current main, attempt, receipt and ready images
+        working-directory: ./sln
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGING_RELEASE: ${{ inputs.release }}
+          EXPECTED_IMAGE: ${{ needs.candidate.outputs.image }}
+          EXPECTED_EXAMPLE_IMAGE: ${{ needs.candidate.outputs.exampleImage }}
+        run: ./fake.sh VerifyReviewedRelease --single-target
+      - id: checked
+        run: echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
   publish:
     name: Publish and verify selected packages
-    needs: [candidate, selection, package]
-    if: ${{ !cancelled() && needs.candidate.result == 'success' && needs.selection.result == 'success' && (needs.package.result == 'success' || needs.candidate.outputs.bundle == 'true') }}
+    needs: [candidate, gate]
+    if: ${{ !cancelled() && needs.gate.result == 'success' && needs.candidate.outputs.packages != 'docs' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     environment: release
     permissions:
       contents: write
+      actions: read
       id-token: write
+    env:
+      STAGING_RELEASE: ${{ inputs.release }}
     steps:
+      - name: Require a live check on this attempt (rerun all jobs to retry)
+        env:
+          CHECKED: ${{ needs.gate.outputs.attempt }}
+        run: test "$CHECKED" = "$GITHUB_RUN_ATTEMPT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.candidate.outputs.commit }}
+          persist-credentials: false
           fetch-depth: 0
           fetch-tags: true
       - name: Setup dotnet
@@ -341,15 +390,8 @@ jobs:
           path: ${{ runner.temp }}/release
       - name: Verify complete release transaction identity
         run: cmp "$RUNNER_TEMP/transaction/transaction.json" "$RUNNER_TEMP/release/transaction.json"
-      - name: Restore release tooling
-        if: needs.candidate.outputs.packages != 'docs'
-        run: |
-          dotnet tool restore
-          dotnet paket install
-          dotnet restore src/Build/Build.fsproj
-        working-directory: ./sln
+      - *restore
       - name: Authenticate to NuGet with GitHub OIDC
-        if: needs.candidate.outputs.packages != 'docs'
         id: nuget-login
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         with:
@@ -412,17 +454,97 @@ jobs:
 
   production:
     name: Deploy production Docs
-    needs: [candidate, publish]
-    if: ${{ !cancelled() && needs.candidate.result == 'success' && needs.publish.result == 'success' && needs.candidate.outputs.promoteDocs == 'true' }}
-    uses: ./.github/workflows/deploy-production-docs.yml
+    needs: [candidate, gate, publish]
+    if: >-
+      !cancelled() && needs.gate.result == 'success' && needs.candidate.outputs.promoteDocs == 'true' &&
+      (needs.publish.result == 'success' || (needs.candidate.outputs.packages == 'docs' && needs.publish.result == 'skipped'))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 35
+    environment:
+      name: production
+      url: https://fve.meiermade.com
     permissions:
       contents: read
       actions: read
       id-token: write
-    with:
-      commit: ${{ needs.candidate.outputs.commit }}
-      image: ${{ needs.candidate.outputs.image }}
-      example-image: ${{ needs.candidate.outputs.exampleImage }}
-      core-version: ${{ needs.candidate.outputs.docsCoreVersion }}
-      cli-version: ${{ needs.candidate.outputs.docsCliVersion }}
-      promote-docs: ${{ needs.candidate.outputs.promoteDocs == 'true' }}
+    steps:
+      - *checkout
+      - *dotnet
+      - *restore
+      - *node
+      - *gcloud
+      - name: Install Pulumi packages
+        working-directory: ./pulumi
+        run: npm ci --ignore-scripts
+      - *auth
+      - *pulumi
+      - *verify
+      - name: Promote exact accepted images
+        id: deploy
+        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
+        env:
+          DEPLOY_IMAGE: ${{ needs.candidate.outputs.image }}
+          DEPLOY_EXAMPLE_IMAGE: ${{ needs.candidate.outputs.exampleImage }}
+          RELEASE_COMMIT: ${{ needs.candidate.outputs.commit }}
+          CORE_PACKAGE_VERSION: ${{ needs.candidate.outputs.docsCoreVersion }}
+          CLI_PACKAGE_VERSION: ${{ needs.candidate.outputs.docsCliVersion }}
+          ALLOW_UNRELEASED_PACKAGE_SNAPSHOT: ${{ needs.candidate.outputs.docsCoreVersion == 'unreleased' || needs.candidate.outputs.docsCliVersion == 'unreleased' }}
+        with:
+          work-dir: ./pulumi
+          pulumi-version: 3.276.0
+          command: up
+          stack-name: meiermade/fsharp-view-engine/prod
+      - name: Verify production stack outputs
+        env:
+          EXPECTED_IMAGE: ${{ needs.candidate.outputs.image }}
+          EXPECTED_EXAMPLE: ${{ needs.candidate.outputs.exampleImage }}
+          EXPECTED_CORE: ${{ needs.candidate.outputs.docsCoreVersion }}
+          EXPECTED_CLI: ${{ needs.candidate.outputs.docsCliVersion }}
+          DEPLOYED_COMMIT: ${{ steps.deploy.outputs.releaseCommit }}
+          DEPLOYED_IMAGE: ${{ steps.deploy.outputs.imageDigest }}
+          DEPLOYED_EXAMPLE: ${{ steps.deploy.outputs.exampleImageDigest }}
+          DEPLOYED_ORIGIN: ${{ steps.deploy.outputs.origin }}
+          DEPLOYED_CORE: ${{ steps.deploy.outputs.coreVersion }}
+          DEPLOYED_CLI: ${{ steps.deploy.outputs.cliVersion }}
+        run: |
+          test "$DEPLOYED_COMMIT" = "$GITHUB_SHA"
+          test "$DEPLOYED_IMAGE" = "$EXPECTED_IMAGE"
+          test "$DEPLOYED_EXAMPLE" = "$EXPECTED_EXAMPLE"
+          test "$DEPLOYED_ORIGIN" = https://fve.meiermade.com
+          test "$DEPLOYED_CORE" = "$EXPECTED_CORE"
+          test "$DEPLOYED_CLI" = "$EXPECTED_CLI"
+
+  smoke:
+    name: Verify public production Docs and Example
+    needs: [candidate, production]
+    if: ${{ !cancelled() && needs.production.result == 'success' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *node
+      - *e2e
+      - name: Test canonical public production release
+        working-directory: ./e2e
+        env:
+          DOCS_E2E_BASE_URL: https://fve.meiermade.com
+          DOCS_EXPECTED_ENVIRONMENT: production
+          DOCS_EXPECTED_COMMIT: ${{ github.sha }}
+          DOCS_EXPECTED_IMAGE: ${{ needs.candidate.outputs.image }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+          EXPECTED_IMAGE: ${{ needs.candidate.outputs.image }}
+          EXPECTED_EXAMPLE_IMAGE: ${{ needs.candidate.outputs.exampleImage }}
+          CORE_PACKAGE_VERSION: ${{ needs.candidate.outputs.docsCoreVersion }}
+          CLI_PACKAGE_VERSION: ${{ needs.candidate.outputs.docsCliVersion }}
+        run: bash scripts/test-release-smoke.sh
+      - name: Upload production E2E diagnostics
+        if: ${{ failure() || cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fsharp-viewengine-production-e2e-${{ github.run_attempt }}
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          if-no-files-found: ignore

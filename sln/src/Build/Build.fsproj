@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="Release.fs" />
     <Compile Include="PackagePublishing.fs" />
+    <Compile Include="ReviewedRelease.fs" />
     <Compile Include="PackageVerification.fs" />
     <Compile Include="WatchDocs.fs" />
     <Compile Include="TailwindContracts.fs" />

@@ -53,7 +53,7 @@ let exec workDir cmd args =
 let dotnet workdir args = exec workdir "dotnet" args
 
 let restoreFrontendTools directory =
-    exec directory "npm" ["ci"] |> Async.RunSynchronously
+    exec directory "npm" ["ci"; "--ignore-scripts"] |> Async.RunSynchronously
 
 let frontendTool directory name =
     let extension = if Environment.isWindows then ".cmd" else ""
@@ -168,17 +168,16 @@ Target.create "ResolveReleaseTransaction" <| fun _ ->
     let bundle = artifactNames.Contains bundleName
     if not reuse && (bundle || Environment.environVarOrDefault "GITHUB_RUN_ATTEMPT" "1" <> "1") then
         failwith "Pinned release transaction is unavailable; refusing to allocate new versions on a retry."
+    let release = Environment.environVarOrFail "STAGING_RELEASE"
+    let commit = Environment.environVarOrFail "GITHUB_SHA"
+    let image,exampleImage = ReviewedRelease.acceptedCandidate releaseRepository release commit
     let plan =
         if reuse then
             PackagePublishing.runProcess false "gh" ["run"; "download"; runId; "--repo"; githubRepository; "--name"; planName; "--dir"; System.IO.Path.GetDirectoryName planPath] |> ignore
             PackagePublishing.readPlan planPath
         else
-            let commit,image,exampleImage = PackagePublishing.acceptedCandidate releaseRepository githubRepository
-            PackagePublishing.runProcess false "git" ["-C"; releaseRepository; "fetch"; "origin"; "main"; "--no-tags"] |> ignore
-            PackagePublishing.runProcess false "git" ["-C"; releaseRepository; "merge-base"; "--is-ancestor"; commit; "origin/main"] |> ignore
-            // The selected source must contain this release workflow/automation revision.
-            PackagePublishing.runProcess false "git" ["-C"; releaseRepository; "merge-base"; "--is-ancestor"; Environment.environVarOrFail "GITHUB_SHA"; commit] |> ignore
-            PackagePublishing.runProcess false "git" ["-C"; releaseRepository; "checkout"; "--detach"; commit] |> ignore
+            if PackagePublishing.runProcess true "git" ["-C"; releaseRepository; "rev-parse"; "HEAD"] <> commit then
+                invalidOp "Checkout does not match the reviewed revision."
             let coreState = PackagePublishing.packageStateSinceLatestTag releaseRepository "v[0-9]*" "v" corePaths
             let cliState = PackagePublishing.packageStateSinceLatestTag releaseRepository "cli/v[0-9]*" "cli/v" cliPaths
             let previousDocsCommit =
@@ -191,14 +190,12 @@ Target.create "ResolveReleaseTransaction" <| fun _ ->
             let coreVersions = if requested = "cli" || requested = "docs" then [] else PackagePublishing.publishedVersions PackagePublishing.Package.ViewEngine
             let cliVersions = if requested = "core" || requested = "docs" then [] else PackagePublishing.publishedVersions PackagePublishing.Package.Cli
             let plan =
-                { PackagePublishing.planRelease requested commit image System.DateTimeOffset.UtcNow coreState cliState docsChanged coreVersions cliVersions with
-                    exampleImage = exampleImage }
+                PackagePublishing.planRelease requested release commit image exampleImage System.DateTimeOffset.UtcNow coreState cliState docsChanged coreVersions cliVersions
             PackagePublishing.writePlan planPath plan
             plan
-    PackagePublishing.validatePinnedPlan requested plan.commit plan
-    if System.String.IsNullOrEmpty plan.exampleImage || not (Regex.IsMatch(plan.exampleImage, "@sha256:[a-f0-9]{64}$")) then
-        failwith "The pinned release requires the accepted immutable Example image."
-    PackagePublishing.runProcess false "git" ["-C"; releaseRepository; "checkout"; "--detach"; plan.commit] |> ignore
+    PackagePublishing.validatePinnedPlan requested release commit plan
+    if (plan.image,plan.exampleImage) <> (image,exampleImage) then
+        invalidOp "The pinned bundle does not match both staging images."
     let outputPath = Environment.environVarOrFail "GITHUB_OUTPUT"
     System.IO.File.AppendAllLines(outputPath, [
         $"commit={plan.commit}"; $"image={plan.image}"; $"exampleImage={plan.exampleImage}"; $"packages={plan.packages}"
@@ -208,6 +205,11 @@ Target.create "ResolveReleaseTransaction" <| fun _ ->
         $"bundle={string bundle |> _.ToLowerInvariant()}"
         $"newPlan={string (not reuse) |> _.ToLowerInvariant()}" ])
     Trace.trace $"Pinned {plan.commit} / {plan.image}: {plan.packages}; Core {plan.coreVersion}; CLI {plan.cliVersion}; promote Docs {plan.promoteDocs}"
+
+Target.create "VerifyReviewedRelease" <| fun _ ->
+    let images = ReviewedRelease.acceptedCandidate releaseRepository (Environment.environVarOrFail "STAGING_RELEASE") (Environment.environVarOrFail "GITHUB_SHA")
+    if images <> (Environment.environVarOrFail "EXPECTED_IMAGE", Environment.environVarOrFail "EXPECTED_EXAMPLE_IMAGE") then
+        invalidOp "Staging differs from the pinned Docs and Example release."
 
 Target.create "ValidateReleaseSelection" <| fun _ ->
     let selection = releaseSelection ()
@@ -278,6 +280,10 @@ Target.create "PublishPackageRelease" <| fun _ ->
     let packagePath = packageDirectory </> $"{inputs.package.Id}.{inputs.version}.nupkg"
 
     PackagePublishing.verifyChecksums (packageDirectory </> "SHA256SUMS") packageDirectory
+    let commit = Environment.environVarOrFail "GITHUB_SHA"
+    if metadata.commit <> commit then invalidOp "Package metadata does not match the reviewed commit."
+    let checkCurrent () = ReviewedRelease.checkCurrent (Environment.environVarOrFail "STAGING_RELEASE") commit
+    checkCurrent ()
     PackagePublishing.publishOrVerify
         packagePath
         inputs.package.Id
@@ -285,6 +291,7 @@ Target.create "PublishPackageRelease" <| fun _ ->
         (Environment.environVarOrFail "NUGET_API_KEY")
         (Environment.environVarOrDefault "RUNNER_TEMP" (System.IO.Path.GetTempPath()) </> "fsharp-viewengine-publish")
     PackagePublishing.waitForPublished inputs.package.Id inputs.version 60 (System.TimeSpan.FromSeconds 10.)
+    checkCurrent ()
     PackagePublishing.ensureTag releaseRepository metadata.tag metadata.commit
     PackagePublishing.reconcileGitHubRelease
         (Environment.environVarOrFail "GITHUB_REPOSITORY")
