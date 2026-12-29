@@ -336,17 +336,21 @@ type Html =
     static member inline _ariaAtomic (v: string) = { Name = "aria-atomic"; Value = ValueSome v }
     static member inline _ariaAtomic (v: bool) = { Name = "aria-atomic"; Value = ValueSome(if v then "true" else "false") }
     static member inline _ariaAutocomplete (v: string) = { Name = "aria-autocomplete"; Value = ValueSome v }
+    static member inline _ariaBraillelabel (v: string) = { Name = "aria-braillelabel"; Value = ValueSome v }
+    static member inline _ariaBrailleroledescription (v: string) = { Name = "aria-brailleroledescription"; Value = ValueSome v }
     static member inline _ariaBusy (v: string) = { Name = "aria-busy"; Value = ValueSome v }
     static member inline _ariaBusy (v: bool) = { Name = "aria-busy"; Value = ValueSome(if v then "true" else "false") }
     static member inline _ariaChecked (v: string) = { Name = "aria-checked"; Value = ValueSome v }
     static member inline _ariaChecked (v: bool) = { Name = "aria-checked"; Value = ValueSome(if v then "true" else "false") }
     static member inline _ariaColcount (v: string) = { Name = "aria-colcount"; Value = ValueSome v }
     static member inline _ariaColindex (v: string) = { Name = "aria-colindex"; Value = ValueSome v }
+    static member inline _ariaColindextext (v: string) = { Name = "aria-colindextext"; Value = ValueSome v }
     static member inline _ariaColspan (v: string) = { Name = "aria-colspan"; Value = ValueSome v }
     static member inline _ariaControls (v: string) = { Name = "aria-controls"; Value = ValueSome v }
     static member inline _ariaCurrent (v: string) = { Name = "aria-current"; Value = ValueSome v }
     static member inline _ariaCurrent (v: bool) = { Name = "aria-current"; Value = ValueSome(if v then "true" else "false") }
     static member inline _ariaDescribedby (v: string) = { Name = "aria-describedby"; Value = ValueSome v }
+    static member inline _ariaDescription (v: string) = { Name = "aria-description"; Value = ValueSome v }
     static member inline _ariaDetails (v: string) = { Name = "aria-details"; Value = ValueSome v }
     static member inline _ariaDisabled (v: string) = { Name = "aria-disabled"; Value = ValueSome v }
     static member inline _ariaDisabled (v: bool) = { Name = "aria-disabled"; Value = ValueSome(if v then "true" else "false") }
@@ -389,6 +393,7 @@ type Html =
     static member inline _ariaRoledescription (v: string) = { Name = "aria-roledescription"; Value = ValueSome v }
     static member inline _ariaRowcount (v: string) = { Name = "aria-rowcount"; Value = ValueSome v }
     static member inline _ariaRowindex (v: string) = { Name = "aria-rowindex"; Value = ValueSome v }
+    static member inline _ariaRowindextext (v: string) = { Name = "aria-rowindextext"; Value = ValueSome v }
     static member inline _ariaRowspan (v: string) = { Name = "aria-rowspan"; Value = ValueSome v }
     static member inline _ariaSelected (v: string) = { Name = "aria-selected"; Value = ValueSome v }
     static member inline _ariaSelected (v: bool) = { Name = "aria-selected"; Value = ValueSome(if v then "true" else "false") }

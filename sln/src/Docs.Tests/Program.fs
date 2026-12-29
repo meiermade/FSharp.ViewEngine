@@ -543,28 +543,6 @@ let tests =
                       |> ignore)
                   "resizable bounds must be ordered"
 
-              let tooltip =
-                  fveTooltip {
-                      yield _id ("help")
-                      yield _description ("Supplementary help")
-
-                      yield
-                          (button {
-                              _type "button"
-                              _ariaDescribedby ("help" + "-content")
-                              "Details"
-                          })
-                  }
-                  |> Render.toString
-
-              Expect.stringContains
-                  tooltip
-                  "aria-describedby=\"help-content\""
-                  "tooltip supplements rather than replaces the trigger name"
-
-              Expect.stringContains tooltip "role=\"tooltip\"" "tooltip content has the correct role"
-              Expect.stringContains tooltip "popover=\"manual\"" "tooltip lifecycle is component-local"
-
               let popover =
                   fvePopover {
                       yield _id ("filters")

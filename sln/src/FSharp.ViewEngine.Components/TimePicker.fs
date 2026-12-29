@@ -77,7 +77,7 @@ module internal TimePicker =
                     _value (initial |> Option.map (display format) |> Option.defaultValue "")
                     _placeholder (if format = "12" then "h:mm AM" else "HH:mm")
                     _autocomplete "off"; _role "combobox"
-                    _attr("aria-autocomplete", "list")
+                    _ariaAutocomplete "list"
                     _ariaHaspopup "listbox"; _ariaExpanded false; _ariaControls (id + "-options")
                     _required required; _disabled disabled; _readonly readOnly
                     _data("time-input", "")

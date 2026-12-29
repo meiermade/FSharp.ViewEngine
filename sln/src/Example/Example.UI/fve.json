@@ -89,13 +89,13 @@
       "component": "tooltip",
       "path": "Components/Assets/tooltip.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "47e34f1ec38c49c327f93f3dae25a10457ab9fd781e4b453ca9c17413dad03c3"
+      "registryChecksum": "40dfb910403119ca7dce507a124dafe70a49ad8210530053444eb790c7272568"
     },
     {
       "component": "tooltip",
       "path": "Components/Tooltip.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "e6d0b33266426b354dc04dfa262211b9bb8ce8922114e6021059538d8b4d0572"
+      "registryChecksum": "41316c095317de14539730d75448eb7eed5b9346b4d90cb07af6a79528fe2627"
     },
     {
       "component": "browser",
@@ -149,7 +149,7 @@
       "component": "button",
       "path": "Components/Button.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "5ca4c19214c5ce17c9946764b276dd19902657ed18678137b6677023b9dd5049"
+      "registryChecksum": "71c5e243a4f85a6198cf7982e59472bbd77bd10940b8c455bd9f42e06bdeebcc"
     },
     {
       "component": "link",
@@ -413,7 +413,7 @@
       "component": "input",
       "path": "Components/Input.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "3545f77fce37b92fd4dfa8e88a5a67436bbed3234a0bebede91d0064c97b6596"
+      "registryChecksum": "e953dd58ac05d357415f5c8b53c880f9dbe4ac7262613900a2e3d6434e3c0cd1"
     },
     {
       "component": "input-group",
@@ -425,7 +425,7 @@
       "component": "choice-list",
       "path": "Components/ChoiceList.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "4010aced1d1264100788b2169c0bf52f42bccc5c673a810b8d120cb67f17a7f0"
+      "registryChecksum": "0afa3549a92b135ae565cd19779ca2cb84554a6d47ac216b994e69a7bffb5abf"
     },
     {
       "component": "select",
@@ -503,7 +503,7 @@
       "component": "command",
       "path": "Components/Command.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "3b8f33aa45c4253850da126f60434f19cb7406b108964c4fd9ce269b16cbcbf6"
+      "registryChecksum": "c4cad04a2b2d0591ed353c24b75625f898895e1a48bbf7077678446aacb76940"
     },
     {
       "component": "popover",
@@ -521,7 +521,7 @@
       "component": "time-picker",
       "path": "Components/TimePicker.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "9ca370ba7369b1d53eabd48e7b61392fd287d39a0623590dff8fd4c951a905b7"
+      "registryChecksum": "1379b5fbb181d3489b50d4015bc3438b6ef2bf300ab7c79321fe11989437849a"
     },
     {
       "component": "time-picker",
@@ -695,7 +695,7 @@
       "component": "sort",
       "path": "Components/Sort.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "f670381333f28442a1820eae9a4e0ff86c08d179f7212d8c45107eb5b069e2fb"
+      "registryChecksum": "1adced95db44f40557c4758a56fb886c7b2e73592382c2c80a31ad4170e6ee2c"
     }
   ],
   "modules": [

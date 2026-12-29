@@ -15,14 +15,14 @@ module internal Carousel =
                 symbol
             }
         ComponentElement.render "fve-carousel"
-            [_role "group"; _attr("aria-roledescription", "carousel"); _class "block min-w-0 w-full"]
+            [_role "group"; _ariaRoledescription "carousel"; _class "block min-w-0 w-full"]
             (ComponentHtml.safeAttributes ["thumbnail"] attributes) [
                 div {
                     _class "flex snap-x snap-mandatory overflow-x-auto motion-safe:scroll-smooth [scrollbar-width:none]"
                     for index, slide in List.indexed children do
                         div {
                             _class "min-w-0 w-full shrink-0 snap-center snap-always"
-                            _role "group"; _attr("aria-roledescription", "slide"); _ariaLabel $"{index+1} of {children.Length}"
+                            _role "group"; _ariaRoledescription "slide"; _ariaLabel $"{index+1} of {children.Length}"
                             slide
                         }
                 }
@@ -37,7 +37,7 @@ module internal Carousel =
                                     _type "button"; _ariaLabel $"Show slide {index+1}"
                                     _class "grid place-items-center rounded-md aria-current:ring-2 aria-current:ring-[var(--fve-brand-ring)]"
                                     Datastar._dataPreserveAttr "aria-current"
-                                    if index = 0 then _attr("aria-current", "true")
+                                    if index = 0 then _ariaCurrent true
                                     if thumbnails.IsEmpty then
                                         span { _class "m-2 size-2 rounded-full bg-current" }
                                     else

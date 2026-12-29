@@ -9,7 +9,8 @@
 - Leave modified clicks, same-page anchors, downloads, new tabs, external links and destinations requiring another app’s document assets to the browser. Do not globally intercept links or forms. Browser tests should check that the document stays mounted, not just the resulting URL.
 - Use Rocket for web component registration and lifecycle, not direct `customElements.define` calls. Prefer light DOM with `setup` and `cleanup` to enhance server-rendered HTML. Use signals and effects only when needed. Keep document-level behavior in ordinary JavaScript rather than wrapping native controls in custom elements.
 
-- Tooltips should add context or reveal hidden information. Do not repeat fully visible labels. Use hints for icon-only controls and show full text only when a label is actually truncated.
+- Prefer dedicated attribute helpers when available. Use `_aria` for unrepresented ARIA attributes and reserve `_attr` for attributes without a dedicated helper.
+- `_tooltip` is visual only. Provide accessible names and descriptions explicitly. Tooltips should add context or reveal hidden information. Do not repeat fully visible labels. Use hints for icon-only controls and show full text only when a label is actually truncated.
 
 ## Styling
 

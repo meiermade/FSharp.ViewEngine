@@ -29,7 +29,7 @@ module internal Input =
                 _class (ComponentHtml.classes ["relative block min-w-0"; ComponentHtml.controlSizeClass (TextField.size attributes)])
                 _attr("data-fve-select-field", owner)
                 _attr("data-filter", if ComponentElement.value "filter" attributes = Some "false" then "false" else "true")
-                TextField.renderInput kind (inputAttributes @ [ _role "combobox"; _attr("data-fve-select-trigger-control", ""); _autocomplete "off"; _data ("1p-ignore", "true"); _attr("aria-autocomplete", "list"); _ariaControls(owner + "-options"); _ariaExpanded false ])
+                TextField.renderInput kind (inputAttributes @ [ _role "combobox"; _attr("data-fve-select-trigger-control", ""); _autocomplete "off"; _data ("1p-ignore", "true"); _ariaAutocomplete "list"; _ariaControls(owner + "-options"); _ariaExpanded false ])
                 popup.RenderOwned(Some owner)
             }
         | _ :: _ -> invalidArg "children" "Input accepts one fveInputSuggestions child."

@@ -1,40 +1,117 @@
-import { rocket } from './datastar-rocket.1.0.5.js';
+import { attribute } from './datastar-rocket.1.0.5.js';
 
-rocket('fve-tooltip', {
-  mode: 'light',
-  setup: ({ host, cleanup }) => {
-    cleanup(() => { if (active === host) dismiss(); });
-  },
-});
-
-// Label hints repeat information already available to assistive technology.
-// Share one visual popover for them, without adding wrappers to navigation or toolbars.
+// Explicit tooltips and automatic label hints share one visual, never an accessible name.
 const hint = document.createElement('span');
 hint.popover = 'manual';
 hint.setAttribute('aria-hidden', 'true');
-hint.style.cssText = 'position-area:top;position-try-fallbacks:flip-block;position-visibility:anchors-visible';
-const selector = 'fve-tooltip,[data-fve-hint]';
-let active, content, timer, pressed, previous, resetPrevious;
+hint.dataset.fveTooltipPopup = '';
+hint.className = 'm-2 overflow-visible max-w-[min(20rem,calc(100vw-1rem))] whitespace-normal wrap-anywhere before:absolute before:-inset-2 rounded-md bg-[var(--fve-text)] px-3 py-1.5 text-xs text-[var(--fve-surface)] motion-safe:transition-opacity duration-100 starting:open:opacity-0';
+hint.style.cssText = 'position-try-fallbacks:flip-block,flip-inline;position-visibility:anchors-visible';
+const text = document.createTextNode('');
+const arrow = document.createElement('span');
+arrow.className = 'absolute size-2.5 -translate-1/2 rotate-45 rounded-[2px] bg-inherit';
+hint.append(text, arrow);
+let active, timer, pressed, previous, resetPrevious;
 
-// Use the actual placement after CSS anchor fallback, including when scrolling flips the tip.
+// Only disabled controls need another focus target. Reference the native control's
+// name and forward its authored descriptions, not the visual tooltip text.
+const controls = 'button,input,textarea,select';
+const surfaces = new WeakMap();
+const descriptions = ['aria-description', 'aria-describedby'];
+function syncDescription(el, surface) {
+  for (const name of descriptions) {
+    if (el.hasAttribute(name)) surface.setAttribute(name, el.getAttribute(name));
+    else surface.removeAttribute(name);
+  }
+}
+let nextId = 0;
+function syncDisabled(el) {
+  const current = surfaces.get(el);
+  if (!el.isConnected || !el.matches(':disabled[data-fve-tooltip]')) {
+    current?.();
+    return;
+  }
+  if (current && el.nextElementSibling?.hasAttribute('data-fve-tooltip-surface')) return;
+  current?.();
+  const key = `fve-disabled-${++nextId}`;
+  const anchor = el.style.anchorName;
+  if (!el.id) el.id = key;
+  el.style.anchorName = `--${key}`;
+  const surface = document.createElement('span');
+  surface.dataset.fveTooltipSurface = '';
+  surface.role = 'group';
+  surface.ariaDisabled = 'true';
+  surface.tabIndex = 0;
+  surface.setAttribute('aria-labelledby', el.id);
+  syncDescription(el, surface);
+  surface.className = 'absolute rounded-[var(--fve-radius-control)] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)]';
+  surface.style.cssText = `position-anchor:--${key};left:anchor(left);top:anchor(top);width:anchor-size(width);height:anchor-size(height)`;
+  el.after(surface);
+  surfaces.set(el, () => {
+    surface.remove();
+    if (el.id === key) el.removeAttribute('id');
+    if (el.style.anchorName === `--${key}`) el.style.anchorName = anchor;
+    surfaces.delete(el);
+  });
+}
+// A Datastar attribute can be reapplied before its previous cleanup runs.
+const titles = new WeakMap();
+function suppressTitle(el) {
+  if (!el.hasAttribute('title')) return;
+  titles.set(el, el.getAttribute('title'));
+  el.removeAttribute('title');
+}
+attribute({
+  name: 'fve-tooltip',
+  apply({ el }) {
+    suppressTitle(el);
+    if (el.matches(controls)) syncDisabled(el);
+    return () => {
+      if (!el.isConnected || !el.hasAttribute('data-fve-tooltip')) {
+        if (active === el) dismiss();
+        surfaces.get(el)?.();
+        if (titles.has(el) && !el.hasAttribute('title')) el.setAttribute('title', titles.get(el));
+        titles.delete(el);
+      }
+    };
+  },
+});
+// A fieldset can disable controls without changing their own disabled attributes.
+new MutationObserver(records => {
+  for (const {target, attributeName} of records) {
+    if (attributeName === 'disabled' && target.matches('fieldset')) {
+      target.querySelectorAll(`[data-fve-tooltip]:is(${controls})`).forEach(syncDisabled);
+    } else if (target.hasAttribute('data-fve-tooltip')) {
+      if (attributeName === 'title') suppressTitle(target);
+      else if (attributeName === 'disabled' && target.matches(controls)) syncDisabled(target);
+      else if (surfaces.has(target) && target.nextElementSibling?.hasAttribute('data-fve-tooltip-surface'))
+        syncDescription(target, target.nextElementSibling);
+    }
+  }
+}).observe(document, { subtree: true, attributes: true, attributeFilter: ['disabled', 'title', ...descriptions] });
+
+function trigger(target) {
+  const host = target?.closest?.('[data-fve-tooltip],[data-fve-hint],[data-fve-tooltip-surface]');
+  return host?.hasAttribute('data-fve-tooltip-surface') ? host.previousElementSibling : host;
+}
 function positionArrow() {
-  if (!content?.matches(':popover-open')) return;
-  const trigger = active.hasAttribute('data-fve-tooltip-control') ? active.firstElementChild : active;
-  const anchor = trigger.getBoundingClientRect();
-  const box = content.getBoundingClientRect();
+  if (!hint.matches(':popover-open')) return;
+  const anchor = active.getBoundingClientRect();
+  const box = hint.getBoundingClientRect();
   const center = (offset, size) => Math.max(10, Math.min(size - 10, offset));
   const x = anchor.right <= box.left ? 0 : anchor.left >= box.right ? box.width : center(anchor.left + anchor.width / 2 - box.left, box.width);
   const y = anchor.bottom <= box.top ? 0 : anchor.top >= box.bottom ? box.height : center(anchor.top + anchor.height / 2 - box.top, box.height);
-  content.style.setProperty('--tip-x', `${x}px`);
-  content.style.setProperty('--tip-y', `${y}px`);
+  // Updating the popover's own style here can detach its implicit anchor in Firefox.
+  arrow.style.left = `${x}px`;
+  arrow.style.top = `${y}px`;
 }
 document.addEventListener('scroll', positionArrow, true);
 window.addEventListener('resize', positionArrow);
+const labelText = el => el.dataset.fveTooltip || el.dataset.fveHint || el.getAttribute('aria-label');
 const labels = new MutationObserver(() => {
-  hint.textContent = active.dataset.fveHint || active.getAttribute('aria-label');
+  text.data = labelText(active) || '';
   positionArrow();
 });
-// Automatic label hints are useful only while the label is hidden or clipped.
 const labelFits = label => label.getClientRects().length > 0 && label.scrollWidth <= label.clientWidth;
 const labelSize = new ResizeObserver(entries => {
   if (entries.some(entry => labelFits(entry.target))) dismiss();
@@ -43,69 +120,65 @@ function dismiss() {
   clearTimeout(timer);
   labelSize.disconnect();
   labels.disconnect();
-  if (content?.matches(':popover-open')) {
+  if (hint.matches(':popover-open')) {
     previous = active;
     clearTimeout(resetPrevious);
     resetPrevious = setTimeout(() => { previous = null; }, 300);
-    content.hidePopover();
+    hint.hidePopover();
   }
   hint.remove();
-  active = content = null;
+  active = null;
 }
 function show(host, immediate) {
   if (host !== active) dismiss();
   active = host;
   clearTimeout(timer);
-  if (content?.matches(':popover-open')) return;
+  if (hint.matches(':popover-open')) return;
   const sibling = previous && previous !== host && previous.parentElement === host.parentElement;
   timer = setTimeout(() => {
     if (!host.isConnected) return dismiss();
-    if (host.hasAttribute('data-fve-hint')) {
+    if (!host.dataset.fveTooltip) {
       const label = host.hasAttribute('data-fve-hint-label') ? host : host.querySelector(':scope > [data-fve-hint-label]');
       if (label) {
         if (labelFits(label)) return dismiss();
         labelSize.observe(label);
       }
-      hint.textContent = host.dataset.fveHint || host.getAttribute('aria-label');
-      labels.observe(host, { attributes: true, attributeFilter: ['aria-label', 'data-fve-hint'] });
-      document.body.append(hint);
-      content = hint;
-    } else content = host.querySelector(':scope > [role=tooltip]');
-    if (!content) return dismiss();
-    // The hover bridge must not turn the popover into a keyboard-focusable scroll area.
-    content.className = 'm-2 overflow-visible max-w-[min(20rem,calc(100vw-1rem))] whitespace-normal wrap-anywhere before:absolute before:-inset-2 rounded-md bg-[var(--fve-text)] px-3 py-1.5 text-xs text-[var(--fve-surface)] after:absolute after:left-[var(--tip-x)] after:top-[var(--tip-y)] after:size-2.5 after:-translate-1/2 after:rotate-45 after:rounded-[2px] after:bg-inherit motion-safe:transition-opacity duration-100 starting:open:opacity-0';
-    content.showPopover({ source: host });
+    }
+    const side = host.dataset.fveTooltipSide || 'top';
+    const rtl = host.matches(':dir(rtl)');
+    hint.style.positionArea = side === 'start' ? (rtl ? 'right' : 'left') : side === 'end' ? (rtl ? 'left' : 'right') : side;
+    text.data = labelText(host) || '';
+    labels.observe(host, { attributes: true, attributeFilter: ['aria-label', 'data-fve-hint', 'data-fve-tooltip'] });
+    document.body.append(hint);
+    hint.showPopover({ source: host });
     positionArrow();
-  }, immediate || sibling ? 0 : Number(host.getAttribute('delay') || 400));
+  }, immediate || sibling ? 0 : Number(host.dataset.fveTooltipDelay || 400));
 }
 for (const name of ['pointerover', 'focusin']) document.addEventListener(name, event => {
-  if (event.pointerType === 'touch' || event.target === hint) return;
-  const host = event.target.closest(selector);
-  if (host && host !== pressed && !host.contains(event.relatedTarget)) show(host, name === 'focusin');
+  if (event.pointerType === 'touch' || hint.contains(event.target)) return;
+  const host = trigger(event.target);
+  if (host && host !== pressed && host !== trigger(event.relatedTarget)) show(host, name === 'focusin');
 });
 for (const name of ['pointerout', 'focusout']) document.addEventListener(name, event => {
-  if (event.pointerType === 'touch' || !active || (!active.contains(event.target) && event.target !== hint) || active.contains(event.relatedTarget)) return;
+  if (event.pointerType === 'touch' || !active || (trigger(event.target) !== active && !hint.contains(event.target)) || trigger(event.relatedTarget) === active) return;
   clearTimeout(timer);
   timer = setTimeout(() => {
-    if (!active.matches(':hover,:focus-within') && !content?.matches(':hover')) dismiss();
+    if (!active.matches(':hover,:focus-within') && !active.nextElementSibling?.matches('[data-fve-tooltip-surface]:is(:hover,:focus)') && !hint.matches(':hover')) dismiss();
   }, 150);
 });
 document.addEventListener('pointerdown', event => {
-  if (content?.contains(event.target)) return;
-  pressed = event.target.closest(selector);
+  if (hint.contains(event.target)) return;
+  pressed = trigger(event.target);
   if (active) dismiss();
 }, true);
 for (const name of ['pointerup', 'pointercancel']) document.addEventListener(name, () => { pressed = null; }, true);
-// A tap ends with pointerout even if focus hasn't moved. Reveal on the completed
-// click, not on pointerdown, so scrolling past a disabled choice is harmless.
 document.addEventListener('click', event => {
-  if (event.target.matches('[data-fve-tooltip-control] > button:disabled + span')) show(event.target.parentElement, true);
-  else if (active?.contains(event.target) && !content?.contains(event.target)) dismiss();
+  if (event.target.matches('[data-fve-tooltip-surface]')) show(trigger(event.target), true);
+  else if (active?.contains(event.target)) dismiss();
 }, true);
 window.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !active) return;
-  // A visual label repeats the control name; let Escape reach the enclosing drawer or menu.
-  if (content !== hint && content?.matches(':popover-open')) {
+  if (active.dataset.fveTooltip && hint.matches(':popover-open')) {
     event.preventDefault(); event.stopPropagation();
   }
   dismiss();

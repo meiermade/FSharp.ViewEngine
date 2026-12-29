@@ -182,7 +182,7 @@ if (link && !evt.defaultPrevented && evt.button === 0 && !evt.ctrlKey && !evt.me
                     _ariaLabel config.label
                     _ariaControls listId
                     _ariaExpanded hasItems
-                    _attr ("aria-autocomplete", "list")
+                    _ariaAutocomplete "list"
                     _data ("fve-command-input", "true")
                     _placeholder config.placeholder
                     _autocomplete "off"
