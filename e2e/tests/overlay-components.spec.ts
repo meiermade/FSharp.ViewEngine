@@ -195,6 +195,22 @@ test('Control tooltips preserve descriptions and disabled keyboard behavior @cro
   await expect(explanation).toHaveAccessibleDescription('Add a delivery address to check out.')
   await explanation.hover()
   await expect(tooltip).toHaveText('Add a delivery address to check out.')
+  await explanation.focus()
+  await submit.evaluate(el => {
+    el.setAttribute('aria-description', 'Choose a payment method.')
+    el.dataset.fveTooltip = 'Choose a payment method.'
+  })
+  await expect(tooltip).toHaveText('Choose a payment method.')
+  await expect(explanation).toHaveAccessibleDescription('Choose a payment method.')
+  await submit.evaluate(el => {
+    el.removeAttribute('aria-description')
+    el.setAttribute('aria-describedby', 'archive-description')
+  })
+  await expect(explanation).toHaveAccessibleDescription('Archived items remain searchable.')
+  await submit.evaluate(el => el.removeAttribute('aria-describedby'))
+  await expect(explanation).toHaveAccessibleDescription('')
+  await expect(explanation).toBeFocused()
+  await explanation.blur()
   await page.mouse.move(0, 0)
   await expect(tooltip).toBeHidden()
   const delivery = page.locator('#delivery')
@@ -218,7 +234,7 @@ test('Native tooltips leave explicit names and label relationships alone', async
   await page.goto('/components/tooltip')
   await page.locator('main').evaluate(main => main.insertAdjacentHTML('afterbegin', `
     <button aria-label="Close" data-fve-tooltip="Close"><span aria-hidden="true">×</span></button>
-    <label for="contact-email">Email</label><input id="contact-email" data-fve-tooltip="Email">
+    <label for="contact-email">Email</label><input id="contact-email" title="Native" data-fve-tooltip="Email">
   `))
   const tooltip = page.locator('[data-fve-tooltip-popup]')
   const close = page.getByRole('button', { name: 'Close', exact: true })
@@ -233,6 +249,15 @@ test('Native tooltips leave explicit names and label relationships alone', async
   await expect(tooltip).toHaveText('Work address')
   await expect(email).toHaveAccessibleDescription('')
   await expect(email).not.toHaveAttribute('aria-describedby', /.+/)
+  await email.evaluate(el => el.removeAttribute('data-fve-tooltip'))
+  await expect(email).toHaveAttribute('title', 'Native')
+  await expect(tooltip).toBeHidden()
+  await email.evaluate(el => { el.dataset.fveTooltip = 'Work email' })
+  await expect(email).not.toHaveAttribute('title', /.+/)
+  await email.evaluate(el => { el.title = 'Updated native hint' })
+  await expect(email).not.toHaveAttribute('title', /.+/)
+  await email.evaluate(el => el.removeAttribute('data-fve-tooltip'))
+  await expect(email).toHaveAttribute('title', 'Updated native hint')
 })
 
 test('Activation dismisses pending and visible tooltips without blurring the trigger @cross-browser', async ({ page }) => {

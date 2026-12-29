@@ -17,6 +17,13 @@ let active, timer, pressed, previous, resetPrevious;
 // name and forward its authored descriptions, not the visual tooltip text.
 const controls = 'button,input,textarea,select';
 const surfaces = new WeakMap();
+const descriptions = ['aria-description', 'aria-describedby'];
+function syncDescription(el, surface) {
+  for (const name of descriptions) {
+    if (el.hasAttribute(name)) surface.setAttribute(name, el.getAttribute(name));
+    else surface.removeAttribute(name);
+  }
+}
 let nextId = 0;
 function syncDisabled(el) {
   const current = surfaces.get(el);
@@ -36,9 +43,7 @@ function syncDisabled(el) {
   surface.ariaDisabled = 'true';
   surface.tabIndex = 0;
   surface.setAttribute('aria-labelledby', el.id);
-  for (const name of ['aria-description', 'aria-describedby']) {
-    if (el.hasAttribute(name)) surface.setAttribute(name, el.getAttribute(name));
-  }
+  syncDescription(el, surface);
   surface.className = 'absolute rounded-[var(--fve-radius-control)] focus-visible:outline-2 focus-visible:outline-[var(--fve-brand-ring)]';
   surface.style.cssText = `position-anchor:--${key};left:anchor(left);top:anchor(top);width:anchor-size(width);height:anchor-size(height)`;
   el.after(surface);
@@ -49,28 +54,41 @@ function syncDisabled(el) {
     surfaces.delete(el);
   });
 }
+// A Datastar attribute can be reapplied before its previous cleanup runs.
+const titles = new WeakMap();
+function suppressTitle(el) {
+  if (!el.hasAttribute('title')) return;
+  titles.set(el, el.getAttribute('title'));
+  el.removeAttribute('title');
+}
 attribute({
   name: 'fve-tooltip',
   apply({ el }) {
-    const title = el.getAttribute('title');
-    if (title != null) el.removeAttribute('title');
+    suppressTitle(el);
     if (el.matches(controls)) syncDisabled(el);
     return () => {
       if (!el.isConnected || !el.hasAttribute('data-fve-tooltip')) {
         if (active === el) dismiss();
         surfaces.get(el)?.();
-        if (title != null && !el.hasAttribute('title')) el.setAttribute('title', title);
+        if (titles.has(el) && !el.hasAttribute('title')) el.setAttribute('title', titles.get(el));
+        titles.delete(el);
       }
     };
   },
 });
 // A fieldset can disable controls without changing their own disabled attributes.
 new MutationObserver(records => {
-  for (const {target} of records) {
-    if (target.matches('fieldset')) target.querySelectorAll('[data-fve-tooltip]:is(button,input,textarea,select)').forEach(syncDisabled);
-    else if (target.hasAttribute('data-fve-tooltip') && target.matches(controls)) syncDisabled(target);
+  for (const {target, attributeName} of records) {
+    if (attributeName === 'disabled' && target.matches('fieldset')) {
+      target.querySelectorAll(`[data-fve-tooltip]:is(${controls})`).forEach(syncDisabled);
+    } else if (target.hasAttribute('data-fve-tooltip')) {
+      if (attributeName === 'title') suppressTitle(target);
+      else if (attributeName === 'disabled' && target.matches(controls)) syncDisabled(target);
+      else if (surfaces.has(target) && target.nextElementSibling?.hasAttribute('data-fve-tooltip-surface'))
+        syncDescription(target, target.nextElementSibling);
+    }
   }
-}).observe(document, { subtree: true, attributes: true, attributeFilter: ['disabled'] });
+}).observe(document, { subtree: true, attributes: true, attributeFilter: ['disabled', 'title', ...descriptions] });
 
 function trigger(target) {
   const host = target?.closest?.('[data-fve-tooltip],[data-fve-hint],[data-fve-tooltip-surface]');
