@@ -206,11 +206,12 @@ div { Html.raw trustedSvgMarkup }""");
 input {
     _id "email"
     _type "email"
-    _ariaDescribedBy "email-help"
+    _ariaDescribedby "email-help"
 }
 p { _id "email-help"; "Used for account notices." }""");
             Heading { id = "aria-coverage"; title = "ARIA coverage"; level = 2 };
-            Paragraph [ Text "Dedicated helpers cover WAI-ARIA 1.2 attributes. Use the generic "; InlineContent.Code "_aria"; Text " helper only for future or extension attributes not represented by the pinned inventory." ];
+            Paragraph [ Text "Use "; InlineContent.Code "_ariaDescription"; Text " for a short accessible description when there is no visible text to reference. If both are present, "; InlineContent.Code "_ariaDescribedby"; Text " takes precedence." ];
+            Paragraph [ Text "Dedicated helpers cover WAI-ARIA 1.2 and five properties from the 1.3 draft: "; InlineContent.Code "_ariaDescription"; Text ", "; InlineContent.Code "_ariaBraillelabel"; Text ", "; InlineContent.Code "_ariaBrailleroledescription"; Text ", "; InlineContent.Code "_ariaColindextext"; Text " and "; InlineContent.Code "_ariaRowindextext"; Text ". Use "; InlineContent.Code "_aria"; Text " for attributes without a dedicated helper." ];
             Heading { id = "test-behavior"; title = "Test behavior"; level = 2 };
             Paragraph [ Text "Rendering valid attributes is not enough. Test focus movement, keyboard operation, expanded/selected state, labels, landmarks, responsive behavior, and light/dark contrast in the running interface." ] ] }
 

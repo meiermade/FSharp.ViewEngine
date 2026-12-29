@@ -22,8 +22,10 @@ module View =
         registration "components-tooltip" "/components/tooltip" "Tooltip" "Tooltip"
 
     let basicTooltip =
+        let help = "Moves the item out of active lists."
         fveButton {
-            _tooltip "Moves the item out of active lists."
+            _ariaDescription help
+            _tooltip help
             "Archive"
         }
 
@@ -39,6 +41,7 @@ module View =
 
     let iconTooltip =
         fveButton {
+            _ariaLabel "Delete draft"
             _tooltip "Delete draft"
             fveIcon { _name IconName.Trash; _variant IconVariant.Mini }
         }
@@ -68,37 +71,42 @@ module View =
         }
 
     let disabledCheckout =
+        let reason = "Add a delivery address to check out."
         fveButton {
             _type "submit"
             _disabled true
-            _tooltip "Add a delivery address to check out."
+            _ariaDescription reason
+            _tooltip reason
             "Checkout"
         }
 
     let deliveryOptions =
+        let reason = "Express delivery is unavailable in your area."
+        let pickup = "Collect from the store tomorrow."
         fveToggleGroup {
             _id "delivery"
             _name "delivery"
             _ariaLabel "Delivery"
             _value "standard"
             fveToggleGroupItem { _value "standard"; "Standard" }
-            fveToggleGroupItem { _value "express"; _disabled true; _tooltip "Express delivery is unavailable in your area."; "Express" }
-            fveToggleGroupItem { _value "pickup"; _tooltip "Collect from the store tomorrow."; "Pickup" }
+            fveToggleGroupItem { _value "express"; _disabled true; _ariaDescription reason; _tooltip reason; "Express" }
+            fveToggleGroupItem { _value "pickup"; _ariaDescription pickup; _tooltip pickup; "Pickup" }
         }
 
     let giftOptions =
+        let reason = "Gift wrap is out of stock."
         fveMultiToggleGroup {
             _id "extras"
             _name "extras"
             _ariaLabel "Gift options"
             fveToggleGroupItem { _value "note"; _tooltip "Include a handwritten message."; "Note" }
-            fveToggleGroupItem { _value "wrap"; _disabled true; _tooltip "Gift wrap is out of stock."; "Wrap" }
+            fveToggleGroupItem { _value "wrap"; _disabled true; _ariaDescription reason; _tooltip reason; "Wrap" }
         }
 
     let examples () =
             [ sample "tooltip" "Default" [ "basicTooltip" ] (centered basicTooltip)
               sample "tooltip-icon" "Icon button" [ "iconTooltip" ] (centered iconTooltip)
-              |> note (p { "An otherwise unnamed icon button uses the tooltip as its accessible name. Set _ariaLabel for a different name." })
+              |> note (p { "Use _ariaLabel to name the icon button. The tooltip does not supply an accessible name." })
               sample "tooltip-link" "Link" [ "linkTooltip" ] (centered linkTooltip)
               sample "tooltip-disabled" "Disabled button" [ "disabledCheckout" ] (centered disabledCheckout)
               |> note (p { "Hover, tab to the disabled control or tap it to learn why it’s unavailable." })
@@ -110,7 +118,7 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Add _tooltip to a native element or component to show extra context on hover or focus. Keep essential instructions visible. Use _tooltipSide and _tooltipDelay to change the preferred position and initial hover delay."
+        { description = "Use _tooltip for a visual hint on hover or focus. It does not change the accessible name or description. Use _ariaDescription for supplementary text or _ariaDescribedby to reference visible guidance. Keep essential instructions visible."
           usage = []
           sections = []
           apiCategory = Some "tooltip" }

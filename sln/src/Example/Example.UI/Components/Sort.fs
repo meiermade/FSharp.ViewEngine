@@ -52,8 +52,9 @@ module internal Sort =
                     if rules.Length > 1 then
                         fveButton {
                             _variant ButtonVariant.Ghost; _padding Padding.Uniform
-                            _id (rowId + "-move"); _type "button"; _attr ("draggable", "true"); _data ("move", ""); _ariaLabel ("Move " + field.Label)
-                            _attr ("aria-keyshortcuts", "ArrowUp ArrowDown"); _tooltip "Drag or use the up and down arrows"
+                            _type "button"; _draggable true; _data ("move", ""); _ariaLabel ("Move " + field.Label)
+                            _ariaKeyshortcuts "ArrowUp ArrowDown"
+                            _tooltip "Drag or use the up and down arrows"
                             _class "col-start-1 row-span-2 row-start-1 shrink-0 cursor-grab touch-none"
                             fveIcon { _name IconName.Bars3; _variant IconVariant.Mini }
                         }

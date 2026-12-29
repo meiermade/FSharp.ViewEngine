@@ -143,7 +143,7 @@ module internal ChoiceList =
                             _class "relative mx-2 mb-1 shrink-0"
                             input {
                                 _id (fieldId + "-search"); _type "text"; _role "combobox"; _autocomplete "off"
-                                _data ("fve-select-search", ""); _data ("1p-ignore", "true"); _attr ("aria-autocomplete", "list")
+                                _data ("fve-select-search", ""); _data ("1p-ignore", "true"); _ariaAutocomplete "list"
                                 _ariaLabel "Search choices"; _ariaHaspopup "listbox"; _ariaControls (fieldId + "-options"); _ariaExpanded true
                                 _placeholder "Search…"; _value (config.query |> Option.defaultValue ""); _disabled unavailable
                                 _class (ComponentHtml.classes [triggerClasses; "min-w-0 pr-[calc(var(--fve-control-icon-size)+2*var(--fve-control-padding-inline))] placeholder:text-[var(--fve-muted-text)]"])

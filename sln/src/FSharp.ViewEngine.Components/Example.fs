@@ -116,7 +116,7 @@ module internal Example =
             div {
                 _id (panelId "preview")
                 _role "tabpanel"
-                _attr("aria-labelledby", tabId "preview")
+                _ariaLabelledby (tabId "preview")
                 _class panelClasses
                 _data("docs-example-preview", "true")
                 _hidden codeFirst
@@ -143,7 +143,7 @@ module internal Example =
             (Html.el "fve-code-block") {
                 _id (panelId "code")
                 _role "tabpanel"
-                _attr("aria-labelledby", tabId "code")
+                _ariaLabelledby (tabId "code")
                 _class ("block relative min-w-0 " + CopyableCode.syntaxClasses)
                 _data("docs-example-code", "true")
                 _data("docs-copyable-code", "true")

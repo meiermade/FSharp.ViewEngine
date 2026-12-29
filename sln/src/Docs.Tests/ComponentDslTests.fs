@@ -1318,22 +1318,19 @@ let tests =
                   "typed declarations, not serialized type names, supply reflected source"
           }
 
-          test "Repeated button instances each describe their own trigger" {
+          test "Visual tooltips do not add markup or change authored descriptions" {
               let checkout =
                   fveButton {
                       _disabled true
-                      _title "Old hint"
                       _ariaDescribedby "cart address"
                       _tooltip "Add a delivery address."
                       "Checkout"
                   }
-              let html = div { checkout; checkout } |> Render.toString
-              let references = Regex.Matches(html, "<button [^>]*aria-describedby=\"cart address ([^\"]+)\"")
-              Expect.equal references.Count 2 "both buttons keep their descriptions"
-              let ids = references |> Seq.map (fun m -> m.Groups[1].Value) |> Seq.distinct |> Seq.toList
-              Expect.hasLength ids 2 "a reused element gets distinct description IDs"
-              for id in ids do Expect.stringContains html $"id=\"{id}\"" "each reference resolves"
-              Expect.isFalse (html.Contains "title=") "no competing native hint"
+              let html = Render.toString checkout
+              Expect.stringStarts html "<button " "no wrapper"
+              Expect.stringContains html "aria-describedby=\"cart address\"" "only the authored references"
+              Expect.stringContains html "data-fve-tooltip=\"Add a delivery address.\"" "hint text belongs to the control"
+              Expect.isFalse (html.Contains "popover=") "no per-control popup"
           }
 
           test "Tooltip attributes work on native elements without a wrapper" {

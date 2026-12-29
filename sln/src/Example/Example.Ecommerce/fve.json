@@ -59,13 +59,13 @@
       "component": "tooltip",
       "path": "Components/Assets/tooltip.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "42004cfcc38ef21bae7402fc4cd271482a7c4606b5b17aeaed357c525868212d"
+      "registryChecksum": "9ef1a194a90513c32dc52af3db0c1372041459cd209f7a30f9a12f6f7d225d70"
     },
     {
       "component": "tooltip",
       "path": "Components/Tooltip.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "f7d8e4f339fcf8d878d0b03df0e8a2a289a2ed9e648f6ebe520527108f1a1a51"
+      "registryChecksum": "cc18d03dff33c2f1cce3908ec59e30f65a11c484e77683536a4bf98a7924e25d"
     },
     {
       "component": "button",
@@ -77,7 +77,7 @@
       "component": "button",
       "path": "Components/Button.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "924df528b417b91e7cdb77b5e41d33f111c237ca18b1e4396ed502623cbce536"
+      "registryChecksum": "97e0692d2b6088c09abba233b99e0f583b02574aa96b99c65bcec52e0f9b455c"
     },
     {
       "component": "scroll-region",
@@ -155,7 +155,7 @@
       "component": "carousel",
       "path": "Components/Carousel.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "72d912778603b5b63bb233d596383cad996aa608cd3be681a7631fe42f43d0c6"
+      "registryChecksum": "6a8b07fc8a16bbd42e37ad231d5c0753186774237d48481cd051b206a30bc299"
     },
     {
       "component": "color-swatch",
@@ -203,7 +203,7 @@
       "component": "choice-list",
       "path": "Components/ChoiceList.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "63b2fd51cb080a0677dca0e1503d3680e874529867f91665767d2aabe2e4669a"
+      "registryChecksum": "2f6baef42b28e1d93a29a1599e231ffb9a62ac221cd7f852623465bc851fd3ed"
     },
     {
       "component": "select",
@@ -257,7 +257,7 @@
       "component": "input",
       "path": "Components/Input.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "e79a2fbdc0561a1e9411699073972985ccc7f84504bd56b36806b5fb3c122fd9"
+      "registryChecksum": "0291e169471adb343c01df4d55fe6aa4191bac0472504f927336ad2772b452ba"
     },
     {
       "component": "collection-panel",

@@ -433,14 +433,30 @@ let tests =
                 _ariaRowspan "2"
                 _ariaSetsize "5"
                 _ariaSort "ascending"
-                _aria ("description", "Future-compatible description")
+                _aria ("extension", "custom")
             }
             |> Render.toString
 
         Expect.equal
             actual
-            "<div aria-activedescendant=\"option-1\" aria-autocomplete=\"list\" aria-colcount=\"4\" aria-colindex=\"2\" aria-colspan=\"1\" aria-details=\"details-id\" aria-errormessage=\"error-id\" aria-flowto=\"next-id\" aria-keyshortcuts=\"Control+S\" aria-level=\"2\" aria-multiline=\"true\" aria-multiselectable=\"false\" aria-orientation=\"vertical\" aria-owns=\"owned-id\" aria-posinset=\"2\" aria-readonly=\"true\" aria-relevant=\"additions text\" aria-rowcount=\"10\" aria-rowindex=\"3\" aria-rowspan=\"2\" aria-setsize=\"5\" aria-sort=\"ascending\" aria-description=\"Future-compatible description\"></div>"
+            "<div aria-activedescendant=\"option-1\" aria-autocomplete=\"list\" aria-colcount=\"4\" aria-colindex=\"2\" aria-colspan=\"1\" aria-details=\"details-id\" aria-errormessage=\"error-id\" aria-flowto=\"next-id\" aria-keyshortcuts=\"Control+S\" aria-level=\"2\" aria-multiline=\"true\" aria-multiselectable=\"false\" aria-orientation=\"vertical\" aria-owns=\"owned-id\" aria-posinset=\"2\" aria-readonly=\"true\" aria-relevant=\"additions text\" aria-rowcount=\"10\" aria-rowindex=\"3\" aria-rowspan=\"2\" aria-setsize=\"5\" aria-sort=\"ascending\" aria-extension=\"custom\"></div>"
             "ARIA attributes should use their standard serialized names"
+    }
+
+    test "WAI-ARIA 1.3 draft helpers render encoded text" {
+        let actual =
+            div {
+                _ariaBraillelabel "Next"
+                _ariaBrailleroledescription "Slide"
+                _ariaColindextext "B"
+                _ariaDescription "Read & edit"
+                _ariaRowindextext "Subtotal"
+            }
+            |> Render.toString
+
+        Expect.equal actual
+            "<div aria-braillelabel=\"Next\" aria-brailleroledescription=\"Slide\" aria-colindextext=\"B\" aria-description=\"Read &amp; edit\" aria-rowindextext=\"Subtotal\"></div>"
+            "ARIA text uses the standard attribute names and HTML escaping"
     }
 
     test "Boolean ARIA overloads render true and false values" {

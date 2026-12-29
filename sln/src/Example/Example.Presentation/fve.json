@@ -48,13 +48,13 @@
       "component": "tooltip",
       "path": "Components/Assets/tooltip.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "42004cfcc38ef21bae7402fc4cd271482a7c4606b5b17aeaed357c525868212d"
+      "registryChecksum": "9ef1a194a90513c32dc52af3db0c1372041459cd209f7a30f9a12f6f7d225d70"
     },
     {
       "component": "tooltip",
       "path": "Components/Tooltip.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "cbf92cb9f45d9b87bf87d0e228b87c471b8956df6f69909ab663fa1f01e8565b"
+      "registryChecksum": "41316c095317de14539730d75448eb7eed5b9346b4d90cb07af6a79528fe2627"
     },
     {
       "component": "button",
@@ -66,7 +66,7 @@
       "component": "button",
       "path": "Components/Button.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "5ca4c19214c5ce17c9946764b276dd19902657ed18678137b6677023b9dd5049"
+      "registryChecksum": "71c5e243a4f85a6198cf7982e59472bbd77bd10940b8c455bd9f42e06bdeebcc"
     },
     {
       "component": "icon",

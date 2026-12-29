@@ -10,6 +10,9 @@
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Match Docs even when standalone examples reference a published Core. -->
+    <PackageReference Include="FSharp.ViewEngine" Version="2026.8.2" ExcludeAssets="all" />
+    <ProjectReference Include="..\FSharp.ViewEngine\FSharp.ViewEngine.fsproj" />
     <ProjectReference Include="..\Docs\Docs.fsproj" />
     <ProjectReference Include="..\Example\Example.Application\Example.Application.fsproj" />
     <ProjectReference Include="..\Example\Example.Specification\Example.Specification.fsproj" />

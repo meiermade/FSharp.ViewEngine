@@ -129,13 +129,13 @@
       "component": "tooltip",
       "path": "Components/Assets/tooltip.js",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "42004cfcc38ef21bae7402fc4cd271482a7c4606b5b17aeaed357c525868212d"
+      "registryChecksum": "9ef1a194a90513c32dc52af3db0c1372041459cd209f7a30f9a12f6f7d225d70"
     },
     {
       "component": "tooltip",
       "path": "Components/Tooltip.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "75b979e218664fae4f8f8e471ed168c984786dcbc470600c7438b4e1a7a616ab"
+      "registryChecksum": "ccba0fa34a749f53e16eeffe81523d82548f3c07f41cb5bc317b9da02eb007a2"
     },
     {
       "component": "browser",
@@ -219,7 +219,7 @@
       "component": "button",
       "path": "Components/Button.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "8eda0f8ca3484a81bc5877e3ab7d1cf4fd3d6bc6195f24e09a75b6630e4d7ff9"
+      "registryChecksum": "854ce51e83ad5d207f4bdd5a6a3475d3b820cfa89c94676445502d1f6d210415"
     },
     {
       "component": "file-selection",
@@ -483,7 +483,7 @@
       "component": "example",
       "path": "Components/Example.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "bd650b8fe86e087b3af0470f03262201ae6f6ba7c1182c3e3bbc4247048cab51"
+      "registryChecksum": "bb113a97be62cfe2d6a3b5f13da19f9378defaf0491a926879396272056125c9"
     },
     {
       "component": "choice-cards",
@@ -525,7 +525,7 @@
       "component": "toggle-group",
       "path": "Components/ToggleGroup.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "2182ae18393d3fe17e1386081fdb5d886597a17dac20fc2540a781b95910244b"
+      "registryChecksum": "ad94ae7d1645622fbe193b6a774cf57b61a8a1cccac35041699d5a5c8e4beeb5"
     },
     {
       "component": "popover-panel",
@@ -645,7 +645,7 @@
       "component": "choice-list",
       "path": "Components/ChoiceList.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "6f270e38aa75738af6a38cab0930cdd0e7ae7709ceee56bf6615098a405016c8"
+      "registryChecksum": "5b01176e34bb69e19ad1d04d6da4da93312e76c1dc23d719b3d9830d193569a0"
     },
     {
       "component": "select",
@@ -663,7 +663,7 @@
       "component": "time-picker",
       "path": "Components/TimePicker.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "d6b877f10138cf2d1164bcfa2514c0ea2783f3c6daf4009f2e094f599d36ed8b"
+      "registryChecksum": "4db5a0f6c4e820e36a082579c0e20aa15606aa29307ddc37f34c0dea782a8dae"
     },
     {
       "component": "time-picker",
@@ -711,7 +711,7 @@
       "component": "input",
       "path": "Components/Input.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "07623ce2f1a0a8b19912ce8994cc6b52790c11f10dfc7b2a70aa7b0c9abd0d79"
+      "registryChecksum": "ab4b41d341cb3bb9c4d501cd9bc0dae74ac5276d175fe454eb1d721ddeefa0cb"
     },
     {
       "component": "textarea",
@@ -813,7 +813,7 @@
       "component": "command",
       "path": "Components/Command.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "54028463bc6d1f6b7d6db8d27a9c02e689e09d1dbf909b3b1f8ca3ecb611e531"
+      "registryChecksum": "8a46caa697acbeff68387a806ed3b14b8654d249525017fbfe2a7def3e109b41"
     },
     {
       "component": "section",
@@ -915,7 +915,7 @@
       "component": "carousel",
       "path": "Components/Carousel.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "cb27bcf0ab890dce5b72e5a402cb91157121486618f08264f9408228ad3f20f5"
+      "registryChecksum": "6a5e26ac228a070afb990c930fb08ffbeb037e6e3e71ec52597787d9b3ea072c"
     },
     {
       "component": "collection-panel",
@@ -951,7 +951,7 @@
       "component": "sort",
       "path": "Components/Sort.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "050e0e4b344b534f2afc89babde21c9cec4169e7875451dc39e44287f3dc167b"
+      "registryChecksum": "79471e6a2f86701ad31d1e8ba71a0bcfaf3ba91df98134d135798fba5fe2e1e5"
     }
   ],
   "modules": [

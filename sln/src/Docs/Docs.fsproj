@@ -304,6 +304,8 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <!-- Use Core source for new examples, not the transitive Docs.Components binary. -->
+    <PackageReference Include="FSharp.ViewEngine" Version="2026.8.2" ExcludeAssets="all" />
     <ProjectReference Include="..\FSharp.ViewEngine\FSharp.ViewEngine.fsproj" />
     <ProjectReference Include="..\Docs.Components\Docs.Components.fsproj" />
     <ProjectReference Include="..\Example\Example.Domain\Example.Domain.fsproj" />
