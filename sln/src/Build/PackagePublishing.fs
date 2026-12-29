@@ -117,7 +117,8 @@ let validateCoherence (selection:SelectionInputs) coreState cliState =
 
 /// Package versions and Docs snapshot identity are intentionally separate.
 type ReleasePlan =
-    { commit:string
+    { release:string
+      commit:string
       image:string
       exampleImage:string
       requested:string
@@ -128,7 +129,7 @@ type ReleasePlan =
       docsCliVersion:string
       promoteDocs:bool }
 
-let planRelease requested commit image (now:DateTimeOffset) coreState cliState docsChanged coreVersions cliVersions =
+let planRelease requested release commit image exampleImage (now:DateTimeOffset) coreState cliState docsChanged coreVersions cliVersions =
     let core,cli,promoteDocs =
         match requested with
         | "auto" -> coreState.changedSinceLatest, cliState.changedSinceLatest, docsChanged
@@ -146,7 +147,7 @@ let planRelease requested commit image (now:DateTimeOffset) coreState cliState d
     let packages = match core,cli with true,true -> "both" | true,false -> "core" | false,true -> "cli" | _ -> "docs"
     validateCoherence (validateSelection packages coreVersion cliVersion) coreState cliState
     let snapshot selected state version = if selected || not state.changedSinceLatest then version else "unreleased"
-    { commit = commit; image = image; exampleImage = ""; requested = requested; packages = packages
+    { release = release; commit = commit; image = image; exampleImage = exampleImage; requested = requested; packages = packages
       coreVersion = coreVersion; cliVersion = cliVersion
       docsCoreVersion = snapshot core coreState coreVersion
       docsCliVersion = snapshot cli cliState cliVersion
@@ -160,10 +161,10 @@ let writePlan path (plan:ReleasePlan) =
 
 let readPlan path = JsonSerializer.Deserialize<ReleasePlan>(File.ReadAllText path, planJsonOptions)
 
-let validatePinnedPlan requested commit (plan:ReleasePlan) =
-    if plan.requested <> requested || plan.commit <> commit then
+let validatePinnedPlan requested release commit (plan:ReleasePlan) =
+    if plan.requested <> requested || plan.release <> release || plan.commit <> commit then
         invalidOp "Pinned release transaction does not match the requested selection/source."
-    if not (Regex.IsMatch(plan.commit, "^[a-f0-9]{40}$")) || not (Regex.IsMatch(plan.image, "@sha256:[a-f0-9]{64}$")) then
+    if not (Regex.IsMatch(plan.commit, @"\A[a-f0-9]{40}\z")) || not ([plan.image; plan.exampleImage] |> List.forall (fun image -> Regex.IsMatch(image, @"@sha256:[a-f0-9]{64}\z"))) then
         invalidOp "Pinned release transaction requires an exact commit and immutable image."
     validateSelection plan.packages plan.coreVersion plan.cliVersion |> ignore
     for snapshot,version in [plan.docsCoreVersion,plan.coreVersion; plan.docsCliVersion,plan.cliVersion] do
@@ -321,39 +322,6 @@ let validateCandidate (acceptedCommit:string) (commit:string) (image:string) ori
     if origin <> "https://fve.meiermade.net" || not ready || commit <> acceptedCommit then
         invalidOp "Staging identity must match the latest accepted main deployment and be ready."
 
-let acceptedCandidate repository githubRepository =
-    let state = runProcess true "pulumi" ["-C"; Path.Combine(repository, "pulumi"); "stack"; "output"; "--json"; "--stack"; "meiermade/fsharp-view-engine/dev"]
-    use document = JsonDocument.Parse state
-    let root = document.RootElement
-    let commit = root.GetProperty("releaseCommit").GetString()
-    let image = root.GetProperty("imageDigest").GetString()
-    let exampleImage = root.GetProperty("exampleImageDigest").GetString()
-    if not (Regex.IsMatch(exampleImage, "@sha256:[a-f0-9]{64}$")) then
-        invalidOp "Staging must report an immutable Example image."
-    // Run creation order does not change on retry. Read every page and select by attempt start time.
-    // Filter main locally: filtered Actions searches have a 1,000-run result limit.
-    let history = runProcess true "gh" ["api"; $"repos/{githubRepository}/actions/workflows/deploy-staging-docs.yml/runs?per_page=100"; "--paginate"; "--slurp"]
-    use runs = JsonDocument.Parse history
-    let latest =
-        runs.RootElement.EnumerateArray()
-        |> Seq.collect (fun page -> page.GetProperty("workflow_runs").EnumerateArray())
-        |> Seq.filter (fun run -> run.GetProperty("head_branch").GetString() = "main")
-        |> Seq.groupBy (fun run -> run.GetProperty("run_started_at").GetDateTimeOffset())
-        |> Seq.sortByDescending fst
-        |> Seq.tryHead
-    let accepted =
-        match latest with
-        | None -> invalidOp "No main staging deployment attempt exists."
-        | Some (_, attempts) ->
-            let attempts = Seq.toList attempts
-            if attempts |> List.exists (fun run -> run.GetProperty("status").GetString() <> "completed" || run.GetProperty("conclusion").GetString() <> "success") then
-                invalidOp "The latest main staging deployment attempt has not succeeded."
-            match attempts |> List.map (fun run -> run.GetProperty("head_sha").GetString()) |> List.distinct with
-            | [accepted] -> accepted
-            | _ -> invalidOp "The latest staging attempts have ambiguous source identities."
-    validateCandidate accepted commit image (root.GetProperty("origin").GetString()) (root.GetProperty("e2eReady").GetBoolean())
-    commit,image,exampleImage
-
 let runArtifactNames githubRepository runId =
     runProcess true "gh" ["api"; $"repos/{githubRepository}/actions/runs/{runId}/artifacts"; "--paginate"; "--jq"; ".artifacts[] | select(.expired == false) | .name"]
     |> fun value -> value.Split('\n', StringSplitOptions.RemoveEmptyEntries) |> Set.ofArray
@@ -424,8 +392,8 @@ let ensureTag repository tag commit =
         let existingCommit = runProcess true "git" [ "-C"; repository; "rev-list"; "-n"; "1"; tag ]
         if existingCommit <> commit then invalidOp $"Release tag {tag} points to {existingCommit}, not {commit}."
     else
-        runProcess false "git" [ "-C"; repository; "tag"; tag; commit ] |> ignore
-        runProcess false "git" [ "-C"; repository; "push"; "origin"; $"refs/tags/{tag}" ] |> ignore
+        // Authenticate only the tag creation request, not the checkout.
+        runProcess true "gh" [ "api"; "repos/{owner}/{repo}/git/refs"; "-f"; $"ref=refs/tags/{tag}"; "-f"; $"sha={commit}" ] |> ignore
 
 let reconcileGitHubRelease repository packageId version tag previousTag markLatest (assetPaths:string list) =
     let expectedAssets = assetPaths |> List.map Path.GetFileName |> List.sort
