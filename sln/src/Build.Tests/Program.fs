@@ -663,6 +663,30 @@ else printf '%s' "$FAKE_PUBLISHED"; fi
                 "missing release asset"
         }
 
+        test "A delayed CLI appears after 17 minutes without any symbol requests" {
+            let mutable elapsed = TimeSpan.Zero
+            let download _ extension =
+                Expect.equal extension ".nupkg" "CLI has no symbol package"
+                elapsed >= TimeSpan.FromMinutes 17.
+            PackagePublishing.awaitArtifacts "FSharp.ViewEngine.Cli" "2026.12.10" download (fun delay -> elapsed <- elapsed + delay)
+            Expect.equal elapsed (TimeSpan.FromMinutes 17.) "the observed indexing delay fits the budget"
+        }
+
+        test "Core keeps the package while waiting for symbols under one bounded deadline" {
+            let mutable elapsed = TimeSpan.Zero
+            let mutable downloads = 0
+            let download _ extension =
+                if extension = ".nupkg" && elapsed >= TimeSpan.FromMinutes 15. then
+                    downloads <- downloads + 1
+                    true
+                else false
+            Expect.throwsT<InvalidOperationException>
+                (fun () -> PackagePublishing.awaitArtifacts "FSharp.ViewEngine" "2026.12.0" download (fun delay -> elapsed <- elapsed + delay))
+                "missing symbols stop the release"
+            Expect.equal downloads 1 "the indexed package is not downloaded twice"
+            Expect.equal elapsed (TimeSpan.FromMinutes 30.) "symbols do not restart the wait"
+        }
+
         test "Repository-signed NuGet package matches verified package" {
             let directory = Path.Combine(Path.GetTempPath(), $"fve-build-tests.{Guid.NewGuid():N}")
             Directory.CreateDirectory directory |> ignore

@@ -68,9 +68,9 @@ test('a verified bundle skips repacking but cannot bypass protected acceptance o
     }
     const check = publish.steps[0]
     assert.equal(check.env.CHECKED, '${{ needs.gate.outputs.attempt }}')
-    for (const attempt of ['1', '2']) {
-        const result = spawnSync('bash', ['-ec', check.run], { env: { CHECKED: '1', GITHUB_RUN_ATTEMPT: attempt } })
-        assert.equal(result.status, attempt === '1' ? 0 : 1)
+    for (const [checked, attempt] of [['1','1'], ['1','2'], ['2','2'], ['','2']]) {
+        const result = spawnSync('bash', ['-ec', check.run], { env: { CHECKED: checked, GITHUB_RUN_ATTEMPT: attempt } })
+        assert.equal(result.status, checked === attempt ? 0 : 1, 'resuming requires a fresh gate, not another build')
     }
 })
 

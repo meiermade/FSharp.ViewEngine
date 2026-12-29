@@ -338,51 +338,46 @@ let private tryDownload (client:HttpClient) (url:string) (outputPath:string) =
 
 let confirmPublished packageId version =
     use client = new HttpClient()
-    use response = client.GetAsync(packageUrl packageId version).GetAwaiter().GetResult()
-    response.IsSuccessStatusCode
-
-let downloadPublishedArtifacts packageId version outputDirectory attempts (delay:TimeSpan) =
-    Directory.CreateDirectory outputDirectory |> ignore
-    let packagePath = Path.Combine(outputDirectory, $"{packageId}.{version}.nupkg")
-    let symbolsPath = Path.Combine(outputDirectory, $"{packageId}.{version}.snupkg")
-    use client = new HttpClient()
-
-    let rec loop remaining =
-        let packageReady = tryDownload client (packageUrl packageId version) packagePath
-        let symbolsReady =
-            packageId = "FSharp.ViewEngine.Cli"
-            || tryDownload client (symbolsUrl packageId version) symbolsPath
-        if packageReady && symbolsReady then packagePath
-        elif remaining <= 1 then invalidOp $"{packageId} {version} package artifacts were not available from NuGet in time."
-        else
-            Threading.Thread.Sleep delay
-            loop (remaining - 1)
-
-    loop attempts
-
-let publishOrVerify packagePath packageId version apiKey temporaryDirectory =
-    Directory.CreateDirectory temporaryDirectory |> ignore
-    let publishedPath = Path.Combine(temporaryDirectory, "published.nupkg")
-    use client = new HttpClient()
-
-    if tryDownload client (packageUrl packageId version) publishedPath then
-        verifyPublishedPackage packagePath publishedPath
-        printfn "%s %s already exists on NuGet and matches the verified artifact." packageId version
+    use response = client.GetAsync(packageUrl packageId version, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult()
+    if response.StatusCode = HttpStatusCode.NotFound then false
     else
+        response.EnsureSuccessStatusCode() |> ignore
+        true
+
+// Core and its symbols are indexed independently. Keep each successful download
+// and give the whole set one polling budget, not a separate wait per file.
+let awaitArtifacts packageId version download pause =
+    let rec poll remaining packageReady symbolsReady =
+        let packageReady = packageReady || download (packageUrl packageId version) ".nupkg"
+        let symbolsReady = symbolsReady || download (symbolsUrl packageId version) ".snupkg"
+        if packageReady && symbolsReady then ()
+        elif remaining = 0 then
+            invalidOp $"{packageId} {version} was not available from NuGet after 30 minutes. Retry from the staging gate, not all jobs."
+        else
+            if remaining % 10 = 0 then
+                printfn "Waiting for NuGet indexing: %s %s (package: %b, symbols: %b)." packageId version packageReady symbolsReady
+            pause (TimeSpan.FromSeconds 30.)
+            poll (remaining - 1) packageReady symbolsReady
+    poll 60 false (packageId = "FSharp.ViewEngine.Cli")
+
+let downloadPublishedArtifacts packageId version outputDirectory =
+    Directory.CreateDirectory outputDirectory |> ignore
+    use client = new HttpClient()
+    let path extension = Path.Combine(outputDirectory, $"{packageId}.{version}{extension}")
+    awaitArtifacts packageId version (fun url extension -> tryDownload client url (path extension)) Threading.Thread.Sleep
+    path ".nupkg"
+
+let publishOrVerify packagePath packageId version apiKey outputDirectory =
+    if not (confirmPublished packageId version) then
+        // A previous push can be accepted but not indexed yet. A conflict is
+        // only a reason to wait; the downloaded contents must still match.
         runProcess false "dotnet" [
             "nuget"; "push"; packagePath
             "--source"; "https://api.nuget.org/v3/index.json"
-            "--api-key"; apiKey
+            "--api-key"; apiKey; "--skip-duplicate"
         ] |> ignore
-
-let waitForPublished packageId version attempts (delay:TimeSpan) =
-    let rec loop remaining =
-        if confirmPublished packageId version then ()
-        elif remaining <= 1 then invalidOp $"{packageId} {version} was not available from NuGet in time."
-        else
-            Threading.Thread.Sleep delay
-            loop (remaining - 1)
-    loop attempts
+    let published = downloadPublishedArtifacts packageId version outputDirectory
+    verifyPublishedPackage packagePath published
 
 let ensureTag repository tag commit =
     let head = runProcess true "git" [ "-C"; repository; "rev-parse"; "HEAD" ]

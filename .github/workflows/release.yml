@@ -174,7 +174,7 @@ jobs:
     needs: [candidate, acceptance]
     if: needs.candidate.outputs.bundle != 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -354,7 +354,8 @@ jobs:
     needs: [candidate, gate]
     if: ${{ !cancelled() && needs.gate.result == 'success' && needs.candidate.outputs.packages != 'docs' }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    # Allow both packages their indexing budget plus compatibility checks.
+    timeout-minutes: 90
     environment: release
     permissions:
       contents: write
@@ -363,10 +364,14 @@ jobs:
     env:
       STAGING_RELEASE: ${{ inputs.release }}
     steps:
-      - name: Require a live check on this attempt (rerun all jobs to retry)
+      - name: Require a live check on this attempt
         env:
           CHECKED: ${{ needs.gate.outputs.attempt }}
-        run: test "$CHECKED" = "$GITHUB_RUN_ATTEMPT"
+        run: |
+          if [[ "$CHECKED" != "$GITHUB_RUN_ATTEMPT" ]]; then
+            echo '::error::Re-run Recheck reviewed staging after packaging, not just publication or all jobs.'
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -391,8 +396,9 @@ jobs:
       - name: Verify complete release transaction identity
         run: cmp "$RUNNER_TEMP/transaction/transaction.json" "$RUNNER_TEMP/release/transaction.json"
       - *restore
-      - name: Authenticate to NuGet with GitHub OIDC
-        id: nuget-login
+      - name: Authenticate to NuGet for Core
+        if: needs.candidate.outputs.packages == 'core' || needs.candidate.outputs.packages == 'both'
+        id: nuget-core
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         with:
           user: ${{ vars.NUGET_USER }}
@@ -401,7 +407,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-core.outputs.NUGET_API_KEY }}
           PACKAGE_DIRECTORY: ${{ runner.temp }}/release/core
           PACKAGE_ID: FSharp.ViewEngine
           PACKAGE_VERSION: ${{ needs.candidate.outputs.coreVersion }}
@@ -418,12 +424,18 @@ jobs:
           MARK_LATEST: true
         run: ./fake.sh VerifyPublishedPackageRelease --single-target
         working-directory: ./sln
+      - name: Authenticate to NuGet for CLI
+        if: needs.candidate.outputs.packages == 'cli' || needs.candidate.outputs.packages == 'both'
+        id: nuget-cli
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
       - name: Publish FSharp.ViewEngine.Cli
         if: needs.candidate.outputs.packages == 'cli' || needs.candidate.outputs.packages == 'both'
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-cli.outputs.NUGET_API_KEY }}
           PACKAGE_DIRECTORY: ${{ runner.temp }}/release/cli
           PACKAGE_ID: FSharp.ViewEngine.Cli
           PACKAGE_VERSION: ${{ needs.candidate.outputs.cliVersion }}
@@ -451,6 +463,11 @@ jobs:
           find "${{ runner.temp }}/fve-dotnet11-only/shared" -mindepth 2 -maxdepth 2 -type d ! -name '11.*' -exec rm -rf {} +
           ./fake.sh VerifyPublishedPackageRelease --single-target
         working-directory: ./sln
+
+      - name: Explain how to resume this release
+        if: failure()
+        run: |
+          echo 'Re-run **Recheck reviewed staging after packaging** and its dependent jobs on this run. Do not rerun all jobs: that removes the pinned plan and bundle.' >> "$GITHUB_STEP_SUMMARY"
 
   production:
     name: Deploy production Docs
