@@ -270,6 +270,12 @@ Target.create "RecordPackageChecksums" <| fun _ ->
         |> Seq.toList
     PackagePublishing.writeChecksums (packageDirectory </> "SHA256SUMS") packagePaths
 
+let publishedDirectory packageId version =
+    Environment.environVarOrDefault
+        "PUBLISHED_PACKAGE_DIRECTORY"
+        (Environment.environVarOrDefault "RUNNER_TEMP" (System.IO.Path.GetTempPath()) </> $"published-{packageId}-{version}")
+    |> Path.getFullName
+
 Target.create "PublishPackageRelease" <| fun _ ->
     let inputs = releaseInputs ()
     let packageDirectory = Environment.environVarOrFail "PACKAGE_DIRECTORY" |> Path.getFullName
@@ -279,18 +285,17 @@ Target.create "PublishPackageRelease" <| fun _ ->
         |> List.map (fun name -> packageDirectory </> name)
     let packagePath = packageDirectory </> $"{inputs.package.Id}.{inputs.version}.nupkg"
 
-    PackagePublishing.verifyChecksums (packageDirectory </> "SHA256SUMS") packageDirectory
+    PackagePublishing.verifyChecksums (packageDirectory </> "SHA256SUMS") assets
     let commit = Environment.environVarOrFail "GITHUB_SHA"
     if metadata.commit <> commit then invalidOp "Package metadata does not match the reviewed commit."
     let checkCurrent () = ReviewedRelease.checkCurrent (Environment.environVarOrFail "STAGING_RELEASE") commit
-    checkCurrent ()
     PackagePublishing.publishOrVerify
         packagePath
         inputs.package.Id
         inputs.version
         (Environment.environVarOrFail "NUGET_API_KEY")
-        (Environment.environVarOrDefault "RUNNER_TEMP" (System.IO.Path.GetTempPath()) </> "fsharp-viewengine-publish")
-    PackagePublishing.waitForPublished inputs.package.Id inputs.version 60 (System.TimeSpan.FromSeconds 10.)
+        (publishedDirectory inputs.package.Id inputs.version)
+        checkCurrent
     checkCurrent ()
     PackagePublishing.ensureTag releaseRepository metadata.tag metadata.commit
     PackagePublishing.reconcileGitHubRelease
@@ -305,18 +310,7 @@ Target.create "PublishPackageRelease" <| fun _ ->
 Target.create "VerifyPublicPackageSnapshot" <| fun _ ->
     let package = selectedPackage ()
     let version = getVersion ()
-    let publishedDirectory =
-        Environment.environVarOrDefault
-            "PUBLISHED_PACKAGE_DIRECTORY"
-            (Environment.environVarOrDefault "RUNNER_TEMP" (System.IO.Path.GetTempPath()) </> $"public-{package.Id}-{version}")
-        |> Path.getFullName
-    let publishedPackage =
-        PackagePublishing.downloadPublishedArtifacts
-            package.Id
-            version
-            publishedDirectory
-            60
-            (System.TimeSpan.FromSeconds 10.)
+    let publishedPackage = PackagePublishing.downloadPublishedArtifacts package.Id version (publishedDirectory package.Id version)
     PackageVerification.verify
         (fun workDir args -> dotnet workDir args |> Async.RunSynchronously)
         publishedPackage
@@ -325,18 +319,8 @@ Target.create "VerifyPublishedPackageRelease" <| fun _ ->
     let inputs = releaseInputs ()
     let packageDirectory = Environment.environVarOrFail "PACKAGE_DIRECTORY" |> Path.getFullName
     let expectedPackage = packageDirectory </> $"{inputs.package.Id}.{inputs.version}.nupkg"
-    let publishedDirectory =
-        Environment.environVarOrDefault
-            "PUBLISHED_PACKAGE_DIRECTORY"
-            (Environment.environVarOrDefault "RUNNER_TEMP" (System.IO.Path.GetTempPath()) </> $"published-{inputs.package.Id}-{inputs.version}")
-        |> Path.getFullName
-    let publishedPackage =
-        PackagePublishing.downloadPublishedArtifacts
-            inputs.package.Id
-            inputs.version
-            publishedDirectory
-            60
-            (System.TimeSpan.FromSeconds 10.)
+    // Verify compatibility against the same NuGet download checked before tagging.
+    let publishedPackage = publishedDirectory inputs.package.Id inputs.version </> System.IO.Path.GetFileName expectedPackage
     PackagePublishing.verifyPublishedPackage expectedPackage publishedPackage
     PackageVerification.verify
         (fun workDir args -> dotnet workDir args |> Async.RunSynchronously)

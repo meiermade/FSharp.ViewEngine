@@ -663,6 +663,80 @@ else printf '%s' "$FAKE_PUBLISHED"; fi
                 "missing release asset"
         }
 
+        test "A delayed CLI appears after 17 minutes without any symbol requests" {
+            let mutable elapsed = TimeSpan.Zero
+            let download _ extension _ =
+                Expect.equal extension ".nupkg" "CLI has no symbol package"
+                elapsed >= TimeSpan.FromMinutes 17.
+            PackagePublishing.awaitArtifacts "FSharp.ViewEngine.Cli" "2026.12.10" download (fun delay -> elapsed <- elapsed + delay)
+            Expect.equal elapsed (TimeSpan.FromMinutes 17.) "the observed indexing delay fits the budget"
+        }
+
+        test "Core keeps the package while waiting for symbols under one bounded deadline" {
+            let mutable elapsed = TimeSpan.Zero
+            let mutable downloads = 0
+            let download _ extension _ =
+                if extension = ".nupkg" && elapsed >= TimeSpan.FromMinutes 15. then
+                    downloads <- downloads + 1
+                    true
+                else false
+            Expect.throwsT<InvalidOperationException>
+                (fun () -> PackagePublishing.awaitArtifacts "FSharp.ViewEngine" "2026.12.0" download (fun delay -> elapsed <- elapsed + delay))
+                "missing symbols stop the release"
+            Expect.equal downloads 1 "the indexed package is not downloaded twice"
+            Expect.equal elapsed (TimeSpan.FromMinutes 30.) "symbols do not restart the wait"
+        }
+
+        test "Checksums cover exactly the selected package and symbols" {
+            let dir = Directory.CreateTempSubdirectory()
+            try
+                let assets = PackagePublishing.expectedAssetNames "FSharp.ViewEngine" "2026.12.0" |> List.map (fun name -> Path.Combine(dir.FullName, name))
+                let package, symbols, manifest = assets[0], assets[1], assets[2]
+                File.WriteAllText(package, "package")
+                File.WriteAllText(symbols, "symbols")
+                let verify () = PackagePublishing.verifyChecksums manifest assets
+                PackagePublishing.writeChecksums manifest [package; symbols]
+                verify ()
+                for incomplete in [ []; [package]; [symbols]; [package; package; symbols] ] do
+                    PackagePublishing.writeChecksums manifest incomplete
+                    Expect.throwsT<InvalidOperationException> verify "missing or duplicate checksum"
+            finally
+                dir.Delete true
+        }
+
+        test "An interrupted Core publication recovers only pinned symbols and rejects changed PDBs" {
+            let dir = Directory.CreateTempSubdirectory()
+            try
+                let package = Path.Combine(dir.FullName, "FSharp.ViewEngine.2026.12.0.nupkg")
+                let symbols = Path.ChangeExtension(package, ".snupkg")
+                writePackage package [ "lib/core.dll", "core" ]
+                writePackage symbols [ "lib/core.pdb", "symbols" ]
+                let mutable pushes = []
+                let mutable polls = 0
+                let download _ destination =
+                    if Path.GetExtension(destination:string) = ".nupkg" then
+                        File.Copy(package, destination, true)
+                        true
+                    else
+                        polls <- polls + 1
+                        if polls < 3 then false
+                        else
+                            if polls = 3 then File.Copy(symbols, destination, true)
+                            else
+                                File.Delete destination
+                                writePackage destination [ "lib/core.pdb", "changed" ]
+                            true
+                let resume () =
+                    PackagePublishing.reconcilePackages package "FSharp.ViewEngine" "2026.12.0" (Path.Combine(dir.FullName, "published"))
+                        download (fun path -> pushes <- path :: pushes) ignore
+                resume ()
+                Expect.equal polls 3 "wait for indexing even when the symbol push returns immediately"
+                Expect.throwsT<InvalidOperationException> resume "changed symbols must stop release"
+                Expect.equal pushes [symbols] "never repush Core or overwrite mismatched symbols"
+            finally
+                dir.Delete true
+        }
+
         test "Repository-signed NuGet package matches verified package" {
             let directory = Path.Combine(Path.GetTempPath(), $"fve-build-tests.{Guid.NewGuid():N}")
             Directory.CreateDirectory directory |> ignore

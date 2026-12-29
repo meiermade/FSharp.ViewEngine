@@ -50,6 +50,18 @@ After editing canonical components in `sln/src/FSharp.ViewEngine.Components`, ru
 
 Choose `auto` for changed projects, `core`, `cli` or `both` for packages only, or `docs` to promote the hosted images without publishing packages. The shared queue holds through public verification. The reviewed attempt must still be the latest successful staging push at current main HEAD, and both ready deployments must match. A newer or pending attempt requires a fresh review.
 
-Release pins independent package versions, verifies the final bundle, publishes through the `release` environment with NuGet OIDC, and verifies registry contents before any selected Docs promotion. Production reuses both image digests without rebuilding. For a partial failure, rerun **all jobs** on the same release run to revalidate staging and reuse the original plan and verified bundle. Do not start a new dispatch to retry publication.
+Release pins independent package versions, verifies the final bundle, publishes through the `release` environment with NuGet OIDC, and verifies registry contents before any selected Docs promotion. Production reuses both image digests without rebuilding. The workflow allows 30 minutes of indexing waits per package. Core and its symbols share that budget. It verifies Core before uploading any missing symbols and compares both downloads to the original bundle before tagging.
+
+### Resume a partial publication
+
+On the original run, re-run **Recheck reviewed staging after packaging** and its dependent jobs. This preserves the upstream plan and verified bundle, repeats the live checks and verifies any already-published packages before continuing. Do not re-run all jobs (GitHub removes the original artifacts), retry publication alone (the live check would be stale), or start a new dispatch.
+
+```bash
+# Use the release workflow run ID, not the staging release input.
+gh run view RELEASE_RUN_ID --json jobs --jq '.jobs[] | select(.name == "Recheck reviewed staging after packaging") | .databaseId'
+gh run rerun --job JOB_ID
+```
+
+If staging has changed or either artifact is missing, stop and reconcile the published versions and tags before planning another release.
 
 Deployments are forward-only: failed runs retain diagnostics; fix the code or configuration and deploy again.

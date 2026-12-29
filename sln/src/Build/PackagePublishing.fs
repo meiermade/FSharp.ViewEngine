@@ -232,21 +232,16 @@ let private sha256 path =
     use stream = File.OpenRead path
     SHA256.HashData stream |> Convert.ToHexString |> fun value -> value.ToLowerInvariant()
 
-let writeChecksums outputPath packagePaths =
-    let lines =
-        packagePaths
-        |> List.map (fun path -> $"{sha256 path}  {Path.GetFileName path}")
-    File.WriteAllLines(outputPath, lines)
+let private checksums packagePaths =
+    packagePaths |> List.map (fun path -> $"{sha256 path}  {Path.GetFileName path}")
 
-let verifyChecksums checksumPath packageDirectory =
-    for line in File.ReadAllLines checksumPath do
-        let parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-        if parts.Length <> 2 then invalidOp $"Invalid checksum line: {line}"
-        let path = Path.Combine(packageDirectory, parts[1])
-        if not (File.Exists path) then invalidOp $"Missing checksummed package asset: {path}"
-        let actual = sha256 path
-        if not (String.Equals(actual, parts[0], StringComparison.OrdinalIgnoreCase)) then
-            invalidOp $"Checksum mismatch for {parts[1]}. Expected {parts[0]}, found {actual}."
+let writeChecksums outputPath packagePaths =
+    File.WriteAllLines(outputPath, checksums packagePaths)
+
+let verifyChecksums checksumPath assets =
+    let expected = assets |> List.except [checksumPath] |> checksums |> List.sort
+    let actual = File.ReadAllLines checksumPath |> Array.toList |> List.sort
+    if actual <> expected then invalidOp $"Checksum manifest does not match the selected package assets: {checksumPath}"
 
 let runProcess captureOutput command arguments =
     let startInfo = ProcessStartInfo(command)
@@ -338,51 +333,58 @@ let private tryDownload (client:HttpClient) (url:string) (outputPath:string) =
 
 let confirmPublished packageId version =
     use client = new HttpClient()
-    use response = client.GetAsync(packageUrl packageId version).GetAwaiter().GetResult()
-    response.IsSuccessStatusCode
-
-let downloadPublishedArtifacts packageId version outputDirectory attempts (delay:TimeSpan) =
-    Directory.CreateDirectory outputDirectory |> ignore
-    let packagePath = Path.Combine(outputDirectory, $"{packageId}.{version}.nupkg")
-    let symbolsPath = Path.Combine(outputDirectory, $"{packageId}.{version}.snupkg")
-    use client = new HttpClient()
-
-    let rec loop remaining =
-        let packageReady = tryDownload client (packageUrl packageId version) packagePath
-        let symbolsReady =
-            packageId = "FSharp.ViewEngine.Cli"
-            || tryDownload client (symbolsUrl packageId version) symbolsPath
-        if packageReady && symbolsReady then packagePath
-        elif remaining <= 1 then invalidOp $"{packageId} {version} package artifacts were not available from NuGet in time."
-        else
-            Threading.Thread.Sleep delay
-            loop (remaining - 1)
-
-    loop attempts
-
-let publishOrVerify packagePath packageId version apiKey temporaryDirectory =
-    Directory.CreateDirectory temporaryDirectory |> ignore
-    let publishedPath = Path.Combine(temporaryDirectory, "published.nupkg")
-    use client = new HttpClient()
-
-    if tryDownload client (packageUrl packageId version) publishedPath then
-        verifyPublishedPackage packagePath publishedPath
-        printfn "%s %s already exists on NuGet and matches the verified artifact." packageId version
+    use response = client.GetAsync(packageUrl packageId version, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult()
+    if response.StatusCode = HttpStatusCode.NotFound then false
     else
-        runProcess false "dotnet" [
-            "nuget"; "push"; packagePath
-            "--source"; "https://api.nuget.org/v3/index.json"
-            "--api-key"; apiKey
-        ] |> ignore
+        response.EnsureSuccessStatusCode() |> ignore
+        true
 
-let waitForPublished packageId version attempts (delay:TimeSpan) =
-    let rec loop remaining =
-        if confirmPublished packageId version then ()
-        elif remaining <= 1 then invalidOp $"{packageId} {version} was not available from NuGet in time."
+// Core and its symbols are indexed independently. Keep each successful download
+// and give the whole set one polling budget, not a separate wait per file.
+let awaitArtifacts packageId version download pause =
+    let mutable remaining = 60
+    let wait url extension =
+        let mutable first = true
+        while not (download url extension first) do
+            if remaining = 0 then
+                invalidOp $"{packageId} {version}{extension} was not available from NuGet after 30 minutes. Retry from the staging gate, not all jobs."
+            if first || remaining % 10 = 0 then
+                printfn "Waiting for NuGet indexing: %s %s%s." packageId version extension
+            first <- false
+            pause (TimeSpan.FromSeconds 30.)
+            remaining <- remaining - 1
+    wait (packageUrl packageId version) ".nupkg"
+    if packageId <> "FSharp.ViewEngine.Cli" then wait (symbolsUrl packageId version) ".snupkg"
+
+let downloadPublishedArtifacts packageId version outputDirectory =
+    Directory.CreateDirectory outputDirectory |> ignore
+    use client = new HttpClient()
+    let path extension = Path.Combine(outputDirectory, $"{packageId}.{version}{extension}")
+    awaitArtifacts packageId version (fun url extension _ -> tryDownload client url (path extension)) Threading.Thread.Sleep
+    path ".nupkg"
+
+let reconcilePackages packagePath packageId version outputDirectory download push pause =
+    Directory.CreateDirectory outputDirectory |> ignore
+    let resolve url extension first =
+        let expected = Path.ChangeExtension(packagePath, extension)
+        let published = Path.Combine(outputDirectory, Path.GetFileName expected)
+        if download url published then
+            verifyPublishedPackage expected published
+            true
         else
-            Threading.Thread.Sleep delay
-            loop (remaining - 1)
-    loop attempts
+            if first then push expected
+            false
+    awaitArtifacts packageId version resolve pause
+
+let publishOrVerify packagePath packageId version apiKey outputDirectory checkCurrent =
+    use client = new HttpClient()
+    let push path =
+        checkCurrent ()
+        // A duplicate may still be indexing. Only matching downloads count as success.
+        let flags = if path = packagePath then [ "--no-symbols" ] else []
+        let args = [ "nuget"; "push"; path; "--source"; "https://api.nuget.org/v3/index.json"; "--api-key"; apiKey; "--skip-duplicate" ]
+        runProcess false "dotnet" (args @ flags) |> ignore
+    reconcilePackages packagePath packageId version outputDirectory (tryDownload client) push Threading.Thread.Sleep
 
 let ensureTag repository tag commit =
     let head = runProcess true "git" [ "-C"; repository; "rev-parse"; "HEAD" ]
