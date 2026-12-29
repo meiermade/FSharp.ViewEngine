@@ -442,13 +442,14 @@ else printf '%s' "$FAKE_PUBLISHED"; fi
                 let image = $"us-east1-docker.pkg.dev/project/platform/fsharpviewengine:{commit}@sha256:" + String.replicate 64 "b"
                 let example = image.Replace("fsharpviewengine:","fsharpviewengine-example:")
                 let mutable drift = ""
+                let mutable latestAttempt = 2
                 let mutable latestStatus = "completed"
                 let mutable latestConclusion = "success"
                 let mutable newerCreatedConclusion = "success"
                 let mutable newerStarted = "2026-11-07T11:00:00Z"
                 let run attempt artifacts staged =
                     let source = {| full_name="meiermade/FSharp.ViewEngine" |}
-                    let rerun = {| id=42; run_attempt=2; repository=source; head_repository=source; path=".github/workflows/deploy-staging.yml"; event="push"; head_sha=commit; head_branch="main"; created_at="2026-11-07T10:00:00Z"; run_started_at="2026-11-07T12:00:00Z"; status=latestStatus; conclusion=latestConclusion |}
+                    let rerun = {| id=42; run_attempt=latestAttempt; repository=source; head_repository=source; path=".github/workflows/deploy-staging.yml"; event="push"; head_sha=commit; head_branch="main"; created_at="2026-11-07T10:00:00Z"; run_started_at="2026-11-07T12:00:00Z"; status=latestStatus; conclusion=latestConclusion |}
                     let newerCreated = {| rerun with id=43; created_at="2026-11-07T11:00:00Z"; run_started_at=newerStarted; status="completed"; conclusion=newerCreatedConclusion |}
                     let otherBranch = {| rerun with head_branch="feature"; run_started_at="2026-11-07T13:00:00Z"; status="completed"; conclusion="failure" |}
                     let history = System.Text.Json.JsonSerializer.Serialize [| {| workflow_runs=[|newerCreated|] |}; {| workflow_runs=[|rerun|] |}; {| workflow_runs=[|otherBranch|] |} |]
@@ -482,6 +483,16 @@ else printf '%s' "$FAKE_PUBLISHED"; fi
                 let plan = PackagePublishing.readPlan planPath
                 Expect.equal (plan.commit,plan.image,plan.packages,plan.docsCliVersion) (commit,image,"docs","unreleased") "Docs is independent and truthful"
                 File.Copy(planPath,savedPlan)
+                // Keep the reviewed input, receipt, main SHA and images fixed. Only the latest successful identity changes.
+                for attempt,started in [3,"2026-11-07T11:00:00Z"; 2,"2026-11-07T13:00:00Z"] do
+                    latestAttempt <- attempt
+                    newerStarted <- started
+                    let exitCode,diagnostics = run 1 "" commit
+                    Expect.notEqual exitCode 0 "successful supersession must invalidate 42:2"
+                    Expect.stringContains diagnostics "Staging changed. Review the latest run and attempt." "the run or attempt changed"
+                    Expect.isFalse (File.Exists planPath) "no release plan may be created for a superseded selection"
+                latestAttempt <- 2
+                newerStarted <- "2026-11-07T11:00:00Z"
                 for status,conclusion in ["completed","failure";"completed","cancelled";"in_progress",""] do
                     latestStatus <- status
                     latestConclusion <- conclusion
