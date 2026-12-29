@@ -285,17 +285,17 @@ Target.create "PublishPackageRelease" <| fun _ ->
         |> List.map (fun name -> packageDirectory </> name)
     let packagePath = packageDirectory </> $"{inputs.package.Id}.{inputs.version}.nupkg"
 
-    PackagePublishing.verifyChecksums (packageDirectory </> "SHA256SUMS") packageDirectory
+    PackagePublishing.verifyChecksums (packageDirectory </> "SHA256SUMS") assets
     let commit = Environment.environVarOrFail "GITHUB_SHA"
     if metadata.commit <> commit then invalidOp "Package metadata does not match the reviewed commit."
     let checkCurrent () = ReviewedRelease.checkCurrent (Environment.environVarOrFail "STAGING_RELEASE") commit
-    checkCurrent ()
     PackagePublishing.publishOrVerify
         packagePath
         inputs.package.Id
         inputs.version
         (Environment.environVarOrFail "NUGET_API_KEY")
         (publishedDirectory inputs.package.Id inputs.version)
+        checkCurrent
     checkCurrent ()
     PackagePublishing.ensureTag releaseRepository metadata.tag metadata.commit
     PackagePublishing.reconcileGitHubRelease

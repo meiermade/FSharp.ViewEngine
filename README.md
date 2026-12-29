@@ -50,7 +50,7 @@ After editing canonical components in `sln/src/FSharp.ViewEngine.Components`, ru
 
 Choose `auto` for changed projects, `core`, `cli` or `both` for packages only, or `docs` to promote the hosted images without publishing packages. The shared queue holds through public verification. The reviewed attempt must still be the latest successful staging push at current main HEAD, and both ready deployments must match. A newer or pending attempt requires a fresh review.
 
-Release pins independent package versions, verifies the final bundle, publishes through the `release` environment with NuGet OIDC, and verifies registry contents before any selected Docs promotion. Production reuses both image digests without rebuilding. NuGet indexing can take up to 30 minutes per package before the workflow times out.
+Release pins independent package versions, verifies the final bundle, publishes through the `release` environment with NuGet OIDC, and verifies registry contents before any selected Docs promotion. Production reuses both image digests without rebuilding. The workflow allows 30 minutes of indexing waits per package. Core and its symbols share that budget. It verifies Core before uploading any missing symbols and compares both downloads to the original bundle before tagging.
 
 ### Resume a partial publication
 
