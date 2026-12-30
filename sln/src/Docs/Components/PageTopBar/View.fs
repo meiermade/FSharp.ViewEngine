@@ -22,7 +22,7 @@ module View =
     let pageTopBarRegistration =
         applicationRegistration "components-page-top-bar" "/components/page-top-bar" "Page top bar" "Page top bar"
 
-    let pageTopBarExample (breadcrumbs: HtmlElement) =
+    let pageTopBar (breadcrumbs: HtmlElement) =
         fvePageTopBar {
             div {
                 _class "flex min-w-0 flex-1 items-center"
@@ -30,42 +30,37 @@ module View =
             }
         }
 
-    let renderPageTopBar breadcrumbs = pageTopBarExample breadcrumbs
-
-    let pageTopBar breadcrumbs = pageTopBarExample breadcrumbs
-
-    let pageTopBarPreview =
-        div {
+    let pageTopBarExample =
+        let breadcrumbs =
             fveBreadcrumbs {
                 _id "page-bar-breadcrumbs"
                 _ariaLabel "Breadcrumb"
 
                 fveBreadcrumbItem {
-                    _href "/components"
+                    _href "#demo-home"
                     "Home"
                 }
 
                 fveBreadcrumbItem {
-                    _href "/components/table"
+                    _href "#demo-items"
                     "Items"
                 }
 
                 fveBreadcrumbItem {
-                    _href "/components/card"
+                    _href "#demo-notes"
                     "Project notes"
                 }
             }
-            |> renderPageTopBar
-        }
-        |> themedSurface
+        pageTopBar breadcrumbs
 
     let navigationTopBar =
         fvePageTopBar {
+            _id "project-navigation"
             _navigationIndicator true
             "Projects"
             fvePageTopBarActions {
                 fveButton {
-                    _dataOn ("click", "el.closest('header').toggleAttribute('data-fve-navigating')")
+                    _dataOn ("click", "document.getElementById('project-navigation').toggleAttribute('data-fve-navigating')")
                     "Toggle loading"
                 }
             }
@@ -88,19 +83,19 @@ module View =
                     _ariaLabel "Shell breadcrumb"
 
                     fveBreadcrumbItem {
-                        _href "/components"
+                        _href "#demo-home"
                         "Home"
                     }
 
                     fveBreadcrumbItem {
-                        _href "/components/table"
+                        _href "#demo-items"
                         "Items"
                     }
                 }
 
                 fvePageTopBarActions {
                     a {
-                        _href "/examples/application/profile"
+                        _href "#"
                         _class "whitespace-nowrap text-sm font-medium"
                         "View profile"
                     }
@@ -117,15 +112,17 @@ module View =
                         _id "shell-top-bar-navigation"
                         _ariaLabel "Workspace"
 
-                        fveSideNavContent {
-                            fveTreeLinkItem {
-                                _href "/components"
-                                "Home"
-                            }
+                        fveSideNavBody {
+                            fveTree {
+                                fveTreeLinkItem {
+                                    _href "#demo-home"
+                                    "Home"
+                                }
 
-                            fveTreeLinkItem {
-                                _href "/components/table"
-                                "Items"
+                                fveTreeLinkItem {
+                                    _href "#demo-items"
+                                    "Items"
+                                }
                             }
                         }
 
@@ -145,7 +142,7 @@ module View =
         }
 
     let examples () =
-            [ sample "page-top-bar" "With breadcrumbs" [ "pageTopBarExample"; "renderPageTopBar" ] pageTopBarPreview
+            [ sample "page-top-bar" "With breadcrumbs" [ "pageTopBar"; "pageTopBarExample" ] (themedSurface pageTopBarExample)
               sample "page-top-bar-loading" "Page navigation" [ "navigationTopBar" ] (themedSurface navigationTopBar)
               |> note (p { "Set "; Html.code { "_navigationIndicator true" }; " to show pending navigation. Mark the Back and Forward handler with "; Html.code { "data-fve-page-navigation" }; "." })
               sample

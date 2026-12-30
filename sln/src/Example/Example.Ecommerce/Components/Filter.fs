@@ -105,7 +105,7 @@ module internal Filter =
             match children with
             | [ (:? CollectionPanel.Content as part) ] -> part
             | _ -> content [_id (id + "-content")] children :?> CollectionPanel.Content
-        CollectionPanel.render "fve-filter" attributes "Filter" IconName.Funnel "sm:w-80" panel
+        CollectionPanel.render "fve-filter" attributes "Filter" IconName.Funnel "20rem" panel
 
 /// <category>filter</category>
 [<AutoOpen>]
@@ -114,3 +114,8 @@ module FilterDsl =
     let fveFilterContent = ComponentElementBuilder(Filter.content)
     /// A named filter with choice items or a custom editor.
     let fveFilterField = ComponentElementBuilder(Filter.field)
+    let fveFilterItem = ComponentElementBuilder(Suggestions.item)
+    let fveFilterGroup = ComponentElementBuilder(ChoiceList.group)
+    let fveFilterParentItem = ComponentElementBuilder(ChoiceList.parentItem)
+    /// Supply the label of a selected value outside the current results.
+    let fveFilterSelectedItem = ComponentElementBuilder(Suggestions.selectedItem)

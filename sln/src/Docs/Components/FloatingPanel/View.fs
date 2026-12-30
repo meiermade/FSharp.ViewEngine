@@ -28,7 +28,7 @@ module View =
 
             fveLink {
                 _variant LinkVariant.Plain
-                _href "/components/page-examples/operations-dashboard"
+                _href "#"
                 _class "font-semibold text-[var(--fve-brand-text)] underline-offset-2 hover:underline"
                 "Open operations"
             }
@@ -64,7 +64,7 @@ module View =
 
                 fveLink {
                     _variant LinkVariant.Plain
-                    _href "/examples"
+                    _href "#"
                     _class "font-semibold text-[var(--fve-brand-text)] underline underline-offset-2"
                     "Open examples"
                 }

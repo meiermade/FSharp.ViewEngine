@@ -323,7 +323,7 @@ module internal MonthCalendarSelectionRendering =
                             captionTrigger "month" monthNames[config.displayMonth.Month - 1]
                             fveSelectContent {
                                 for month in 1..12 do
-                                    fveChoiceItem {
+                                    fveSelectItem {
                                         _value (month.ToString("00", CultureInfo.InvariantCulture))
                                         monthNames[month - 1]
                                     }
@@ -337,7 +337,7 @@ module internal MonthCalendarSelectionRendering =
                             captionTrigger "year" (string config.displayMonth.Year)
                             fveSelectContent {
                                 for year in minimumYear..maximumYear do
-                                    fveChoiceItem { _value (year.ToString("0000", CultureInfo.InvariantCulture)); string year }
+                                    fveSelectItem { _value (year.ToString("0000", CultureInfo.InvariantCulture)); string year }
                             }
                         }
                     }

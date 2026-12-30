@@ -274,7 +274,7 @@ test('Button variants match the Docs theme and prevent unavailable activation', 
   await expectDocumentationShellSurfaces()
 
   await page.getByRole('button', { name: 'Choose color theme' }).click()
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click()
+  await page.getByRole('option', { name: 'Dark' }).click()
   const darkBackground = await resolvedBackground(buttonSurface, '--fve-background')
   const darkDocsBackground = await resolvedBackground(docsRoot, '--fve-background')
   const darkBrand = await resolvedBackground(buttonSurface, '--fve-brand-solid')
@@ -359,7 +359,7 @@ test('Display components render accessible content and separate metric groups', 
   await expect(page.locator('#components-description-list-panel-preview dt')).toHaveText(['Name', 'Format', 'Folder', 'Owner', 'Status', 'Size'])
   const descriptionListOwner = descriptionListSurface.getByRole('link', { name: 'Andrew Meier', exact: true })
   await expect(descriptionListOwner).toBeVisible()
-  await expect(descriptionListOwner).toHaveAttribute('href', '/examples/application/profile')
+  await expect(descriptionListOwner).toHaveAttribute('href', '#')
   await expect(descriptionListOwner).toHaveCSS('padding-left', '0px')
   await expect(descriptionListSurface.getByText('Includes files added today.')).toBeVisible()
 
@@ -589,6 +589,33 @@ test('Toggle button keeps pending and disabled actions unavailable', async ({ pa
   expect(browserErrors).toEqual([])
 })
 
+test('removing the focused command keeps keyboard navigation in the open menu', crossBrowser, async ({ page }) => {
+  await page.goto('/components/dropdown-menu')
+  const menu = page.locator('#components-menu-actions-menu')
+  await page.locator('#components-menu-actions-trigger').click()
+  await menu.getByRole('menuitem', { name: 'Refresh actions' }).press('Enter')
+  await expect(menu).toContainText('Review refreshed actions')
+  await expect(menu).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(menu.getByRole('menuitem', { name: 'Dropdown menu guidance' })).toBeFocused()
+})
+
+test('a late menu refresh leaves the panel dismissed and focus on the trigger', async ({ page }) => {
+  await page.goto('/components/dropdown-menu')
+  const trigger = page.locator('#components-menu-actions-trigger')
+  const panel = page.locator('#components-menu-actions-menu')
+  await page.route('**/components/menus/actions*', async route => {
+    await page.keyboard.press('Escape')
+    await expect(trigger).toBeFocused()
+    await route.continue()
+  })
+  await trigger.click()
+  await panel.getByRole('menuitem', { name: 'Refresh actions' }).click()
+  await expect(panel).toContainText('Review refreshed actions')
+  await expect(panel).toBeHidden()
+  await expect(trigger).toBeFocused()
+})
+
 test('DropdownMenu preserves groups, alignment, activation, sibling dismissal, morphs, and responsive behavior', crossBrowser, async ({ page }) => {
   test.slow()
   await page.route('https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1.0.22', route =>
@@ -599,7 +626,7 @@ test('DropdownMenu preserves groups, alignment, activation, sibling dismissal, m
 
   const menuSurface = await openPreview('/components/dropdown-menu', 'Dropdown menu')
   await page.getByRole('button', { name: 'Choose color theme' }).click()
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click()
+  await page.getByRole('option', { name: 'Dark' }).click()
   const menuRegion = menuSurface.locator('#components-dropdown-menu-region')
   const actionsTrigger = menuRegion.getByRole('button', { name: 'Actions', exact: true })
   const actionsMenu = menuRegion.getByRole('menu', { name: 'Actions', exact: true })
@@ -702,11 +729,15 @@ test('DropdownMenu preserves groups, alignment, activation, sibling dismissal, m
   await page.keyboard.press('r')
   await expect(actionsMenu.getByRole('menuitem', { name: 'Refresh actions' })).toBeFocused()
   const countBeforePatch = await menuActionCount()
+  const originalTrigger = await actionsTrigger.elementHandle()
+  await page.route('**/components/menus/actions*', async route => {
+    await page.keyboard.press('Home')
+    await route.continue()
+  }, { times: 1 })
   await page.keyboard.press('Enter')
-  await expect(menuRegion.getByRole('status')).toHaveText('Actions refreshed.')
+  await expect(actionsMenu.getByRole('menuitem', { name: 'Review refreshed actions' })).toBeVisible()
+  expect(await originalTrigger!.evaluate(el => el.isConnected)).toBe(true)
   await expect.poll(menuActionCount).toBe(countBeforePatch)
-  await expect(actionsTrigger).toBeFocused()
-  await actionsTrigger.press('ArrowDown')
   await expect(actionsMenu.getByRole('menuitem', { name: 'Dropdown menu guidance' })).toBeFocused()
   await page.keyboard.press('End')
   await expect(actionsMenu.getByRole('menuitem', { name: 'Delete draft' })).toBeFocused()
@@ -1050,7 +1081,7 @@ test('Tabs preserve variants, automatic keyboard selection, instances, morphs, a
   expect(accessibility.violations, 'Tabs preview').toEqual([])
 
   await page.getByRole('button', { name: 'Choose color theme' }).click()
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click()
+  await page.getByRole('option', { name: 'Dark' }).click()
   await underlined.getByRole('tab', { name: 'Activity' }).focus()
   await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('ArrowRight')
@@ -1058,7 +1089,7 @@ test('Tabs preserve variants, automatic keyboard selection, instances, morphs, a
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Choose color theme' }).click()
-  await page.getByRole('menuitemradio', { name: 'Light' }).click()
+  await page.getByRole('option', { name: 'Light' }).click()
   await openPreview()
   const mobileSegmented = page.locator('#components-tabs-panel-preview .fve-components').getByRole('tablist', { name: 'Example format' })
   const mobileUnderlined = page.locator('#components-tabs-underlined-panel-preview .fve-components').getByRole('tablist', { name: 'Item sections' })
@@ -1097,7 +1128,7 @@ test('Dialogs and drawers preserve modal focus, safe confirmation, morphs, insta
 
   const confirmationSurface = dialogSurface
   await page.getByRole('button', { name: 'Choose color theme' }).click()
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click()
+  await page.getByRole('option', { name: 'Dark' }).click()
   const confirmationTrigger = confirmationSurface.locator('#delete-item-confirmation-trigger')
   const confirmation = confirmationSurface.getByRole('alertdialog', { name: 'Delete item?' })
   await confirmationTrigger.click()
@@ -1210,7 +1241,7 @@ test('Dialogs and drawers preserve modal focus, safe confirmation, morphs, insta
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Choose color theme' }).click()
-  await page.getByRole('menuitemradio', { name: 'Light' }).click()
+  await page.getByRole('option', { name: 'Light' }).click()
   const mobileDrawerSurface = await openPreview('/components/drawer', 'Drawer')
   const mobileDrawerTrigger = mobileDrawerSurface.getByRole('button', { name: 'Open item details' })
   const mobileDrawer = mobileDrawerSurface.getByRole('dialog', { name: 'Item details' })
@@ -1342,11 +1373,11 @@ test('color mode selector supports persistence, keyboard navigation, and system 
 
   const trigger = page.getByRole('button', { name: 'Choose color theme' })
   await trigger.click()
-  const menu = page.getByRole('menu', { name: 'Choose color theme' })
+  const menu = page.getByRole('listbox', { name: 'Choose color theme' })
   await expect(menu).toBeVisible()
-  await expect(page.getByRole('menuitemradio', { name: 'System' })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('option', { name: 'System' })).toHaveAttribute('aria-selected', 'true')
 
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click()
+  await page.getByRole('option', { name: 'Dark' }).click()
   await expect(page.locator('html')).toHaveClass(/dark/)
   const darkCodeBackground = await codeSurface.evaluate(element => getComputedStyle(element).backgroundColor)
   const darkCodeText = await codeSurface.evaluate(element => getComputedStyle(element).color)
@@ -1367,12 +1398,14 @@ test('color mode selector supports persistence, keyboard navigation, and system 
   await expect(page.locator('html')).toHaveClass(/dark/)
 
   await trigger.press('ArrowDown')
-  const system = page.getByRole('menuitemradio', { name: 'System' })
-  const light = page.getByRole('menuitemradio', { name: 'Light' })
-  await expect(system).toBeFocused()
-  await system.press('ArrowDown')
-  await expect(light).toBeFocused()
-  await light.press('Enter')
+  const system = page.getByRole('option', { name: 'System' })
+  const light = page.getByRole('option', { name: 'Light' })
+  await expect(menu.getByRole('option', { name: 'Dark' })).toHaveAttribute('aria-selected', 'true')
+  await menu.press('Home')
+  await expect(menu).toHaveAttribute('aria-activedescendant', (await system.getAttribute('id'))!)
+  await menu.press('ArrowDown')
+  await expect(menu).toHaveAttribute('aria-activedescendant', (await light.getAttribute('id'))!)
+  await menu.press('Enter')
   await expect(page.locator('html')).not.toHaveClass(/dark/)
 
   await trigger.click()
@@ -2024,14 +2057,14 @@ test('diagrams render after Docs navigation and light-dark rerenders', async ({ 
   await expectNoRawMermaid(diagram)
 
   await page.getByRole('button', { name: 'Choose color theme' }).click()
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click()
+  await page.getByRole('option', { name: 'Dark' }).click()
   await expect(page.locator('html')).toHaveClass(/dark/)
   await expect.poll(() => diagram.locator('svg').evaluate(element => element.outerHTML)).not.toBe(lightSvg)
   const darkSvg = await diagram.locator('svg').evaluate(element => element.outerHTML)
   await expectNoRawMermaid(diagram)
 
   await page.getByRole('button', { name: 'Choose color theme' }).click()
-  await page.getByRole('menuitemradio', { name: 'Light' }).click()
+  await page.getByRole('option', { name: 'Light' }).click()
   await expect(page.locator('html')).not.toHaveClass(/dark/)
   await expect.poll(() => diagram.locator('svg').evaluate(element => element.outerHTML)).not.toBe(darkSvg)
   await expectNoRawMermaid(diagram)

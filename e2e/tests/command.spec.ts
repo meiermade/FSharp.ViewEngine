@@ -137,7 +137,7 @@ test('Catalog search separates guides, components and examples without flooding 
 })
 
 for (const [name, start, term, destination] of [
-  ['specification', '/examples/specification?organization=example-household&environment=production&ledger=alex', 'Example.Domain', '/examples/specification/architecture/solution/domain'],
+  ['specification', '/examples/specification?organization=meier-family&workspace=production&ledger=andrew', 'Example.Domain', '/examples/specification/architecture/solution/domain'],
   ['documentation', '/examples/documentation', 'Create account', '/examples/documentation/create-account'],
 ] as const) {
   test(`Template ${name} search supports click, shortcuts and Datastar navigation`, async ({ page }) => {
@@ -160,7 +160,7 @@ for (const [name, start, term, destination] of [
     expect((await targetDocument).headers()['content-type']).toContain('text/event-stream')
     await expect(page).toHaveURL(url => url.pathname === destination)
     await expect(dialog).toBeHidden()
-    if (name === 'specification') expect(new URL(page.url()).searchParams.get('ledger')).toBe('alex')
+    if (name === 'specification') expect(new URL(page.url()).searchParams.get('ledger')).toBe('andrew')
     await expect(trigger).toBeVisible()
     for (const key of ['Meta+K', 'Control+K']) {
       await page.keyboard.press(key)

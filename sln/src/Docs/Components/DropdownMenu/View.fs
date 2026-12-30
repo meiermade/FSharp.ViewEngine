@@ -30,14 +30,10 @@ module View =
             _id "components-menu-basic"
             fveDropdownMenuTrigger { fveButton { "Actions" } }
 
-            fveDropdownMenuItem {
-                _href "/components/button"
-                "Button documentation"
-            }
-
-            fveDropdownMenuItem {
-                _href "/components/button-group"
-                "Button group documentation"
+            fveDropdownMenuContent {
+                fveDropdownMenuItem { _href "#"; "Edit" }
+                fveDropdownMenuSeparator { () }
+                fveDropdownMenuItem { _href "#"; "Delete" }
             }
         }
 
@@ -47,70 +43,73 @@ module View =
         fveDropdownMenu {
             _id "components-menu-shortcuts"
             fveDropdownMenuTrigger { fveButton { _variant ButtonVariant.Outline; "Find documentation" } }
-            fveDropdownMenuItem {
-                _href "/components/button"
-                fveDropdownMenuItemLeading { plusIcon }
-                "Button"
-                fveDropdownMenuItemShortcut { "B" }
-            }
-            fveDropdownMenuItem {
-                _href "/components/popover"
-                fveDropdownMenuItemLeading { menuDocumentIcon }
-                "Popover"
-                fveDropdownMenuItemShortcut { "P" }
+            fveDropdownMenuContent {
+                fveDropdownMenuItem {
+                    _href "/components/button"
+                    fveDropdownMenuItemLeading { plusIcon }
+                    "Button"
+                    fveDropdownMenuItemShortcut { "B" }
+                }
+                fveDropdownMenuItem {
+                    _href "/components/popover"
+                    fveDropdownMenuItemLeading { menuDocumentIcon }
+                    "Popover"
+                    fveDropdownMenuItemShortcut { "P" }
+                }
             }
         }
 
-    let checkboxDropdownMenu =
+    let statefulDropdownMenu =
         div {
-            _class "grid justify-items-start gap-3"
-            _attr ("data-signals__root__ifmissing", "{_menu_email: true, _menu_push: false}")
+            _class "grid gap-3"
+            _attr ("data-signals__root__ifmissing", "{_showOwners: true, _showDates: true, _rowDensity: 'Comfortable'}")
             fveDropdownMenu {
-                _id "components-menu-checkboxes"
-                fveDropdownMenuTrigger { fveButton { "Notification preferences" } }
-                fveDropdownMenuItem {
-                    _role "menuitemcheckbox"; _ariaChecked true
-                    _dataAttr ("aria-checked", "$_menu_email ? 'true' : 'false'")
-                    _dataOn ("click", "$_menu_email = !$_menu_email")
-                    "Email alerts"
-                }
-                fveDropdownMenuItem {
-                    _role "menuitemcheckbox"; _ariaChecked false
-                    _dataAttr ("aria-checked", "$_menu_push ? 'true' : 'false'")
-                    _dataOn ("click", "$_menu_push = !$_menu_push")
-                    "Push alerts"
-                }
-            }
-            output {
-                _ariaLive "polite"; _class "text-sm text-[var(--fve-muted-text)]"
-                _dataText "'Email: ' + ($_menu_email ? 'on' : 'off') + ' · Push: ' + ($_menu_push ? 'on' : 'off')"
-                "Email: on · Push: off"
-            }
-        }
-
-    let radioDropdownMenu =
-        div {
-            _class "grid justify-items-start gap-3"
-            _attr ("data-signals__root__ifmissing", "{_menu_sort: 'Name'}")
-            fveDropdownMenu {
-                _id "components-menu-radio"
-                fveDropdownMenuTrigger { fveButton { "Sort preview" } }
-                fveDropdownMenuGroup {
-                    _label "Sort by"
-                    for label in ["Name"; "Status"; "Last updated"] do
-                        let selected = label = "Name"
-                        fveDropdownMenuItem {
-                            _role "menuitemradio"; _ariaChecked selected
-                            _dataAttr ("aria-checked", "$_menu_sort === '" + label + "' ? 'true' : 'false'")
-                            _dataOn ("click", "$_menu_sort = '" + label + "'")
-                            label
-                        }
+                _id "files-view"
+                _class "justify-self-end"
+                fveDropdownMenuTrigger { fveButton { "View" } }
+                fveDropdownMenuContent {
+                    fveDropdownMenuItem {
+                        _dataOn ("click", "$_showOwners = true; $_showDates = true; $_rowDensity = 'Comfortable'")
+                        "Reset layout"
+                    }
+                    fveDropdownMenuSeparator { () }
+                    fveDropdownMenuItem {
+                        _role "menuitemcheckbox"; _ariaChecked true
+                        _dataAttr ("aria-checked", "$_showOwners ? 'true' : 'false'")
+                        _dataOn ("click", "$_showOwners = !$_showOwners")
+                        "Show owners"
+                    }
+                    fveDropdownMenuItem {
+                        _role "menuitemcheckbox"; _ariaChecked true
+                        _dataAttr ("aria-checked", "$_showDates ? 'true' : 'false'")
+                        _dataOn ("click", "$_showDates = !$_showDates")
+                        "Show dates"
+                    }
+                    fveDropdownMenuSeparator { () }
+                    fveDropdownMenuGroup {
+                        _label "Row density"
+                        for density in [ "Comfortable"; "Compact" ] do
+                            fveDropdownMenuItem {
+                                _role "menuitemradio"
+                                _ariaChecked ("Comfortable" = density)
+                                _dataAttr ("aria-checked", $"$_rowDensity === '{density}' ? 'true' : 'false'")
+                                _dataOn ("click", $"$_rowDensity = '{density}'")
+                                density
+                            }
+                    }
                 }
             }
-            output {
-                _ariaLive "polite"; _class "text-sm text-[var(--fve-muted-text)]"
-                _dataText "'Sort by: ' + $_menu_sort"
-                "Sort by: Name"
+            ul {
+                _ariaLabel "Files"
+                _class "divide-y divide-[var(--fve-border)] text-sm"
+                for name, owner, date in [ "Project brief", "Alex", "Jun 12"; "Design notes", "Jordan", "Jun 10" ] do
+                    li {
+                        _class "flex flex-wrap items-center gap-x-3 py-3 data-[density=Compact]:py-1"
+                        _dataAttr ("data-density", "$_rowDensity")
+                        span { _class "mr-auto font-medium"; name }
+                        span { _dataShow "$_showOwners"; owner }
+                        span { _dataShow "$_showDates"; _class "text-[var(--fve-muted-text)]"; date }
+                    }
             }
         }
 
@@ -129,20 +128,22 @@ module View =
             fveDropdownMenu {
                 _id "components-menu-destructive"
                 fveDropdownMenuTrigger { fveButton { "Draft actions" } }
-                fveDropdownMenuItem {
-                    _disabled true
-                    _description "Save the draft first."
-                    "Export draft"
-                }
-                fveDropdownMenuItem {
-                    _color Color.Error
-                    _dataOn ("click", "$_menu_draft = ''")
-                    "Clear draft"
-                }
-                fveDropdownMenuSeparator { () }
-                fveDropdownMenuItem {
-                    _dataOn ("click", "$_menu_draft = 'Review September reports.'")
-                    "Restore sample"
+                fveDropdownMenuContent {
+                    fveDropdownMenuItem {
+                        _disabled true
+                        _description "Save the draft first."
+                        "Export draft"
+                    }
+                    fveDropdownMenuItem {
+                        _color Color.Error
+                        _dataOn ("click", "$_menu_draft = ''")
+                        "Clear draft"
+                    }
+                    fveDropdownMenuSeparator { () }
+                    fveDropdownMenuItem {
+                        _dataOn ("click", "$_menu_draft = 'Review September reports.'")
+                        "Restore sample"
+                    }
                 }
             }
         }
@@ -169,12 +170,14 @@ module View =
 
               if refreshed then
                   fveDropdownMenuItem {
+                      _id "review-refreshed-actions"
                       _dataOn ("click", "$menuActivations++")
                       "Review refreshed actions"
                   }
               else
                   fveDropdownMenuItem {
-                      _dataOn ("click", "@get('/components/menus/actions')")
+                      _id "refresh-actions"
+                      _dataOn ("click", ["prevent"], "@get('/components/menus/actions')")
                       "Refresh actions"
                   }
 
@@ -202,29 +205,24 @@ module View =
               }
           }
           fveDropdownMenuSeparator { () }
-          fveDropdownMenuGroup {
-              _label "Display"
-
-              fveDropdownMenuItem {
-                  _dataOn ("click", "$menuCompact = !$menuCompact")
-                  _role "menuitemcheckbox"
-                  "Compact rows"
-                  _dataAttr ("aria-checked", "(" + "$menuCompact" + ") ? 'true' : 'false'")
-              }
-          }
-          fveDropdownMenuSeparator { () }
           fveDropdownMenuItem {
               _dataOn ("click", "$menuDeletes++")
               "Delete draft"
               _color Color.Error
           } ]
 
+    let actionContent refreshed =
+        fveDropdownMenuContent {
+            _id "components-menu-actions-content"
+            yield! dropdownMenuItems refreshed
+        }
+
     let actionMenu refreshed =
         fveDropdownMenu {
             _id "components-menu-actions"
             _ariaLabel "Actions"
             fveDropdownMenuTrigger { fveButton { "Actions" } }
-            yield! (dropdownMenuItems refreshed)
+            actionContent refreshed
             _alignment DropdownMenuAlignment.Start
         }
 
@@ -268,14 +266,16 @@ module View =
 
                 }
 
-                fveDropdownMenuItem {
-                    _href "/components/side-nav"
-                    "Side navigation"
-                }
+                fveDropdownMenuContent {
+                    fveDropdownMenuItem {
+                        _href "/components/side-nav"
+                        "Side navigation"
+                    }
 
-                fveDropdownMenuItem {
-                    _href "/components/breadcrumbs"
-                    "Breadcrumbs"
+                    fveDropdownMenuItem {
+                        _href "/components/breadcrumbs"
+                        "Breadcrumbs"
+                    }
                 }
             }
 
@@ -303,17 +303,19 @@ module View =
                 }
             }
 
-            fveDropdownMenuGroup {
-                _label "View"
+            fveDropdownMenuContent {
+                fveDropdownMenuGroup {
+                    _label "View"
 
-                fveDropdownMenuItem {
-                    _href "/components/dropdown-menu#usage"
-                    "Read menu guidance"
-                }
+                    fveDropdownMenuItem {
+                        _href "/components/dropdown-menu#usage"
+                        "Read menu guidance"
+                    }
 
-                fveDropdownMenuItem {
-                    _dataOn ("click", "$menuActivations++")
-                    "Record secondary action"
+                    fveDropdownMenuItem {
+                        _dataOn ("click", "$menuActivations++")
+                        "Record secondary action"
+                    }
                 }
             }
         }
@@ -321,7 +323,7 @@ module View =
     let dropdownMenuRegion refreshed =
         div {
             _id "components-dropdown-menu-region"
-            _attr ("data-signals__root__ifmissing", "{menuActivations: 0, menuDeletes: 0, menuCompact: false}")
+            _attr ("data-signals__root__ifmissing", "{menuActivations: 0, menuDeletes: 0}")
             _class "grid justify-items-center text-center"
 
             div {
@@ -341,22 +343,14 @@ module View =
                 "Delete activations: 0"
             }
 
-            if refreshed then
-                p {
-                    _role "status"
-                    _class "mt-1 text-sm text-[var(--fve-positive-text)]"
-                    "Actions refreshed."
-                }
         }
-
-    let patchedDropdownMenuRegion = dropdownMenuRegion true
 
     let examples () =
             [ sample "dropdown-menu" "Basic menu" [ "basicDropdownMenu" ] (centered basicDropdownMenu)
               sample "dropdown-menu-shortcuts" "Icons and keyboard hints" [ "plusIcon"; "menuDocumentIcon"; "shortcutDropdownMenu" ] (centered shortcutDropdownMenu)
               |> note (p { "Type a letter to focus a matching item, then press Enter to follow its link." })
-              sample "dropdown-menu-checkboxes" "Checkboxes" [ "checkboxDropdownMenu" ] (centered checkboxDropdownMenu)
-              sample "dropdown-menu-radio" "Radio choices" [ "radioDropdownMenu" ] (centered radioDropdownMenu)
+              sample "dropdown-menu-stateful" "Stateful actions" [ "statefulDropdownMenu" ] (fieldSurface statefulDropdownMenu)
+              |> note (p { "Use checkboxes for independent toggles and radio items for mutually exclusive settings alongside other actions. If the only task is selecting values, use "; fveLink { _href "/components/select"; "Select" }; "." })
               sample "dropdown-menu-destructive" "Disabled and destructive items" [ "destructiveDropdownMenu" ] (fieldSurface destructiveDropdownMenu)
               sample
                   "dropdown-menu-custom"
@@ -368,6 +362,7 @@ module View =
                   "Grouped items"
                   [ "menuLeadingIcon"
                     "dropdownMenuItems"
+                    "actionContent"
                     "actionMenu"
                     "menuOverflowIcon"
                     "moreActionsMenu"
@@ -380,16 +375,14 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Open a menu of actions or choices."
+        { description = "A list of actions and links with built-in arrow-key navigation. For selecting values, use Select. For forms and other interactive content, use Popover."
           usage = [
-              p {
-                  "Use a menu for commands and choices. For forms, use "
-                  fveLink { _href "/components/popover"; _underline LinkUnderline.Always; "Popover" }
-                  "."
-              }
+              p { "Place all items, groups and separators inside "; Html.code { "fveDropdownMenuContent" }; ". Its ID defaults to the menu ID plus "; Html.code { "-content" }; "." }
+              p { "To refresh just the items, give the content an explicit "; Html.code { "_id" }; " and return it with the same ID from the server. The trigger and panel stay mounted." }
           ]
           sections = []
           apiCategory = Some "dropdown-menu" }
 
     let dropdownMenuPage =
         gallery dropdownMenuRegistration galleryContent (examples ())
+        |> withDescriptionLinks [ "Select", "/components/select"; "Popover", "/components/popover" ]

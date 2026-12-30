@@ -80,21 +80,25 @@ module Domain =
             not (isRoot account) && List.isEmpty (children records id) && balance records account = 0M
             && not (records.transactions |> List.exists (involves (Set.singleton id))))
     type Organization = { id:string; name:string; role:string }
-    type Environment = { id:string; name:string; sandbox:bool }
+    type Workspace = { id:string; name:string; sandbox:bool }
     type Ledger = { id:string; name:string; organizationId:string }
-    type Workspace = { organization:Organization; environment:Environment; ledger:Ledger }
-    let organizations = [{id="example-household";name="Example Household";role="Admin"};{id="client-organization";name="Client Organization";role="Member"}]
-    let environments = [{id="production";name="Production";sandbox=false};{id="staging";name="Staging";sandbox=true};{id="review-testing";name="Review testing";sandbox=true}]
-    let tryEnvironment id = environments |> List.tryFind (fun environment -> environment.id=id)
-    let findEnvironment id = tryEnvironment id |> Option.get
-    let ledgers =
-        [ for id,name in ["example-household","Example Household";"alex","Alex";"jordan","Jordan";"casey","Casey";"riley","Riley";"example-business","Example Business, LLC"] do
-              yield {id=id;name=name;organizationId="example-household"}
-          yield {id="operating-company";name="Operating Company";organizationId="client-organization"} ]
-    let defaultWorkspace = {organization=organizations.Head;environment=environments.Head;ledger=ledgers[1]}
-    let workspaceFromStrings organization environment ledger =
+    type WorkspaceSelection = { organization:Organization; workspace:Workspace; ledger:Ledger }
+    let organizations: Organization list =
+        [ { id = "meier-family"; name = "Meier Family"; role = "Owner" }
+          { id = "aplazo"; name = "Aplazo"; role = "Member" } ]
+    let workspaces: Workspace list =
+        [ { id = "production"; name = "Production"; sandbox = false }
+          { id = "testing"; name = "Testing"; sandbox = true } ]
+    let ledgers: Ledger list =
+        [ for id, name in [ "andrew", "Andrew"; "kella", "Kella"; "meier-made", "Meier Made, LLC" ] do
+              yield { id = id; name = name; organizationId = "meier-family" }
+          yield { id = "operating-company"; name = "Operating Company"; organizationId = "aplazo" } ]
+    let defaultWorkspace = { organization = organizations.Head; workspace = workspaces.Head; ledger = ledgers.Head }
+    let tryWorkspace id = workspaces |> List.tryFind (fun workspace -> workspace.id = id)
+    let findWorkspace id = tryWorkspace id |> Option.get
+    let workspaceFromStrings organization workspace ledger =
         let organization = organizations |> List.tryFind (fun item -> item.id=organization) |> Option.defaultValue organizations.Head
-        let environment = environments |> List.tryFind (fun item -> item.id=environment) |> Option.defaultValue environments.Head
+        let workspace = workspaces |> List.tryFind (fun item -> item.id=workspace) |> Option.defaultValue workspaces.Head
         let available = ledgers |> List.filter (fun item -> item.organizationId=organization.id)
-        let ledger = available |> List.tryFind (fun item -> item.id=ledger) |> Option.defaultValue (if organization.id="example-household" then ledgers[1] else available.Head)
-        {organization=organization;environment=environment;ledger=ledger}
+        let ledger = available |> List.tryFind (fun item -> item.id=ledger) |> Option.defaultValue available.Head
+        {organization=organization;workspace=workspace;ledger=ledger}

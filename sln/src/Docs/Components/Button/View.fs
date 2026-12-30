@@ -73,9 +73,7 @@ module View =
 
     let uniformPaddingButtons =
         form {
-            _method "get"
-            _action "/components/button"
-            _dataOn ("submit", "@get(el.action, {contentType:'form', retry:'never'})")
+            _dataOn ("submit", "@get('/components/button', {contentType:'form', retry:'never'})")
             input { _type "hidden"; _name "fixtures"; _value "1" }
             _class "flex flex-wrap items-center justify-center gap-4"
             for size, label in [ Size.ExtraSmall, "Extra small"; Size.Small, "Small"; Size.Medium, "Medium"; Size.Large, "Large"; Size.ExtraLarge, "Extra large" ] do
@@ -273,9 +271,7 @@ module View =
 
     let formActions =
         form {
-            _method "get"
-            _action "/components/icon"
-            _dataOn ("submit", "@get(el.action, {contentType:'form', retry:'never'})")
+            _dataOn ("submit", "@get('/components/icon', {contentType:'form', retry:'never'})")
             _class "flex flex-wrap items-end justify-center gap-3"
             div {
                 _class "grid gap-2"

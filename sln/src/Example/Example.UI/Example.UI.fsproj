@@ -34,6 +34,7 @@
       <Compile Include="Components/Notice.fs" />
       <Compile Include="Components/Notification.fs" />
       <Compile Include="Components/PopoverPanel.fs" />
+      <Compile Include="Components/Separator.fs" />
       <Compile Include="Components/DropdownMenu.fs" />
       <Compile Include="Components/Collapsible.fs" />
       <Compile Include="Components/Tree.fs" />
@@ -140,15 +141,15 @@
     <Compile Include="Views/Transactions/ViewTransaction.fs" />
     <Compile Include="Views/Transactions/EditTransaction.fs" />
     <Compile Include="Views/Transactions/DeleteTransaction.fs" />
-    <Compile Include="Views/Settings/ViewEnvironment.fs" />
-    <Compile Include="Views/Settings/Environments.fs" />
+    <Compile Include="Views/Settings/ViewWorkspace.fs" />
+    <Compile Include="Views/Settings/Workspaces.fs" />
     <Compile Include="Views/Settings/Users.fs" />
     <Compile Include="Views/Settings/ApiClients.fs" />
     <Compile Include="Views/Settings/Ledgers.fs" />
     <Compile Include="Views/Settings/Billing.fs" />
     <Compile Include="Views/Settings/General.fs" />
     <Compile Include="Views/Settings/EditOrganization.fs" />
-    <Compile Include="Views/Settings/EditEnvironment.fs" />
+    <Compile Include="Views/Settings/EditWorkspace.fs" />
     <Compile Include="Views/Profile/Organizations.fs" />
     <Compile Include="Views/Profile/ViewProfile.fs" />
     <Compile Include="Views/Profile/EditProfile.fs" />

@@ -183,6 +183,19 @@ module internal Collection =
                 _class "shrink-0 bg-[var(--fve-background)] pb-4"
                 if query.state = "delete-confirm" || query.state = "delete-blocked" then
                     deletionConfirmation query kind page
+                let request =
+                    """
+el.searchPending = false;
+const search = evt.type === 'submit';
+const field = el.elements.namedItem('search');
+if (!search || field.value !== field.defaultValue) {
+    window.fveNavigationRequest?.abort();
+    window.fveNavigationRequest = new AbortController();
+    el.searchRequest = search ? window.fveNavigationRequest : null;
+    const headers = search ? { 'X-FVE-Search': '1' } : {};
+    @get(el.action, { contentType: 'form', headers, requestCancellation: window.fveNavigationRequest, retry: 'never' });
+}
+                    """
                 form {
                     _id (elementId query ("template-" + kind + "-filters-form"))
                     _dataOn (
@@ -206,22 +219,9 @@ if (evt.detail.type === 'started' && evt.detail.el !== el) {
 }
                         """
                     )
-                    _dataOn (
-                        "submit",
-                        """
-el.searchPending = false;
-const field = el.elements.namedItem('search');
-const commit = el.querySelector('[data-committing]');
-if (commit || field.value !== field.defaultValue) {
-    window.fveNavigationRequest?.abort();
-    window.fveNavigationRequest = new AbortController();
-    el.searchRequest = commit ? null : window.fveNavigationRequest;
-    const headers = commit ? {} : { 'X-FVE-Search': '1' };
-    @get(el.getAttribute('action'), { contentType: 'form', headers, requestCancellation: window.fveNavigationRequest, retry: 'never' });
-}
-                        """
-                    )
-                    _method "get"
+                    _dataOn ("submit", request)
+                    _dataOn ("fve-filter-change", request)
+                    _dataOn ("fve-sort-change", request)
                     _action (getFormPath query page)
 
                     _ariaLabel (
@@ -306,7 +306,7 @@ if (commit || field.value !== field.defaultValue) {
                                     yield! accountChoices query.records.accounts
                                 else
                                     for value, label in filter.options do
-                                        fveChoiceItem { _value value; Html.text label }
+                                        fveFilterItem { _value value; Html.text label }
                             }
                     }
                     fveSort {

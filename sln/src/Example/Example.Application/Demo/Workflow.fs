@@ -24,7 +24,7 @@ let collectionNotification services context page query =
 
 /// The HTTP edge runs use cases; the shared UI renderer receives their typed outcomes.
 let render (services: ServerServices) context page (query: Query) =
-    let records = Session.records services context query.workspace
+    let records = Session.records services context query.workspaceSelection
     let background = backgroundPage query page
     let query =
         match background with
@@ -49,16 +49,16 @@ let render (services: ServerServices) context page (query: Query) =
             organizationValidation =
                 if page = ApplicationPage.EditOrganization && query.state = "invalid" then
                     Projection.organizationError (organizationRequest query) else None
-            environmentValidation =
+            workspaceValidation =
                 match page with
-                | ApplicationPage.EditEnvironment id when query.state = "invalid" ->
-                    Projection.environmentError (environmentRequest query id)
+                | ApplicationPage.EditWorkspace id when query.state = "invalid" ->
+                    Projection.workspaceError (workspaceRequest query id)
                 | _ -> None }
     Example.UI.Views.Product.render services.config.docsUrl page query
 
 let private isEditor = function
     | ApplicationPage.CreateAccount | ApplicationPage.EditAccount _ | ApplicationPage.EditProfile
-    | ApplicationPage.EditOrganization | ApplicationPage.EditEnvironment _ | ApplicationPage.EditTransaction _ -> true
+    | ApplicationPage.EditOrganization | ApplicationPage.EditWorkspace _ | ApplicationPage.EditTransaction _ -> true
     | _ -> false
 
 let private withUpdate query = function
@@ -88,7 +88,7 @@ let submit services renderPage finish page (requested: Query) (form: IFormCollec
                     | ApplicationPage.Transactions | ApplicationPage.Transaction _
                     | ApplicationPage.EditTransaction _ | ApplicationPage.DeleteTransaction _ ->
                         Actions.Transactions.submit services context submitted page form
-                    | ApplicationPage.EditOrganization | ApplicationPage.EditEnvironment _ -> Actions.Settings.submit page form
+                    | ApplicationPage.EditOrganization | ApplicationPage.EditWorkspace _ -> Actions.Settings.submit page form
                     | ApplicationPage.EditProfile -> Actions.Profile.submit page form
                     | _ -> None
             match outcome with
@@ -142,7 +142,7 @@ let submit services renderPage finish page (requested: Query) (form: IFormCollec
                         + querySuffix [ "state", result.state ] + collectionContext
                     else
                         let path = result.destination |> Option.map applicationUrl |> Option.defaultValue (string context.Request.Path)
-                        workspaceUrl path submitted.workspace
+                        workspaceUrl path submitted.workspaceSelection
                         + querySuffix
                             [ yield "state", result.state
                               if submitted.embedded then yield "embedded", "1"

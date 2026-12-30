@@ -6,7 +6,7 @@ rocket('fve-side-nav', {
     const events = new AbortController(), options = { signal: events.signal };
     const initialized = new WeakMap(), actions = new WeakSet(), observed = new WeakMap();
     const prefix = () => 'fve-side-nav:' + host.getAttribute('persistence-key');
-    const nav = () => host.querySelector(':scope > [data-fve-side-nav-content]');
+    const nav = () => host.querySelector(':scope > [data-fve-side-nav-body]');
     const saveScroll = () => { const content = nav(); if (content?.clientHeight > 0) try { sessionStorage.setItem(prefix() + ':scroll', String(content.scrollTop)); } catch {} };
     const synchronize = group => group.querySelector('summary')?.setAttribute('aria-expanded', String(group.open));
     const saveDisclosures = () => {

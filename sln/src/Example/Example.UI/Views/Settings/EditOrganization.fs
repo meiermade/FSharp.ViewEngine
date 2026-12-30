@@ -45,7 +45,7 @@ module internal EditOrganization =
 
                         fveInput {
                             _id (elementId query "template-workspace-name")
-                            _name "workspace"
+                            _name "name"
                             _value request.name
                             _required true
                             _maxlength "80"
@@ -141,7 +141,7 @@ module internal EditOrganization =
                             fveSelectContent {
                                 for value, label, disabled in
                                     (options |> List.map (fun (value, label) -> (value, label, false))) do
-                                    fveChoiceItem {
+                                    fveSelectItem {
                                         _value value
                                         _label label
                                         _disabled disabled

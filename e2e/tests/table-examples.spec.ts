@@ -193,7 +193,7 @@ test('table examples preserve scrolling and one-tree mobile records across theme
     await page.evaluate(scale => { document.documentElement.style.fontSize = scale === 2 ? '200%' : '' }, scale)
     for (const theme of ['Light', 'Dark']) {
       await page.getByRole('button', { name: 'Choose color theme' }).click()
-      await page.getByRole('menuitemradio', { name: theme, exact: true }).click()
+      await page.getByRole('option', { name: theme, exact: true }).click()
       await expect.poll(() => page.evaluate(() => document.getAnimations().filter(animation => animation instanceof CSSTransition && animation.playState === 'running').length)).toBe(0)
       await expect(first).toHaveCSS('display', width < 640 ? 'grid' : 'table-row')
       expect(await first.evaluate((element, identity) => element === identity, original)).toBe(true)

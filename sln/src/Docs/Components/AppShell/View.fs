@@ -48,16 +48,11 @@ module View =
                 "Constrained workspace"
 
         let header =
-            fveSideNavHeader {
+            fveSideNavTopBar {
                 _label "Workspace"
 
-                fveSideNavHeaderCompact {
-                    span {
-                        _ariaHidden true
-                        _class "font-semibold"
-                        "W"
-                    }
-                }
+                strong { _class "text-sm in-[[data-fve-collapsed=true]]:hidden"; "Workspace" }
+                span { _class "hidden font-semibold in-[[data-fve-collapsed=true]]:block"; "W" }
             }
 
         let navigation =
@@ -66,23 +61,25 @@ module View =
                 _ariaLabel (layoutLabel + " navigation")
                 header
 
-                fveSideNavContent {
-                    fveTreeLinkItem {
-                        _href (shellLayoutUrl Dashboard)
-                        "Dashboard"
-                        fveTreeItemIcon { navigationGlyph }
-                    }
+                fveSideNavBody {
+                    fveTree {
+                        fveTreeLinkItem {
+                            _href (shellLayoutUrl Dashboard)
+                            "Dashboard"
+                            fveTreeItemIcon { navigationGlyph }
+                        }
 
-                    fveTreeLinkItem {
-                        _href (shellLayoutUrl Projects)
-                        "Projects"
-                        fveTreeItemIcon { navigationGlyph }
-                    }
+                        fveTreeLinkItem {
+                            _href (shellLayoutUrl Projects)
+                            "Projects"
+                            fveTreeItemIcon { navigationGlyph }
+                        }
 
-                    fveTreeLinkItem {
-                        _href (shellLayoutUrl Preferences)
-                        "Settings"
-                        fveTreeItemIcon { navigationGlyph }
+                        fveTreeLinkItem {
+                            _href (shellLayoutUrl Preferences)
+                            "Settings"
+                            fveTreeItemIcon { navigationGlyph }
+                        }
                     }
                 }
 

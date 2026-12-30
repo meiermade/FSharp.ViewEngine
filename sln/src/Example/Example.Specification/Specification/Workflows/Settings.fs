@@ -14,17 +14,17 @@ module internal Settings =
         { key = "settings"
           label = "View settings"
           description =
-            "Review the selected organization's details, environments, users, API clients, ledgers and billing."
+            "Review the selected organization's details, workspaces, users, API clients, ledgers and billing."
           states =
             [ for key, label in settingsSections do
                   yield state key label (ApplicationPage.SettingsSection key) []
-              yield state "environment" "Environment details" (ApplicationPage.Environment "staging") []
-              yield state "environment-edit" "Edit environment" (ApplicationPage.EditEnvironment "staging") []
+              yield state "workspace" "Workspace details" (ApplicationPage.Workspace "testing") []
+              yield state "workspace-edit" "Edit workspace" (ApplicationPage.EditWorkspace "testing") []
               yield
                   state
-                      "environment-invalid"
-                      "Environment name validation"
-                      (ApplicationPage.EditEnvironment "staging")
+                      "workspace-invalid"
+                      "Workspace name validation"
+                      (ApplicationPage.EditWorkspace "testing")
                       [ "state", "invalid" ]
               yield state "edit" "Edit organization" ApplicationPage.EditOrganization []
               yield state "invalid" "Name validation" ApplicationPage.EditOrganization [ "state", "invalid" ] ]

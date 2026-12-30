@@ -4,16 +4,20 @@ open System
 open Example.UI.Views.ViewData
 open Example.UI.Views.Model
 
-let organizations: Organization list = [{id="example-household";name="Example Household";role="Admin"};{id="client-organization";name="Client Organization";role="Member"}]
-let environments: Environment list = [{id="production";name="Production";sandbox=false};{id="staging";name="Staging";sandbox=true};{id="review-testing";name="Review testing";sandbox=true}]
+let organizations: Organization list =
+    [ { id = "meier-family"; name = "Meier Family"; role = "Owner" }
+      { id = "aplazo"; name = "Aplazo"; role = "Member" } ]
+let workspaces: Workspace list =
+    [ { id = "production"; name = "Production"; sandbox = false }
+      { id = "testing"; name = "Testing"; sandbox = true } ]
 let ledgers: Ledger list =
-    [ for id,name in ["example-household","Example Household";"alex","Alex";"jordan","Jordan";"casey","Casey";"riley","Riley";"example-business","Example Business, LLC"] do
-          yield {id=id;name=name;organizationId="example-household"}
-      yield {id="operating-company";name="Operating Company";organizationId="client-organization"} ]
-let defaultWorkspace = {organization=organizations.Head;environment=environments.Head;ledger=ledgers[1]}
+    [ for id, name in [ "andrew", "Andrew"; "kella", "Kella"; "meier-made", "Meier Made, LLC" ] do
+          yield { id = id; name = name; organizationId = "meier-family" }
+      yield { id = "operating-company"; name = "Operating Company"; organizationId = "aplazo" } ]
+let defaultWorkspace = { organization = organizations.Head; workspace = workspaces.Head; ledger = ledgers.Head }
 
 let catalog =
-    { organizations = organizations; environments = environments; ledgers = ledgers; defaultWorkspace = defaultWorkspace
+    { organizations = organizations; workspaces = workspaces; ledgers = ledgers; defaultWorkspace = defaultWorkspace
       accountTypes = [ "Asset"; "Liability"; "Equity"; "Revenue"; "Expense" ] }
 
 // Authored review data: opening balances and dated transfers drive the chart fixtures.

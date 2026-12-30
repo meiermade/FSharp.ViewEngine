@@ -121,7 +121,7 @@ for (const component of ['input', 'textarea', 'error-summary', 'notice']) {
     await expect(preview).toBeVisible()
     for (const theme of ['Light', 'Dark']) {
       await page.getByRole('button', { name: 'Choose color theme' }).click()
-      await page.getByRole('menuitemradio', { name: theme, exact: true }).click()
+      await page.getByRole('option', { name: theme, exact: true }).click()
       // Theme transitions interpolate both foreground and background; audit the settled theme.
       await page.waitForFunction(() => !document.getAnimations().some(animation => {
         const target = (animation.effect as KeyframeEffect | null)?.target

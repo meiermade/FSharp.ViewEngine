@@ -150,12 +150,17 @@ module ExistingProjectConsumer =
             _ariaLabel "Navigation"
             _value "/"
 
-            fveSideNavContent {
-                fveTreeLinkItem {
-                    _href "/"
-                    "Home"
+            fveSideNavTopBar { "Workspace" }
+            fveSideNavHeader { strong { "Projects" } }
+            fveSideNavBody {
+                fveTree {
+                    fveTreeLinkItem {
+                        _href "/"
+                        "Home"
+                    }
                 }
             }
+            fveSideNavFooter { span { "Signed in" } }
         }
 
     let action =
@@ -220,11 +225,11 @@ module ExistingProjectConsumer =
                     _value (encodeCurrency USD)
 
                     fveSelectContent {
-                        fveChoiceGroup {
+                        fveSelectGroup {
                             _label "Currencies"
 
                             for currency, label in [ USD, "US Dollar"; EUR, "Euro" ] do
-                                fveChoiceItem {
+                                fveSelectItem {
                                     _value (encodeCurrency currency)
                                     label
                                 }
@@ -247,12 +252,12 @@ module ExistingProjectConsumer =
                     _searchable true
 
                     fveSelectContent {
-                        fveChoiceItem {
+                        fveSelectItem {
                             _value "alex"
                             "Alex"
                         }
 
-                        fveChoiceItem {
+                        fveSelectItem {
                             _value "jamie"
                             "Jamie"
                         }
@@ -372,9 +377,12 @@ module ExistingProjectConsumer =
                 _id "consumer-menu"
                 fveDropdownMenuTrigger { fveButton { "Navigation" } }
 
-                fveDropdownMenuItem {
-                    _href (destinationUrl Home)
-                    "Home"
+                fveDropdownMenuContent {
+                    _id "consumer-menu-content"
+                    fveDropdownMenuItem {
+                        _href (destinationUrl Home)
+                        "Home"
+                    }
                 }
             }
 
@@ -385,7 +393,7 @@ module ExistingProjectConsumer =
         fveSelectContent {
             _id "fve-select-currency-popup"
 
-            fveChoiceItem {
+            fveSelectItem {
                 _value (encodeCurrency EUR)
                 "Euro"
             }

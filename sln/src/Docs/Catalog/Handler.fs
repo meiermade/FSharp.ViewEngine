@@ -40,7 +40,7 @@ module Handler =
 
             let response =
                 if page.id = Docs.ComponentPages.Browser.View.browserRegistration.id && preview then
-                    PreviewUpdate.respond [Docs.ComponentPages.Browser.View.browserReviewPreview expanded browserState] ""
+                    PreviewUpdate.respond [Docs.ComponentPages.Browser.View.browserReviewFrame expanded browserState] ""
                 elif
                     (page.id = Docs.ComponentPages.Browser.View.browserRegistration.id
                      || page.id = Docs.ComponentPages.Phone.View.phoneRegistration.id)
@@ -66,9 +66,9 @@ module Handler =
                     if preview then
                         let projects, deadline, teams = Docs.ComponentPages.Filter.View.categories query
                         let content =
-                            match context.Request.Headers["X-FVE-Preview"].ToString() with
-                            | "deadline-filter-preview" -> deadline
-                            | "team-filter-preview" -> teams
+                            match context.Request.Headers["X-Filter"].ToString() with
+                            | "schedule" -> deadline
+                            | "team" -> teams
                             | _ -> projects
                         PreviewUpdate.respondWithHistory [content] ""
                     else respondWithPage context page (Docs.ComponentPages.Filter.View.filterPageFor query)
@@ -99,12 +99,12 @@ module Handler =
                         respondWithPage context page (Docs.Guides.ComponentPages.themingPageFor state)
                 elif page.id = Docs.ComponentPages.Tabs.View.tabsRegistration.id then
                     let tab = context.Request.Query["tab"].ToString()
-                    if preview then PreviewUpdate.respondWithHistory [Docs.ComponentPages.Tabs.View.serverTabsPreview tab] ""
+                    if preview then PreviewUpdate.respondWithHistory [Docs.ComponentPages.Tabs.View.serverTabsExampleFor tab] ""
                     else respondWithPage context page (Docs.ComponentPages.Tabs.View.tabsPageFor tab)
                 elif page.id = Docs.ComponentPages.DayCalendar.View.dayCalendarRegistration.id then
                     let selection = calendarSelection context
                     if preview then
-                        PreviewUpdate.respondWithHistory [Docs.ComponentPages.DayCalendar.View.dayControlsPreview selection; Docs.ComponentPages.DayCalendar.View.dayRangePreview selection] ""
+                        PreviewUpdate.respondWithHistory [Docs.ComponentPages.DayCalendar.View.dayControlsPreview selection; Docs.ComponentPages.DayCalendar.View.calendarRangeExample selection] ""
                     else respondWithPage context page (Docs.ComponentPages.DayCalendar.View.dayCalendarPageFor selection)
                 elif page.id = Docs.ComponentPages.WeekCalendar.View.weekCalendarRegistration.id then
                     let selection = calendarSelection context

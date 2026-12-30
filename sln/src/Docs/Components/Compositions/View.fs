@@ -222,7 +222,8 @@ module View =
 
     /// Place durable workspace identity above the scrollable destination list.
     let sideNavWorkspace (name: string) =
-        div {
+        fveSideNavHeader {
+            _class "px-4 py-3 in-[[data-fve-collapsed=true]]:hidden"
             p {
                 _class "text-xs font-semibold uppercase tracking-wide text-[var(--fve-muted-text)]"
                 "Workspace"
@@ -258,11 +259,11 @@ module View =
             fveSideNav {
                 _id (slug page + "-nav")
                 _ariaLabel (product + " navigation")
-                fveSideNavHeader { _label product }
-                fveSideNavContent { yield! items }
+                fveSideNavTopBar { _label product }
+                sideNavWorkspace workspaceName
+                fveSideNavBody { fveTree { yield! items } }
                 _value (url page)
                 Html._width SideNavWidth.Narrow
-                fveSideNavContext { sideNavWorkspace workspaceName }
             }
 
         let header =
@@ -1465,23 +1466,25 @@ module View =
             fveSideNav {
                 _id "gather-conversations"
                 _ariaLabel "Conversations"
-                fveSideNavHeader { _label "Gather" }
+                fveSideNavTopBar { _label "Gather" }
 
-                fveSideNavContent {
-                    fveTreeSection {
-                        _label "Messages"
+                sideNavWorkspace "Northwind Outdoor"
+                fveSideNavBody {
+                    fveTree {
+                        fveTreeSection {
+                            _label "Messages"
 
-                        for conversation in conversations do
-                            fveTreeLinkItem {
-                                _href (destination conversation.id)
-                                conversation.name
-                            }
+                            for conversation in conversations do
+                                fveTreeLinkItem {
+                                    _href (destination conversation.id)
+                                    conversation.name
+                                }
+                        }
                     }
                 }
 
                 _value (destination current.id)
                 Html._width SideNavWidth.Wide
-                fveSideNavContext { sideNavWorkspace "Northwind Outdoor" }
             }
 
         let content =

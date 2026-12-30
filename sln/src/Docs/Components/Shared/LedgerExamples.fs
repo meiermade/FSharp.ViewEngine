@@ -203,13 +203,15 @@ module LedgerExamples =
                                   }
                               }
 
-                              yield!
-                                  recordMenuItems
-                                      "account"
-                                      row.id
-                                      (destinationFor row.id)
-                                      resolve
-                                      (System.Text.Json.JsonSerializer.Serialize row)
+                              fveDropdownMenuContent {
+                                  yield!
+                                      recordMenuItems
+                                          "account"
+                                          row.id
+                                          (destinationFor row.id)
+                                          resolve
+                                          (System.Text.Json.JsonSerializer.Serialize row)
+                              }
                           }
                       }
                   } ]
@@ -502,7 +504,9 @@ module LedgerExamples =
                                   }
                               }
 
-                              yield! recordMenuItems "transaction" row.id (destinationFor row.id) resolve payload
+                              fveDropdownMenuContent {
+                                  yield! recordMenuItems "transaction" row.id (destinationFor row.id) resolve payload
+                              }
                           }
                       }
                   } ]
@@ -638,9 +642,11 @@ module LedgerExamples =
                         }
                     }
 
-                    fveDropdownMenuItem {
-                        _href (shellDestinationUrl TreasuryAccounts)
-                        "View accounts"
+                    fveDropdownMenuContent {
+                        fveDropdownMenuItem {
+                            _href (shellDestinationUrl TreasuryAccounts)
+                            "View accounts"
+                        }
                     }
                 }
             }

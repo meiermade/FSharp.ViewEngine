@@ -302,18 +302,6 @@ module Fixture =
                 }
             }
 
-        let themes: HtmlElement list =
-            [ for mode, label in [ "system", "System"; "light", "Light"; "dark", "Dark" ] do
-                  let choose =
-                      $"${appearance} = '{mode}'; const dark = '{mode}' == 'dark' || ('{mode}' == 'system' && matchMedia('(prefers-color-scheme: dark)').matches); const root = document.documentElement; root.classList.toggle('dark', dark); root.style.colorScheme = dark ? 'dark' : 'light'; root.dataset.colorMode = '{mode}'; window.dispatchEvent(new CustomEvent('fve-fixture-appearance', {{detail: '{mode}'}}))"
-
-                  fveDropdownMenuItem {
-                      _dataOn ("click", choose)
-                      _role "menuitemradio"
-                      label
-                      _dataAttr ("aria-checked", "(" + $"${appearance} == '{mode}'" + ") ? 'true' : 'false'")
-                  } ]
-
         div {
             _id "fve-app-mode-root"
             _tabindex -1
@@ -367,14 +355,16 @@ module Fixture =
                             }
                         }
 
-                        for state in value.states do
-                            fveDropdownMenuItem {
-                                _href state.href
-                                state.label
+                        fveDropdownMenuContent {
+                            for state in value.states do
+                                fveDropdownMenuItem {
+                                    _href state.href
+                                    state.label
 
-                                if state.current then
-                                    fveDropdownMenuItemTrailing { reviewIcon IconName.Check }
-                            }
+                                    if state.current then
+                                        fveDropdownMenuItemTrailing { reviewIcon IconName.Check }
+                                }
+                        }
 
                         _id (controlsId + "-state")
                         _class "relative inline-flex min-w-0 max-w-[min(14rem,40vw)]"
@@ -393,20 +383,28 @@ module Fixture =
                     _class "mx-1 h-5 w-px shrink-0 bg-[var(--fve-border)]"
                 }
 
-                fveDropdownMenu {
-                    _id (controlsId + "-theme")
+                fveSelect {
+                    _id (controlsId + "-theme-trigger")
                     _ariaLabel "Choose theme"
-
-                    fveDropdownMenuTrigger {
-                        fveButton {
-                            _class "aspect-square px-0"
-                            _variant ButtonVariant.Ghost
-
-                            themeIcon
-                        }
+                    _value "system"
+                    _position SelectPosition.TriggerEnd
+                    _dataEffect $"const input = el.querySelector('input'); if (input.value !== ${appearance}) {{ input.value = ${appearance}; input.dispatchEvent(new Event('input', {{bubbles:true}})) }}"
+                    _dataOn ("fve-select-change", """
+                        const mode = evt.detail.value;
+                        const dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+                        const root = document.documentElement;
+                        root.classList.toggle('dark', dark);
+                        root.style.colorScheme = dark ? 'dark' : 'light';
+                        root.dataset.colorMode = mode;
+                        window.dispatchEvent(new CustomEvent('fve-fixture-appearance', {detail: mode}));
+                    """)
+                    fveSelectTrigger {
+                        fveButton { _class "aspect-square px-0"; _variant ButtonVariant.Ghost; themeIcon }
                     }
-
-                    yield! themes
+                    fveSelectContent {
+                        for mode, label in [ "system", "System"; "light", "Light"; "dark", "Dark" ] do
+                            fveSelectItem { _value mode; _label label }
+                    }
                 }
 
                 fveButton {

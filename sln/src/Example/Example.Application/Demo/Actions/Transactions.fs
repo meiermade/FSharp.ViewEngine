@@ -18,10 +18,10 @@ let submit services context (query: Query) page (form: IFormCollection) =
               toAccountId = value "toAccountId"; amount = value "amount"; verification = value "verification" }
         let invalid state = Some { Submission.result state with draft = Some(EditorDraft.Transaction draft) }
         match updateTransaction
-            { records = Session.records services context query.workspace; id = id; date = draft.date
+            { records = Session.records services context query.workspaceSelection; id = id; date = draft.date
               description = draft.description; fromAccountId = draft.fromAccountId; toAccountId = draft.toAccountId
               amount = draft.amount; verification = draft.verification } with
-        | Ok result when Session.trySaveEdit services context query.workspace result.records ->
+        | Ok result when Session.trySaveEdit services context query.workspaceSelection result.records ->
             Some { Submission.result "validated" with updated = Some (Projection.records result.records, None) }
         | Ok _ -> invalid "session-full"
         | Error UpdateTransactionError.NotFound -> None

@@ -16,7 +16,7 @@ module Request =
             sort = fallback "sort" "name"
             state = value "state"
             embedded = value "embedded" = "1"
-            workspace = workspaceFromStrings Fixtures.catalog (value "organization") (value "environment") (value "ledger")
+            workspaceSelection = workspaceFromStrings Fixtures.catalog (value "organization") (value "workspace") (value "ledger")
             account = fallback "account" "all"
             parent = value "parent"
             range = fallback "range" "90"
@@ -32,7 +32,7 @@ module Request =
             overlayFrom = (match value "from" with "accounts" -> "accounts" | "transactions" -> "transactions" | _ -> "")
             returnWorkspace =
                 if value "returnOrganization" = "" then None
-                else Some(workspaceFromStrings Fixtures.catalog (value "returnOrganization") (value "returnEnvironment") (value "returnLedger")) }
+                else Some(workspaceFromStrings Fixtures.catalog (value "returnOrganization") (value "returnWorkspace") (value "returnLedger")) }
 
     let query (context: HttpContext) = queryFromValues (fun name -> context.Request.Query[name].ToString())
 

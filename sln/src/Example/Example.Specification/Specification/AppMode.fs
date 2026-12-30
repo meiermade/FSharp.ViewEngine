@@ -109,14 +109,16 @@ if (link && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey &&
                         }
                 }
 
-                for name, href, current in states do
-                    fveDropdownMenuItem {
-                        _href href
-                        name
+                fveDropdownMenuContent {
+                    for name, href, current in states do
+                        fveDropdownMenuItem {
+                            _href href
+                            name
 
-                        if current then
-                            fveDropdownMenuItemTrailing { icon IconName.Check }
-                    }
+                            if current then
+                                fveDropdownMenuItemTrailing { icon IconName.Check }
+                        }
+                }
             }
 
             direction "Next" IconName.ArrowRight next

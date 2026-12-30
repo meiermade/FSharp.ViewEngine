@@ -31,8 +31,8 @@ module FrameReview =
                 _class "outline-none"
 
                 if phone then
-                    phoneReviewPreview true
+                    phoneReviewFrame true
                 else
-                    browserReviewPreview true state
+                    browserReviewFrame true state
             }
         }

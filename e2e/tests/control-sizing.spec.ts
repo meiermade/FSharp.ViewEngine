@@ -85,7 +85,7 @@ test('account page and editor share medium controls without crowding header acti
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 })
     await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' })
-    await page.goto('/examples/application/accounts/101?organization=example-household&environment=production&ledger=alex', { waitUntil: 'domcontentloaded' })
+    await page.goto('/examples/application/accounts/101?organization=meier-family&workspace=production&ledger=andrew', { waitUntil: 'domcontentloaded' })
     const header = page.locator('[data-fve-page-header="true"]')
     const title = header.getByRole('heading', { level: 1, name: 'Operating checking', exact: true })
     const section = page.getByRole('heading', { level: 2, name: 'Transactions', exact: true })

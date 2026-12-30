@@ -20,7 +20,7 @@ for (const kind of ['Browser', 'Phone']) {
     }
     if (kind === 'Phone') {
       await frame.getByRole('button', { name: 'Choose fixture theme', exact: true }).click()
-      await page.getByRole('menuitemradio', { name: 'Dark', exact: true }).click()
+      await page.getByRole('option', { name: 'Dark', exact: true }).click()
       await expect(page.locator('html')).toHaveClass(/dark/)
     } else {
       await expect(frame.getByRole('button', { name: 'Choose fixture theme', exact: true })).toHaveCount(0)

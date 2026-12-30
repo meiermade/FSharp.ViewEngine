@@ -68,7 +68,7 @@ type internal DropdownMenuConfig =
     private
         { id: string
           label: string
-          items: DropdownMenuItem list
+          content: HtmlElement
           alignment: DropdownMenuAlignment
           trigger: DropdownMenuTrigger
           attributes: HtmlAttribute list }
@@ -78,7 +78,7 @@ type internal DropdownMenuItemElement(item: DropdownMenuItem) =
     member _.Item = item
 
     override _.Render _ =
-        invalidOp "Dropdown-menu items belong inside fveDropdownMenu or fveDropdownMenuGroup."
+        invalidOp "Dropdown-menu items belong inside fveDropdownMenuContent or fveDropdownMenuGroup."
 
 type internal DropdownMenuTriggerElement(trigger: DropdownMenuTrigger) =
     inherit HtmlElement()
@@ -215,35 +215,7 @@ module internal DropdownMenuItem =
 /// <category>dropdown-menu</category>
 [<RequireQualifiedAccess>]
 module internal DropdownMenu =
-    let withRowTrigger trigger (config: DropdownMenuConfig) =
-        { config with trigger = trigger; attributes = _class "w-full" :: config.attributes }
-
-    let render (config: DropdownMenuConfig) =
-        let trigger = config.trigger
-        let readOnly =
-            DropdownMenuItem.flag "readonly" trigger.attributes
-            || DropdownMenuItem.flag "aria-disabled" trigger.attributes
-
-        let disabled = DropdownMenuItem.flag "disabled" trigger.attributes
-
-        let triggerId =
-            ComponentElement.value "id" trigger.attributes
-            |> Option.defaultValue $"{config.id}-trigger"
-
-        if
-            String.IsNullOrWhiteSpace triggerId
-            || (triggerId |> Seq.exists Char.IsWhiteSpace)
-        then
-            invalidArg "id" "A menu-trigger ID must be stable and contain no whitespace."
-
-        let menuId = $"{config.id}-menu"
-        let anchor = "--fve-menu-" + ComponentHtml.signalToken menuId
-
-        let positionArea =
-            match config.alignment with
-            | DropdownMenuAlignment.Start -> PopoverPanel.start
-            | DropdownMenuAlignment.End -> PopoverPanel.finish
-
+    let private entries menuId items =
         let itemContent (content: MenuItemContent) =
             [ if content.pending then
                   ComponentHtml.loadingGlyph (Some Size.Small)
@@ -431,11 +403,9 @@ module internal DropdownMenu =
                     | _ -> ()
                 }
             | Separator attributes ->
-                ComponentElement.render
-                    "div"
-                    [ _id entryId; _role "separator"; _class "my-1 h-px bg-[var(--fve-border)]" ]
-                    (ComponentHtml.safeAttributes [ "role" ] attributes)
-                    []
+                Separator.render
+                    ([ _id entryId; _role "separator"; _class "my-1" ]
+                     @ ComponentHtml.safeAttributes [ "id"; "role"; "orientation"; "aria-hidden" ] attributes) []
             | Group(label, items, attributes) ->
                 let labelId = $"{entryId}-label"
 
@@ -454,6 +424,52 @@ module internal DropdownMenu =
                           }
                       for index, child in items |> List.indexed do
                           yield renderEntry $"{path}-{index}" child ]
+
+        items |> List.mapi (fun index item -> renderEntry (string index) item)
+
+    type Content(attributes, items) =
+        inherit HtmlElement()
+
+        member _.Element(parentId: string option) =
+            let id =
+                match ComponentElement.value "id" attributes, parentId with
+                | Some id, _ when not (String.IsNullOrWhiteSpace id || Seq.exists Char.IsWhiteSpace id) -> id
+                | None, Some parent -> parent + "-content"
+                | _ -> invalidArg "id" "Standalone fveDropdownMenuContent requires a stable ID without whitespace."
+            ComponentElement.render "div" [_id id] (ComponentHtml.safeAttributes ["id"] attributes) (entries id items)
+
+        override this.Render writer = (this.Element None).Render writer
+
+    let content attributes children =
+        let items = DropdownMenuItem.elements children
+        if items.IsEmpty then invalidArg "children" "A dropdown menu requires at least one item."
+        Content(attributes, items) :> HtmlElement
+
+    let render (config: DropdownMenuConfig) =
+        let trigger = config.trigger
+        let readOnly =
+            DropdownMenuItem.flag "readonly" trigger.attributes
+            || DropdownMenuItem.flag "aria-disabled" trigger.attributes
+
+        let disabled = DropdownMenuItem.flag "disabled" trigger.attributes
+
+        let triggerId =
+            ComponentElement.value "id" trigger.attributes
+            |> Option.defaultValue $"{config.id}-trigger"
+
+        if
+            String.IsNullOrWhiteSpace triggerId
+            || (triggerId |> Seq.exists Char.IsWhiteSpace)
+        then
+            invalidArg "id" "A menu-trigger ID must be stable and contain no whitespace."
+
+        let menuId = $"{config.id}-menu"
+        let anchor = "--fve-menu-" + ComponentHtml.signalToken menuId
+
+        let positionArea =
+            match config.alignment with
+            | DropdownMenuAlignment.Start -> PopoverPanel.start
+            | DropdownMenuAlignment.End -> PopoverPanel.finish
 
         (Html.el "fve-dropdown-menu") {
             _class (ComponentHtml.classes [ "relative inline-flex"; ComponentContent.classes config.attributes ])
@@ -500,17 +516,9 @@ module internal DropdownMenu =
 
                 for attr in PopoverPanel.attributes (Some anchor) positionArea "width: min(16rem, calc(100vw - 2rem))" (Panel.body + " max-h-[calc(100dvh-2rem)] py-1") do attr
 
-                for index, item in config.items |> List.indexed do
-                    renderEntry (string index) item
+                config.content
             }
         }
-
-type internal DropdownMenuElement(config: DropdownMenuConfig) =
-    inherit HtmlElement()
-    member _.Config = config
-
-    override _.Render output =
-        (DropdownMenu.render config).Render output
 
 /// <category>dropdown-menu</category>
 [<AutoOpen>]
@@ -536,27 +544,12 @@ module internal DropdownMenuElements =
         if id |> Seq.exists Char.IsWhiteSpace then
             invalidArg "id" "A stable menu ID without whitespace is required."
 
-        let triggers, items =
-            children
-            |> List.fold
-                (fun (triggers, items) child ->
-                    match child with
-                    | :? DropdownMenuTriggerElement as element -> element.Trigger :: triggers, items
-                    | :? DropdownMenuItemElement as element -> triggers, element.Item :: items
-                    | :? NoopElement -> triggers, items
-                    | _ ->
-                        invalidArg
-                            "children"
-                            "Use fveDropdownMenuTrigger and dropdown-menu items, groups or separators.")
-                ([], [])
-
-        let trigger =
-            match triggers with
-            | [ trigger ] -> trigger
-            | _ -> invalidArg "children" "Exactly one fveDropdownMenuTrigger is required."
-
-        if items.IsEmpty then
-            invalidArg "children" "A dropdown menu requires at least one item."
+        let trigger, content =
+            match children |> List.filter (fun child -> not (child :? NoopElement)) with
+            | [ (:? DropdownMenuTriggerElement as trigger); (:? DropdownMenu.Content as content) ]
+            | [ (:? DropdownMenu.Content as content); (:? DropdownMenuTriggerElement as trigger) ] ->
+                trigger.Trigger, content.Element (Some id)
+            | _ -> invalidArg "children" "Use one fveDropdownMenuTrigger and one fveDropdownMenuContent."
 
         let label =
             ComponentElement.value "aria-label" trigger.attributes
@@ -579,14 +572,14 @@ module internal DropdownMenuElements =
             { id = id
               label = label |> Option.defaultValue ""
               trigger = { trigger with attributes = triggerAttributes }
-              items = List.rev items
+              content = content
               alignment =
                   match ComponentElement.choice "alignment" "end" [ "start"; "end" ] attributes with
                   | "start" -> DropdownMenuAlignment.Start
                   | _ -> DropdownMenuAlignment.End
               attributes = ComponentHtml.safeAttributes [ "aria-label"; "aria-labelledby"; "alignment" ] attributes }
 
-        DropdownMenuElement(config) :> HtmlElement
+        DropdownMenu.render config
 
     let part role attributes children =
         let content =
@@ -602,6 +595,8 @@ module internal DropdownMenuElements =
 module DropdownMenuDsl =
     let fveDropdownMenu = ComponentElementBuilder(DropdownMenuElements.render)
     let fveDropdownMenuTrigger = ComponentTriggerBuilder(DropdownMenuElements.trigger)
+    /// Required menu entries. The ID defaults to the menu ID plus -content. Supply _id for standalone rendering.
+    let fveDropdownMenuContent = ComponentElementBuilder(DropdownMenu.content)
     let fveDropdownMenuItem = ComponentElementBuilder(DropdownMenuItem.element)
     let fveDropdownMenuGroup = ComponentElementBuilder(DropdownMenuItem.groupElement)
 

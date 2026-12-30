@@ -261,7 +261,7 @@ function setup({ host, $$, effect, cleanup }) {
         const target = settings.multiple ? host : host.querySelector('[data-fve-select-values] input');
         target.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      host.dispatchEvent(new CustomEvent('fve-select-change', { bubbles: true, detail: { value: values[0] || '', values, selected: choices, option } }));
+      host.dispatchEvent(new CustomEvent(inline ? 'fve-choice-list-change' : 'fve-select-change', { bubbles: true, detail: { value: values[0] || '', values, selected: choices, option } }));
     };
     const focusContent = () => (settings.searchable ? search() : listbox())?.focus({preventScroll:true});
     const activate = item => { $$.active = item?.id || ''; queueMicrotask(() => { if (item?.isConnected && $$.open) row(item).scrollIntoView({ block: 'nearest' }); }); };
@@ -420,7 +420,7 @@ function setup({ host, $$, effect, cleanup }) {
         highlightFirst = false; $$.active = ''; $$.typeahead = '';
         if (!settings.multiple && !suggesting) $$.query = '';
       }
-      if (!suggesting) host.dispatchEvent(new CustomEvent($$.open ? 'fve-select-open' : 'fve-select-close', { bubbles: true, detail: { query: $$.query } }));
+      if (!suggesting) host.dispatchEvent(new CustomEvent($$.open ? 'fve-select-open' : 'fve-select-close', { bubbles: true, detail: { query: $$.query, search: search() } }));
     }, { ...options, capture: true });
     window.addEventListener('resize', positionSoon, options);
     window.addEventListener('scroll', event => { if (!(event.target instanceof Node && popup()?.contains(event.target))) positionSoon(); }, { ...options, capture: true });

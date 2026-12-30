@@ -160,7 +160,7 @@ let select =
 
             fveSelectContent {
                 for value, label, disabled in ([ ("active", "Active", false); ("paused", "Paused", false) ]) do
-                    fveChoiceItem {
+                    fveSelectItem {
                         _value value
                         _label label
                         _disabled disabled

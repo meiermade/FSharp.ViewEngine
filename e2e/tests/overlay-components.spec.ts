@@ -579,7 +579,7 @@ test('Consumer-authored checklists retain native destinations and Floating panel
   await page.goto('/components/floating-panel')
   const preview = page.locator('#components-floating-panel-checklist-panel-preview')
   await expect(preview.getByRole('heading', { name: 'Setup checklist', exact: true })).toBeVisible()
-  await expect(preview.getByRole('link', { name: 'Open examples', exact: true })).toHaveAttribute('href', '/examples')
+  await expect(preview.getByRole('link', { name: 'Open examples', exact: true })).toHaveAttribute('href', '#')
   await preview.getByRole('button', { name: 'Dismiss Setup checklist', exact: true }).click()
   const restore = preview.getByRole('button', { name: 'Restore Setup checklist', exact: true })
   await expect(restore).toBeFocused()

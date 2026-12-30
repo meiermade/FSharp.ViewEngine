@@ -18,11 +18,11 @@ module internal Application =
     let render () =
         contracts
             "Operations"
-            "Example.Application/UseCases/Operations.fs validates account, organization, environment and profile submissions, prepares deletion confirmations and returns updated immutable workspace snapshots."
+            "Example.Application/UseCases/Operations.fs validates account, organization, workspace and profile submissions, prepares deletion confirmations and returns updated immutable workspace snapshots."
             [ "Example.Domain." ]
-            "// validateAccount : ValidateAccountRequest -> Result<ValidateAccountResponse, ValidateAccountError>\n// prepareDeletion : PrepareDeletionRequest -> Result<PrepareDeletionResponse, PrepareDeletionError>\n// deleteSelection : DeleteSelectionRequest -> Result<DeleteSelectionResponse, DeleteSelectionError>\n// validateOrganization : ValidateOrganizationRequest -> Result<ValidateOrganizationResponse, ValidateOrganizationError>\n// validateEnvironment : ValidateEnvironmentRequest -> Result<ValidateEnvironmentResponse, ValidateEnvironmentError>\n// validateProfile : ValidateProfileRequest -> Result<ValidateProfileResponse, ValidateProfileError>"
+            "// validateAccount : ValidateAccountRequest -> Result<ValidateAccountResponse, ValidateAccountError>\n// prepareDeletion : PrepareDeletionRequest -> Result<PrepareDeletionResponse, PrepareDeletionError>\n// deleteSelection : DeleteSelectionRequest -> Result<DeleteSelectionResponse, DeleteSelectionError>\n// validateOrganization : ValidateOrganizationRequest -> Result<ValidateOrganizationResponse, ValidateOrganizationError>\n// validateWorkspace : ValidateWorkspaceRequest -> Result<ValidateWorkspaceResponse, ValidateWorkspaceError>\n// validateProfile : ValidateProfileRequest -> Result<ValidateProfileResponse, ValidateProfileError>"
             [ "Operations SHALL return typed success or validation errors without HTTP status codes or rendered HTML."
-              "Account, organization, environment and profile names SHALL contain 1–80 characters. Account names SHALL be unique ignoring case, excluding the account being updated."
+              "Account, organization, workspace and profile names SHALL contain 1–80 characters. Account names SHALL be unique ignoring case, excluding the account being updated."
               "The server SHALL derive the account type from the selected parent rather than accept it as a form field. The organization’s reporting currency SHALL be USD."
               "Profile validation SHALL require a valid email, an available time zone and a local HH:mm daily summary time in 15-minute intervals. Server validation SHALL apply independently of native form validation."
               "Deletion SHALL reject empty, unknown or blocked selections atomically and return an updated snapshot rather than mutate shared fixtures."

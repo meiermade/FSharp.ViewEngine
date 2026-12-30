@@ -114,14 +114,16 @@ module View =
                         }
                     }
 
-                    yield!
-                        (recordMenuItems
-                            "account"
-                            operatingAccount.id
-                            (LedgerAccount operatingAccount.id)
-                            shellDestinationUrl
-                            (System.Text.Json.JsonSerializer.Serialize operatingAccount)
-                         |> List.tail)
+                    fveDropdownMenuContent {
+                        yield!
+                            (recordMenuItems
+                                "account"
+                                operatingAccount.id
+                                (LedgerAccount operatingAccount.id)
+                                shellDestinationUrl
+                                (System.Text.Json.JsonSerializer.Serialize operatingAccount)
+                             |> List.tail)
+                    }
                 }
             }
 

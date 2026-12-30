@@ -23,7 +23,7 @@ test('Native headers and description lists retain semantic parts, actions and na
   const details = page.locator('#components-description-list-panel-preview')
   await expect(details.locator('dl > div > dt')).toHaveCount(6)
   await expect(details.locator('dl > div > dd')).toHaveCount(6)
-  await expect(details.getByRole('link', { name: 'Andrew Meier' })).toHaveAttribute('href', '/examples/application/profile')
+  await expect(details.getByRole('link', { name: 'Andrew Meier' })).toHaveAttribute('href', '#')
   expect((await new AxeBuilder({ page }).include('#components-description-list-panel-preview').analyze()).violations).toEqual([])
 
   await page.goto('/components/page-top-bar')

@@ -159,13 +159,15 @@ module View =
                                   }
                               }
 
-                              yield!
-                                  recordMenuItems
-                                      "account"
-                                      row.id
-                                      (LedgerAccount row.id)
-                                      shellDestinationUrl
-                                      (System.Text.Json.JsonSerializer.Serialize row)
+                              fveDropdownMenuContent {
+                                  yield!
+                                      recordMenuItems
+                                          "account"
+                                          row.id
+                                          (LedgerAccount row.id)
+                                          shellDestinationUrl
+                                          (System.Text.Json.JsonSerializer.Serialize row)
+                              }
                           }
                       }
                   } ]
@@ -223,9 +225,11 @@ module View =
                             }
                         }
 
-                        fveDropdownMenuItem {
-                            _href (shellDestinationUrl LedgerSettings)
-                            "Account settings"
+                        fveDropdownMenuContent {
+                            fveDropdownMenuItem {
+                                _href (shellDestinationUrl LedgerSettings)
+                                "Account settings"
+                            }
                         }
                     }
                 }
@@ -284,7 +288,9 @@ module View =
                     _id "account-columns"
                     _ariaLabel "Choose columns"
                     fveDropdownMenuTrigger { fveButton { "Columns" } }
-                    yield! columnItems
+                    fveDropdownMenuContent {
+                        yield! columnItems
+                    }
                 }
 
             let controls =
@@ -292,9 +298,8 @@ module View =
                     _class "flex flex-wrap items-end gap-2"
 
                     form {
-                        _method "get"
-                        _action "/components/page-examples/account-management"
-                        _dataOn ("submit", "const headers = el.querySelector('fve-filter[data-committing]') ? {} : {'X-FVE-Search':'1'}; @get(el.action, {contentType:'form', headers, retry:'never'})")
+                        _dataOn ("submit", "@get('/components/page-examples/account-management', {contentType:'form', headers:{'X-FVE-Search':'1'}, retry:'never'})")
+                        _dataOn ("fve-filter-change", "@get('/components/page-examples/account-management', {contentType:'form', retry:'never'})")
                         _class "flex min-w-0 flex-1 flex-wrap items-end gap-2"
 
                         input {
@@ -346,7 +351,7 @@ module View =
                                 _name "accountType"; _label "Account type"
                                 if workspace.filterType <> "all" then _value workspace.filterType
                                 for title in [ "Asset"; "Liability"; "Equity"; "Revenue"; "Expense" ] do
-                                    fveChoiceItem { _value (title.ToLowerInvariant()); Html.text title }
+                                    fveFilterItem { _value (title.ToLowerInvariant()); Html.text title }
                             }
                         }
                     }
@@ -567,7 +572,7 @@ module View =
                                 for value, label, disabled in
                                     ([ for kind in [ "Asset"; "Liability"; "Equity"; "Revenue"; "Expense" ] ->
                                            (kind, kind, false) ]) do
-                                    fveChoiceItem {
+                                    fveSelectItem {
                                         _value value
                                         _label label
                                         _disabled disabled
@@ -910,7 +915,7 @@ module View =
                 }
             }
 
-        ledgerShellExample shellDestinationUrl (ledgerNavigation false current) page
+        ledgerShellExample shellDestinationUrl (ledgerNavigation current) page
 
     let ledgerShell current =
         ledgerShellWith defaultAccountWorkspace current

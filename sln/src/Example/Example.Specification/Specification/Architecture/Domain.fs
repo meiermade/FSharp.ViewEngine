@@ -43,14 +43,14 @@ module internal Domain =
 
     let private types =
         [ typeof<Ledger.Domain.AccountType>; typeof<Ledger.Domain.Account>
-          typeof<Ledger.Domain.TransactionStatus>; typeof<Ledger.Domain.Transaction>; typeof<Ledger.Domain.Workspace> ]
+          typeof<Ledger.Domain.TransactionStatus>; typeof<Ledger.Domain.Transaction>; typeof<Ledger.Domain.Workspace>; typeof<Ledger.Domain.WorkspaceSelection> ]
         |> List.map declaration
         |> String.concat "\n\n"
 
     let render () =
         contracts
             "Financial types"
-            "Example.Domain/Domain.fs owns immutable financial fixtures, organization/environment/ledger context, balance calculations and deletion eligibility."
+            "Example.Domain/Domain.fs owns immutable financial fixtures, organization/workspace/ledger context, balance calculations and deletion eligibility."
             [ "System and FSharp.Core only." ]
             types
             [ "System roots SHALL have no parent and SHALL NOT be edited or deleted. Non-root accounts SHALL inherit the type of a parent outside their own branch. Placeholder is an Equity root."

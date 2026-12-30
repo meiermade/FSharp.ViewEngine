@@ -32,12 +32,12 @@ module View =
         div {
             _class "flex flex-wrap items-center justify-center gap-3"
             fveLink {
-                _href "/components"
+                _href "#"
                 _underline LinkUnderline.Always
                 "Always underlined"
             }
             fveLink {
-                _href "/components"
+                _href "#"
                 "Underline on interaction (default)"
             }
         }
@@ -54,7 +54,7 @@ module View =
                   "Ghost", LinkVariant.Ghost ] do
                 fveLink {
                     _variant treatment
-                    _href "/components"
+                    _href "#"
                     label
                 }
         }
@@ -73,7 +73,7 @@ module View =
                   "Neutral", Color.Neutral ] do
                 fveLink {
                     _color palette
-                    _href "/components"
+                    _href "#"
                     label
                 }
         }
@@ -86,7 +86,7 @@ module View =
                 fveLink {
                     _variant LinkVariant.Solid
                     _size size
-                    _href "/examples"
+                    _href "#"
                     label
                 }
         }
@@ -111,8 +111,7 @@ module View =
                 div {
                     _class "grid justify-items-center gap-3"
                     fveLink {
-                        _href "/examples/application/settings"
-                        _native true
+                        _href "#"
                         _variant variant; _color Color.Neutral; _size Size.Medium
                         if variant <> LinkVariant.Text then _padding Padding.Uniform
                         _ariaLabel (label + " settings")
@@ -129,7 +128,7 @@ module View =
                 div {
                     _class "grid justify-items-center gap-3"
                     fveLink {
-                        _href "/examples/application/settings"; _native true; _variant LinkVariant.Outline; _size size
+                        _href "#"; _variant LinkVariant.Outline; _size size
                         _ariaLabel (label + " settings")
                         fveIcon { _name IconName.Cog6Tooth; _variant IconVariant.Micro }
                     }
@@ -143,8 +142,7 @@ module View =
             for size, label in [ Size.ExtraSmall, "Extra small"; Size.Small, "Small"; Size.Medium, "Medium"; Size.Large, "Large"; Size.ExtraLarge, "Extra large" ] do
                 for variant, treatment in [ "Outline", LinkVariant.Outline; "Ghost", LinkVariant.Ghost ] do
                     fveLink {
-                        _href "/examples/application/settings"
-                        _native true
+                        _href "#"
                         _variant treatment
                         _size size
                         _padding Padding.Uniform
@@ -156,10 +154,10 @@ module View =
     let newTabLink =
         fveLink {
             _variant LinkVariant.Outline
-            _href "/examples"
+            _href "/components"
             _target "_blank"
             _rel "noopener"
-            "Open examples in a new tab"
+            "Open components in a new tab"
         }
 
     let navigationModes =
@@ -176,7 +174,7 @@ module View =
               variant,
               [ for color, label in actionColors do
                     fveLink {
-                        _href "/components/link"
+                        _href "#"
                         _variant treatment; _color color
                         _ariaLabel (variant + " " + label)
                         _data("action-color", label.ToLowerInvariant())
@@ -186,14 +184,14 @@ module View =
 
     let examples () =
             [ sample "link-basic" "Default" [ "basicLink" ] (connectedCentered basicLink)
-              sample "link-underline" "Text underline" [ "textUnderlineExamples" ] (connectedCentered textUnderlineExamples)
+              sample "link-underline" "Text underline" [ "textUnderlineExamples" ] (centered textUnderlineExamples)
               |> note (p { "Use "; Html.code { "_underline LinkUnderline.Always" }; " for links in prose." })
               sample "link-plain" "Inherited styles" [ "plainLink" ] (connectedCentered plainLink)
               |> note (p { "Use "; Html.code { "Plain" }; " to inherit the surrounding text style." })
-              sample "link-sizes" "Sizes" [ "linkSizeExamples" ] (connectedCentered linkSizeExamples)
-              sample "link-colors" "Colors" [ "linkColorExamples" ] (connectedCentered linkColorExamples)
-              sample "link-variants" "Variants" [ "linkVariantExamples" ] (connectedCentered linkVariantExamples)
-              sample "link-icon-variants" "Icon only" [ "linkIconVariants" ] (connectedCentered linkIconVariants)
+              sample "link-sizes" "Sizes" [ "linkSizeExamples" ] (centered linkSizeExamples)
+              sample "link-colors" "Colors" [ "linkColorExamples" ] (centered linkColorExamples)
+              sample "link-variants" "Variants" [ "linkVariantExamples" ] (centered linkVariantExamples)
+              sample "link-icon-variants" "Icon only" [ "linkIconVariants" ] (centered linkIconVariants)
               |> note (p { "Give icon-only links an "; Html.code { "_ariaLabel" }; "." })
               sample "link-navigation" "Navigation modes" [ "newTabLink"; "navigationModes" ] (connectedCentered navigationModes) ]
 
@@ -216,6 +214,6 @@ module View =
     let linkFixturePage =
         gallery linkRegistration galleryContent
             (examples () @
-                [ sample "link-padding" "Uniform padding" [ "uniformPaddingLinks" ] (connectedCentered uniformPaddingLinks)
-                  sample "link-color-variants" "All color variants" [ "actionColors"; "actionPaletteGrid"; "linkPaletteExamples" ] (connectedCentered linkPaletteExamples)
-                  sample "link-icon-sizes" "Icon sizes" [ "linkIconSizes" ] (connectedCentered linkIconSizes) ])
+                [ sample "link-padding" "Uniform padding" [ "uniformPaddingLinks" ] (centered uniformPaddingLinks)
+                  sample "link-color-variants" "All color variants" [ "actionColors"; "actionPaletteGrid"; "linkPaletteExamples" ] (centered linkPaletteExamples)
+                  sample "link-icon-sizes" "Icon sizes" [ "linkIconSizes" ] (centered linkIconSizes) ])

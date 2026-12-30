@@ -319,7 +319,7 @@ test('Bottom navigation remains visible native link navigation @cross-browser', 
   await expect(navigation).toBeVisible()
   await expect(navigation.getByRole('link')).toHaveCount(4)
   await expect(navigation.getByRole('link', { name: 'Items', exact: true })).toHaveAttribute('aria-current', 'page')
-  await expect(navigation.getByRole('link', { name: 'Items', exact: true })).toHaveAttribute('href', '/components/table')
+  await expect(navigation.getByRole('link', { name: 'Items', exact: true })).toHaveAttribute('href', '#demo-items')
   await expect(navigation.getByRole('tab')).toHaveCount(0)
   expect(await navigation.evaluate(element => {
     const bounds = element.getBoundingClientRect()
@@ -355,7 +355,7 @@ for (const id of ['button', 'select', 'side-nav', 'bottom-navigation', 'table', 
     const gallery = page.locator('[data-docs-layout="gallery"]')
     for (const theme of ['Light', 'Dark']) {
       await page.getByRole('button', { name: 'Choose color theme' }).click()
-      await page.getByRole('menuitemradio', { name: theme, exact: true }).click()
+      await page.getByRole('option', { name: theme, exact: true }).click()
       await expect.poll(() => page.evaluate(() => document.getAnimations().filter(animation => animation instanceof CSSTransition && animation.playState === 'running').length)).toBe(0)
       expect((await new AxeBuilder({ page }).include('[data-docs-layout="gallery"]').analyze()).violations).toEqual([])
     }

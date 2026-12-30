@@ -81,4 +81,4 @@ module View =
           |> note (p { "Each selection submits a separate value under the same field name. Selecting a parent leaves its children unchanged." })
           serverSample "choice-list-remote" "Server search" ["officeResults";"officeChoices";"officesRoute"] (connectedCentered officeChoices)
           |> note (p { "Replace only the results. Selected offices stay in the form even when they are absent from the current results." }) ]
-    let choiceListPage = gallery choiceListRegistration { description = "Keep choices visible in a form instead of opening a Select popup."; usage = []; sections = []; apiCategory = Some "choice-list" } (examples ())
+    let choiceListPage = gallery choiceListRegistration { description = "Keep choices visible in a form instead of opening a Select popup."; usage = [ p { "Listen for fve-choice-list-change to read evt.detail.value for a single choice or evt.detail.values for multiple choices. The list does not submit the form." } ]; sections = []; apiCategory = Some "choice-list" } (examples ())

@@ -68,14 +68,16 @@ module View =
                         }
                     }
 
-                    fveDropdownMenuItem {
-                        _dataOn ("click", "$snoozeUntil = 'tomorrow'")
-                        "Snooze until tomorrow"
-                    }
+                    fveDropdownMenuContent {
+                        fveDropdownMenuItem {
+                            _dataOn ("click", "$snoozeUntil = 'tomorrow'")
+                            "Snooze until tomorrow"
+                        }
 
-                    fveDropdownMenuItem {
-                        _dataOn ("click", "$snoozeUntil = 'next-week'")
-                        "Snooze until next week"
+                        fveDropdownMenuItem {
+                            _dataOn ("click", "$snoozeUntil = 'next-week'")
+                            "Snooze until next week"
+                        }
                     }
                 }
             }
@@ -121,7 +123,7 @@ module View =
 
                     fveSelectContent {
                         for choice in ([ ("csv", "CSV", false); ("json", "JSON", false); ("pdf", "PDF", false) ]) do
-                            fveChoiceItem {
+                            fveSelectItem {
                                 let value, label, disabled = choice
                                 _value value
                                 _label label

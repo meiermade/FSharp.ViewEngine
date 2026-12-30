@@ -20,9 +20,9 @@ let private tryPage (path: string) =
 let private query services context page =
     let requested = Common.Request.query context
     let workspace =
-        if List.contains page View.workflowPages then (View.productContext page requested).workspace
-        else requested.workspace
-    { requested with workspace = workspace
+        if List.contains page View.workflowPages then (View.productContext page requested).workspaceSelection
+        else requested.workspaceSelection
+    { requested with workspaceSelection = workspace
                      topBarActions = Common.View.actions services.config (requested.embedded || requested.fixture) }
     |> Session.apply services context
 

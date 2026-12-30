@@ -53,13 +53,11 @@ module View =
                      }))
         }
 
-    let calendarRangeExample (submit: HtmlAttribute list) (selection:CalendarDemoSelection) =
+    let calendarRangeExample (selection:CalendarDemoSelection) =
         form {
             _id "calendar-range-preview"
-            _method "get"
-            _action "/components/day-calendar"
             _ariaLabel "Review a consultation time"
-            for attribute in submit do attribute
+            _dataOn ("submit", "@get('/components/day-calendar/patch', {contentType:'form'})")
             _class "grid min-w-0 gap-3"
             input { _type "hidden"; _name "calendarDate"; _value (selection.date.ToString("yyyy-MM-dd")) }
             fveDayCalendar {
@@ -100,8 +98,7 @@ module View =
             }
         }
 
-    let dayControlsPreview = calendarControlsExample [Docs.Web.PreviewUpdate.form "day-calendar-preview"] false
-    let dayRangePreview = calendarRangeExample [Docs.Web.PreviewUpdate.form "calendar-range-preview"]
+    let dayControlsPreview = calendarControlsExample false
 
     let dayCalendarExamplesFor selection =
         [ sample
@@ -118,13 +115,13 @@ module View =
           sample
               "day-calendar-controls"
               "Compact controls"
-              ["CalendarDemoSelection"; "calendarDemoDate"; "defaultCalendarSelection"; "calendarReviewHref"; "calendarAvailableRanges"; "calendarAvailabilityEvents"; "calendarReviewControls"; "calendarControlsExample"]
+              ["CalendarDemoSelection"; "calendarDemoDate"; "defaultCalendarSelection"; "calendarReviewHref"; "calendarAvailableRanges"; "calendarAvailabilityEvents"; "calendarReviewControls"; "calendarControlsExample"; "dayControlsPreview"]
               (connectedCalendarSurface (dayControlsPreview selection))
           sample
               "day-calendar-range"
               "Time range selection"
               ["CalendarDemoSelection"; "calendarDemoDate"; "defaultCalendarSelection"; "calendarReviewHref"; "calendarAvailableRanges"; "calendarAvailabilityEvents"; "calendarRangeExample"]
-              (connectedCalendarSurface (dayRangePreview selection))
+              (connectedCalendarSurface (calendarRangeExample selection))
           |> note (p { "Submit the selected range as a start time ("; Html.code { "selection.start" }; ") and a duration in minutes ("; Html.code { "selection.minutes" }; ")." }) ]
 
     let dayCalendarExamples = dayCalendarExamplesFor defaultCalendarSelection

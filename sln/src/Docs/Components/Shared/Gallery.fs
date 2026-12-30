@@ -113,15 +113,19 @@ if (link && !link.hash && !evt.defaultPrevented && evt.button === 0 && !evt.meta
 
     let installationSection selector = ComponentInstallation.section selector
 
-    let withLibraryLink (name: string) href (page: DocumentationPageConfig) =
-        match page.description.Split(name, StringSplitOptions.None) with
-        | [| before; after |] ->
-            page |> DocumentationPage.withDescriptionContent (span {
-                before
-                fveLink { _href href; _underline LinkUnderline.Always; name }
-                after
-            })
-        | _ -> invalidOp $"Expected one mention of {name} in the {page.title} description."
+    let withDescriptionLinks links (page: DocumentationPageConfig) =
+        let rec render (description: string) = function
+            | [] -> [ text description ]
+            | ((name: string), href) :: rest ->
+                match description.Split(name, StringSplitOptions.None) with
+                | [| before; after |] ->
+                    [ text before
+                      fveLink { _href href; _underline LinkUnderline.Always; name }
+                      yield! render after rest ]
+                | _ -> invalidOp $"Expected one mention of {name} in the {page.title} description."
+        page |> DocumentationPage.withDescriptionContent (span { yield! render page.description links })
+
+    let withLibraryLink name href = withDescriptionLinks [ name, href ]
 
     type Content =
         { description: string

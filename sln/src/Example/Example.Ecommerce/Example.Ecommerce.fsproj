@@ -26,6 +26,7 @@
       <Compile Include="Components/Suggestions.fs" />
       <Compile Include="Components/ChoiceList.fs" />
       <Compile Include="Components/Select.fs" />
+      <Compile Include="Components/Separator.fs" />
       <Compile Include="Components/DropdownMenu.fs" />
       <Compile Include="Components/InputGroup.fs" />
       <Compile Include="Components/Link.fs" />

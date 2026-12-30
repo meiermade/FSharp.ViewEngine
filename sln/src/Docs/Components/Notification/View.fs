@@ -70,7 +70,7 @@ module View =
 
                 _dataOn (
                     "click",
-                    "evt.currentTarget.closest('[data-fve-notification]').querySelector('[role=status] div').textContent = 'The invitation remains pending.'"
+                    "document.getElementById('invitation-message').textContent = 'The invitation remains pending.'"
                 )
 
                 "Undo"
@@ -83,10 +83,10 @@ module View =
 
             fveNotification {
                 _id "invitation-notification"
-                _label "Invitation accepted"
+                _label "Workspace invitation"
                 _color Color.Info
                 _persistent true
-                p { "You joined Northwind Outdoor." }
+                p { _id "invitation-message"; "You joined Northwind Outdoor." }
                 fveNotificationActions { action }
             }
         }

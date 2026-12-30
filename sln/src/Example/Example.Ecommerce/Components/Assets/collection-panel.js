@@ -2,22 +2,13 @@ import { popoverPanel } from './popover-panel.js';
 export function collectionPanel(host, cleanup) {
   const controller = new AbortController();
   const options = {signal: controller.signal};
-  const mobile = matchMedia('(width < 40rem)');
   const panel = host.querySelector('[data-collection-panel]');
   const trigger = host.querySelector('[data-collection-trigger]');
-  const { visible, show, hide } = popoverPanel(host, () => panel, () => trigger, controller.signal);
-  const open = () => {
-    show(mobile.matches);
-    panel.querySelector('[data-groups],[data-fve-select-trigger-control]')?.focus({preventScroll:true});
-  };
-  trigger.addEventListener('click', event => {
-    event.preventDefault();
-    if (visible()) hide(); else open();
+  const { visible } = popoverPanel(host, () => panel, () => trigger, controller.signal);
+  panel.addEventListener('toggle', () => {
+    if (visible() && !panel.contains(document.activeElement))
+      panel.querySelector('[data-groups],[data-fve-select-trigger-control]')?.focus({preventScroll:true});
   }, options);
-  panel.addEventListener('click', event => {
-    if (event.target.closest('[data-collection-close]') || (event.target === panel && event.clientY < panel.getBoundingClientRect().top)) hide(true);
-  }, options);
-  mobile.addEventListener('change', () => { if (visible()) { hide(); open(); } }, options);
   const count = n => {
     const title = trigger.dataset.collectionLabel;
     const caption = n ? `${n} ${title.toLowerCase()}${n > 1 ? 's' : ''}` : title;
@@ -28,20 +19,20 @@ export function collectionPanel(host, cleanup) {
     if (badge.textContent !== String(n || '')) badge.textContent = n || '';
   };
   cleanup(() => controller.abort());
-  const form = host.closest('form');
   const failure = panel.querySelector('[data-collection-error]');
-  let submitted = false, pending = 0;
-  const commit = () => {
-    if (!form || !form.reportValidity()) return;
-    submitted = true;
+  let dispatching = false, source, pending = 0, lastChange;
+  const commit = detail => {
+    lastChange = detail;
     failure.hidden = true;
-    host.setAttribute('data-committing', '');
-    try { form.requestSubmit(); }
-    finally { host.removeAttribute('data-committing'); }
+    dispatching = true;
+    try { host.dispatchEvent(new CustomEvent(`${host.localName}-change`, {bubbles: true, detail})); }
+    finally { dispatching = false; }
   };
-  failure.querySelector('button').addEventListener('click', commit, options);
+  failure.querySelector('button').addEventListener('click', () => commit(lastChange), options);
   document.addEventListener('datastar-fetch', ({detail: {type, el}}) => {
-    if (el !== form || !submitted) return;
+    // Observe requests initiated by the consumer, never submit the form ourselves.
+    if (type === 'started' && dispatching && (el === host || el === host.closest('form'))) source = el;
+    if (el !== source) return;
     if (type === 'started') {
       pending++;
       panel.setAttribute('aria-busy', 'true');
@@ -49,7 +40,7 @@ export function collectionPanel(host, cleanup) {
       failure.hidden = false;
     } else if (type === 'finished' && --pending <= 0) {
       pending = 0;
-      submitted = false;
+      source = undefined;
       panel.removeAttribute('aria-busy');
     }
   }, options);

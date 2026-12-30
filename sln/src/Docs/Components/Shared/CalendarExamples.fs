@@ -91,13 +91,12 @@ module CalendarExamples =
           |> CalendarEvent.withTone CalendarEventTone.Neutral
           |> CalendarEvent.withPreview (p { "Choose a different time for a new consultation." }) ]
 
-    let calendarReviewControls (submit: HtmlAttribute list) weekly (selection:CalendarDemoSelection) =
+    let calendarReviewControls weekly (selection:CalendarDemoSelection) =
         fveCalendarControls {
             form {
-                _method "get"
-                _action (if weekly then "/components/week-calendar" else "/components/day-calendar")
                 _ariaLabel "Calendar date"
-                for attribute in submit do attribute
+                let endpoint = if weekly then "/components/week-calendar/patch" else "/components/day-calendar/patch"
+                _dataOn ("submit", $"@get('{endpoint}', {{contentType:'form'}})")
                 _class "flex min-w-0 flex-wrap items-center gap-2"
                 fveLabel {
                     _class "min-w-0"
@@ -133,7 +132,7 @@ module CalendarExamples =
             }
         }
 
-    let calendarControlsExample submit weekly (selection:CalendarDemoSelection) =
+    let calendarControlsExample weekly (selection:CalendarDemoSelection) =
         let view = if weekly then CalendarView.Week else CalendarView.Day
         let calendar = if weekly then fveWeekCalendar else fveDayCalendar
         div {
@@ -149,7 +148,7 @@ module CalendarExamples =
                 _viewportHeight 400
                 _fluidWidth true
                 if not weekly then _dayHeading false
-                calendarReviewControls submit weekly selection
+                calendarReviewControls weekly selection
                 for day in Calendar.dates view selection.date do
                     yield! calendarAvailabilityEvents day
             }

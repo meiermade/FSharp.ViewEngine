@@ -252,10 +252,17 @@ module internal Tree =
             if search then p { _hidden true; _role "status"; _class "p-2 text-sm text-[var(--fve-muted-text)]"; "No matching items" }
         ]
 
+    type Element(attrs, items) =
+        inherit HtmlElement()
+        member _.Attributes = attrs
+        member _.Items = items
+        override _.Render writer =
+            (render None None [] (ComponentElement.required "aria-label" attrs) attrs items).Render writer
+
 /// <category>tree</category>
 [<AutoOpen>]
 module TreeDsl =
-    let fveTree = ComponentElementBuilder(fun attrs children -> Tree.render None None [] (ComponentElement.required "aria-label" attrs) attrs (Tree.nodes children))
+    let fveTree = ComponentElementBuilder(fun attrs children -> Tree.Element(attrs, Tree.nodes children) :> HtmlElement)
     let fveTreeSection = ComponentElementBuilder(Tree.section)
     let fveTreeBranch = ComponentElementBuilder(Tree.branch)
     let fveTreeBranchContent = ComponentElementBuilder(Tree.content)

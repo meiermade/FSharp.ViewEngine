@@ -305,8 +305,8 @@ let tests =
             Expect.stringContains rendered "https://github.com/meiermade/FSharp.ViewEngine" "optional repository link"
             Expect.stringContains rendered "aria-label=\"View repository on GitHub\"" "GitHub repository action is icon-only and accessibly named"
             Expect.stringContains rendered "id=\"docs-color-mode-trigger\"" "built-in color mode selector"
-            Expect.stringContains rendered "aria-haspopup=\"menu\"" "color mode uses the shared DropdownMenu"
-            Expect.stringContains rendered "role=\"menuitemradio\"" "color mode options use radio menu semantics"
+            Expect.stringContains rendered "aria-haspopup=\"listbox\"" "color mode uses Select"
+            Expect.stringContains rendered "role=\"option\"" "color modes are selectable options"
             Expect.stringContains rendered "window.fveColorMode" "shared color mode is applied before paint and persisted"
             Expect.stringContains rendered "window.fsharpDocsPreviewColorMode" "isolated documentation previews inherit the resolved host color mode"
             Expect.stringContains rendered "iframe[data-docs-preview-src]" "color-mode synchronization is bounded to documentation preview frames"
@@ -324,7 +324,7 @@ let tests =
             Expect.stringContains rendered "href=\"https://github.com/meiermade/FSharp.ViewEngine\"" "custom repository URL"
             Expect.stringContains rendered ">Source repository</a>" "custom repository label"
             Expect.stringContains rendered "defaultMode: \"dark\"" "consumer default is serialized before paint"
-            Expect.stringContains rendered "id=\"docs-color-mode-menu-entry-2\" type=\"button\" role=\"menuitemradio\" aria-checked=\"true\"" "the default Dark radio item is checked before hydration"
+            Expect.stringContains rendered "id=\"fve-select-docs_color_mode_trigger-value\" type=\"hidden\" name=\"\" value=\"dark\"" "the default Dark selection is rendered before hydration"
         }
 
         test "Rich API operations cover authentication, located parameters, responses, errors, and policy metadata" {

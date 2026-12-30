@@ -1,19 +1,17 @@
 // Resolve controls at use time: Datastar may replace either side of the relationship.
 // Native auto popovers handle outside dismissal. Only the innermost panel restores focus on Escape.
 export function popoverPanel(host, panel, trigger, signal) {
-  const visible = () => !!panel()?.matches(':popover-open, :modal');
+  const visible = () => !!panel()?.matches(':popover-open');
   const sync = () => trigger()?.setAttribute('aria-expanded', String(visible()));
   const unavailable = () => trigger()?.matches(':disabled, [aria-disabled=true]') ?? true;
-  const show = (modal = false) => {
+  const show = () => {
     if (visible() || unavailable()) return;
-    if (modal) panel().showModal();
-    else panel().showPopover({ source: trigger() });
+    panel().showPopover({ source: trigger() });
     sync();
   };
   const hide = (restore = false) => {
     if (!visible()) return;
-    if (panel().matches(':modal')) panel().close();
-    else panel().hidePopover();
+    panel().hidePopover();
     sync();
     if (restore) trigger()?.focus({ preventScroll: true });
   };

@@ -159,9 +159,11 @@ module Examples =
                         }
                     }
 
-                    fveDropdownMenuItem {
-                        _href (shellDestinationUrl LedgerSettings)
-                        "Account settings"
+                    fveDropdownMenuContent {
+                        fveDropdownMenuItem {
+                            _href (shellDestinationUrl LedgerSettings)
+                            "Account settings"
+                        }
                     }
                 }
             }
@@ -181,14 +183,16 @@ module Examples =
                         }
                     }
 
-                    fveDropdownMenuItem {
-                        _href (shellDestinationUrl LedgerReports)
-                        "View reports"
-                    }
+                    fveDropdownMenuContent {
+                        fveDropdownMenuItem {
+                            _href (shellDestinationUrl LedgerReports)
+                            "View reports"
+                        }
 
-                    fveDropdownMenuItem {
-                        _href (shellDestinationUrl LedgerSettings)
-                        "Account settings"
+                        fveDropdownMenuItem {
+                            _href (shellDestinationUrl LedgerSettings)
+                            "Account settings"
+                        }
                     }
                 }
             }
@@ -234,7 +238,7 @@ module Examples =
             }
 
         let navigationHeader =
-            fveSideNavHeader {
+            fveSideNavTopBar {
                 _label "Treasury"
 
                 div {
@@ -261,24 +265,19 @@ module Examples =
             _ariaLabel "Treasury primary navigation"
             navigationHeader
 
-            fveSideNavContent {
-                shellItem TreasuryHome "Overview"
-                shellItem TreasuryTransactions "Transactions"
-                shellItem TreasuryPayees "Payees"
-                shellItem TreasuryAccounts "Accounts"
+            fveSideNavHeader { _class "px-4 py-3 in-[[data-fve-collapsed=true]]:hidden"; workspace }
+            fveSideNavBody {
+                fveTree {
+                    shellItem TreasuryHome "Overview"
+                    shellItem TreasuryTransactions "Transactions"
+                    shellItem TreasuryPayees "Payees"
+                    shellItem TreasuryAccounts "Accounts"
+                }
             }
 
             _value (shellDestinationUrl navigationCurrent)
             Html._width SideNavWidth.Narrow
 
-            fveSideNavContext {
-                div {
-                    _class "px-4 py-3"
-                    workspace
-                }
-            }
-
-            fveSideNavMobileContext { workspace }
         }
 
     let treasuryTransactionsPage =

@@ -223,9 +223,6 @@ module AppShell =
                     }
                     strong { _class "min-w-0 flex-1 break-words text-sm font-semibold"; SideNavView.headerLabel config.navigation }
                 }
-                match SideNavView.mobileContext config.navigation with
-                | Some context -> div { _class (ComponentHtml.classes [ "shrink-0 border-b border-[var(--fve-border)] bg-[var(--fve-background)] px-4 py-3"; mobileOnly ]); context }
-                | None -> ()
                 match config.contentLandmark with
                 | AppShellContentLandmark.Main ->
                     main {

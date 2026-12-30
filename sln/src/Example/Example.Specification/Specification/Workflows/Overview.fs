@@ -23,7 +23,7 @@ module internal Overview =
                 (Layout.prose (
                     div {
                         p {
-                            "Geldos is a financial operating system for reviewing account balances and transactions within an organization, environment and ledger."
+                            "Geldos is a financial operating system for reviewing account balances and transactions within an organization, workspace and ledger."
                         }
 
                         p {

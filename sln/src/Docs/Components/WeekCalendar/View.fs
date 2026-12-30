@@ -53,7 +53,7 @@ module View =
                      }))
         }
 
-    let weekControlsPreview = calendarControlsExample [Docs.Web.PreviewUpdate.form "week-calendar-preview"] true
+    let weekControlsPreview = calendarControlsExample true
 
     let weekCalendarExamplesFor selection =
         [ sample
@@ -69,7 +69,7 @@ module View =
           sample
               "week-calendar-controls"
               "Shared controls and event details"
-              ["CalendarDemoSelection"; "calendarDemoDate"; "defaultCalendarSelection"; "calendarReviewHref"; "calendarAvailableRanges"; "calendarAvailabilityEvents"; "calendarReviewControls"; "calendarControlsExample"]
+              ["CalendarDemoSelection"; "calendarDemoDate"; "defaultCalendarSelection"; "calendarReviewHref"; "calendarAvailableRanges"; "calendarAvailabilityEvents"; "calendarReviewControls"; "calendarControlsExample"; "weekControlsPreview"]
               (connectedCalendarSurface (weekControlsPreview selection)) ]
 
     let weekCalendarExamples = weekCalendarExamplesFor defaultCalendarSelection

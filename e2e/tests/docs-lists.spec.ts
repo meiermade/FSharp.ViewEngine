@@ -16,7 +16,7 @@ for (const [path, text, marker] of [
       await page.setViewportSize({ width, height: 1000 })
       for (const theme of ['Light', 'Dark']) {
         await page.getByRole('button', { name: 'Choose color theme' }).click()
-        await page.getByRole('menuitemradio', { name: theme, exact: true }).click()
+        await page.getByRole('option', { name: theme, exact: true }).click()
         await expect(list).toHaveCSS('list-style-type', marker)
         await expect(list).toHaveCSS('list-style-position', 'outside')
         for (const item of await list.getByRole('listitem').all()) {

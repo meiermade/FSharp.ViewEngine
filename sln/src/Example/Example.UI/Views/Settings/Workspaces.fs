@@ -11,7 +11,7 @@ open Model
 open ViewData
 open Controls
 
-module internal SettingsEnvironments =
+module internal SettingsWorkspaces =
     let render (query: Query) =
         let table title headings rows =
             RecordTable.render title [ _mobileLayout MobileLayout.Records ] headings rows []
@@ -20,22 +20,22 @@ module internal SettingsEnvironments =
             _class "w-full"
 
             table
-                "Organization environments"
+                "Organization workspaces"
                 [ fveTableHead { "Name" }; fveTableHead { "Type" }; fveTableHead { "Status" } ]
-                [ for environment in query.catalog.environments do
+                [ for workspace in query.catalog.workspaces do
                       fveTableRow {
                           fveTableHead {
                               _scope "row"
                               _mobile Mobile.Primary
 
                               Layout.inlineLink
-                                  (applicationHref query (ApplicationPage.Environment environment.id))
-                                  environment.name
+                                  (applicationHref query (ApplicationPage.Workspace workspace.id))
+                                  workspace.name
                           }
 
                           fveTableCell {
                               _label "Type"
-                              if environment.sandbox then "Sandbox" else "Production"
+                              if workspace.sandbox then "Sandbox" else "Production"
                           }
 
                           fveTableCell {

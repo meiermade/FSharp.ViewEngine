@@ -6,7 +6,7 @@ open Ledger.Domain
 let tryPage = function
     | ["settings"] -> Some ApplicationPage.Settings
     | ["settings"; "general"; "edit"] -> Some ApplicationPage.EditOrganization
-    | ["settings"; "environments"; id] when tryEnvironment id |> Option.isSome -> Some(ApplicationPage.Environment id)
-    | ["settings"; "environments"; id; "edit"] when tryEnvironment id |> Option.isSome -> Some(ApplicationPage.EditEnvironment id)
+    | ["settings"; "workspaces"; id] when tryWorkspace id |> Option.isSome -> Some(ApplicationPage.Workspace id)
+    | ["settings"; "workspaces"; id; "edit"] when tryWorkspace id |> Option.isSome -> Some(ApplicationPage.EditWorkspace id)
     | ["settings"; key] when settingsSections |> List.exists (fst >> (=) key) -> Some(ApplicationPage.SettingsSection key)
     | _ -> None
