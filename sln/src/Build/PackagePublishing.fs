@@ -277,7 +277,7 @@ let private symbolsUrl (packageId:string) (version:string) =
     let fileName = $"{packageId.ToLowerInvariant()}.{version}.snupkg"
     $"https://globalcdn.nuget.org/symbol-packages/{fileName}"
 
-let packageStateSinceLatestTag repository tagPattern (tagPrefix:string) paths =
+let packageStateAt repository commit tagPattern (tagPrefix:string) paths =
     let tags =
         runProcess true "git" [ "-C"; repository; "tag"; "--list"; tagPattern; "--sort=-version:refname" ]
         |> fun value -> value.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries)
@@ -291,12 +291,14 @@ let packageStateSinceLatestTag repository tagPattern (tagPrefix:string) paths =
             invalidOp $"Latest tag {tag} does not start with {tagPrefix}."
         let version = tag.Substring(tagPrefix.Length) |> requireStableVersion "Tagged package version"
         let changed =
-            match processExitCode "git" ([ "-C"; repository; "diff"; "--quiet"; tag; "--" ] @ paths) with
+            match processExitCode "git" ([ "-C"; repository; "diff"; "--quiet"; tag; commit; "--" ] @ paths) with
             | 0 -> false
             | 1 -> true
             | code -> invalidOp $"git diff for {tagPattern} failed with exit code {code}."
         { latestVersion = Some version
           changedSinceLatest = changed }
+
+let packageStateSinceLatestTag repository = packageStateAt repository "HEAD"
 
 let publishedVersions (package:Package) =
     use client = new HttpClient(Timeout = TimeSpan.FromSeconds 30.)
@@ -311,11 +313,14 @@ let publishedVersions (package:Package) =
         |> Seq.filter stableVersionPattern.IsMatch
         |> Seq.toList
 
-let validateCandidate (acceptedCommit:string) (commit:string) (image:string) origin ready =
-    if not (Regex.IsMatch(commit, "^[a-f0-9]{40}$")) || not (Regex.IsMatch(image, "@sha256:[a-f0-9]{64}$")) then
-        invalidOp "Staging must report an exact source commit and immutable image."
-    if origin <> "https://fve.meiermade.net" || not ready || commit <> acceptedCommit then
-        invalidOp "Staging identity must match the latest accepted main deployment and be ready."
+let validateCandidate (commit:string) image example origin ready =
+    if origin <> "https://fve.meiermade.net" || not ready || not (Regex.IsMatch(commit, @"\A(?!0+\z)[a-f0-9]{40}\z")) then
+        invalidOp "Expected a ready staging deployment with an exact commit."
+    let repositoryFor suffix (value:string) =
+        let matched = Regex.Match(value, $@"\A([a-z0-9-]+-docker\.pkg\.dev/[a-z0-9-]+/[a-z0-9_-]+)/fsharpviewengine{suffix}:{commit}@sha256:(?!0+\z)[a-f0-9]{{64}}\z")
+        if not matched.Success then invalidOp "Expected a staging digest tagged with the release commit."
+        matched.Groups[1].Value
+    if repositoryFor "" image <> repositoryFor "-example" example then invalidOp "Staging image repositories differ."
 
 let runArtifactNames githubRepository runId =
     runProcess true "gh" ["api"; $"repos/{githubRepository}/actions/runs/{runId}/artifacts"; "--paginate"; "--jq"; ".artifacts[] | select(.expired == false) | .name"]

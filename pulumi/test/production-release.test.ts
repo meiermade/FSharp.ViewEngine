@@ -21,10 +21,14 @@ test('trusted non-draft PRs preview staging only after application checks', () =
     const preview = validation.jobs.preview
     assert.deepEqual(validation.on.pull_request.branches, ['main'])
     assert.ok(validation.on.pull_request.types.includes('ready_for_review'))
-    assert.deepEqual(preview.steps.filter((s: any) => s.with?.command === 'preview').map((s: any) => s.with['stack-name']), ['meiermade/fsharp-view-engine/dev'])
+    const previews = preview.steps.filter((s: any) => s.with?.command === 'preview')
+    for (const [event_name, stack] of [['pull_request', 'dev'], ['workflow_dispatch', 'dev'], ['workflow_dispatch', 'prod']]) {
+        const context = { github: { event_name }, needs: { preflight: { outputs: { stack } } } }
+        assert.deepEqual(previews.filter((s: any) => evaluate(s.if, context)).map((s: any) => s.with['stack-name']), [`meiermade/fsharp-view-engine/${stack}`])
+    }
     const needs = Object.fromEntries(preview.needs.map((job: string) => [job, { result: 'success' }]))
     const allowed = (source: string, actor: string, author: string, draft = false) => evaluate(preview.if, {
-        github: { repository, actor, event: { pull_request: { draft, head: { repo: { full_name: source } }, user: { login: author } } } }, needs,
+        github: { repository, actor, event_name: 'pull_request', event: { pull_request: { draft, head: { repo: { full_name: source } }, user: { login: author } } } }, needs,
     })
     assert.equal(allowed(repository, 'writer', 'writer'), true)
     assert.equal(allowed(repository, 'writer', 'writer', true), false)
@@ -36,10 +40,11 @@ test('trusted non-draft PRs preview staging only after application checks', () =
 })
 
 test('only exact main can enter the privileged release path under the staging lock', () => {
-    assert.deepEqual(Object.keys(staging.on), ['push'])
+    assert.deepEqual(Object.keys(staging.on).sort(), ['push', 'workflow_dispatch'])
+    assert.equal(staging.jobs.deploy.needs, 'preflight')
     assert.deepEqual(staging.on.push.branches, ['main'])
     assert.deepEqual(Object.keys(release.on), ['workflow_dispatch'])
-    assert.equal(release.on.workflow_dispatch.inputs.release.required, true)
+    assert.deepEqual(Object.keys(release.on.workflow_dispatch.inputs), ['packages'])
     assert.deepEqual(staging.concurrency, release.concurrency)
     assert.equal(release.concurrency.queue, 'max')
     assert.equal(release.concurrency['cancel-in-progress'], false)
@@ -107,13 +112,14 @@ for (const [coreVersion, cliVersion] of [
     ['2026.8.2', '2026.10.2'], ['unreleased', '2026.10.2'], ['2026.8.2', 'unreleased'], ['unreleased', 'unreleased'],
 ]) {
     test(`production preserves pinned Core ${coreVersion} and CLI ${cliVersion}`, () => {
-        const image = `registry/image@sha256:${'a'.repeat(64)}`
         const commit = 'b'.repeat(40)
-        const exampleImage = `registry/example@sha256:${'e'.repeat(64)}`
+        const image = `registry/fsharpviewengine:${commit}@sha256:${'a'.repeat(64)}`
+        const exampleImage = `registry/fsharpviewengine-example:${commit}@sha256:${'e'.repeat(64)}`
         const outputs = { image, exampleImage, commit, docsCoreVersion: coreVersion, docsCliVersion: cliVersion }
         const env = { ...process.env }
         for (const [key, value] of Object.entries(deploy.env)) env[key] = String(evaluate(String(value), { needs: { candidate: { outputs } } }))
         env.PULUMI_CONFIG = JSON.stringify({
+            'fsharpviewengine:releaseCommit': commit, 'fsharpviewengine:image': image, 'fsharpviewengine:exampleImage': exampleImage,
             'docker:registryUri': 'registry', 'docker:registryAccessToken': 'test-token',
             'cloudflare:accountId': 'test-account', 'cloudflare:apiToken': 'test-token',
             'cloudflare:zoneId': 'test-zone', 'cloudflare:zoneName': 'meiermade.com',

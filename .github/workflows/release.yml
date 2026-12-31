@@ -2,10 +2,6 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
-      release:
-        description: Reviewed staging release (run_id:attempt)
-        required: true
-        type: string
       packages:
         description: Projects to release (Auto selects changed projects)
         required: true
@@ -98,7 +94,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PACKAGE_SELECTION: ${{ inputs.packages }}
-          STAGING_RELEASE: ${{ inputs.release }}
           RELEASE_PLAN_PATH: ${{ runner.temp }}/transaction/transaction.json
         run: ./fake.sh ResolveReleaseTransaction --single-target
       - name: Pin the transaction before building or publishing
@@ -338,11 +333,10 @@ jobs:
       - *auth
       - *pulumi
       - &verify
-        name: Check current main, attempt, receipt and ready images
+        name: Check the pinned release against staging outputs and both ready deployments
         working-directory: ./sln
         env:
-          GH_TOKEN: ${{ github.token }}
-          STAGING_RELEASE: ${{ inputs.release }}
+          EXPECTED_COMMIT: ${{ needs.candidate.outputs.commit }}
           EXPECTED_IMAGE: ${{ needs.candidate.outputs.image }}
           EXPECTED_EXAMPLE_IMAGE: ${{ needs.candidate.outputs.exampleImage }}
         run: ./fake.sh VerifyReviewedRelease --single-target
@@ -361,8 +355,6 @@ jobs:
       contents: write
       actions: read
       id-token: write
-    env:
-      STAGING_RELEASE: ${{ inputs.release }}
     steps:
       - name: Require a live check on this attempt
         env:
@@ -500,9 +492,9 @@ jobs:
         id: deploy
         uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
         env:
-          DEPLOY_IMAGE: ${{ needs.candidate.outputs.image }}
-          DEPLOY_EXAMPLE_IMAGE: ${{ needs.candidate.outputs.exampleImage }}
-          RELEASE_COMMIT: ${{ needs.candidate.outputs.commit }}
+          EXPECTED_IMAGE: ${{ needs.candidate.outputs.image }}
+          EXPECTED_EXAMPLE_IMAGE: ${{ needs.candidate.outputs.exampleImage }}
+          EXPECTED_COMMIT: ${{ needs.candidate.outputs.commit }}
           CORE_PACKAGE_VERSION: ${{ needs.candidate.outputs.docsCoreVersion }}
           CLI_PACKAGE_VERSION: ${{ needs.candidate.outputs.docsCliVersion }}
           ALLOW_UNRELEASED_PACKAGE_SNAPSHOT: ${{ needs.candidate.outputs.docsCoreVersion == 'unreleased' || needs.candidate.outputs.docsCliVersion == 'unreleased' }}
@@ -511,12 +503,14 @@ jobs:
           pulumi-version: 3.276.0
           command: up
           stack-name: meiermade/fsharp-view-engine/prod
+          upsert: false
       - name: Verify production stack outputs
         env:
           EXPECTED_IMAGE: ${{ needs.candidate.outputs.image }}
           EXPECTED_EXAMPLE: ${{ needs.candidate.outputs.exampleImage }}
           EXPECTED_CORE: ${{ needs.candidate.outputs.docsCoreVersion }}
           EXPECTED_CLI: ${{ needs.candidate.outputs.docsCliVersion }}
+          EXPECTED_COMMIT: ${{ needs.candidate.outputs.commit }}
           DEPLOYED_COMMIT: ${{ steps.deploy.outputs.releaseCommit }}
           DEPLOYED_IMAGE: ${{ steps.deploy.outputs.imageDigest }}
           DEPLOYED_EXAMPLE: ${{ steps.deploy.outputs.exampleImageDigest }}
@@ -524,7 +518,7 @@ jobs:
           DEPLOYED_CORE: ${{ steps.deploy.outputs.coreVersion }}
           DEPLOYED_CLI: ${{ steps.deploy.outputs.cliVersion }}
         run: |
-          test "$DEPLOYED_COMMIT" = "$GITHUB_SHA"
+          test "$DEPLOYED_COMMIT" = "$EXPECTED_COMMIT"
           test "$DEPLOYED_IMAGE" = "$EXPECTED_IMAGE"
           test "$DEPLOYED_EXAMPLE" = "$EXPECTED_EXAMPLE"
           test "$DEPLOYED_ORIGIN" = https://fve.meiermade.com
@@ -548,9 +542,9 @@ jobs:
         env:
           DOCS_E2E_BASE_URL: https://fve.meiermade.com
           DOCS_EXPECTED_ENVIRONMENT: production
-          DOCS_EXPECTED_COMMIT: ${{ github.sha }}
+          DOCS_EXPECTED_COMMIT: ${{ needs.candidate.outputs.commit }}
           DOCS_EXPECTED_IMAGE: ${{ needs.candidate.outputs.image }}
-          EXPECTED_COMMIT: ${{ github.sha }}
+          EXPECTED_COMMIT: ${{ needs.candidate.outputs.commit }}
           EXPECTED_IMAGE: ${{ needs.candidate.outputs.image }}
           EXPECTED_EXAMPLE_IMAGE: ${{ needs.candidate.outputs.exampleImage }}
           CORE_PACKAGE_VERSION: ${{ needs.candidate.outputs.docsCoreVersion }}

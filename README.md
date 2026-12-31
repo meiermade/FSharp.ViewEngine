@@ -46,9 +46,9 @@ Use the single catalog watcher at `http://127.0.0.1:5054`; starting it replaces 
 
 After editing canonical components in `sln/src/FSharp.ViewEngine.Components`, run `./fake.sh UpdateInstalledComponents` from `sln` to refresh the checked-in Docs and Example consumers. `./fake.sh CheckInstalledComponents` checks drift; `./fake.sh Test` runs tests. Normal builds use installed source without regenerating it.
 
-[Preview](.github/workflows/preview.yml) validates PRs against staging only. Each push to `main` [deploys staging](.github/workflows/deploy-staging.yml). Review [Docs and Example](https://fve.meiermade.net), then copy the successful staging summary’s `release` (`run_id:attempt`, e.g. `123:1`) into [Release](.github/workflows/release.yml) on `main`.
+[Preview](.github/workflows/preview.yml) checks staging for PRs. From `main`, select staging or production to preview configuration changes. The production preview retains the currently advertised package versions and does not reserve a release. Pushes to `main` and manual [staging deployments](.github/workflows/deploy-staging.yml) build and verify both hosted images.
 
-Choose `auto` for changed projects, `core`, `cli` or `both` for packages only, or `docs` to promote the hosted images without publishing packages. The shared queue holds through public verification. The reviewed attempt must still be the latest successful staging push at current main HEAD, and both ready deployments must match. A newer or pending attempt requires a fresh review.
+Review [Docs and Example](https://fve.meiermade.net) before dispatching [Release](.github/workflows/release.yml) from `main`. Choose `auto` for changed projects, `core`, `cli` or `both` for packages only, or `docs` to promote the hosted images without publishing packages. Package selection requires staging to match the dispatch source. Hosted promotion uses the current staging commit and both immutable images resolved through production ESC. The shared queue holds through public verification. If either ready deployment or the checked release changes, promotion stops.
 
 Release pins independent package versions, verifies the final bundle, publishes through the `release` environment with NuGet OIDC, and verifies registry contents before any selected Docs promotion. Production reuses both image digests without rebuilding. The workflow allows 30 minutes of indexing waits per package. Core and its symbols share that budget. It verifies Core before uploading any missing symbols and compares both downloads to the original bundle before tagging.
 
@@ -57,7 +57,7 @@ Release pins independent package versions, verifies the final bundle, publishes 
 On the original run, re-run **Recheck reviewed staging after packaging** and its dependent jobs. This preserves the upstream plan and verified bundle, repeats the live checks and verifies any already-published packages before continuing. Do not re-run all jobs (GitHub removes the original artifacts), retry publication alone (the live check would be stale), or start a new dispatch.
 
 ```bash
-# Use the release workflow run ID, not the staging release input.
+# Use the original Release workflow run ID.
 gh run view RELEASE_RUN_ID --json jobs --jq '.jobs[] | select(.name == "Recheck reviewed staging after packaging") | .databaseId'
 gh run rerun --job JOB_ID
 ```
