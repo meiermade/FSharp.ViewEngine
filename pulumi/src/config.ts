@@ -12,7 +12,6 @@ export const isStaging = stack === 'dev'
 export const rootDir = path.dirname(process.cwd())
 export const identifier = isStaging ? 'fsharpviewengine-dev' : 'fsharpviewengine'
 export const imageRepository = 'fsharpviewengine'
-export const releaseCommit = process.env.RELEASE_COMMIT || 'local'
 export const deploymentEnvironment = isStaging ? 'staging' : 'production'
 
 const requireStagingValue = (value: string | undefined, key: string): string => {
@@ -23,6 +22,8 @@ const requireStagingValue = (value: string | undefined, key: string): string => 
 }
 
 const rawAppConfig = new pulumi.Config('fsharpviewengine')
+export const releaseCommit = isStaging ? process.env.RELEASE_COMMIT || 'local' : rawAppConfig.require('releaseCommit')
+if (!isStaging && !/^(?!0+$)[a-f0-9]{40}$/.test(releaseCommit)) throw new Error('Invalid hosted release commit')
 const configuredOrigin = rawAppConfig.get('origin')
 const origin = isStaging
     ? requireStagingValue(configuredOrigin, 'fsharpviewengine:origin')
@@ -117,16 +118,20 @@ export const openTelemetryConfig = {
     endpoint: rawOpenTelemetryConfig.require('endpoint'),
 }
 
-const suppliedImage = process.env.DEPLOY_IMAGE
-if (suppliedImage && !/@sha256:[a-f0-9]{64}$/.test(suppliedImage)) {
-    throw new Error('DEPLOY_IMAGE must be an immutable sha256 image reference')
+function hostedImage(key: string, suffix: string) {
+    if (isStaging) return undefined
+    const image = rawAppConfig.require(key)
+    const prefix = `${dockerConfig.registryUri}/${imageRepository}${suffix}:${releaseCommit}@sha256:`
+    if (!image.startsWith(prefix) || !/^(?!0+$)[a-f0-9]{64}$/.test(image.slice(prefix.length))) {
+        throw new Error(`Expected an immutable staging digest for ${key} at the release commit`)
+    }
+    return image
 }
-export const deploymentImage = suppliedImage
-export const exampleDeploymentImage = process.env.DEPLOY_EXAMPLE_IMAGE
-if (exampleDeploymentImage && !/@sha256:[a-f0-9]{64}$/.test(exampleDeploymentImage)) {
-    throw new Error('DEPLOY_EXAMPLE_IMAGE must be an immutable sha256 image reference')
-}
-if (Boolean(deploymentImage) !== Boolean(exampleDeploymentImage)) {
-    throw new Error('Supply both accepted image digests for promotion')
+export const deploymentImage = hostedImage('image', '')
+export const exampleDeploymentImage = hostedImage('exampleImage', '-example')
+if (!isStaging && !pulumi.runtime.isDryRun() &&
+    (releaseCommit !== process.env.EXPECTED_COMMIT || deploymentImage !== process.env.EXPECTED_IMAGE ||
+     exampleDeploymentImage !== process.env.EXPECTED_EXAMPLE_IMAGE)) {
+    throw new Error('Production ESC differs from the verified staging release')
 }
 export const exampleName = `${identifier}-example`

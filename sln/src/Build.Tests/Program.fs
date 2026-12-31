@@ -155,7 +155,7 @@ let tests =
             let cli = state "2026.10.4" true
             let now = DateTimeOffset(2026,10,13,0,0,0,TimeSpan.Zero)
             let plan requested docsChanged core cli =
-                PackagePublishing.planRelease requested "42:2" (String.replicate 40 "a") ("registry/image@sha256:"+String.replicate 64 "b") ("registry/example@sha256:"+String.replicate 64 "e") now core cli docsChanged ["2026.10.1"] ["2026.10.5"]
+                PackagePublishing.planRelease requested "4242" (String.replicate 40 "a") ("registry/image@sha256:"+String.replicate 64 "b") ("registry/example@sha256:"+String.replicate 64 "e") now core cli docsChanged ["2026.10.1"] ["2026.10.5"]
             let automatic = plan "auto" true core cli
             Expect.equal (automatic.packages,automatic.coreVersion,automatic.cliVersion,automatic.promoteDocs) ("both","2026.10.2","2026.10.6",true) "changed projects use independent tag/NuGet counters"
             let coreOnly = plan "core" true core cli
@@ -182,31 +182,35 @@ let tests =
             try
                 let state : PackagePublishing.PackageState = { latestVersion=Some "2026.10.4"; changedSinceLatest=true }
                 let commit = String.replicate 40 "a"
-                let plan = PackagePublishing.planRelease "cli" "42:2" commit ("registry/image@sha256:"+String.replicate 64 "b") ("registry/example@sha256:"+String.replicate 64 "e") (DateTimeOffset(2026,10,13,0,0,0,TimeSpan.Zero)) state state true [] []
+                let plan = PackagePublishing.planRelease "cli" "4242" commit ("registry/image@sha256:"+String.replicate 64 "b") ("registry/example@sha256:"+String.replicate 64 "e") (DateTimeOffset(2026,10,13,0,0,0,TimeSpan.Zero)) state state true [] []
                 PackagePublishing.writePlan path plan
                 let pinned = PackagePublishing.readPlan path
-                PackagePublishing.validatePinnedPlan "cli" "42:2" commit pinned
-                Expect.throws (fun () -> PackagePublishing.validatePinnedPlan "cli" "42:3" commit pinned) "attempt cannot change on retry"
+                PackagePublishing.validatePinnedPlan "cli" "4242" commit pinned
+                Expect.throws (fun () -> PackagePublishing.validatePinnedPlan "cli" "4243" commit pinned) "release transaction cannot change on retry"
                 Expect.equal pinned plan "retry consumes the complete original plan, including image/versions/promotion choice"
-                Expect.throws (fun () -> PackagePublishing.validatePinnedPlan "docs" "42:2" commit pinned) "selection cannot change on retry"
-                Expect.throws (fun () -> PackagePublishing.validatePinnedPlan "cli" "42:2" (String.replicate 40 "c") pinned) "source cannot change on retry"
-                Expect.throws (fun () -> PackagePublishing.validatePinnedPlan "cli" "42:2" commit {pinned with image="registry/image:latest"}) "mutable image cannot enter the transaction"
-                Expect.throws (fun () -> PackagePublishing.validatePinnedPlan "cli" "42:2" commit {pinned with promoteDocs=true}) "package-only retry cannot silently promote Docs"
+                Expect.throws (fun () -> PackagePublishing.validatePinnedPlan "docs" "4242" commit pinned) "selection cannot change on retry"
+                Expect.throws (fun () -> PackagePublishing.validatePinnedPlan "cli" "4242" (String.replicate 40 "c") pinned) "source cannot change on retry"
+                Expect.throws (fun () -> PackagePublishing.validatePinnedPlan "cli" "4242" commit {pinned with image="registry/image:latest"}) "mutable image cannot enter the transaction"
+                Expect.throws (fun () -> PackagePublishing.validatePinnedPlan "cli" "4242" commit {pinned with promoteDocs=true}) "package-only retry cannot silently promote Docs"
             finally
                 if Directory.Exists directory then Directory.Delete(directory,true)
         }
 
         test "Accepted candidate identity is exact, protected, ready and successfully deployed" {
             let commit = String.replicate 40 "a"
-            let image = "registry/image@sha256:"+String.replicate 64 "b"
-            PackagePublishing.validateCandidate commit commit image "https://fve.meiermade.net" true
-            for accepted,source,digest,origin,ready in [
-                String.replicate 40 "c",commit,image,"https://fve.meiermade.net",true
-                commit,"main",image,"https://fve.meiermade.net",true
-                commit,commit,"registry/image:latest","https://fve.meiermade.net",true
-                commit,commit,image,"https://fve.meiermade.com",true
-                commit,commit,image,"https://fve.meiermade.net",false ] do
-                Expect.throws (fun () -> PackagePublishing.validateCandidate accepted source digest origin ready) "unaccepted or drifted identity fails closed"
+            let image = $"us-east1-docker.pkg.dev/project/platform/fsharpviewengine:{commit}@sha256:" + String.replicate 64 "b"
+            let example = image.Replace("fsharpviewengine:", "fsharpviewengine-example:")
+            let staging = "https://fve.meiermade.net"
+            PackagePublishing.validateCandidate commit image example staging true
+            for source,docs,app,origin,ready in [
+                String.replicate 40 "c",image,example,staging,true
+                "main",image,example,staging,true
+                commit,"registry/image:latest",example,staging,true
+                commit,image,example.Replace("project/", "other/"),staging,true
+                commit,image,image,staging,true
+                commit,image,example,"https://fve.meiermade.com",true
+                commit,image,example,staging,false ] do
+                Expect.throws (fun () -> PackagePublishing.validateCandidate source docs app origin ready) "incomplete or drifted identity fails closed"
         }
 
         test "Independent selection pins unselected public package versions" {
@@ -310,7 +314,8 @@ let tests =
             Expect.stringContains publish "needs: [candidate, acceptance]" "new package preparation waits for deployed acceptance"
             Expect.stringContains publish "needs.candidate.outputs.promoteDocs == 'true'" "package-only releases do not implicitly promote Docs"
             Expect.stringContains publish "needs.candidate.outputs.bundle == 'true'" "retries reuse an already verified bundle"
-            Expect.stringContains publish "DEPLOY_IMAGE: ${{ needs.candidate.outputs.image }}" "production receives the accepted digest"
+            Expect.isFalse (publish.Contains("DEPLOY_IMAGE") || publish.Contains("inputs.release")) "no image overrides or staging selector"
+            Expect.stringContains publish "EXPECTED_IMAGE: ${{ needs.candidate.outputs.image }}" "production checks the verified digest"
             Expect.stringContains publish "environment: release" "publication uses its protected environment"
             Expect.stringContains config "https://fve.meiermade.com" "production has one canonical origin"
             Expect.stringContains config "ALLOW_UNRELEASED_PACKAGE_SNAPSHOT" "Docs-only snapshots can truthfully advertise unpublished package changes"
@@ -325,7 +330,7 @@ let tests =
             let deploy = workflow "deploy-staging.yml"
             Expect.stringContains deploy "push:" "main changes deploy automatically"
             Expect.stringContains deploy "- main" "only main deploys automatically"
-            Expect.isFalse (deploy.Contains("workflow_dispatch:")) "staging is push-only"
+            Expect.stringContains deploy "workflow_dispatch:" "staging can be redeployed without a push"
             Expect.stringContains deploy "name: staging" "deployment uses the staging GitHub environment"
             Expect.stringContains deploy "url: https://fve.meiermade.net" "deployment names the protected staging origin"
             Expect.stringContains deploy "stack-name: meiermade/fsharp-view-engine/dev" "main updates only the isolated dev stack"
@@ -412,18 +417,7 @@ let tests =
                 script "gh" """#!/usr/bin/env bash
 set -euo pipefail
 printf 'gh %s %s\n' "$1" "${2:-}" >> "$FAKE_CALLS"
-if [[ "$1" == api && "$2" == *'/actions/workflows/'* ]]; then
-  [[ " $* " == *' --paginate '* && " $* " == *' --slurp '* ]]
-  if [[ "$FAKE_DRIFT" == rerun ]] && grep -q pulumi "$FAKE_CALLS"; then
-    jq '.[1].workflow_runs[0] |= (.run_attempt=3 | .status="queued")' <<< "$FAKE_ACCEPTED"
-  else printf '%s' "$FAKE_ACCEPTED"; fi
-elif [[ "$1" == api && "$2" == */git/ref/heads/main ]]; then
-  if [[ "$FAKE_DRIFT" == head ]]; then echo moved; else echo "$GITHUB_SHA"; fi
-elif [[ "$1" == api ]]; then printf '%s' "$FAKE_ARTIFACTS"
-elif [[ "$1 $2 $3" == 'run download 42' ]]; then
-  [[ "$*" == *'--name staging-accepted-2 '* ]] || exit 92
-  if [[ "$FAKE_DRIFT" == missing ]]; then exit 0; fi
-  jq -n '{repository:env.GITHUB_REPOSITORY,release:"42:2",commit:env.GITHUB_SHA,image:env.FAKE_IMAGE,exampleImage:env.FAKE_EXAMPLE}' > "${@: -1}/staging.json"
+if [[ "$1" == api && "$2" == *'/actions/runs/4242/artifacts'* ]]; then printf '%s' "$FAKE_ARTIFACTS"
 elif [[ "$1 $2" == 'run download' ]]; then mkdir -p "${@: -1}"; cp "$FAKE_SAVED_PLAN" "${@: -1}/transaction.json"
 else exit 91; fi
 """
@@ -442,17 +436,7 @@ else printf '%s' "$FAKE_PUBLISHED"; fi
                 let image = $"us-east1-docker.pkg.dev/project/platform/fsharpviewengine:{commit}@sha256:" + String.replicate 64 "b"
                 let example = image.Replace("fsharpviewengine:","fsharpviewengine-example:")
                 let mutable drift = ""
-                let mutable latestAttempt = 2
-                let mutable latestStatus = "completed"
-                let mutable latestConclusion = "success"
-                let mutable newerCreatedConclusion = "success"
-                let mutable newerStarted = "2026-11-07T11:00:00Z"
                 let run attempt artifacts staged =
-                    let source = {| full_name="meiermade/FSharp.ViewEngine" |}
-                    let rerun = {| id=42; run_attempt=latestAttempt; repository=source; head_repository=source; path=".github/workflows/deploy-staging.yml"; event="push"; head_sha=commit; head_branch="main"; created_at="2026-11-07T10:00:00Z"; run_started_at="2026-11-07T12:00:00Z"; status=latestStatus; conclusion=latestConclusion |}
-                    let newerCreated = {| rerun with id=43; created_at="2026-11-07T11:00:00Z"; run_started_at=newerStarted; status="completed"; conclusion=newerCreatedConclusion |}
-                    let otherBranch = {| rerun with head_branch="feature"; run_started_at="2026-11-07T13:00:00Z"; status="completed"; conclusion="failure" |}
-                    let history = System.Text.Json.JsonSerializer.Serialize [| {| workflow_runs=[|newerCreated|] |}; {| workflow_runs=[|rerun|] |}; {| workflow_runs=[|otherBranch|] |} |]
                     File.WriteAllText(calls,"")
                     if File.Exists planPath then File.Delete planPath
                     let info = ProcessStartInfo("dotnet")
@@ -467,8 +451,9 @@ else printf '%s' "$FAKE_PUBLISHED"; fi
                         "GITHUB_REPOSITORY","meiermade/FSharp.ViewEngine"; "GITHUB_RUN_ID","4242"
                         "GITHUB_RUN_ATTEMPT",string attempt; "GITHUB_REF","refs/heads/main"; "GITHUB_SHA",commit
                         "GITHUB_OUTPUT",output; "PACKAGE_SELECTION","docs"; "FAKE_CALLS",calls
-                        "FAKE_ARTIFACTS",artifacts; "FAKE_ACCEPTED",history; "FAKE_STAGED",staged
-                        "FAKE_EXAMPLE",example; "STAGING_RELEASE","42:2"; "FAKE_DRIFT",drift
+                        "FAKE_ARTIFACTS",artifacts; "FAKE_STAGED",staged
+                        "FAKE_EXAMPLE",(match drift with "digest" -> example.Replace(String.replicate 64 "b", String.replicate 64 "c") | "missing" -> "" | _ -> example)
+                        "FAKE_DRIFT",drift
                         "FAKE_IMAGE",image; "FAKE_PUBLISHED",publishedCommit; "FAKE_SAVED_PLAN",savedPlan ] do info.Environment[key] <- value
                     use child = Process.Start info
                     let stdout = child.StandardOutput.ReadToEndAsync()
@@ -483,32 +468,7 @@ else printf '%s' "$FAKE_PUBLISHED"; fi
                 let plan = PackagePublishing.readPlan planPath
                 Expect.equal (plan.commit,plan.image,plan.packages,plan.docsCliVersion) (commit,image,"docs","unreleased") "Docs is independent and truthful"
                 File.Copy(planPath,savedPlan)
-                // Keep the reviewed input, receipt, main SHA and images fixed. Only the latest successful identity changes.
-                for attempt,started in [3,"2026-11-07T11:00:00Z"; 2,"2026-11-07T13:00:00Z"] do
-                    latestAttempt <- attempt
-                    newerStarted <- started
-                    let exitCode,diagnostics = run 1 "" commit
-                    Expect.notEqual exitCode 0 "successful supersession must invalidate 42:2"
-                    Expect.stringContains diagnostics "Staging changed. Review the latest run and attempt." "the run or attempt changed"
-                    Expect.isFalse (File.Exists planPath) "no release plan may be created for a superseded selection"
-                latestAttempt <- 2
-                newerStarted <- "2026-11-07T11:00:00Z"
-                for status,conclusion in ["completed","failure";"completed","cancelled";"in_progress",""] do
-                    latestStatus <- status
-                    latestConclusion <- conclusion
-                    let failed,_ = run 1 "" commit
-                    Expect.notEqual failed 0 "an older-created run retried last must not fall back to the newer-created success for the same commit, even across API pages"
-                    Expect.isFalse (File.Exists planPath) "unaccepted staging never creates a release transaction"
-                latestStatus <- "completed"
-                latestConclusion <- "success"
-                newerCreatedConclusion <- "failure"
-                let fixedAttempt,diagnostics = run 1 "" commit
-                Expect.equal fixedAttempt 0 $"The latest actual attempt succeeds even when a newer-created run previously failed: {diagnostics}"
-                newerStarted <- "2026-11-07T12:00:00Z"
-                let ambiguous,_ = run 1 "" commit
-                Expect.notEqual ambiguous 0 "a failed attempt tied for latest start time must fail closed"
-                newerStarted <- "2026-11-07T11:00:00Z"
-                for failure in ["rerun"; "head"; "missing"; "fsharpviewengine-dev"; "presentation"] do
+                for failure in ["missing"; "digest"; "fsharpviewengine-dev"; "presentation"] do
                     drift <- failure
                     let rejected,_ = run 2 "release-plan-4242\npackage-release-4242\n" commit
                     Expect.notEqual rejected 0 $"a pinned bundle must not bypass {failure}"
@@ -588,12 +548,12 @@ else printf '%s' "$FAKE_PUBLISHED"; fi
             Expect.stringContains deploy "pulumi refresh --run-program" "refresh uses the current provider configuration"
             Expect.isFalse (deploy.Contains("refresh: true")) "the update does not refresh against stale provider state"
             Expect.stringContains preview "stack-name: meiermade/fsharp-view-engine/dev" "pull requests preview the isolated staging stack"
-            Expect.isFalse (preview.Contains("stack-name: meiermade/fsharp-view-engine/prod")) "production previews belong to the pinned release, not pull requests"
+            Expect.stringContains preview "stack-name: meiermade/fsharp-view-engine/prod" "manual previews can inspect hosted promotion"
             Expect.stringContains pulumiDev "fsharpviewengine/dev" "the dev stack composes only the development ESC environment"
             Expect.stringContains appConfig "https://fve.meiermade.net" "the staging origin is exact"
             Expect.stringContains appConfig "zoneId: rawCloudflareConfig.require('zoneId')" "both stacks require their ESC-projected zone ID"
             Expect.isFalse (zone.Contains("getZoneOutput")) "application stacks do not rediscover configured Cloudflare zones"
-            Expect.stringContains appConfig "DEPLOY_IMAGE must be an immutable sha256 image reference" "promotion rejects mutable images"
+            Expect.stringContains appConfig "Expected an immutable staging digest" "promotion rejects mutable images"
             Expect.stringContains access "allowAdminsAccessPolicyId" "administrators retain normal Access authentication"
             Expect.stringContains access "ZeroTrustAccessServiceToken" "CI receives a staging-only service token"
             Expect.stringContains access "additionalSecretOutputs: ['clientSecret']" "the Access client secret remains secret"

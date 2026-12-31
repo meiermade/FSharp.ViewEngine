@@ -168,32 +168,33 @@ Target.create "ResolveReleaseTransaction" <| fun _ ->
     let bundle = artifactNames.Contains bundleName
     if not reuse && (bundle || Environment.environVarOrDefault "GITHUB_RUN_ATTEMPT" "1" <> "1") then
         failwith "Pinned release transaction is unavailable; refusing to allocate new versions on a retry."
-    let release = Environment.environVarOrFail "STAGING_RELEASE"
-    let commit = Environment.environVarOrFail "GITHUB_SHA"
-    let image,exampleImage = ReviewedRelease.acceptedCandidate releaseRepository release commit
+    let commit,image,exampleImage = ReviewedRelease.acceptedCandidate releaseRepository
+    if requested <> "docs" then
+        if commit <> Environment.environVarOrFail "GITHUB_SHA" then invalidOp "Package source differs from staging."
+        ReviewedRelease.checkPackageSource commit
     let plan =
         if reuse then
             PackagePublishing.runProcess false "gh" ["run"; "download"; runId; "--repo"; githubRepository; "--name"; planName; "--dir"; System.IO.Path.GetDirectoryName planPath] |> ignore
             PackagePublishing.readPlan planPath
         else
-            if PackagePublishing.runProcess true "git" ["-C"; releaseRepository; "rev-parse"; "HEAD"] <> commit then
-                invalidOp "Checkout does not match the reviewed revision."
-            let coreState = PackagePublishing.packageStateSinceLatestTag releaseRepository "v[0-9]*" "v" corePaths
-            let cliState = PackagePublishing.packageStateSinceLatestTag releaseRepository "cli/v[0-9]*" "cli/v" cliPaths
+            if PackagePublishing.runProcess true "git" ["-C"; releaseRepository; "rev-parse"; "HEAD"] <> Environment.environVarOrFail "GITHUB_SHA" then
+                invalidOp "Checkout does not match the dispatch revision."
+            let coreState = PackagePublishing.packageStateAt releaseRepository commit "v[0-9]*" "v" corePaths
+            let cliState = PackagePublishing.packageStateAt releaseRepository commit "cli/v[0-9]*" "cli/v" cliPaths
             let previousDocsCommit =
                 PackagePublishing.runProcess true "pulumi" ["-C"; rootDir </> "pulumi"; "stack"; "output"; "releaseCommit"; "--stack"; "meiermade/fsharp-view-engine/prod"]
             let docsChanged =
                 if not (Regex.IsMatch(previousDocsCommit, "^[a-f0-9]{40}$")) then true
                 else
-                    PackagePublishing.runProcess true "git" (["-C"; releaseRepository; "diff"; "--name-only"; previousDocsCommit; "HEAD"; "--"] @ docsPaths)
+                    PackagePublishing.runProcess true "git" (["-C"; releaseRepository; "diff"; "--name-only"; previousDocsCommit; commit; "--"] @ docsPaths)
                     |> System.String.IsNullOrWhiteSpace |> not
             let coreVersions = if requested = "cli" || requested = "docs" then [] else PackagePublishing.publishedVersions PackagePublishing.Package.ViewEngine
             let cliVersions = if requested = "core" || requested = "docs" then [] else PackagePublishing.publishedVersions PackagePublishing.Package.Cli
             let plan =
-                PackagePublishing.planRelease requested release commit image exampleImage System.DateTimeOffset.UtcNow coreState cliState docsChanged coreVersions cliVersions
+                PackagePublishing.planRelease requested runId commit image exampleImage System.DateTimeOffset.UtcNow coreState cliState docsChanged coreVersions cliVersions
             PackagePublishing.writePlan planPath plan
             plan
-    PackagePublishing.validatePinnedPlan requested release commit plan
+    PackagePublishing.validatePinnedPlan requested runId commit plan
     if (plan.image,plan.exampleImage) <> (image,exampleImage) then
         invalidOp "The pinned bundle does not match both staging images."
     let outputPath = Environment.environVarOrFail "GITHUB_OUTPUT"
@@ -207,8 +208,8 @@ Target.create "ResolveReleaseTransaction" <| fun _ ->
     Trace.trace $"Pinned {plan.commit} / {plan.image}: {plan.packages}; Core {plan.coreVersion}; CLI {plan.cliVersion}; promote Docs {plan.promoteDocs}"
 
 Target.create "VerifyReviewedRelease" <| fun _ ->
-    let images = ReviewedRelease.acceptedCandidate releaseRepository (Environment.environVarOrFail "STAGING_RELEASE") (Environment.environVarOrFail "GITHUB_SHA")
-    if images <> (Environment.environVarOrFail "EXPECTED_IMAGE", Environment.environVarOrFail "EXPECTED_EXAMPLE_IMAGE") then
+    let release = ReviewedRelease.acceptedCandidate releaseRepository
+    if release <> (Environment.environVarOrFail "EXPECTED_COMMIT", Environment.environVarOrFail "EXPECTED_IMAGE", Environment.environVarOrFail "EXPECTED_EXAMPLE_IMAGE") then
         invalidOp "Staging differs from the pinned Docs and Example release."
 
 Target.create "ValidateReleaseSelection" <| fun _ ->
@@ -288,7 +289,7 @@ Target.create "PublishPackageRelease" <| fun _ ->
     PackagePublishing.verifyChecksums (packageDirectory </> "SHA256SUMS") assets
     let commit = Environment.environVarOrFail "GITHUB_SHA"
     if metadata.commit <> commit then invalidOp "Package metadata does not match the reviewed commit."
-    let checkCurrent () = ReviewedRelease.checkCurrent (Environment.environVarOrFail "STAGING_RELEASE") commit
+    let checkCurrent () = ReviewedRelease.checkPackageSource commit
     PackagePublishing.publishOrVerify
         packagePath
         inputs.package.Id

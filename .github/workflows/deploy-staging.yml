@@ -1,5 +1,6 @@
 name: Deploy staging Docs
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -10,7 +11,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  preflight:
+    runs-on: ubuntu-26.04
+    permissions: {}
+    steps:
+      - run: |
+          test "$GITHUB_REPOSITORY" = meiermade/FSharp.ViewEngine
+          test "$GITHUB_REF" = refs/heads/main
+
   deploy:
+    needs: preflight
     name: Deploy protected staging candidate
     runs-on: ubuntu-26.04
     environment:
@@ -114,21 +124,11 @@ jobs:
         run: >-
           pulumi env run meiermade/fsharpviewengine/e2e-dev --
           bash scripts/test-release-smoke.sh
-      - name: Record accepted Docs and Example images
+      - name: Show verified staging images
         env:
           IMAGE: ${{ steps.deploy.outputs.imageDigest }}
           EXAMPLE_IMAGE: ${{ steps.deploy.outputs.exampleImageDigest }}
-        run: |
-          jq -n --arg repository "$GITHUB_REPOSITORY" --arg release "$GITHUB_RUN_ID:$GITHUB_RUN_ATTEMPT" \
-            --arg commit "$GITHUB_SHA" --arg image "$IMAGE" --arg exampleImage "$EXAMPLE_IMAGE" \
-            '{repository:$repository, release:$release, commit:$commit, image:$image, exampleImage:$exampleImage}' > "$RUNNER_TEMP/staging.json"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: staging-accepted-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/staging.json
-          if-no-files-found: error
-      - name: Show release for review
-        run: printf 'Release %s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
+        run: printf 'Revision %s\n\nDocs %s\n\nExample %s\n' "$GITHUB_SHA" "$IMAGE" "$EXAMPLE_IMAGE" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload credential-free E2E diagnostics
         if: ${{ failure() || cancelled() }}
         timeout-minutes: 5

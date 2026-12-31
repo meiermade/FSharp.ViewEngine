@@ -6,14 +6,17 @@ const resources: { type: string; name: string; inputs: Record<string, any> }[] =
 const releaseCommit = 'abcdef0123456789abcdef0123456789abcdef01'
 const imageRef = `us-east1-docker.pkg.dev/meiermade/fsharpviewengine/fsharpviewengine:${releaseCommit}@sha256:${'c'.repeat(64)}`
 
-process.env.RELEASE_COMMIT = releaseCommit
-process.env.DEPLOY_IMAGE = imageRef
-const exampleImageRef = `registry/example@sha256:${'d'.repeat(64)}`
-process.env.DEPLOY_EXAMPLE_IMAGE = exampleImageRef
+const exampleImageRef = imageRef.replace('/fsharpviewengine:', '/fsharpviewengine-example:')
+process.env.EXPECTED_COMMIT = releaseCommit
+process.env.EXPECTED_IMAGE = imageRef
+process.env.EXPECTED_EXAMPLE_IMAGE = exampleImageRef
 process.env.CORE_PACKAGE_VERSION = 'unreleased'
 process.env.CLI_PACKAGE_VERSION = 'unreleased'
 process.env.ALLOW_UNRELEASED_PACKAGE_SNAPSHOT = 'true'
 process.env.PULUMI_CONFIG = JSON.stringify({
+    'fsharpviewengine:releaseCommit': releaseCommit,
+    'fsharpviewengine:image': imageRef,
+    'fsharpviewengine:exampleImage': exampleImageRef,
     'docker:registryUri': 'us-east1-docker.pkg.dev/meiermade/fsharpviewengine',
     'docker:registryAccessToken': 'registry-token',
     'googleCloud:runnerServiceAccountEmail': 'prod-runner@meiermade-fsharpviewengine.iam.gserviceaccount.com',
