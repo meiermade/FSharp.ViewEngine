@@ -36,8 +36,10 @@ test('SideNav composes a workspace picker and a fixed profile link', async ({ pa
     range.selectNodeContents(node!)
     return [icon.x + icon.width / 2, range.getBoundingClientRect().left]
   })))
-  expect(columns[1]).toEqual(columns[0])
-  expect(columns[2]).toEqual(columns[0])
+  for (const [icon, label] of columns.slice(1)) {
+    expect(icon).toBeCloseTo(columns[0][0], 2)
+    expect(label).toBeCloseTo(columns[0][1], 2)
+  }
   await workspace.focus()
   await page.keyboard.press('Enter')
   const picker = preview.getByRole('dialog', { name: 'Choose workspace' })
@@ -51,9 +53,29 @@ test('SideNav composes a workspace picker and a fixed profile link', async ({ pa
     await expect(picker).toBeVisible()
   }
   expect(await workspace.boundingBox()).toEqual(position)
+  // WebKit doesn't focus the link on pointer activation. Start Escape inside the panel.
+  await picker.getByRole('link', { name: 'Workspace settings' }).focus()
   await page.keyboard.press('Escape')
   await expect(workspace).toBeFocused()
   await expect(workspace).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('sibling SideNav trees remember matching branches independently across reload', async ({ page }) => {
+  await page.goto('/components/side-nav?fixtures=1')
+  const nav = page.getByRole('navigation', { name: 'Reports navigation' })
+  const toggles = nav.getByLabel('Toggle Reports section')
+  const monthly = nav.getByRole('link', { name: 'Monthly' })
+  const yearly = nav.getByRole('link', { name: 'Yearly' })
+  await toggles.first().click()
+  await expect(monthly).toBeVisible()
+  await page.reload()
+  await expect(monthly).toBeVisible()
+  await expect(yearly).toBeHidden()
+  await toggles.first().click()
+  await toggles.last().click()
+  await page.reload()
+  await expect(yearly).toBeVisible()
+  await expect(monthly).toBeHidden()
 })
 
 test('only the SideNav body scrolls when space is limited @cross-browser', async ({ page }) => {

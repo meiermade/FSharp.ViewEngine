@@ -567,7 +567,7 @@
       "component": "tree",
       "path": "Components/Tree.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "5296b2eb41e948ca84469e10ebffcd9222b9ed01d9442cfd3fd655ba7469e09e"
+      "registryChecksum": "6d00dca80be98e992b83d8ca15cc4429821928f74e67114daf1d7f1d80f1d31e"
     },
     {
       "component": "side-nav",
@@ -579,7 +579,7 @@
       "component": "side-nav",
       "path": "Components/SideNav.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "12fc2b494c7526688fd794c1c97d55fb347d41cee7854832ad506e72845892ba"
+      "registryChecksum": "ba932d2d9516fc6f22859320431f0fcf2d119973cde7b02874d0643328c9e5f8"
     },
     {
       "component": "color-mode",

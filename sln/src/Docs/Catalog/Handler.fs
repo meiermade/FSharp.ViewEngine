@@ -124,6 +124,7 @@ module Handler =
                     | "/components/description-list" -> respondWithPage context page Docs.ComponentPages.DescriptionList.View.descriptionListFixturePage
                     | "/components/input" -> respondWithPage context page Docs.ComponentPages.Input.View.inputFixturePage
                     | "/components/select" -> respondWithPage context page Docs.ComponentPages.Select.View.selectFixturePage
+                    | "/components/side-nav" -> respondWithPage context page Docs.ComponentPages.SideNav.View.sideNavFixturePage
                     | _ -> respondFor context page
                 else
                     respondFor context page

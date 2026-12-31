@@ -528,3 +528,24 @@ module View =
           apiCategory = Some "side-nav" }
 
     let sideNavPage = gallery sideNavRegistration galleryContent (examples ())
+
+    let siblingTrees =
+        fveSideNav {
+            _id "reports-navigation"
+            _ariaLabel "Reports navigation"
+            fveSideNavBody {
+                for period in [ "Monthly"; "Yearly" ] do
+                    fveTree {
+                        fveTreeBranch {
+                            fveTreeLabelItem { "Reports" }
+                            fveTreeBranchContent {
+                                fveTreeLinkItem { _href ("#demo-" + period); period }
+                            }
+                        }
+                    }
+            }
+        }
+
+    let sideNavFixturePage =
+        gallery sideNavRegistration galleryContent
+            [ sample "side-nav-trees" "Sibling trees" [ "siblingTrees" ] (themedSurface siblingTrees) ]

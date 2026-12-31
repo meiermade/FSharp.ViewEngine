@@ -73,11 +73,15 @@ module internal SideNavView =
                     if hasIcons then "px-2 py-3" else "p-3"
                     ComponentContent.classes part.Attributes ])
                 for attribute in ComponentHtml.safeAttributes ["class"; "aria-label"] part.Attributes do attribute
-                for index, child in List.indexed part.Children do
+                // Only count trees: desktop and mobile may have different surrounding content.
+                let mutable treeIndex = 0
+                for child in part.Children do
                     match child with
                     | :? Tree.Element as tree ->
+                        let index = treeIndex
+                        treeIndex <- treeIndex + 1
                         let owner = if index = 0 then config.id else $"{config.id}-tree-{index}"
-                        Tree.render (Some owner) config.current hiddenWhenCollapsed config.label tree.Attributes tree.Items
+                        Tree.render (Some (owner, index)) config.current hiddenWhenCollapsed config.label tree.Attributes tree.Items
                     | _ -> child
             }
 
