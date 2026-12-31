@@ -71,11 +71,11 @@ module View =
                         form {
                             _id "preview-dimensions"; _ariaLabel "Preview dimensions"
                             _class "grid gap-3"
-                            _method "get"; _action "/components/popover/size"; _novalidate true
+                            _novalidate true
                             _dataIndicator ("_saving_size", ["root"])
                             _dataOn ("submit", """
                                 if (!el.checkValidity()) el.querySelector(':invalid').focus();
-                                else if (!$_saving_size) @get(el.action, {contentType:'form', requestCancellation:el.request = new AbortController(), retry:'never'})
+                                else if (!$_saving_size) @get('/components/popover/size', {contentType:'form', requestCancellation:el.request = new AbortController(), retry:'never'})
                             """)
                             _dataOn ("reset", "el.querySelectorAll('[aria-invalid]').forEach(field => field.removeAttribute('aria-invalid'))")
                             for key, label, value, minimum, maximum in
@@ -210,15 +210,11 @@ module View =
 
 
     let private galleryContent : Content =
-        { description = "Open a small panel beside a control without blocking the page."
-          usage = [
-              p {
-                  "Use a popover for forms and other interactive content. For a list of commands, use "
-                  fveLink { _href "/components/dropdown-menu"; _underline LinkUnderline.Always; "Dropdown menu" }
-                  "."
-              }
-          ]
+        { description = "A floating panel for forms and other interactive content with standard Tab navigation. For actions and links, use Dropdown menu. For selecting values, use Select."
+          usage = []
           sections = []
           apiCategory = Some "popover" }
 
-    let popoverPage = gallery popoverRegistration galleryContent (examples ())
+    let popoverPage =
+        gallery popoverRegistration galleryContent (examples ())
+        |> withDescriptionLinks [ "Dropdown menu", "/components/dropdown-menu"; "Select", "/components/select" ]

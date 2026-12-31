@@ -95,7 +95,13 @@ test('New file adds to the chosen folder without changing selection', async ({pa
 test('inline choices preserve native repeated values and independent selection @cross-browser', async ({page}) => {
   await page.goto('/components/choice-list')
   const single = page.locator('fve-choice-list').first()
+  const changes = await page.evaluateHandle(() => {
+    const values: string[] = []
+    document.addEventListener('fve-choice-list-change', event => values.push((event as CustomEvent).detail.value), {once:true})
+    return values
+  })
   await single.getByRole('option',{name:/Express/}).click()
+  expect(await changes.jsonValue()).toEqual(['express'])
   await expect(single.locator('input[name=delivery]')).toHaveValue('express')
   const multiple = page.locator('#components-choice-list-nested fve-choice-list')
   const search = multiple.getByRole('combobox')
@@ -116,6 +122,32 @@ test('remote inline search retains selections outside the current page', async (
   await results.getByRole('option',{name:'Berkeley'}).click()
   await expect(page.locator('input[name=offices]')).toHaveCount(2)
   await expect(search).toBeFocused()
+})
+
+test('Filter and Sort expose updated values without submitting the form themselves', async ({page}) => {
+  for (const kind of ['filter', 'sort']) {
+    await page.goto(`/components/${kind}`)
+    const control = page.locator(`fve-${kind}`).first()
+    const events = await control.evaluateHandle((host, kind) => {
+      const events: unknown[] = []
+      const form = host.closest('form')!
+      form.addEventListener('submit', event => { event.preventDefault(); events.push('submit') })
+      form.addEventListener(`fve-${kind}-change`, event => {
+        event.stopImmediatePropagation()
+        events.push([(event as CustomEvent).detail, Object.fromEntries(new FormData(form))])
+      }, {capture:true})
+      return events
+    }, kind)
+    await control.getByRole('button', {name:kind === 'filter' ? 'Filter' : 'Sort', exact:true}).click()
+    if (kind === 'filter') {
+      await control.getByRole('button',{name:'Status'}).click()
+      await control.getByRole('option',{name:'Active', exact:true}).click()
+      expect(await events.jsonValue()).toEqual([[{name:'type', values:{type:'Active'}}, {type:'Active'}]])
+    } else {
+      await chooseSort(control,'Add sort','Customer')
+      expect(await events.jsonValue()).toEqual([[{value:'customer-asc', rules:['customer-asc']}, {sort:'customer-asc'}]])
+    }
+  }
 })
 
 test('filter fields highlight one full-width row and share keyboard navigation', async ({page}) => {
@@ -139,26 +171,25 @@ test('filter fields highlight one full-width row and share keyboard navigation',
   await expect(panel.getByRole('button',{name:/Select all/})).toHaveCount(0)
 })
 
-test('short filter drawers scroll choices between the editor header and Close @cross-browser', async ({ page }) => {
+test('short filter popovers scroll choices below the editor header @cross-browser', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 340 })
   await page.goto('/components/filter')
   const filter = page.locator('#project-filters')
   await filter.getByRole('button', {name:'Filter'}).click()
   await filter.getByRole('button', {name:'Owner'}).click()
   const back = filter.getByRole('button', {name:'Back to filters'})
-  const close = filter.getByRole('button', {name:'Close'})
   const list = filter.getByRole('listbox')
-  const initial = await Promise.all([back.boundingBox(), close.boundingBox()])
+  const initial = await back.boundingBox()
   await list.evaluate(el => { el.scrollTop = el.scrollHeight })
   expect(await list.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
   await expect(filter.getByRole('option', {name:'Sam'})).toBeInViewport({ratio:0.95})
-  expect(await Promise.all([back.boundingBox(), close.boundingBox()])).toEqual(initial)
+  expect(await back.boundingBox()).toEqual(initial)
   await back.click()
-  await close.click()
+  await page.keyboard.press('Escape')
   await expect(filter.locator('dialog')).toBeHidden()
 })
 
-test('a failed team lookup retries in the open drawer without submitting filters', async ({ page }) => {
+test('a failed team lookup retries in the open popover without submitting filters', async ({ page }) => {
   await page.setViewportSize({width:375,height:760})
   await page.goto('/components/filter?team=design&type=Active')
   const before = page.url()
@@ -287,14 +318,13 @@ test('failed commits can be retried and a trigger click dismisses the same panel
   await expect(sort.locator('dialog')).toBeHidden()
 })
 
-test('short sort drawers keep Clear all and Close outside the scrolling rules @cross-browser', async ({page}) => {
+test('short sort popovers keep Clear all outside the scrolling rules @cross-browser', async ({page}) => {
   await page.setViewportSize({width:360,height:290})
   await page.goto('/components/sort?sort=customer-asc,date-desc,amount-asc')
   await page.locator('#orders-sort-trigger').click()
   const panel = page.locator('#orders-sort-panel')
   const clear = panel.getByRole('button', {name:'Clear all',exact:true})
-  const close = panel.getByRole('button', {name:'Close',exact:true})
-  const bounds = () => Promise.all([clear.boundingBox(), close.boundingBox()])
+  const bounds = () => clear.boundingBox()
   const initial = await bounds()
   const last = panel.getByRole('button', {name:'Remove Amount',exact:true})
   await last.scrollIntoViewIfNeeded()
@@ -310,13 +340,14 @@ test('narrow transaction sort keeps search and filters while editing precedence 
   const initialDocument = await page.evaluateHandle(() => document)
   const sort = page.locator('fve-sort')
   await sort.getByRole('button',{name:'Sort'}).click()
-  const panel = sort.locator('dialog:modal')
+  const panel = sort.locator('dialog:popover-open')
   await chooseSort(panel,'Add sort','Amount')
   await chooseSort(panel,'Direction: Amount','High to low')
   await expect(page).toHaveURL(/sort=amount-desc/)
   await chooseSort(panel,'Add sort','Description')
   await expect(page).toHaveURL(url => url.searchParams.get('sort') === 'amount-desc,description-asc' && url.searchParams.get('search') === 'payment' && url.searchParams.get('status') === 'verified')
-  await panel.getByRole('button',{name:'Close'}).click()
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
   await expect(sort.getByRole('button',{name:'2 sorts'})).toBeVisible()
   await expect(page.locator('thead a')).toHaveCount(0)
   expect(await initialDocument.evaluate(initial => initial === document)).toBe(true)
@@ -343,17 +374,36 @@ test('a linked SideNav group has a separate native expansion control', async ({p
   await page.goto('/components/side-nav')
   const group = page.locator('fve-side-nav fve-tree #nested-content-group')
   const link = page.locator('#nested-item-navigation').getByRole('link',{name:'Content', exact:true})
-  await expect(link).toHaveAttribute('href','/components/tree')
+  await expect(link).toHaveAttribute('href','#demo-content')
   await group.locator('summary').click()
   await expect(group.getByRole('link',{name:'Table'})).toBeVisible()
   await expect(page).toHaveURL(/components\/side-nav$/)
+  await link.press('Enter')
+  await expect(page).toHaveURL('/components/side-nav')
   const tab = page.context().waitForEvent('page')
   await link.click({modifiers:['ControlOrMeta']})
   const other = await tab
   await other.bringToFront()
-  await expect(other.getByRole('heading', { level: 1, name: 'Tree', exact: true })).toBeVisible()
-  expect(await other.evaluate(() => location.href)).toBe(new URL('/components/tree', page.url()).href)
+  await expect(other.getByRole('heading', { level: 1, name: 'Side nav', exact: true })).toBeVisible()
+  expect(await other.evaluate(() => location.href)).toBe(new URL('#demo-content', page.url()).href)
   await other.close()
   await expect(page).toHaveURL(/components\/side-nav$/)
   await expect(group).toHaveJSProperty('open',true)
+})
+
+test('sort rules retain readable field and direction labels at 200% text', async ({page}) => {
+  await page.setViewportSize({width:375, height:740})
+  await page.goto('/components/sort?sort=customer-asc,date-desc')
+  await page.addStyleTag({content:'html { font-size: 200% !important }'})
+  await page.locator('#orders-sort-trigger').click()
+  const panel = page.locator('#orders-sort-panel')
+  const field = panel.getByRole('combobox', {name:'Field: Customer'})
+  await field.focus()
+  await page.setViewportSize({width:320, height:740})
+  await expect(field).toBeFocused()
+  for (const label of ['Customer', 'A to Z', 'Order date', 'Newest first']) {
+    const text = panel.getByText(label, {exact:true}).filter({visible:true})
+    await text.scrollIntoViewIfNeeded()
+    await expect(text).toBeInViewport({ratio:0.99})
+  }
 })

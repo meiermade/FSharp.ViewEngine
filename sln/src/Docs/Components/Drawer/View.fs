@@ -181,9 +181,7 @@ module View =
     let itemEditorBody =
         form {
             _id "item-editor-form"
-            _method "post"
-            _action "/components/drawers/item"
-            _dataOn ("submit", "@post(el.action, {contentType:'form', retry:'never'})")
+            _dataOn ("submit", "@post('/components/drawers/item', {contentType:'form', retry:'never'})")
             _class "grid gap-6"
 
             section {
@@ -234,7 +232,7 @@ module View =
                                 ([ ("document", "Document", false)
                                    ("image", "Image", false)
                                    ("folder", "Folder", false) ]) do
-                                fveChoiceItem {
+                                fveSelectItem {
                                     _value value
                                     _label label
                                     _disabled disabled

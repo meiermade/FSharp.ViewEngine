@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('server-driven page navigation preserves the scrolled sidebar through Back and Forward @cross-browser', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 600 })
   await page.goto('/components/button')
-  const sidebar = page.locator('#side-nav [data-fve-side-nav-content]')
+  const sidebar = page.locator('#side-nav [data-fve-side-nav-body]')
   const node = (await sidebar.elementHandle())!
   const target = sidebar.locator('a[href="/components/input"]')
   await target.evaluate(link => {
@@ -25,7 +25,7 @@ test('server-driven page navigation preserves the scrolled sidebar through Back 
     await expect(page).toHaveURL(path)
     await expect(page).toHaveTitle(title)
     await expect(sidebar.getByRole('link', { name: title, exact: true })).toHaveAttribute('aria-current', 'page')
-    expect(await node.evaluate(el => el === document.querySelector('#side-nav [data-fve-side-nav-content]'))).toBe(true)
+    expect(await node.evaluate(el => el === document.querySelector('#side-nav [data-fve-side-nav-body]'))).toBe(true)
     await expect.poll(() => sidebar.evaluate(el => el.scrollTop)).toBe(scroll)
   }
   const search = await page.locator('#docs-search-dialog').elementHandle()

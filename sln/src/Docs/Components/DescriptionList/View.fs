@@ -57,7 +57,7 @@ module View =
                 _label "Owner"
 
                 a {
-                    _href "/examples/application/profile"
+                    _href "#"
 
                     _class
                         "font-medium text-[var(--fve-brand-text)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fve-brand-ring)]"

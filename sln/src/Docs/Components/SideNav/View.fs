@@ -35,29 +35,22 @@ module View =
             fveTreeItemIcon { navigationGlyph }
         }
 
-    type DefaultSideNavDestination =
-        | Overview
-        | Settings
-
-    let defaultSideNavUrl =
-        function
-        | Overview -> "/components/side-nav"
-        | Settings -> "/guides/theming"
-
     let defaultSideNav =
         fveSideNav {
             _id "default-side-navigation"
             _ariaLabel "Primary navigation"
 
-            fveSideNavContent {
-                fveTreeLinkItem {
-                    _href (defaultSideNavUrl Overview)
-                    "Overview"
-                }
+            fveSideNavBody {
+                fveTree {
+                    fveTreeLinkItem {
+                        _href "#demo-overview"
+                        "Overview"
+                    }
 
-                fveTreeLinkItem {
-                    _href (defaultSideNavUrl Settings)
-                    "Settings"
+                    fveTreeLinkItem {
+                        _href "#demo-settings"
+                        "Settings"
+                    }
                 }
             }
         }
@@ -93,46 +86,48 @@ module View =
             _ariaLabel "Navigation structure"
             _persistenceKey "structure-navigation-preferences"
 
-            fveSideNavContent {
-                fveTreeLinkItem {
-                    _href "/components"
-                    "Home"
-                }
-
-                fveTreeSection {
-                    _label "Workspace"
-
+            fveSideNavBody {
+                fveTree {
                     fveTreeLinkItem {
-                        _href "/components/table#components-table-hierarchy"
-                        "Items"
+                        _href "#demo-home"
+                        "Home"
                     }
 
-                    fveTreeLinkItem {
-                        _href "/components/month-calendar"
-                        "Calendar"
-                    }
-                }
+                    fveTreeSection {
+                        _label "Workspace"
 
-                fveTreeBranch {
-                    _id "structure-documentation"
-                    _expanded true
-                    fveTreeLabelItem { "Documentation" }
-                    fveTreeBranchContent {
-                        fveTreeLinkItem { _href "/examples/specification"; "Specification" }
-                        fveTreeBranch {
-                            _id "structure-components"
-                            _expanded true
-                            fveTreeLabelItem { "Components" }
-                            fveTreeBranchContent {
-                                fveTreeLinkItem { _href "/components/button"; "Button" }
-                                fveTreeLinkItem { _href "/components/table"; "Table" }
+                        fveTreeLinkItem {
+                            _href "#demo-items"
+                            "Items"
+                        }
+
+                        fveTreeLinkItem {
+                            _href "#demo-calendar"
+                            "Calendar"
+                        }
+                    }
+
+                    fveTreeBranch {
+                        _id "structure-documentation"
+                        _expanded true
+                        fveTreeLabelItem { "Documentation" }
+                        fveTreeBranchContent {
+                            fveTreeLinkItem { _href "#demo-specification"; "Specification" }
+                            fveTreeBranch {
+                                _id "structure-components"
+                                _expanded true
+                                fveTreeLabelItem { "Components" }
+                                fveTreeBranchContent {
+                                    fveTreeLinkItem { _href "#demo-button"; "Button" }
+                                    fveTreeLinkItem { _href "#demo-table"; "Table" }
+                                }
                             }
                         }
                     }
                 }
             }
 
-            _value "/components/table#components-table-hierarchy"
+            _value "#demo-items"
         }
 
     let sideNavStructurePreview = div { sideNavStructureExample } |> themedSurface
@@ -143,43 +138,71 @@ module View =
         fveSideNav {
             _id "icon-side-navigation"
             _ariaLabel "Navigation with icons"
-            _value "/components/table"
-            fveSideNavContent {
-                for path, label, glyph in
-                    [ "/components", "Overview", IconName.Home
-                      "/components/table", "Table", IconName.TableCells
-                      "/components/month-calendar", "Calendar", IconName.Calendar ] do
-                    fveTreeLinkItem {
-                        _href path
-                        fveTreeItemIcon { sideNavRowIcon glyph }
-                        label
-                    }
+            _value "#demo-table"
+            fveSideNavBody {
+                fveTree {
+                    for path, label, glyph in
+                        [ "#demo-home", "Overview", IconName.Home
+                          "#demo-table", "Table", IconName.TableCells
+                          "#demo-calendar", "Calendar", IconName.Calendar ] do
+                        fveTreeLinkItem {
+                            _href path
+                            fveTreeItemIcon { sideNavRowIcon glyph }
+                            label
+                        }
+                }
             }
         }
 
-    let sideNavSlotsExample =
-        let workspaceMenu =
-            fveDropdownMenu {
-                _id "slot-workspace"
-                _ariaLabel "Choose workspace"
-                fveDropdownMenuTrigger { fveButton { "Choose workspace" } }
-                _alignment DropdownMenuAlignment.Start
-
-                fveDropdownMenuItem {
-                    _href "/components/side-nav?workspace=alex"
-                    "Alex"
+    let workspaceSideNav =
+        let destinations (title: string) (settingsLabel: string option) links =
+            section {
+                div {
+                    _class "flex items-center justify-between gap-3 text-xs"
+                    h3 { _class "font-semibold uppercase text-[var(--fve-muted-text)]"; title }
+                    for label in Option.toList settingsLabel do
+                        fveLink { _href "#"; _ariaLabel label; "Settings" }
                 }
+                for (name: string), current in links do
+                    fveLink {
+                        _href "#"
+                        _variant LinkVariant.Ghost
+                        _class "mt-1 w-full justify-between!"
+                        if current then _ariaCurrent "true"
+                        name
+                        if current then sideNavRowIcon IconName.Check
+                    }
+            }
 
-                fveDropdownMenuItem {
-                    _href "/components/side-nav?workspace=jordan"
-                    "Jordan"
+        let workspacePicker =
+            fvePopover {
+                _id "workspace-picker"
+                _class "w-full"
+                fvePopoverTrigger {
+                    fveButton {
+                        _ariaLabel "Choose workspace"
+                        _variant ButtonVariant.Ghost
+                        _class "w-full rounded-none! px-4! justify-stretch!"
+                        span {
+                            _class "flex min-w-0 items-center gap-3"
+                            sideNavRowIcon IconName.Squares2x2
+                            span { _class "min-w-0 truncate"; "Household" }
+                            fveBadge { _ariaLabel "2 workspaces"; "2" }
+                            sideNavRowIcon IconName.ChevronDown
+                        }
+                    }
                 }
-
-                fveDropdownMenuSeparator { () }
-
-                fveDropdownMenuItem {
-                    _href "/examples/application/profile/organizations"
-                    "Organizations"
+                fvePopoverContent {
+                    _class "grid gap-3"
+                    destinations "Organizations" (Some "Organization settings")
+                        [ "Household", true
+                          "Client Organization", false ]
+                    fveSeparator { () }
+                    destinations "Workspaces" (Some "Workspace settings")
+                        [ "Production", true
+                          "Testing", false ]
+                    fveSeparator { () }
+                    destinations "Projects" None [ "Website", true; "Mobile app", false ]
                 }
             }
 
@@ -187,98 +210,85 @@ module View =
             _id "slot-navigation"
             _ariaLabel "Application navigation"
 
-            fveSideNavHeader {
+            fveSideNavTopBar {
                 _label "Workspace"
 
                 fveLink {
                     _variant LinkVariant.Plain
-                    _href "/components"
+                    _href "#demo-home"
                     _class "flex items-center gap-3 text-sm font-semibold"
                     sideNavRowIcon IconName.BuildingOffice2
                     "Workspace"
                 }
             }
 
-            fveSideNavContext {
-                fveSideNavRow {
-                    _label "Alex"
-                    workspaceMenu
+            fveSideNavHeader { workspacePicker }
 
-                    fveSideNavLeading {
-                        sideNavRowIcon IconName.Squares2x2
+            fveSideNavBody {
+                fveTree {
+                    fveTreeLinkItem {
+                        _href "#demo-home"
+                        fveTreeItemIcon { sideNavRowIcon IconName.Home }
+                        "Home"
                     }
 
-                    fveSideNavTrailing {
-                        fveBadge {
-                            _ariaLabel "2 workspaces"
-                            "2"
+                    fveTreeSection {
+                        _label "Workspace"
+
+                        fveTreeLinkItem {
+                            _href "#demo-items"
+                            fveTreeItemIcon { sideNavRowIcon IconName.Folder }
+                            "Items"
+                        }
+
+                        fveTreeLinkItem {
+                            _href "#demo-calendar"
+                            fveTreeItemIcon { sideNavRowIcon IconName.Calendar }
+                            "Calendar"
+                        }
+                        fveTreeLinkItem {
+                            _href "#demo-settings"
+                            fveTreeItemIcon { sideNavRowIcon IconName.Cog6Tooth }
+                            "Settings"
                         }
                     }
                 }
             }
 
-            fveSideNavContent {
-                fveTreeLinkItem {
-                    _href "/components"
-                    fveTreeItemIcon { sideNavRowIcon IconName.Home }
-                    "Home"
-                }
-
-                fveTreeSection {
-                    _label "Workspace"
-
-                    fveTreeLinkItem {
-                        _href "/components/table#components-table-hierarchy"
-                        fveTreeItemIcon { sideNavRowIcon IconName.Folder }
-                        "Items"
-                    }
-
-                    fveTreeLinkItem {
-                        _href "/components/month-calendar"
-                        fveTreeItemIcon { sideNavRowIcon IconName.Calendar }
-                        "Calendar"
-                    }
-                    fveTreeLinkItem {
-                        _href "/examples/application/settings"
-                        fveTreeItemIcon { sideNavRowIcon IconName.Cog6Tooth }
-                        "Settings"
-                    }
-                }
-            }
-
-            _value "/components/table#components-table-hierarchy"
+            _value "#demo-items"
         }
 
     let profileSideNav =
         fveSideNav {
             _id "profile-navigation"
             _ariaLabel "Personal navigation"
-            fveSideNavHeader { _label "Workspace" }
-            fveSideNavContext {
-                fveSideNavRow {
-                    _href "/examples/application/profile"
-                    "Andrew Meier"
+            fveSideNavTopBar { _label "Workspace" }
 
-                    fveSideNavLeading {
-                        fveAvatar {
-                            _ariaLabel "Andrew Meier"
-                            _ariaHidden true
-                            "AM"
-                        }
-                    }
-
-                    _description "andrew@meiermade.com"
+            fveSideNavBody {
+                fveTree {
+                    fveTreeLinkItem { _href "#demo-home"; "Home" }
+                    fveTreeLinkItem { _href "#demo-calendar"; "Calendar" }
+                    fveTreeLinkItem { _href "#demo-settings"; "Settings" }
                 }
             }
-            fveSideNavContent {
-                fveTreeLinkItem { _href "/components"; "Home" }
-                fveTreeLinkItem { _href "/components/month-calendar"; "Calendar" }
-                fveTreeLinkItem { _href "/examples/application/settings"; "Settings" }
+            fveSideNavFooter {
+                fveLink {
+                    _href "#"
+                    _variant LinkVariant.Plain
+                    _class "flex items-center gap-3 px-4 py-3"
+                    fveAvatar { _ariaLabel "Andrew Meier"; _ariaHidden true; "AM" }
+                    span {
+                        _class "min-w-0"
+                        span { _class "block truncate text-sm font-semibold"; "Andrew Meier" }
+                        span { _class "block truncate text-xs text-[var(--fve-muted-text)]"; "andrew@meiermade.com" }
+                    }
+                }
             }
         }
 
     let contextPreview (navigation: HtmlElement) =
         div {
+            for attribute in galleryDestinationAttributes do attribute
             _class (
                 ComponentsTheme.sky
                 |> ComponentsTheme.withDensity Density.Compact
@@ -291,7 +301,7 @@ module View =
             }
         }
 
-    let ledgerNavigation showMobileWorkspace current =
+    let ledgerNavigation current =
         let navigationCurrent =
             match current with
             | LedgerAccount _
@@ -315,25 +325,14 @@ module View =
                 }
             }
 
-        let compactBrand =
-            fveLink {
-                _variant LinkVariant.Plain
-                _href (shellDestinationUrl LedgerHome)
-                _ariaLabel "Ledger home"
-
-                _class
-                    "flex size-8 items-center justify-center rounded-[var(--fve-radius-control)] bg-[var(--fve-brand-solid)] text-white outline-none focus-visible:ring-2 focus-visible:ring-[var(--fve-brand-ring)]"
-
-                ledgerMark
-            }
-
         let navigationHeader =
-            fveSideNavHeader {
+            fveSideNavTopBar {
                 _label "Ledger"
 
                 fveLink {
                     _variant LinkVariant.Plain
                     _href (shellDestinationUrl LedgerHome)
+                    _ariaLabel "Ledger home"
 
                     _class
                         "flex min-w-0 items-center gap-3 rounded-[var(--fve-radius-control)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--fve-brand-ring)]"
@@ -348,12 +347,11 @@ module View =
                     }
 
                     strong {
-                        _class "truncate text-sm font-semibold"
+                        _class "truncate text-sm font-semibold in-[[data-fve-collapsed=true]]:hidden"
                         "Ledger"
                     }
                 }
 
-                fveSideNavHeaderCompact { compactBrand }
             }
 
         let accountAction =
@@ -381,56 +379,50 @@ module View =
             | _ -> _value (shellDestinationUrl navigationCurrent)
 
             navigationHeader
+            fveSideNavHeader { _class "px-4 py-3 in-[[data-fve-collapsed=true]]:hidden"; workspace }
 
-            fveSideNavContent {
-                fveTreeSection {
-                    _label "Manage"
-                    shellItem LedgerHome "Dashboard"
+            fveSideNavBody {
+                fveTree {
+                    fveTreeSection {
+                        _label "Manage"
+                        shellItem LedgerHome "Dashboard"
 
-                    fveTreeLinkItem {
-                        _href (shellDestinationUrl LedgerAccounts)
-                        fveTreeItemIcon { navigationGlyph }
+                        fveTreeLinkItem {
+                            _href (shellDestinationUrl LedgerAccounts)
+                            fveTreeItemIcon { navigationGlyph }
 
-                        fveTreeItemBadge {
-                            fveBadge {
-                                _color Color.Neutral
-                                "6"
+                            fveTreeItemBadge {
+                                fveBadge {
+                                    _color Color.Neutral
+                                    "6"
+                                }
                             }
+
+                            fveTreeItemActions { accountAction }
+                            "Accounts"
                         }
-
-                        fveTreeItemActions { accountAction }
-                        "Accounts"
                     }
-                }
 
-                fveTreeSection {
-                    _label "Analyze"
+                    fveTreeSection {
+                        _label "Analyze"
 
-                    fveTreeBranch {
-                        _expanded true
-                        fveTreeLabelItem { fveTreeItemIcon { navigationGlyph }; "Reporting" }
-                        fveTreeBranchContent { shellItem LedgerReports "Reports" }
+                        fveTreeBranch {
+                            _expanded true
+                            fveTreeLabelItem { fveTreeItemIcon { navigationGlyph }; "Reporting" }
+                            fveTreeBranchContent { shellItem LedgerReports "Reports" }
+                        }
                     }
-                }
 
-                fveTreeSection {
-                    _label "Configure"
-                    shellItem LedgerSettings "Settings"
+                    fveTreeSection {
+                        _label "Configure"
+                        shellItem LedgerSettings "Settings"
+                    }
                 }
             }
 
-            fveSideNavContext {
-                div {
-                    _class "px-4 py-3"
-                    workspace
-                }
-            }
-
-            if showMobileWorkspace then
-                fveSideNavMobileContext { workspace }
         }
 
-    let groupedLedgerNavigation = ledgerNavigation true LedgerAccounts
+    let groupedLedgerNavigation = ledgerNavigation LedgerAccounts
 
     let nestedSideNav =
         let action =
@@ -449,40 +441,42 @@ module View =
         fveSideNav {
             _id "nested-item-navigation"
             _ariaLabel "Workspace navigation"
-            fveSideNavHeader { _label "Workspace" }
+            fveSideNavTopBar { _label "Workspace" }
 
-            fveSideNavContent {
-                fveTreeLinkItem {
-                    _href "/components"
-                    "Home"
-                }
+            fveSideNavBody {
+                fveTree {
+                    fveTreeLinkItem {
+                        _href "#demo-home"
+                        "Home"
+                    }
 
-                fveTreeLinkItem {
-                    _href "/components/table#components-table-hierarchy"
-                    "Items"
-                    fveTreeItemBadge { fveBadge { "24" } }
-                    fveTreeItemActions { action }
-                }
+                    fveTreeLinkItem {
+                        _href "#demo-items"
+                        "Items"
+                        fveTreeItemBadge { fveBadge { "24" } }
+                        fveTreeItemActions { action }
+                    }
 
-                fveTreeBranch {
-                    _id "nested-documentation"
-                    _expanded true
-                    fveTreeLabelItem { "Documentation" }
-                    fveTreeBranchContent {
-                        fveTreeLinkItem { _href "/components/button"; "Button" }
-                        fveTreeBranch {
-                            _id "nested-content"
-                            fveTreeLinkItem { _href "/components/tree"; "Content" }
-                            fveTreeBranchContent {
-                                fveTreeLinkItem { _href "/components/table"; "Table" }
-                                fveTreeLinkItem { _href "/components/card"; "Card" }
+                    fveTreeBranch {
+                        _id "nested-documentation"
+                        _expanded true
+                        fveTreeLabelItem { "Documentation" }
+                        fveTreeBranchContent {
+                            fveTreeLinkItem { _href "#demo-button"; "Button" }
+                            fveTreeBranch {
+                                _id "nested-content"
+                                fveTreeLinkItem { _href "#demo-content"; "Content" }
+                                fveTreeBranchContent {
+                                    fveTreeLinkItem { _href "#demo-table"; "Table" }
+                                    fveTreeLinkItem { _href "#demo-card"; "Card" }
+                                }
                             }
                         }
                     }
                 }
             }
 
-            _value "/components/table#components-table-hierarchy"
+            _value "#demo-items"
         }
 
     let sideNavigationPreview =
@@ -498,7 +492,7 @@ module View =
             [ sample
                   "side-nav-default"
                   "Default"
-                  [ "DefaultSideNavDestination"; "defaultSideNavUrl"; "defaultSideNav" ]
+                  [ "defaultSideNav" ]
                   defaultSideNavPreview
               sample "side-nav-icons" "With icons" [ "sideNavRowIcon"; "iconSideNav" ] (div { iconSideNav } |> themedSurface)
               sample
@@ -509,15 +503,19 @@ module View =
               sample
                   "side-nav-slots"
                   "With workspace selector"
-                  [ "sideNavRowIcon"; "sideNavSlotsExample" ]
-                  (contextPreview sideNavSlotsExample)
+                  [ "sideNavRowIcon"; "workspaceSideNav" ]
+                  (contextPreview workspaceSideNav)
+              |> note (p { "Use a Popover for Settings links beside section headings. Use a dropdown menu for a list of actions and links." })
               sample "side-nav-profile" "With profile" [ "profileSideNav" ] (contextPreview profileSideNav)
               sample "side-nav" "Nested navigation with badges and actions" [ "nestedSideNav"; "sideNavExample" ] sideNavigationPreview ]
 
 
     let private galleryContent : Content =
         { description = "Organize navigation links into sections and collapsible groups."
-          usage = [ p { Html.code { "fveSideNavContent" }; " renders a "; fveLink { _href "/components/tree"; "Tree" }; ". Use "; Html.code { "fveTreeLinkItem" }; " for a destination or "; Html.code { "fveTreeLabelItem" }; " for a static label. Only the arrow toggles the branch." } ]
+          usage = [
+              p { "Give the sidebar a bounded height. Only "; Html.code { "fveSideNavBody" }; " scrolls. Use the optional "; Html.code { "fveSideNavHeader" }; " and "; Html.code { "fveSideNavFooter" }; " to keep controls visible above and below the links." }
+              p { "Add "; Html.code { "fveSideNavTopBar" }; " above the header to align the sidebar with "; fveLink { _href "/components/page-top-bar"; "Page top bar" }; "." }
+              p { "For hierarchical links, put a "; fveLink { _href "/components/tree"; "Tree" }; " inside the body. Use "; Html.code { "fveTreeLinkItem" }; " for a destination or "; Html.code { "fveTreeLabelItem" }; " for a static label. Only the arrow toggles the branch." } ]
           sections = [
               titledSection
                   "expansion-and-scroll"
@@ -530,3 +528,24 @@ module View =
           apiCategory = Some "side-nav" }
 
     let sideNavPage = gallery sideNavRegistration galleryContent (examples ())
+
+    let siblingTrees =
+        fveSideNav {
+            _id "reports-navigation"
+            _ariaLabel "Reports navigation"
+            fveSideNavBody {
+                for period in [ "Monthly"; "Yearly" ] do
+                    fveTree {
+                        fveTreeBranch {
+                            fveTreeLabelItem { "Reports" }
+                            fveTreeBranchContent {
+                                fveTreeLinkItem { _href ("#demo-" + period); period }
+                            }
+                        }
+                    }
+            }
+        }
+
+    let sideNavFixturePage =
+        gallery sideNavRegistration galleryContent
+            [ sample "side-nav-trees" "Sibling trees" [ "siblingTrees" ] (themedSurface siblingTrees) ]

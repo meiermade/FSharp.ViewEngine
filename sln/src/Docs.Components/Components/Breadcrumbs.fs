@@ -77,16 +77,18 @@ module internal Breadcrumbs =
                                             overflowIcon
                                         }
                                     }
-                                    for ancestor in ancestors do
-                                        fveDropdownMenuItem {
-                                            yield! ComponentHtml.safeAttributes [ "id"; "role"; "tabindex"; "aria-current"; "class"; "style"; "native" ] ancestor.Attributes
-                                            match ancestor.Href with
-                                            | Some _ ->
-                                                yield! Link.navigationAttributes ancestor.Attributes
-                                                _class "cursor-pointer"
-                                            | None -> _disabled true
-                                            ancestor.Label
-                                        }
+                                    fveDropdownMenuContent {
+                                        for ancestor in ancestors do
+                                            fveDropdownMenuItem {
+                                                yield! ComponentHtml.safeAttributes [ "id"; "role"; "tabindex"; "aria-current"; "class"; "style"; "native" ] ancestor.Attributes
+                                                match ancestor.Href with
+                                                | Some _ ->
+                                                    yield! Link.navigationAttributes ancestor.Attributes
+                                                    _class "cursor-pointer"
+                                                | None -> _disabled true
+                                                ancestor.Label
+                                            }
+                                    }
                                 }
                             }
                         li {

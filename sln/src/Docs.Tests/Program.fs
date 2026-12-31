@@ -2123,13 +2123,20 @@ after"""
                   Expect.stringContains example.source "fvePopoverTrigger { fveButton" "basic recipes reuse Button"
                   Expect.isFalse (example.source.Contains "triggerAttributes") "standard examples do not recreate native Button presentation"
               let menus = ComponentCatalog.examplesFor "dropdown-menu" |> List.map _.title
-              Expect.sequenceEqual (menus |> List.skip 1 |> List.take 4)
-                  ["Icons and keyboard hints"; "Checkboxes"; "Radio choices"; "Disabled and destructive items"]
+              Expect.sequenceEqual (menus |> List.skip 1 |> List.take 3)
+                  ["Icons and keyboard hints"; "Stateful actions"; "Disabled and destructive items"]
                   "focused capabilities precede complex recipes"
               Expect.equal menus[menus.Length - 1] "Row actions" "record composition stays last"
-              for path, linked in ["/components/popover", "/components/dropdown-menu"; "/components/dropdown-menu", "/components/popover"] do
-                  let _, html = routeResponse path
-                  Expect.stringContains html ($"href=\"{linked}\"") "usage links to the other interaction pattern"
+              for example in ComponentCatalog.examplesFor "dropdown-menu" do
+                  Expect.stringContains example.source "fveDropdownMenuContent" "each recipe shows the required content builder"
+              let panels = [ "dropdown-menu", "arrow-key"; "popover", "Tab"; "select", "keyboard" ]
+              for name, interaction in panels do
+                  let _, html = routeResponse ("/components/" + name)
+                  let subtitle = Regex.Match(html, @"(?s)</h1>.*?<p\b[^>]*>(.*?)</p>").Groups[1].Value
+                  Expect.stringContains subtitle interaction "the subtitle explains keyboard behavior"
+                  for other, _ in panels do
+                      if other <> name then
+                          Expect.stringContains subtitle ($"href=\"/components/{other}\"") "the subtitle links to both alternatives"
           }
 
           test "Button documentation leads with sizes, colors and variants before compositions" {
@@ -2228,7 +2235,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in ([ ("a", "A", false) ]) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -2347,7 +2354,7 @@ after"""
 
                                 fveSelectContent {
                                     for value, label, disabled in ([ ("a", "A", false) ]) do
-                                        fveChoiceItem {
+                                        fveSelectItem {
                                             _value (value)
                                             _label label
                                             _disabled disabled
@@ -2371,7 +2378,7 @@ after"""
 
                                 fveSelectContent {
                                     for value, label, disabled in ([ ("a", "A", false) ]) do
-                                        fveChoiceItem {
+                                        fveSelectItem {
                                             _value (value)
                                             _label label
                                             _disabled disabled
@@ -2408,12 +2415,12 @@ after"""
                       _values [ "b\"2"; "a&1"; "b\"2" ]
 
                       fveSelectContent {
-                          fveChoiceItem {
+                          fveSelectItem {
                               _value "a&1"
                               "Alex <Ops>"
                           }
 
-                          fveChoiceItem {
+                          fveSelectItem {
                               _value "b\"2"
                               "Jamie Lee"
                           }
@@ -2454,7 +2461,7 @@ after"""
                         "_surface \"panel\"", "Surface"
                         "_mobileLayout \"records\"", "MobileLayout"
                         "_mobile \"primary\"", "Mobile"
-                        "fveChoiceItem { _value 1; \"One\" }", "string"
+                        "fveSelectItem { _value 1; \"One\" }", "string"
                         "fveSelect { _multiple true; _name \"ids\"; _values [1]; fveSelectContent { () } }", "string" ]
 
                   for invalid, expectedDiagnostic in invalidExamples do
@@ -2805,8 +2812,8 @@ after"""
                   [ "/examples/source/../Program.fs"
                     "/examples/source/secrets.txt"
                     "/examples/application/accounts/999"
-                    "/examples/application/settings/environments/unknown"
-                    "/examples/application/settings/environments/unknown/edit"
+                    "/examples/application/settings/workspaces/unknown"
+                    "/examples/application/settings/workspaces/unknown/edit"
                     "/examples/source.zip"
                     "/api-reference/render-to-string"
                     "/specification/render-a-view" ] do
@@ -2820,9 +2827,9 @@ after"""
                     "/examples/application/settings/general"
                     "/examples/application/profile/edit"
                     "/examples/application/settings/general/edit"
-                    "/examples/application/settings/environments/production"
-                    "/examples/application/settings/environments/staging/edit"
-                    "/examples/application/settings/environments/review-testing" ] do
+                    "/examples/application/settings/workspaces/production"
+                    "/examples/application/settings/workspaces/testing/edit"
+                    "/examples/application/settings/workspaces/testing" ] do
                   Expect.equal (routeStatus path) 200 "named workflows and project contracts are public destinations"
 
               let _, preview = routeResponse "/examples/specification/accounts/create-account"
@@ -2879,14 +2886,14 @@ after"""
           test "Browser review states keep addresses and navigation server-owned" {
               for expanded in [false; true] do
                   for state in ["summary"; "details"; "empty"] do
-                      let html = Docs.ComponentPages.Browser.View.browserReviewPreview expanded state |> Render.toString
+                      let html = Docs.ComponentPages.Browser.View.browserReviewFrame expanded state |> Render.toString
                       let href = Docs.ComponentPages.Browser.View.browserReviewHref expanded state |> System.Net.WebUtility.HtmlEncode
                       Expect.stringContains html ($"data-browser-url=\"{href}\"") "the displayed address resolves to the rendered state"
                       Expect.stringContains html ($"data-review-state=\"{state}\"") "the server chooses the state"
                       Expect.stringContains html "aria-label=\"Back\"" "back is always represented, including its disabled boundary"
                       Expect.stringContains html "aria-label=\"Forward\"" "forward is always represented, including its disabled boundary"
                       Expect.stringContains html "Review state:" "the current state remains selectable at either size"
-              let fallback = Docs.ComponentPages.Browser.View.browserReviewPreview false "unrecognized" |> Render.toString
+              let fallback = Docs.ComponentPages.Browser.View.browserReviewFrame false "unrecognized" |> Render.toString
               Expect.stringContains fallback "data-review-state=\"summary\"" "unknown states use the first supported state"
               Expect.isFalse (fallback.Contains("unrecognized")) "unsupported input does not become a displayed or navigable address"
           }
@@ -3066,7 +3073,7 @@ after"""
               Expect.equal (routeResponseWithCookie "/examples/application/transactions/201" cookie |> fst) 404 "deleted resources are unavailable"
               let _, fresh = routeResponse "/examples/application/transactions"
               Expect.stringContains fresh "Select Client payment" "other browser sessions retain their records"
-              let _, other = routeResponseWithCookie "/examples/application/transactions?ledger=jordan" cookie
+              let _, other = routeResponseWithCookie "/examples/application/transactions?ledger=kella" cookie
               Expect.stringContains other "Select Client payment" "other workspaces retain their records"
               let equal = cookie.IndexOf('=')
               let tampered = cookie.Substring(0, equal + 1) + "!" + cookie.Substring(equal + 2)
@@ -3117,32 +3124,32 @@ after"""
                     [ "action", "delete" ],
                     "delete-blocked",
                     "Account cannot be deleted"
-                    "/examples/application/settings/environments/staging/edit",
-                    [ "name", "Private environment" ],
+                    "/examples/application/settings/workspaces/testing/edit",
+                    [ "name", "Private workspace" ],
                     "success",
-                    "Staging"
-                    "/examples/application/settings/environments/staging/edit",
+                    "Testing"
+                    "/examples/application/settings/workspaces/testing/edit",
                     [ "name", String.replicate 80 "a" ],
                     "success",
-                    "Staging"
-                    "/examples/application/settings/environments/staging/edit",
+                    "Testing"
+                    "/examples/application/settings/workspaces/testing/edit",
                     [ "name", String.replicate 81 "a" ],
                     "invalid",
                     "Enter a name between 1 and 80 characters."
-                    "/examples/application/settings/environments/staging/edit",
+                    "/examples/application/settings/workspaces/testing/edit",
                     [ "name", "  " ],
                     "invalid",
                     "Enter a name between 1 and 80 characters."
                     "/examples/application/settings/general/edit",
-                    [ "workspace", "Private workspace"; "currency", "USD" ],
+                    [ "name", "Private organization"; "currency", "USD" ],
                     "success",
                     "General"
                     "/examples/application/settings/general/edit",
-                    [ "workspace", ""; "currency", "USD" ],
+                    [ "name", ""; "currency", "USD" ],
                     "invalid",
                     "Enter a name between 1 and 80 characters."
                     "/examples/application/settings/general/edit",
-                    [ "workspace", "Private workspace"; "currency", "EUR" ],
+                    [ "name", "Private organization"; "currency", "EUR" ],
                     "invalid",
                     "Choose US dollar (USD)."
                     "/examples/application/profile/edit",
@@ -3220,7 +3227,7 @@ after"""
                   for privateValue in
                       [ "Private reserve"
                         "Private workspace"
-                        "Private environment"
+                        "Private organization"
                         "Private person"
                         "private@example.invalid" ] do
                       Expect.isFalse (location.Contains privateValue) "private values never enter URLs"
@@ -3484,8 +3491,8 @@ after"""
               let fields =
                   [ "name", "Unassigned expense"
                     "parentId", "5"
-                    "organization", "client-organization"
-                    "environment", "staging"
+                    "organization", "aplazo"
+                    "workspace", "testing"
                     "ledger", "operating-company"
                     "appMode", "1" ]
 
@@ -3504,8 +3511,8 @@ after"""
               for key, value in
                   [ "resource", "105"
                     "appMode", "1"
-                    "organization", "client-organization"
-                    "environment", "staging"
+                    "organization", "aplazo"
+                    "workspace", "testing"
                     "ledger", "operating-company"
                     "specState", "default" ] do
                   Expect.equal (string parameters[key]) value ("redirect retains " + key)
@@ -3827,8 +3834,13 @@ after"""
               let choiceReference =
                   ComponentCatalog.tryPage "/components/choice-list"
                   |> Option.get |> _.sections |> List.last |> _.content |> renderContent
-              for declaration in [ "fveChoiceParentItem"; "fveChoiceGroup"; "fveChoiceItem"; "fveChoiceSelectedItem" ] do
-                  Expect.stringContains choiceReference ("val " + declaration) "ChoiceList owns the shared choice builders"
+              let filterReference =
+                  ComponentCatalog.tryPage "/components/filter"
+                  |> Option.get |> _.sections |> List.last |> _.content |> renderContent
+
+              for prefix, reference in [ "Choice", choiceReference; "Select", selectReference; "Filter", filterReference ] do
+                  for part in [ "Item"; "Group"; "ParentItem"; "SelectedItem" ] do
+                      Expect.stringContains reference ($"val fve{prefix}{part}") ($"{prefix} documents its own {part} builder")
 
               for legacy in
                   [ "module Select ="
@@ -4083,7 +4095,7 @@ after"""
                           let connectedRowActions =
                               Set.contains example.id (set ["components-button-row-actions"; "components-dropdown-menu-row-actions"; "components-table-row-actions"])
                           if example.id = "components-select-nested" then
-                              Expect.stringContains example.source "fveChoiceParentItem" "the account picker demonstrates nested choices"
+                              Expect.stringContains example.source "fveSelectParentItem" "the account picker demonstrates nested choices"
                               Expect.isFalse (content.Contains "applicationShell") "the picker stays a standalone example"
                           elif connectedRowActions then
                               Expect.stringContains example.source "fveDropdownMenu" "row-action recipes compose real menu controls"
@@ -4273,82 +4285,6 @@ after"""
                   Expect.isLessThanOrEqual (source.Split('\n').Length) 40 "each recipe stays short and self-contained"
           }
 
-          test "SideNavRow distinguishes navigation links from menus and supports profile and trailing content" {
-              let settings =
-                  fveSideNavRow {
-                      yield _href (shellTestUrl (Settings))
-                      yield ("Settings": string)
-                      yield _ariaCurrent "page"
-                  }
-
-              let settingsHtml = settings |> Render.toString
-              Expect.stringContains settingsHtml "href=\"/settings\"" "link destinations use the typed resolver"
-              Expect.stringContains settingsHtml "aria-current=\"page\"" "current links retain their navigation state"
-              Expect.isFalse (settingsHtml.Contains "<svg") "plain links do not imply a menu or disclosure"
-              Expect.isFalse (settingsHtml.Contains "aria-haspopup") "plain links remain links"
-
-              let profileHtml =
-                  fveSideNavRow {
-                      yield _href (shellTestUrl (Settings))
-                      yield ("Andrew Meier": string)
-
-                      yield
-                          fveSideNavLeading {
-                              yield
-                                  ((fveAvatar {
-                                      _ariaLabel "Andrew Meier"
-                                      _ariaHidden true
-                                      "AM"
-                                  })
-                                  : HtmlElement)
-                          }
-
-                      yield _description ("andrew+<private>@meiermade.com")
-                      yield fveSideNavTrailing { yield ((fveBadge { "New" }): HtmlElement) }
-                  }
-                  |> Render.toString
-
-              Expect.stringContains profileHtml "Andrew Meier" "the profile name is rendered"
-
-              Expect.stringContains
-                  profileHtml
-                  "andrew+&lt;private&gt;@meiermade.com"
-                  "secondary text is safely encoded"
-
-              Expect.stringContains profileHtml ">AM</span>" "leading content supports an avatar"
-              Expect.stringContains profileHtml ">New</span>" "trailing content is explicitly supplied"
-              Expect.isFalse (profileHtml.Contains "<svg") "custom trailing content does not add a link chevron"
-
-              let menuHtml =
-                  fveDropdownMenu {
-                      yield _id ("row-workspace")
-                      yield _ariaLabel ("Choose workspace")
-                      yield fveDropdownMenuTrigger { fveButton { yield ("Choose workspace": string) } }
-
-                      yield!
-                          ([ fveDropdownMenuItem {
-                                 yield _href (shellTestUrl (Home))
-                                 yield ("Home": string)
-                             } ])
-                  }
-                  |> fun menu ->
-                      fveSideNavRow {
-                          _label "Workspace"
-                          fveSideNavTrailing { fveBadge { "2" } }
-                          menu
-                      }
-                  |> Render.toString
-
-              Expect.stringContains menuHtml "aria-haspopup=\"menu\"" "menu rows retain their interaction semantics"
-
-              Expect.equal
-                  (Regex.Matches(menuHtml, "<svg").Count)
-                  1
-                  "menus retain their disclosure indicator alongside optional trailing content"
-
-              Expect.stringContains menuHtml ">2</span>" "menus support the same trailing slot"
-          }
-
           test
               "Breadcrumbs, SideNav, PageTopBar, PageHeader, Section, Page, and AppShell preserve typed ownership and responsive semantics" {
               let breadcrumbs () =
@@ -4401,15 +4337,15 @@ after"""
               Expect.stringContains breadcrumbsHtml "display:none" "overflow is initially unavailable until measurement"
               Expect.equal (Regex.Matches(breadcrumbsHtml, "data-fve-breadcrumb-item=").Count) 3 "every original item is rendered"
 
-              let icon = span { "L" }
 
+              let icon = span { "L" }
               let grouped =
                   fveSideNav {
                       yield _id ("product-navigation")
                       yield _ariaLabel ("Product navigation")
 
                       yield
-                          ((fveSideNavHeader {
+                          ((fveSideNavTopBar {
                               yield _label ("Ledger")
 
                               yield
@@ -4418,66 +4354,67 @@ after"""
                                       " Ledger"
                                   }))
 
-                              yield fveSideNavHeaderCompact { yield (icon: HtmlElement) }
                           }))
 
                       yield
-                          ((fveSideNavContent {
-                              yield!
-                                  ([ fveTreeSection {
-                                         yield _label ("Manage")
+                          ((fveSideNavBody {
+                              fveTree {
+                                  yield!
+                                      ([ fveTreeSection {
+                                             yield _label ("Manage")
 
-                                         yield!
-                                             ([ fveTreeLinkItem {
-                                                    yield _href (shellTestUrl (Home))
-                                                    yield ("Dashboard": string)
-                                                    yield fveTreeItemIcon { yield (icon: HtmlElement) }
-                                                }
-                                                fveTreeLinkItem {
-                                                    yield _href (shellTestUrl (Accounts))
-                                                    yield ("Accounts": string)
-                                                    yield fveTreeItemBadge { yield ((span { "4" }): HtmlElement) }
-
-                                                    yield
-                                                        fveTreeItemActions {
-                                                            yield
-                                                                ((button {
-                                                                    _type "button"
-                                                                    _ariaLabel "Pin accounts"
-                                                                    "Pin"
-                                                                })
-                                                                : HtmlElement)
-                                                        }
-                                                }
-                                                fveTreeLabelItem { yield _disabled true; yield ("Unavailable": string) } ])
-                                     }
-                                     fveTreeSection {
-                                         yield _label ("Analyze")
-
-                                         yield!
-                                             ([ fveTreeBranch {
-                                                    _expanded true
-                                                    fveTreeLabelItem { fveTreeItemIcon { icon }; "Reporting" }
-                                                    fveTreeBranchContent {
-                                                        fveTreeLinkItem { _href (shellTestUrl Reports); "Reports" }
+                                             yield!
+                                                 ([ fveTreeLinkItem {
+                                                        yield _href (shellTestUrl (Home))
+                                                        yield ("Dashboard": string)
+                                                        yield fveTreeItemIcon { yield (icon: HtmlElement) }
                                                     }
-                                                } ])
-                                     }
-                                     fveTreeSection {
-                                         yield _label ("Configure")
+                                                    fveTreeLinkItem {
+                                                        yield _href (shellTestUrl (Accounts))
+                                                        yield ("Accounts": string)
+                                                        yield fveTreeItemBadge { yield ((span { "4" }): HtmlElement) }
 
-                                         yield!
-                                             ([ fveTreeLinkItem {
-                                                    yield _href (shellTestUrl (Settings))
-                                                    yield ("Settings": string)
-                                                } ])
-                                     } ])
+                                                        yield
+                                                            fveTreeItemActions {
+                                                                yield
+                                                                    ((button {
+                                                                        _type "button"
+                                                                        _ariaLabel "Pin accounts"
+                                                                        "Pin"
+                                                                    })
+                                                                    : HtmlElement)
+                                                            }
+                                                    }
+                                                    fveTreeLabelItem { yield _disabled true; yield ("Unavailable": string) } ])
+                                         }
+                                         fveTreeSection {
+                                             yield _label ("Analyze")
+
+                                             yield!
+                                                 ([ fveTreeBranch {
+                                                        _expanded true
+                                                        fveTreeLabelItem { fveTreeItemIcon { icon }; "Reporting" }
+                                                        fveTreeBranchContent {
+                                                            fveTreeLinkItem { _href (shellTestUrl Reports); "Reports" }
+                                                        }
+                                                    } ])
+                                         }
+                                         fveTreeSection {
+                                             yield _label ("Configure")
+
+                                             yield!
+                                                 ([ fveTreeLinkItem {
+                                                        yield _href (shellTestUrl (Settings))
+                                                        yield ("Settings": string)
+                                                    } ])
+                                         } ])
+                              }
                           }))
 
                       yield _value (shellTestUrl (Accounts))
                       yield Html._width SideNavWidth.Standard
-                      yield fveSideNavContext { yield! ([ p { "Meier Made" } ]) }
-                      yield fveSideNavMobileContext { yield ((p { "Meier Made mobile" }): HtmlElement) }
+                      yield fveSideNavHeader { p { "Meier Made" } }
+                      yield fveSideNavFooter { fveButton { "Sign out" } }
                   }
 
               let groupedHtml = grouped |> Render.toString
@@ -4490,7 +4427,11 @@ after"""
                   "aria-disabled=\"true\""
                   "unavailable navigation is semantic and non-interactive"
 
-              Expect.stringContains groupedHtml "Meier Made" "optional context renders"
+              Expect.stringContains groupedHtml "Meier Made" "the fixed header accepts ordinary HTML"
+              Expect.stringContains groupedHtml "Sign out" "the fixed footer accepts components"
+              let bodyStart = groupedHtml.IndexOf("<nav", StringComparison.Ordinal)
+              Expect.isTrue (groupedHtml.IndexOf("Meier Made", StringComparison.Ordinal) < bodyStart) "the header precedes the scrolling body"
+              Expect.isTrue (groupedHtml.IndexOf("Sign out", StringComparison.Ordinal) > groupedHtml.IndexOf("</nav>", StringComparison.Ordinal)) "the footer follows the body"
 
               Expect.stringContains
                   groupedHtml
@@ -4521,19 +4462,21 @@ after"""
                   fveSideNav {
                       yield _id ("compact-navigation")
                       yield _ariaLabel ("Compact navigation")
-                      yield ((fveSideNavHeader { yield _label ("Treasury") }))
+                      yield ((fveSideNavTopBar { yield _label ("Treasury") }))
 
                       yield
-                          ((fveSideNavContent {
-                              yield!
-                                  ([ fveTreeLinkItem {
-                                         yield _href (shellTestUrl (Home))
-                                         yield ("Overview": string)
-                                     }
-                                     fveTreeLinkItem {
-                                         yield _href (shellTestUrl (Reports))
-                                         yield ("Transactions": string)
-                                     } ])
+                          ((fveSideNavBody {
+                              fveTree {
+                                  yield!
+                                      ([ fveTreeLinkItem {
+                                             yield _href (shellTestUrl (Home))
+                                             yield ("Overview": string)
+                                         }
+                                         fveTreeLinkItem {
+                                             yield _href (shellTestUrl (Reports))
+                                             yield ("Transactions": string)
+                                         } ])
+                              }
                           }))
                   }
 
@@ -4576,11 +4519,13 @@ after"""
                           yield _ariaLabel ("More actions")
                           yield ((fveDropdownMenuTrigger { fveButton { yield ("More actions": string) } }))
 
-                          yield!
-                              ([ fveDropdownMenuItem {
-                                     yield _href (shellTestUrl (Home))
-                                     yield ("Home": string)
-                                 } ])
+                          yield fveDropdownMenuContent {
+                              yield!
+                                  ([ fveDropdownMenuItem {
+                                         yield _href (shellTestUrl (Home))
+                                         yield ("Home": string)
+                                     } ])
+                          }
                       }
                   }
 
@@ -5118,8 +5063,15 @@ after"""
                   "SideNav rejects an empty group"
 
               Expect.throws
-                  (fun () -> fveSideNavHeader { yield _label (" ") } |> ignore)
-                  "SideNavHeader requires an accessible identity"
+                  (fun () -> fveSideNavTopBar { yield _label (" ") } |> ignore)
+                  "SideNavTopBar requires an accessible identity"
+
+              let navigation regions =
+                  fveSideNav { _id "regions"; _ariaLabel "Navigation"; yield! (regions: HtmlElement list) } |> ignore
+              let body = fveSideNavBody { p { "Links" } }
+              Expect.throws (fun () -> navigation [ fveSideNavHeader { "Title" } ]) "a body is required"
+              Expect.throws (fun () -> navigation [ body; body ]) "only one body may scroll"
+              Expect.throws (fun () -> navigation [ body; p { "Profile" } ]) "fixed content needs a region"
 
               Expect.throws
                   (fun () ->
@@ -5128,12 +5080,14 @@ after"""
                           yield _ariaLabel ("Navigation")
 
                           yield
-                              ((fveSideNavContent {
-                                  yield!
-                                      ([ fveTreeLinkItem {
-                                             yield _href (shellTestUrl (Home))
-                                             yield ("Home": string)
-                                         } ])
+                              ((fveSideNavBody {
+                                  fveTree {
+                                      yield!
+                                          ([ fveTreeLinkItem {
+                                                 yield _href (shellTestUrl (Home))
+                                                 yield ("Home": string)
+                                             } ])
+                                  }
                               }))
                       }
                       |> ignore)
@@ -5146,12 +5100,14 @@ after"""
                           yield _ariaLabel (" ")
 
                           yield
-                              ((fveSideNavContent {
-                                  yield!
-                                      ([ fveTreeLinkItem {
-                                             yield _href (shellTestUrl (Home))
-                                             yield ("Home": string)
-                                         } ])
+                              ((fveSideNavBody {
+                                  fveTree {
+                                      yield!
+                                          ([ fveTreeLinkItem {
+                                                 yield _href (shellTestUrl (Home))
+                                                 yield ("Home": string)
+                                             } ])
+                                  }
                               }))
                       }
                       |> ignore)
@@ -5164,10 +5120,12 @@ after"""
                           _ariaLabel "Navigation"
                           _value (shellTestUrl Settings)
 
-                          fveSideNavContent {
-                              fveTreeLinkItem {
-                                  _href (shellTestUrl Home)
-                                  "Home"
+                          fveSideNavBody {
+                              fveTree {
+                                  fveTreeLinkItem {
+                                      _href (shellTestUrl Home)
+                                      "Home"
+                                  }
                               }
                           }
                       }
@@ -5181,16 +5139,18 @@ after"""
                           yield _ariaLabel ("Navigation")
 
                           yield
-                              ((fveSideNavContent {
-                                  yield!
-                                      ([ fveTreeLinkItem {
-                                             yield _href (shellTestUrl (Home))
-                                             yield ("Home": string)
-                                         }
-                                         fveTreeLinkItem {
-                                             yield _href (shellTestUrl (Home))
-                                             yield ("Duplicate": string)
-                                         } ])
+                              ((fveSideNavBody {
+                                  fveTree {
+                                      yield!
+                                          ([ fveTreeLinkItem {
+                                                 yield _href (shellTestUrl (Home))
+                                                 yield ("Home": string)
+                                             }
+                                             fveTreeLinkItem {
+                                                 yield _href (shellTestUrl (Home))
+                                                 yield ("Duplicate": string)
+                                             } ])
+                                  }
                               }))
                       }
                       |> ignore)
@@ -5287,12 +5247,14 @@ after"""
                               yield _ariaLabel ("Navigation")
 
                               yield
-                                  ((fveSideNavContent {
-                                      yield!
-                                          ([ fveTreeLinkItem {
-                                                 yield _href (shellTestUrl (Home))
-                                                 yield ("Home": string)
-                                             } ])
+                                  ((fveSideNavBody {
+                                      fveTree {
+                                          yield!
+                                              ([ fveTreeLinkItem {
+                                                     yield _href (shellTestUrl (Home))
+                                                     yield ("Home": string)
+                                                 } ])
+                                      }
                                   }))
                           }))
                           (empty))
@@ -6293,9 +6255,11 @@ after"""
                                           }
                                       }
 
-                                      fveDropdownMenuItem {
-                                          _href (shellTestUrl Accounts)
-                                          "View account"
+                                      fveDropdownMenuContent {
+                                          fveDropdownMenuItem {
+                                              _href (shellTestUrl Accounts)
+                                              "View account"
+                                          }
                                       }
                                   }
                               }
@@ -6347,17 +6311,19 @@ after"""
                               }
                           }))
 
-                      yield!
-                          ([ fveDropdownMenuItem {
-                                 yield _href (shellTestUrl (Accounts))
-                                 yield ("View account": string)
-                             }
-                             fveDropdownMenuSeparator { () }
-                             fveDropdownMenuItem {
-                                 yield _href (shellTestUrl (Settings))
-                                 yield ("Delete account": string)
-                                 yield _color (Color.Error)
-                             } ])
+                      yield fveDropdownMenuContent {
+                          yield!
+                              ([ fveDropdownMenuItem {
+                                     yield _href (shellTestUrl (Accounts))
+                                     yield ("View account": string)
+                                 }
+                                 fveDropdownMenuSeparator { () }
+                                 fveDropdownMenuItem {
+                                     yield _href (shellTestUrl (Settings))
+                                     yield ("Delete account": string)
+                                     yield _color (Color.Error)
+                                 } ])
+                      }
                   }
                   |> Render.toString
 
@@ -6697,7 +6663,9 @@ after"""
                                   })
                           }))
 
-                      yield! (items)
+                      yield fveDropdownMenuContent {
+                          yield! (items)
+                      }
                   }
                   |> Render.toString
 
@@ -6795,7 +6763,9 @@ after"""
                       yield _id ("account-actions")
                       yield _ariaLabel ("Actions")
                       yield ((fveDropdownMenuTrigger { fveButton { yield ("Actions": string) } }))
-                      yield! (menuItems)
+                      yield fveDropdownMenuContent {
+                          yield! (menuItems)
+                      }
                   }
                   |> Render.toString
 
@@ -6813,7 +6783,7 @@ after"""
 
               Expect.stringContains
                   html
-                  "role=\"group\" aria-labelledby=\"account-actions-menu-entry-0-label\""
+                  "role=\"group\" aria-labelledby=\"account-actions-content-entry-0-label\""
                   "DropdownMenu labels groups"
 
               Expect.stringContains html ">Account</div>" "DropdownMenu keeps the group label visible"
@@ -6920,11 +6890,13 @@ after"""
                       yield _ariaLabel ("Start actions")
                       yield ((fveDropdownMenuTrigger { fveButton { yield ("Start actions": string) } }))
 
-                      yield!
-                          ([ fveDropdownMenuItem {
-                                 yield _href (string (1))
-                                 yield ("First": string)
-                             } ])
+                      yield fveDropdownMenuContent {
+                          yield!
+                              ([ fveDropdownMenuItem {
+                                     yield _href (string (1))
+                                     yield ("First": string)
+                                 } ])
+                      }
 
                       yield _alignment (DropdownMenuAlignment.Start)
                   }
@@ -6946,11 +6918,13 @@ after"""
                           yield _ariaLabel ("First actions")
                           yield ((fveDropdownMenuTrigger { fveButton { yield ("First actions": string) } }))
 
-                          yield!
-                              ([ fveDropdownMenuItem {
-                                     yield _href (string (1))
-                                     yield ("First": string)
-                                 } ])
+                          yield fveDropdownMenuContent {
+                              yield!
+                                  ([ fveDropdownMenuItem {
+                                         yield _href (string (1))
+                                         yield ("First": string)
+                                     } ])
+                          }
                       }
 
                       fveDropdownMenu {
@@ -6958,11 +6932,13 @@ after"""
                           yield _ariaLabel ("Second actions")
                           yield ((fveDropdownMenuTrigger { fveButton { yield ("Second actions": string) } }))
 
-                          yield!
-                              ([ fveDropdownMenuItem {
-                                     yield _href (string (2))
-                                     yield ("Second": string)
-                                 } ])
+                          yield fveDropdownMenuContent {
+                              yield!
+                                  ([ fveDropdownMenuItem {
+                                         yield _href (string (2))
+                                         yield ("Second": string)
+                                     } ])
+                          }
                       }
                   }
                   |> Render.toString
@@ -7023,11 +6999,13 @@ after"""
                           yield _id ("missing-trigger")
                           yield _ariaLabel ("Missing trigger")
 
-                          yield!
-                              ([ fveDropdownMenuItem {
-                                     yield _href (string (1))
-                                     yield ("Item": string)
-                                 } ])
+                          yield fveDropdownMenuContent {
+                              yield!
+                                  ([ fveDropdownMenuItem {
+                                         yield _href (string (1))
+                                         yield ("Item": string)
+                                     } ])
+                          }
                       }
                       |> ignore)
                   "DropdownMenu requires an explicit trigger"
@@ -7048,6 +7026,7 @@ after"""
                       fveDropdownMenu {
                           _id "empty-content"
                           fveDropdownMenuTrigger { fveButton { "Empty content" } }
+                          fveDropdownMenuContent { () }
                       }
                       |> ignore)
                   "DropdownMenu content cannot be empty"
@@ -7059,19 +7038,19 @@ after"""
                   "href=\"/components/dropdown-menu#usage\""
                   "Docs menu uses a real local typed destination"
 
-              let patchedHtml = Docs.ComponentPages.DropdownMenu.View.patchedDropdownMenuRegion |> Render.toString
+              let patchedHtml = Docs.ComponentPages.DropdownMenu.View.actionContent true |> Render.toString
 
               Expect.stringContains
                   patchedHtml
-                  "id=\"components-dropdown-menu-region\""
-                  "Docs patch preserves the stable menu region"
+                  "id=\"components-menu-actions-content\""
+                  "Docs patch targets the menu content"
 
               Expect.stringContains
                   patchedHtml
                   "Review refreshed actions"
                   "Docs patch changes server-rendered menu content"
 
-              Expect.stringContains patchedHtml "role=\"status\"" "Docs patch reports its completed server update"
+              Expect.isFalse (patchedHtml.Contains("aria-haspopup")) "Docs patch leaves the trigger mounted"
               Expect.isFalse (patchedHtml.Contains("Refresh actions")) "Docs patch replaces the initiating command"
           }
 
@@ -7102,7 +7081,7 @@ after"""
                           fveSelectContent {
                               for value, label, disabled in
                                   ([ ("active", "Active", false); ("disabled", "Disabled", true) ]) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -7188,7 +7167,7 @@ after"""
                                   ([ ("daily", "Daily", false)
                                      ("weekly", "Weekly", false)
                                      ("monthly", "Monthly", false) ]) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -7219,7 +7198,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in ([ ("csv", "CSV", false) ]) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -7264,7 +7243,7 @@ after"""
 
               Expect.stringContains
                   basic.source
-                  "fveChoiceItem {
+                  "fveSelectItem {
                 "
                   "items are explicit, not auto-generated"
 
@@ -7369,7 +7348,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in (options) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value ((string) (value))
                                       _label label
                                       _disabled disabled
@@ -7460,7 +7439,7 @@ after"""
                               _emptyMessage "No local accounts"
 
                               for value, label, disabled in (options) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value ((string) (value))
                                       _label label
                                       _disabled disabled
@@ -7492,7 +7471,7 @@ after"""
                               fveSelectFooter { button { _type "button"; "Retry" } }
 
                               for value, label, disabled in ([]) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value ((string) (value))
                                       _label label
                                       _disabled disabled
@@ -7522,7 +7501,7 @@ after"""
                               _loadingMessage "Loading accounts"
 
                               for value, label, disabled in ([]) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value ((string) (value))
                                       _label label
                                       _disabled disabled
@@ -7552,7 +7531,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in (options) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value ((string) (value))
                                       _label label
                                       _disabled disabled
@@ -7600,7 +7579,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in ([ ("operating", "Operating", false) ]) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -7811,14 +7790,16 @@ after"""
                           yield _ariaLabel ("View")
                           yield ((fveDropdownMenuTrigger { fveButton { yield ("View": string) } }))
 
-                          yield!
-                              ([ fveDropdownMenuItem {
-                                     yield _dataOn ("click", "$compact = !$compact")
-                                     yield _role "menuitemradio"
-                                     yield ("Compact": string)
-                                     yield _ariaChecked (((not isChecked)))
-                                     yield _ariaChecked ((isChecked))
-                                 } ])
+                          yield fveDropdownMenuContent {
+                              yield!
+                                  ([ fveDropdownMenuItem {
+                                         yield _dataOn ("click", "$compact = !$compact")
+                                         yield _role "menuitemradio"
+                                         yield ("Compact": string)
+                                         yield _ariaChecked (((not isChecked)))
+                                         yield _ariaChecked ((isChecked))
+                                     } ])
+                          }
                       }
                       |> Render.toString
 
@@ -7931,7 +7912,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in (options) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -7955,7 +7936,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in (options) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -8068,7 +8049,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in ([ ("active", "Active", false) ]) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled
@@ -8137,7 +8118,7 @@ after"""
 
                           fveSelectContent {
                               for value, label, disabled in ([ ("operating", "Operating", false) ]) do
-                                  fveChoiceItem {
+                                  fveSelectItem {
                                       _value (value)
                                       _label label
                                       _disabled disabled

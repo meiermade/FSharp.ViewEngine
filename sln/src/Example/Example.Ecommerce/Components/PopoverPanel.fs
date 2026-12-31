@@ -13,7 +13,8 @@ module internal PopoverPanel =
         let placement =
             [ for name in Option.toList anchor do $"position-anchor:{name}"
               $"position-area:{area}"
-              "position-try-fallbacks:flip-block, flip-inline, flip-block flip-inline"
+              if area = "block-end span-all" then "position-try-fallbacks:flip-block, span-all"
+              else "position-try-fallbacks:flip-block, flip-inline, flip-block flip-inline"
               if style <> "" then style ]
         [ _popover "auto"
           _style (String.concat ";" placement)

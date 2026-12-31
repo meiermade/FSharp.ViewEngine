@@ -102,8 +102,8 @@ module View =
             fveDialog {
                 _id "new-file-dialog"; _label "New file"
                 form {
-                    _id "new-file-form"; _method "post"; _action "/components/tree/files"; _class "grid gap-3"
-                    _dataOn ("submit", "@post(el.action, {contentType:'form', retry:'never'})")
+                    _id "new-file-form"; _class "grid gap-3"
+                    _dataOn ("submit", "@post('/components/tree/files', {contentType:'form', retry:'never'})")
                     _dataIndicator ("_creating_file", ["root"])
                     fveLabel { _for "file-folder"; "Folder" }
                     fveInput { _id "file-folder"; _name "folder"; _readonly true }

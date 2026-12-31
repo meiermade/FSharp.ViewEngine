@@ -43,7 +43,7 @@ test('nonce CSP permits canonical controls but blocks unauthorized scripts @cros
   nonce(response!.headers()['content-security-policy']);
   await expect(page.getByRole('heading', { name: 'View accounts', exact: true, level: 1 })).toBeVisible();
   await page.locator('#template-document-theme-trigger').click();
-  await page.locator('#template-document-theme-menu').getByRole('menuitemradio', { name: 'Dark', exact: true }).click();
+  await page.getByRole('listbox', { name: 'Choose color theme' }).getByRole('option', { name: 'Dark', exact: true }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   await page.getByRole('button', { name: /^Review state:/ }).click();
   await page.getByRole('menuitem', { name: 'Assets', exact: true }).click();

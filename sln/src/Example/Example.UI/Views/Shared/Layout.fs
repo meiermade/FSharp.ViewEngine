@@ -113,48 +113,36 @@ module Layout =
         }
 
     let private documentationTheme () =
-        let signal = "_documentation_mode"
-
-        div {
-            _dataSignals (signal, ["root"; "ifmissing"], "window.fveColorMode.current()")
-            _dataInit $"${signal} = window.fveColorMode.current()"
-            _dataOn ("fve-color-mode", ["window"], $"${signal} = window.fveColorMode.current()")
-
-            fveDropdownMenu {
-                _id "template-document-theme"
-
-                fveDropdownMenuTrigger {
-                    fveButton {
-                        _variant ButtonVariant.Ghost
-                        _ariaLabel "Choose color theme"
-                        _data ("fve-hint", "")
-                        _padding Padding.Uniform
-
-                        span {
-                            _class "inline-flex dark:hidden"
-                            fveIcon { _name IconName.Sun; _variant IconVariant.Mini }
-                        }
-                        span {
-                            _class "hidden dark:inline-flex"
-                            fveIcon { _name IconName.Moon; _variant IconVariant.Mini }
-                        }
+        let sync = "const input = el.querySelector('input'); const mode = window.fveColorMode.current(); if (input.value !== mode) { input.value = mode; input.dispatchEvent(new Event('input', {bubbles:true})) }"
+        fveSelect {
+            _id "template-document-theme-trigger"
+            _ariaLabel "Choose color theme"
+            _value "system"
+            _position SelectPosition.TriggerEnd
+            _dataInit sync
+            _dataOn ("fve-color-mode", ["window"], sync)
+            _dataOn ("fve-select-change", "window.fveColorMode.set(evt.detail.value)")
+            fveSelectTrigger {
+                fveButton {
+                    _variant ButtonVariant.Ghost
+                    _data ("fve-hint", "")
+                    _padding Padding.Uniform
+                    span {
+                        _class "inline-flex dark:hidden"
+                        fveIcon { _name IconName.Sun; _variant IconVariant.Mini }
+                    }
+                    span {
+                        _class "hidden dark:inline-flex"
+                        fveIcon { _name IconName.Moon; _variant IconVariant.Mini }
                     }
                 }
-
-                for mode, caption in [ ColorMode.System, "System"; ColorMode.Light, "Light"; ColorMode.Dark, "Dark" ] do
-                    let value = ColorMode.value mode
-                    let initial = mode = ColorMode.System
-                    fveDropdownMenuItem {
-                        _role "menuitemradio"
-                        _ariaChecked initial
-                        _dataAttr ("aria-checked", $"${signal} == '{value}' ? 'true' : 'false'")
-                        _dataOn ("click", $"window.fveColorMode.set('{value}')")
-                        caption
-                    }
+            }
+            fveSelectContent {
+                for value, label in [ "system", "System"; "light", "Light"; "dark", "Dark" ] do
+                    fveSelectItem { _value value; _label label }
             }
         }
 
-    let private chevron = icon IconName.ChevronRight
     let private navigationTrigger dialogId =
         fveDrawerTrigger {
             _ariaControls dialogId
@@ -197,180 +185,68 @@ module Layout =
             content
         }
 
-    let private workspaceChoice (href:string) (name:string) (detail:string) (selected:bool) =
-        fveLink {
-            _href href
-            _variant LinkVariant.Plain
-            _class "group block"
-            fveCard {
-                _size Size.Small
-                _class "group-hover:bg-[var(--fve-surface-hover)]"
-                div {
-                    _class "flex items-center justify-between gap-3"
-                    span {
-                        strong { _class "block text-sm"; name }
-                        span { _class "text-xs text-[var(--fve-muted-text)]"; detail }
-                    }
-                    if selected then fveBadge { "Current" }
-                }
-            }
+    let private workspaceButton (glyph: HtmlElement) (label: string) =
+        fveButton {
+            _variant ButtonVariant.Ghost
+            _class "min-h-10 w-full rounded-none! px-4! [&>[data-fve-button-content]]:w-full [&>[data-fve-button-content]]:gap-3"
+            glyph
+            span { _class "min-w-0 flex-1 truncate text-left"; label }
+            icon IconName.ChevronDown
         }
 
-    let private workspaceSelector navId current (query: Query) =
-        let workspace = query.workspace
+    let private workspaceSelector navId page (query: Query) =
+        let selected = query.workspaceSelection
+        let destination selection = applicationHref { query with workspaceSelection = selection } page
 
-        let destination (selected: Workspace) =
-            workspaceUrl current selected
-            + (if query.specification then
-                   querySuffix
-                       [ yield "specState", query.specState
-                         if query.resource <> "" then
-                             yield "resource", query.resource
-                         if query.appMode then
-                             yield "appMode", "1"
-                         if query.fixture then
-                             yield "fveFixture", "product" ]
-               elif query.embedded then
-                   "&embedded=1"
-               else
-                   "")
-
-        let organizationDialog =
-            fveDialog {
-                _id (navId + "-organizations")
-                _label "Change organization"
-
+        let group (title: string) settings (choices: (string * WorkspaceSelection * bool) list) =
+            Html.section {
+                _ariaLabel title
                 div {
-                    _class "grid gap-3"
-
-                    for organization in query.catalog.organizations do
-                        let selected =
-                            workspaceFromStrings query.catalog
-                                organization.id
-                                "production"
-                                (if organization.id = workspace.organization.id then
-                                     workspace.ledger.id
-                                 else
-                                     "")
-
-                        workspaceChoice (destination selected) organization.name
-                            (organization.role + " · " + selected.ledger.name)
-                            (organization.id = workspace.organization.id)
-
-                    link (applicationHref query ApplicationPage.ProfileOrganizations) "Manage organizations"
+                    _class "flex flex-wrap items-center justify-between gap-x-3 px-2 text-xs"
+                    h3 { _class "font-semibold uppercase text-[var(--fve-muted-text)]"; title }
+                    match settings with
+                    | Some ((label: string), page) ->
+                        fveLink { _href (applicationHref query page); _ariaLabel label; "Settings" }
+                    | None -> ()
                 }
-
-                _description "Choose an organization."
-
-                fveDialogFooter {
-                    fveButton {
-                        _dataOn ("click", $"document.getElementById('{navId}-organizations').close()")
-                        "Cancel"
+                for name, selection, active in choices do
+                    fveLink {
+                        _href (destination selection)
+                        _variant LinkVariant.Ghost
+                        _color Color.Neutral
+                        _class "mt-1 w-full justify-between!"
+                        if active then _ariaCurrent "true"
+                        span { _class "min-w-0 truncate"; name }
+                        if active then icon IconName.Check
                     }
-                }
-
-                _data ("fve-navigation-dialog", "true")
-                _dataOn ("close", ["capture"], $"document.getElementById('{navId}-workspace-trigger')?.focus()")
             }
 
-        let environmentDialog =
-            fveDialog {
-                _id (navId + "-environments")
-                _label "Change environment"
-
-                div {
-                    _class "grid gap-3"
-
-                    for environment in query.catalog.environments do
-                        workspaceChoice (destination { workspace with environment = environment }) environment.name
-                            (if environment.sandbox then "Sandbox" else "Production")
-                            (environment.id = workspace.environment.id)
-
-                    link (applicationHref query (ApplicationPage.SettingsSection "environments")) "Manage environments"
-                }
-
-                _description "Choose an environment."
-
-                fveDialogFooter {
-                    fveButton {
-                        _dataOn ("click", $"document.getElementById('{navId}-environments').close()")
-                        "Cancel"
-                    }
-                }
-
-                _data ("fve-navigation-dialog", "true")
-                _dataOn ("close", ["capture"], $"document.getElementById('{navId}-workspace-trigger')?.focus()")
-            }
-
-        div {
+        fvePopover {
+            _id (navId + "-workspace")
             _class "w-full"
-
-            fveDropdownMenu {
-                _id (navId + "-workspace")
-                _ariaLabel ("Open workspace menu: " + workspace.ledger.name)
-
-                fveDropdownMenuTrigger {
-                    _variant ButtonVariant.Outline
-
-                    fun (triggerAttributes: HtmlAttribute list) ->
-                        fveButton {
-                            for attribute in triggerAttributes do
-                                attribute
-
-                            "Open workspace menu: " + workspace.ledger.name
-                        }
-                }
-
-                _alignment DropdownMenuAlignment.Start
-
-                fveDropdownMenuGroup {
-                    _label "Ledger"
-
-                    for ledger in
-                        query.catalog.ledgers
-                        |> List.filter (fun ledger -> ledger.organizationId = workspace.organization.id) do
-                        fveDropdownMenuItem {
-                            _href (destination { workspace with ledger = ledger })
-                            ledger.name
-
-                            if ledger.id = workspace.ledger.id then
-                                fveDropdownMenuItemTrailing { icon IconName.Check }
-                        }
-                }
-
-                fveDropdownMenuSeparator { () }
-
-                fveDropdownMenuItem {
-                    _dataOn ("click", $"document.getElementById('{navId}-organizations').showModal()")
-                    "Organization"
-                    _description workspace.organization.name
-                    fveDropdownMenuItemLeading { organizationIcon }
-                    fveDropdownMenuItemTrailing { chevron }
-                }
-
-                fveDropdownMenuItem {
-                    _dataOn ("click", $"document.getElementById('{navId}-environments').showModal()")
-                    "Environment"
-                    _description workspace.environment.name
-                    fveDropdownMenuItemLeading {
-                        icon IconName.ServerStack
-                    }
-                    fveDropdownMenuItemTrailing { chevron }
-                }
+            _focusOnOpen true
+            fvePopoverTrigger {
+                _ariaLabel ("Switch workspace: " + selected.ledger.name)
+                workspaceButton (icon IconName.Squares2x2) selected.ledger.name
             }
-            |> fun menu ->
-                fveSideNavRow {
-                    _label workspace.ledger.name
-
-                    fveSideNavLeading {
-                        icon IconName.Squares2x2
-                    }
-
-                    menu
-                }
-
-            organizationDialog
-            environmentDialog
+            fvePopoverContent {
+                _class "grid grid-cols-1 w-72! max-w-[calc(100vw-1rem)] gap-3 p-2! ms-2! [position-try-fallbacks:flip-block,span-all]!"
+                _dataOn ("click", "if (evt.target.closest('a') && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey && !evt.altKey) el.hidePopover()")
+                group "Organizations" (Some ("Organization settings", ApplicationPage.SettingsSection "general"))
+                    [ for org in query.catalog.organizations do
+                          let active = org.id = selected.organization.id
+                          let next = if active then selected else workspaceFromStrings query.catalog org.id "" ""
+                          org.name, next, active ]
+                fveSeparator { () }
+                group "Workspaces" (Some ("Workspace settings", ApplicationPage.Workspace selected.workspace.id))
+                    [ for space in query.catalog.workspaces do
+                          space.name, { selected with workspace = space }, space.id = selected.workspace.id ]
+                fveSeparator { () }
+                group "Ledgers" None
+                    [ for ledger in query.catalog.ledgers do
+                          if ledger.organizationId = selected.organization.id then
+                              ledger.name, { selected with ledger = ledger }, ledger.id = selected.ledger.id ]
+            }
         }
 
     let private personalPage =
@@ -384,7 +260,7 @@ module Layout =
             match page with
             | ApplicationPage.Settings
             | ApplicationPage.SettingsSection _
-            | ApplicationPage.Environment _ -> true
+            | ApplicationPage.Workspace _ -> true
             | _ -> false
 
         fragment {
@@ -411,38 +287,25 @@ module Layout =
     let private organizationSelector navId page (query: Query) =
         fveDropdownMenu {
             _id (navId + "-organization")
-            _ariaLabel ("Change organization: " + query.workspace.organization.name)
+            _ariaLabel ("Change organization: " + query.workspaceSelection.organization.name)
 
-            fveDropdownMenuTrigger {
-                _variant ButtonVariant.Outline
-
-                fun (triggerAttributes: HtmlAttribute list) ->
-                    fveButton {
-                        for attribute in triggerAttributes do
-                            attribute
-
-                        "Change organization: " + query.workspace.organization.name
-                    }
-            }
+            _class "w-full"
+            fveDropdownMenuTrigger { workspaceButton organizationIcon query.workspaceSelection.organization.name }
 
             _alignment DropdownMenuAlignment.Start
 
-            for organization in query.catalog.organizations do
-                fveDropdownMenuItem {
-                    _href (applicationHref (organizationQuery query organization.id) page)
-                    _description organization.role
-                    organization.name
+            fveDropdownMenuContent {
+                for organization in query.catalog.organizations do
+                    fveDropdownMenuItem {
+                        _href (applicationHref (organizationQuery query organization.id) page)
+                        _description organization.role
+                        organization.name
 
-                    if organization.id = query.workspace.organization.id then
-                        fveDropdownMenuItemTrailing { icon IconName.Check }
-                }
-        }
-        |> fun menu ->
-            fveSideNavRow {
-                _label query.workspace.organization.name
-                fveSideNavLeading { organizationIcon }
-                menu
+                        if organization.id = query.workspaceSelection.organization.id then
+                            fveDropdownMenuItemTrailing { icon IconName.Check }
+                    }
             }
+        }
 
     let private appNavigation navId mobile page (current: string) (query: Query) (settingsKey: string option) =
         let url = applicationHref query
@@ -468,10 +331,10 @@ module Layout =
                 [ for key, label in settingsSections do
                       let glyph =
                           match key with
-                          | "environments" -> IconName.ServerStack
+                          | "workspaces" -> IconName.ServerStack
                           | "users" -> IconName.Users
                           | "api-clients" -> IconName.Key
-                          | "ledgers" -> IconName.BookOpen
+
                           | "billing" -> IconName.CreditCard
                           | _ -> IconName.Cog6Tooth
                       item (ApplicationPage.SettingsSection key) glyph label ]
@@ -481,7 +344,7 @@ module Layout =
                   item ApplicationPage.Transactions IconName.ArrowsRightLeft "Transactions" ]
 
         let header =
-            fveSideNavHeader {
+            fveSideNavTopBar {
                 _label label
 
                 div {
@@ -522,7 +385,7 @@ module Layout =
             | ApplicationPage.EditAccount _
             | ApplicationPage.DeleteAccount _ -> url ApplicationPage.Accounts
             | ApplicationPage.Transaction _ -> url ApplicationPage.Transactions
-            | ApplicationPage.Environment _ -> url (ApplicationPage.SettingsSection "environments")
+            | ApplicationPage.Workspace _ -> url (ApplicationPage.SettingsSection "workspaces")
             | _ -> current
 
         fveSideNav {
@@ -536,11 +399,10 @@ module Layout =
             )
 
             header
-            fveSideNavContent { yield! groups }
             Html._width SideNavWidth.Standard
             _value currentNav
 
-            fveSideNavContext {
+            fveSideNavHeader {
                 if personal || settingsKey.IsSome then
                     div {
                         _class ("flex min-h-10 min-w-0 flex-wrap items-center gap-3 px-4 py-0.5" + if personal then "" else " border-b border-[var(--fve-border)]")
@@ -565,8 +427,9 @@ module Layout =
                 if settingsKey.IsSome then
                     organizationSelector navId page query
                 elif not personal then
-                    workspaceSelector navId (current.Split('?')[0]) query
+                    workspaceSelector navId page query
             }
+            fveSideNavBody { fveTree { yield! groups } }
         }
 
     let private applicationFrame
@@ -718,7 +581,7 @@ module Layout =
         =
         let navigation navId mobile =
             let header =
-                fveSideNavHeader {
+                fveSideNavTopBar {
                     _label name
 
                     div {
@@ -740,7 +603,7 @@ module Layout =
                 _ariaLabel "Documentation"
                 _persistenceKey (name + "-navigation")
                 header
-                fveSideNavContent { yield! sections }
+                fveSideNavBody { fveTree { yield! sections } }
                 _value current
             }
 
@@ -955,7 +818,7 @@ module Layout =
             match page with
             | ApplicationPage.Settings -> Some "general"
             | ApplicationPage.SettingsSection key -> Some key
-            | ApplicationPage.Environment _ -> Some "environments"
+            | ApplicationPage.Workspace _ -> Some "workspaces"
             | _ -> None
 
         let personal = personalPage page
@@ -999,10 +862,10 @@ module Layout =
                       }
                   | _ -> ()
               match page with
-              | ApplicationPage.Environment _ ->
+              | ApplicationPage.Workspace _ ->
                   fveBreadcrumbItem {
-                      _href (url (ApplicationPage.SettingsSection "environments"))
-                      "Environments"
+                      _href (url (ApplicationPage.SettingsSection "workspaces"))
+                      "Workspaces"
                   }
               | _ -> ()
               if page <> ApplicationPage.Home then
@@ -1054,11 +917,11 @@ module Layout =
                         "grid min-w-0 grid-cols-1 gap-6 [overflow-wrap:anywhere]"
                 )
 
-                if not personal && settingsKey.IsNone && query.workspace.environment.sandbox then
+                if not personal && settingsKey.IsNone && query.workspaceSelection.workspace.sandbox then
                     fveNotice {
                         _id (elementId query "template-sandbox")
-                        _label ("Sandbox · " + query.workspace.environment.name)
-                        p { "You are viewing a sandbox environment." }
+                        _label ("Sandbox · " + query.workspaceSelection.workspace.name)
+                        p { "You are viewing a sandbox workspace." }
                         _color Color.Warning
                     }
 

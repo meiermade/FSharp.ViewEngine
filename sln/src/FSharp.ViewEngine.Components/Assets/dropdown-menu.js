@@ -93,6 +93,12 @@ rocket('fve-dropdown-menu', {
     window.addEventListener('pointermove', event => { pointerX = event.clientX; pointerY = event.clientY; }, options);
     window.addEventListener('scroll', () => position?.(), { ...options, capture: true });
     window.addEventListener('resize', () => position?.(), options);
+    host.addEventListener('datastar-scope-children', () => {
+      if (!panel.visible()) return;
+      position?.();
+      // A patch can remove the focused command. Keep arrow navigation inside the open menu.
+      if (document.activeElement === document.body) menu().focus({ preventScroll: true });
+    }, options);
     host.addEventListener('toggle', event => {
       if (event.target === menu() && event.newState === 'closed') { clearPosition(); $$.typeahead = ''; }
     }, { ...options, capture: true });

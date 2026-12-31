@@ -16,12 +16,12 @@ module ViewData =
     type Records = { accounts: Account list; transactions: Transaction list; unchanged: bool }
 
     type Organization = { id: string; name: string; role: string }
-    type Environment = { id: string; name: string; sandbox: bool }
+    type Workspace = { id: string; name: string; sandbox: bool }
     type Ledger = { id: string; name: string; organizationId: string }
-    type Workspace = { organization: Organization; environment: Environment; ledger: Ledger }
+    type WorkspaceSelection = { organization: Organization; workspace: Workspace; ledger: Ledger }
     type Catalog =
-        { organizations: Organization list; environments: Environment list; ledgers: Ledger list
-          defaultWorkspace: Workspace; accountTypes: string list }
+        { organizations: Organization list; workspaces: Workspace list; ledgers: Ledger list
+          defaultWorkspace: WorkspaceSelection; accountTypes: string list }
 
     type Home =
         { account: Account; accountIds: Set<int>; currentBalance: decimal; periodDays: int; comparison: string
@@ -34,28 +34,27 @@ module ViewData =
         { date: string; description: string; fromAccountId: string; toAccountId: string; amount: string; verification: string }
     type ProfileDraft = { name: string; email: string; timeZone: string; dailySummaryTime: string }
     type OrganizationDraft = { name: string; currency: string }
-    type EnvironmentDraft = { environmentId: string; name: string }
+    type WorkspaceDraft = { workspaceId: string; name: string }
 
     [<RequireQualifiedAccess>]
     type ProfileError = InvalidName | InvalidEmail | InvalidTimeZone | InvalidDailySummaryTime
     [<RequireQualifiedAccess>]
     type OrganizationError = InvalidName | InvalidCurrency
     [<RequireQualifiedAccess>]
-    type EnvironmentError = InvalidName
+    type WorkspaceError = InvalidName
 
     let tryAccount (records: Records) id = records.accounts |> List.tryFind (fun row -> row.id = id)
     let tryTransaction (records: Records) id = records.transactions |> List.tryFind (fun row -> row.id = id)
-    let tryEnvironment (catalog: Catalog) id = catalog.environments |> List.tryFind (fun row -> row.id = id)
+    let tryWorkspace (catalog: Catalog) id = catalog.workspaces |> List.tryFind (fun row -> row.id = id)
     let findAccount records id = tryAccount records id |> Option.get
     let findTransaction records id = tryTransaction records id |> Option.get
-    let findEnvironment catalog id = tryEnvironment catalog id |> Option.get
+    let findWorkspace catalog id = tryWorkspace catalog id |> Option.get
 
-    let workspaceFromStrings (catalog: Catalog) organization environment ledger =
+    let workspaceFromStrings (catalog: Catalog) organization workspace ledger =
         let org = catalog.organizations |> List.tryFind (fun row -> row.id = organization) |> Option.defaultValue catalog.defaultWorkspace.organization
-        let env = tryEnvironment catalog environment |> Option.defaultValue catalog.defaultWorkspace.environment
+        let space = tryWorkspace catalog workspace |> Option.defaultValue catalog.defaultWorkspace.workspace
         let ledgers = catalog.ledgers |> List.filter (fun row -> row.organizationId = org.id)
-        let fallback = if org.id = catalog.defaultWorkspace.organization.id then catalog.defaultWorkspace.ledger else List.head ledgers
-        { organization = org; environment = env; ledger = ledgers |> List.tryFind (fun row -> row.id = ledger) |> Option.defaultValue fallback }
+        { organization = org; workspace = space; ledger = ledgers |> List.tryFind (fun row -> row.id = ledger) |> Option.defaultValue ledgers.Head }
 
     let isRoot (account: Account) = account.parentId.IsNone
     let children (records: Records) id = records.accounts |> List.filter (fun row -> row.parentId = Some id)

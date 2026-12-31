@@ -2,7 +2,7 @@ import { test, expect } from '../fixture'
 
 // A URL or content assertion alone also passes on a full document navigation.
 for (const [title, path, destination, selector] of [
-  ['Button search', '/components/button', '/components/icon', 'form[action="/components/icon"] button[type=submit]'],
+  ['Button search', '/components/button', '/components/icon', '#components-button-form-panel-preview button[type=submit]'],
   ['Calendar date', '/components/day-calendar', '/components/page-examples/scheduling', '#calendar-day-events a[href*="view=day"]'],
   ['Transaction deletion', '/examples/application/transactions/203/delete', '/examples/application/transactions', 'button[form="template-delete-record-form"]'],
 ] as const) {

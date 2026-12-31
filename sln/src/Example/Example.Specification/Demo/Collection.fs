@@ -23,7 +23,7 @@ let delete services context (query: Query) page keys =
             match page with
             | ApplicationPage.Accounts -> { query.records with accounts = query.records.accounts |> List.filter (_.id >> keep); unchanged = false }
             | _ -> { query.records with transactions = query.records.transactions |> List.filter (_.id >> keep); unchanged = false }
-        let updated = Session.save services context query.workspace page records selected.Length
+        let updated = Session.save services context query.workspaceSelection page records selected.Length
         { Submission.result "selection-deleted" with updated = Some updated }
 
 let submit services context (query: Query) page field (form: IFormCollection) =
@@ -37,6 +37,6 @@ let submit services context (query: Query) page field (form: IFormCollection) =
             Some { Submission.result state with selection = selected }
     | "delete-selected" -> Some (delete services context query page keys)
     | "reset-records" ->
-        let updated = Session.reset services context query.workspace page
+        let updated = Session.reset services context query.workspaceSelection page
         Some { Submission.result "selection-reset" with updated = Some updated }
     | _ -> None

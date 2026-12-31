@@ -121,16 +121,18 @@ module internal TransactionTable =
 
                                   }
 
-                                  fveDropdownMenuItem {
-                                      _href (
-                                          collectionHref
-                                              { query with
-                                                  overlayFrom = "transactions" }
-                                              (ApplicationPage.DeleteTransaction transaction.id)
-                                      )
+                                  fveDropdownMenuContent {
+                                      fveDropdownMenuItem {
+                                          _href (
+                                              collectionHref
+                                                  { query with
+                                                      overlayFrom = "transactions" }
+                                                  (ApplicationPage.DeleteTransaction transaction.id)
+                                          )
 
-                                      _color Color.Error
-                                      "Delete transaction"
+                                          _color Color.Error
+                                          "Delete transaction"
+                                      }
                                   }
                               }
                           }

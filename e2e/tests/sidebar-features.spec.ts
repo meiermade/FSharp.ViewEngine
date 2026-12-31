@@ -1,16 +1,16 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-test('SideNav slots distinguish links and menus and preserve avatar-sized profile content', async ({ page }) => {
+test('SideNav composes a workspace picker and a fixed profile link', async ({ page }) => {
   await page.goto('/components/side-nav')
   const preview = page.locator('#components-side-nav-slots-panel-preview')
   const settings = preview.getByRole('link', { name: 'Settings', exact: true })
   const profileNav = page.locator('#components-side-nav-profile-panel-preview')
-  const profile = profileNav.locator('[data-fve-side-nav-context]').getByRole('link', { name: 'Andrew Meier andrew@meiermade.com', exact: true })
+  const profile = profileNav.getByRole('link', { name: 'Andrew Meier andrew@meiermade.com', exact: true })
   await expect(preview.getByRole('navigation').getByRole('link', { name: 'Settings', exact: true })).toBeVisible()
   await expect(settings.locator('svg')).toHaveCount(1) // Leading gear only, no disclosure icon.
   await expect(profile.locator('svg')).toHaveCount(0)
-  await expect(profile).toHaveAttribute('href', '/examples/application/profile')
+  await expect(profile).toHaveAttribute('href', '#')
   await expect(profile.getByText('Andrew Meier', { exact: true })).toHaveCSS('font-size', '14px')
   await expect(profile.getByText('andrew@meiermade.com', { exact: true })).toHaveCSS('font-size', '12px')
   const avatar = profile.getByText('AM', { exact: true }).locator('..')
@@ -36,14 +36,67 @@ test('SideNav slots distinguish links and menus and preserve avatar-sized profil
     range.selectNodeContents(node!)
     return [icon.x + icon.width / 2, range.getBoundingClientRect().left]
   })))
-  expect(columns[1]).toEqual(columns[0])
-  expect(columns[2]).toEqual(columns[0])
+  for (const [icon, label] of columns.slice(1)) {
+    expect(icon).toBeCloseTo(columns[0][0], 2)
+    expect(label).toBeCloseTo(columns[0][1], 2)
+  }
   await workspace.focus()
   await page.keyboard.press('Enter')
-  await expect(preview.getByRole('menuitem', { name: 'Jordan', exact: true })).toBeVisible()
+  const picker = preview.getByRole('dialog', { name: 'Choose workspace' })
+  const before = page.url()
+  const position = await workspace.boundingBox()
+  for (const name of ['Testing', 'Organization settings', 'Workspace settings']) {
+    const link = picker.getByRole('link', { name, exact: true })
+    await expect(link).toHaveAttribute('href', '#')
+    await link.click()
+    await expect(page).toHaveURL(before)
+    await expect(picker).toBeVisible()
+  }
+  expect(await workspace.boundingBox()).toEqual(position)
+  // WebKit doesn't focus the link on pointer activation. Start Escape inside the panel.
+  await picker.getByRole('link', { name: 'Workspace settings' }).focus()
   await page.keyboard.press('Escape')
   await expect(workspace).toBeFocused()
   await expect(workspace).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('sibling SideNav trees remember matching branches independently across reload', async ({ page }) => {
+  await page.goto('/components/side-nav?fixtures=1')
+  const nav = page.getByRole('navigation', { name: 'Reports navigation' })
+  const toggles = nav.getByLabel('Toggle Reports section')
+  const monthly = nav.getByRole('link', { name: 'Monthly' })
+  const yearly = nav.getByRole('link', { name: 'Yearly' })
+  await toggles.first().click()
+  await expect(monthly).toBeVisible()
+  await page.reload()
+  await expect(monthly).toBeVisible()
+  await expect(yearly).toBeHidden()
+  await toggles.first().click()
+  await toggles.last().click()
+  await page.reload()
+  await expect(yearly).toBeVisible()
+  await expect(monthly).toBeHidden()
+})
+
+test('only the SideNav body scrolls when space is limited @cross-browser', async ({ page }) => {
+  await page.goto('/components/side-nav')
+  for (const id of ['slot-navigation', 'profile-navigation']) {
+    const sidebar = page.locator(`#${id}`)
+    await sidebar.evaluate(el => { el.style.height = '11rem' })
+    await sidebar.scrollIntoViewIfNeeded()
+    const body = sidebar.getByRole('navigation')
+    const bar = sidebar.getByText('Workspace', { exact: true }).first()
+    const fixed = id === 'slot-navigation'
+      ? sidebar.getByRole('button', { name: 'Choose workspace' })
+      : sidebar.getByRole('link', { name: /Andrew Meier/ })
+    const positions = () => Promise.all([bar.boundingBox(), fixed.boundingBox()])
+    await expect(fixed).toBeInViewport({ ratio: 0.99 })
+    const initial = await positions()
+    await body.evaluate(el => { el.scrollTop = el.scrollHeight })
+    expect(await body.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+    await expect(body.getByRole('link', { name: 'Settings' })).toBeInViewport({ ratio: 0.99 })
+    expect(await positions()).toEqual(initial)
+  }
 })
 
 test('SideNav nested groups, badges, and item actions remain distinct @cross-browser', async ({ page }) => {

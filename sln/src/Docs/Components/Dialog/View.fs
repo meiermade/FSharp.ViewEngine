@@ -117,8 +117,6 @@ module View =
 
         form {
             _id $"{dialogId}-content"
-            _method "post"
-            _action "/components/dialogs/confirm"
             _dataIndicator (requestSignal, ["root"])
 
             _dataOn (

@@ -69,9 +69,9 @@ module View =
 
     let private resourcePage (query: Query) (state: State) =
         match query.resource, state.page with
-        | id, ApplicationPage.Environment _ when tryEnvironment query.catalog id |> Option.isSome -> ApplicationPage.Environment id
-        | id, ApplicationPage.EditEnvironment _ when tryEnvironment query.catalog id |> Option.isSome ->
-            ApplicationPage.EditEnvironment id
+        | id, ApplicationPage.Workspace _ when tryWorkspace query.catalog id |> Option.isSome -> ApplicationPage.Workspace id
+        | id, ApplicationPage.EditWorkspace _ when tryWorkspace query.catalog id |> Option.isSome ->
+            ApplicationPage.EditWorkspace id
         | _ ->
             match Int32.TryParse query.resource, state.page with
             | (true, id), ApplicationPage.Account _ when tryAccount query.records id |> Option.isSome -> ApplicationPage.Account id
@@ -103,11 +103,11 @@ module View =
             specification = true
             embedded = false
             specState = state.key
-            workspace =
+            workspaceSelection =
                 workspaceFromStrings query.catalog
-                    (parameter "organization" query.workspace.organization.id)
-                    (parameter "environment" query.workspace.environment.id)
-                    (parameter "ledger" query.workspace.ledger.id)
+                    (parameter "organization" query.workspaceSelection.organization.id)
+                    (parameter "workspace" query.workspaceSelection.workspace.id)
+                    (parameter "ledger" query.workspaceSelection.ledger.id)
             search = choose query.search "" authored.search
             accountType = choose query.accountType "all" authored.accountType
             sort = choose query.sort "name" authored.sort
@@ -211,7 +211,7 @@ if (url.origin === location.origin && url.pathname.startsWith('/examples/specifi
             specUrl
                 step.key
                 { Fixtures.query () with
-                    workspace = query.workspace
+                    workspaceSelection = query.workspaceSelection
                     returnWorkspace = query.returnWorkspace }
                 step.states.Head.key
                 query.appMode
@@ -239,7 +239,7 @@ if (url.origin === location.origin && url.pathname.startsWith('/examples/specifi
                             resource = (if state.page = selected.page then query.resource else "") }
                     else
                         { Fixtures.query () with
-                            workspace = query.workspace
+                            workspaceSelection = query.workspaceSelection
                             appMode = query.appMode
                             returnWorkspace = query.returnWorkspace
                             overlayFrom = query.overlayFrom }
@@ -307,7 +307,7 @@ if (url.origin === location.origin && url.pathname.startsWith('/examples/specifi
                              "/examples/specification"
                          else
                              "/examples/specification/" + key)
-                        query.workspace
+                        query.workspaceSelection
                 )
 
                 label
@@ -317,7 +317,7 @@ if (url.origin === location.origin && url.pathname.startsWith('/examples/specifi
             fveTreeBranch {
                 match landing with
                 | None -> fveTreeLabelItem { label }
-                | Some key -> fveTreeLinkItem { _href (workspaceUrl ("/examples/specification/" + key) query.workspace); label }
+                | Some key -> fveTreeLinkItem { _href (workspaceUrl ("/examples/specification/" + key) query.workspaceSelection); label }
                 fveTreeBranchContent {
                     for key, title in children do item key title
                 }
@@ -387,7 +387,7 @@ if (url.origin === location.origin && url.pathname.startsWith('/examples/specifi
                      "/examples/specification"
                  else
                      "/examples/specification/" + page)
-                query.workspace
+                query.workspaceSelection
 
         let href key =
             workspaceUrl
@@ -395,7 +395,7 @@ if (url.origin === location.origin && url.pathname.startsWith('/examples/specifi
                      "/examples/specification"
                  else
                      "/examples/specification/" + key)
-                query.workspace
+                query.workspaceSelection
 
         let crumbs =
             [ fveBreadcrumbItem {
@@ -447,7 +447,7 @@ if (url.origin === location.origin && url.pathname.startsWith('/examples/specifi
             (Some(title page, description))
             (fragment {
                 Layout.documentationSearch "Search specification"
-                    [ "Specification", navigation |> List.map (fun (href, label) -> workspaceUrl href query.workspace, label) ]
+                    [ "Specification", navigation |> List.map (fun (href, label) -> workspaceUrl href query.workspaceSelection, label) ]
                 yield! query.topBarActions
             })
             contents

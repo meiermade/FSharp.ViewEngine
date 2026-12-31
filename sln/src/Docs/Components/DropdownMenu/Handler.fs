@@ -17,7 +17,7 @@ open Docs.Common.Handler
 module Handler =
 
     let private componentDropdownMenuPatch: HttpHandler =
-        let html = Docs.ComponentPages.DropdownMenu.View.patchedDropdownMenuRegion |> Render.toString
+        let html = Docs.ComponentPages.DropdownMenu.View.actionContent true |> Render.toString
 
         setHttpHeader "Content-Type" "text/html; charset=utf-8"
         >=> setBodyFromString html

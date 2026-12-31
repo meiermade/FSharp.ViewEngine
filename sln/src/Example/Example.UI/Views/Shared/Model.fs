@@ -13,17 +13,16 @@ module Model =
     let date (value: DateOnly) =
         value.ToString("MMM d, yyyy", CultureInfo.GetCultureInfo "en-US")
 
-    let workspaceQuery (workspace: Workspace) =
-        $"organization={Uri.EscapeDataString workspace.organization.id}&environment={Uri.EscapeDataString workspace.environment.id}&ledger={Uri.EscapeDataString workspace.ledger.id}"
+    let workspaceQuery (selected: WorkspaceSelection) =
+        $"organization={Uri.EscapeDataString selected.organization.id}&workspace={Uri.EscapeDataString selected.workspace.id}&ledger={Uri.EscapeDataString selected.ledger.id}"
 
     let workspaceUrl path workspace = path + "?" + workspaceQuery workspace
 
     let settingsSections =
         [ "general", "General"
-          "environments", "Environments"
+          "workspaces", "Workspaces"
           "users", "Users"
           "api-clients", "API clients"
-          "ledgers", "Ledgers"
           "billing", "Billing" ]
 
     [<RequireQualifiedAccess>]
@@ -41,8 +40,8 @@ module Model =
         | Settings
         | SettingsSection of string
         | EditOrganization
-        | Environment of string
-        | EditEnvironment of string
+        | Workspace of string
+        | EditWorkspace of string
         | Profile
         | EditProfile
         | ProfileOrganizations
@@ -62,8 +61,8 @@ module Model =
         | ApplicationPage.Settings -> "/examples/application/settings"
         | ApplicationPage.SettingsSection key -> "/examples/application/settings/" + key
         | ApplicationPage.EditOrganization -> "/examples/application/settings/general/edit"
-        | ApplicationPage.Environment id -> "/examples/application/settings/environments/" + id
-        | ApplicationPage.EditEnvironment id -> "/examples/application/settings/environments/" + id + "/edit"
+        | ApplicationPage.Workspace id -> "/examples/application/settings/workspaces/" + id
+        | ApplicationPage.EditWorkspace id -> "/examples/application/settings/workspaces/" + id + "/edit"
         | ApplicationPage.Profile -> "/examples/application/profile"
         | ApplicationPage.EditProfile -> "/examples/application/profile/edit"
         | ApplicationPage.ProfileOrganizations -> "/examples/application/profile/organizations"
@@ -74,7 +73,7 @@ module Model =
         | Transaction of TransactionDraft
         | Profile of ProfileDraft
         | Organization of OrganizationDraft
-        | Environment of EnvironmentDraft
+        | Workspace of WorkspaceDraft
     // Collection choice values use comma-separated keys; an empty list (or legacy "all") is unrestricted.
     let filterValues (value: string) =
         value.Split(',', StringSplitOptions.RemoveEmptyEntries)
@@ -96,7 +95,7 @@ module Model =
           state: string
           embedded: bool
           catalog: Catalog
-          workspace: Workspace
+          workspaceSelection: WorkspaceSelection
           account: string
           parent: string
           range: string
@@ -114,7 +113,7 @@ module Model =
           topBarActions: HtmlElement list
           overlayFrom: string
           editorDraft: EditorDraft option
-          returnWorkspace: Workspace option
+          returnWorkspace: WorkspaceSelection option
           records: Records
           selection: string list
           notification: CollectionNotification option
@@ -122,7 +121,7 @@ module Model =
           home: Home option
           profileValidation: ProfileError option
           organizationValidation: OrganizationError option
-          environmentValidation: EnvironmentError option }
+          workspaceValidation: WorkspaceError option }
 
     let defaultQuery (catalog: Catalog) =
         { search = ""
@@ -131,7 +130,7 @@ module Model =
           state = ""
           embedded = false
           catalog = catalog
-          workspace = catalog.defaultWorkspace
+          workspaceSelection = catalog.defaultWorkspace
           account = "all"
           parent = ""
           range = "90"
@@ -157,7 +156,7 @@ module Model =
           home = None
           profileValidation = None
           organizationValidation = None
-          environmentValidation = None }
+          workspaceValidation = None }
 
     let homeData (query: Query) =
         query.home |> Option.defaultWith (fun () -> invalidArg "query" "The host must supply the Home read model.")
@@ -175,21 +174,21 @@ module Model =
         match query.editorDraft with
         | Some(EditorDraft.Organization draft) -> draft
         | _ ->
-            { name = (if query.state = "invalid" then "" else query.workspace.organization.name)
+            { name = (if query.state = "invalid" then "" else query.workspaceSelection.organization.name)
               currency = "USD" }
 
-    let environmentRequest (query: Query) id : EnvironmentDraft =
+    let workspaceRequest (query: Query) id : WorkspaceDraft =
         match query.editorDraft with
-        | Some(EditorDraft.Environment draft) -> draft
+        | Some(EditorDraft.Workspace draft) -> draft
         | _ ->
-            let environment = findEnvironment query.catalog id
-            { environmentId = environment.id; name = if query.state = "invalid" then "" else environment.name }
+            let workspace = findWorkspace query.catalog id
+            { workspaceId = workspace.id; name = if query.state = "invalid" then "" else workspace.name }
 
     let backgroundPage (query: Query) =
         function
         | ApplicationPage.EditProfile -> ApplicationPage.Profile
         | ApplicationPage.EditOrganization -> ApplicationPage.SettingsSection "general"
-        | ApplicationPage.EditEnvironment id -> ApplicationPage.Environment id
+        | ApplicationPage.EditWorkspace id -> ApplicationPage.Workspace id
         | ApplicationPage.CreateAccount when query.overlayFrom <> "accounts" ->
             query.records.accounts |> List.tryFind (fun row -> string row.id = query.parent)
             |> Option.map (fun row -> ApplicationPage.Account row.id) |> Option.defaultValue ApplicationPage.Accounts
@@ -260,13 +259,13 @@ module Model =
              else
                  "edit"),
             ""
-        | ApplicationPage.Environment id -> "settings", "environment", id
-        | ApplicationPage.EditEnvironment id ->
+        | ApplicationPage.Workspace id -> "settings", "workspace", id
+        | ApplicationPage.EditWorkspace id ->
             "settings",
             (if outcome = "invalid" then
-                 "environment-invalid"
+                 "workspace-invalid"
              else
-                 "environment-edit"),
+                 "workspace-edit"),
             id
         | ApplicationPage.Profile -> "profile", "default", ""
         | ApplicationPage.EditProfile ->
@@ -280,21 +279,21 @@ module Model =
 
     let returnWorkspacePairs (query: Query) =
         match query.returnWorkspace with
-        | Some workspace ->
-            [ "returnOrganization", workspace.organization.id
-              "returnEnvironment", workspace.environment.id
-              "returnLedger", workspace.ledger.id ]
+        | Some selected ->
+            [ "returnOrganization", selected.organization.id
+              "returnWorkspace", selected.workspace.id
+              "returnLedger", selected.ledger.id ]
         | None -> []
 
     let ledgerReturnQuery (query: Query) =
         { query with
-            workspace = Option.defaultValue query.workspace query.returnWorkspace
+            workspaceSelection = Option.defaultValue query.workspaceSelection query.returnWorkspace
             returnWorkspace = None }
 
     let organizationQuery (query: Query) organizationId =
         { query with
-            workspace = workspaceFromStrings query.catalog organizationId query.workspace.environment.id query.workspace.ledger.id
-            returnWorkspace = Some(Option.defaultValue query.workspace query.returnWorkspace) }
+            workspaceSelection = workspaceFromStrings query.catalog organizationId query.workspaceSelection.workspace.id query.workspaceSelection.ledger.id
+            returnWorkspace = Some(Option.defaultValue query.workspaceSelection query.returnWorkspace) }
 
     let specificationHref workflow state (query: Query) =
         let pairs =
@@ -309,7 +308,7 @@ module Model =
                   yield "fveFixture", "product"
               yield! returnWorkspacePairs query ]
 
-        workspaceUrl ("/examples/specification" + (if workflow = "" then "" else "/" + workflow)) query.workspace
+        workspaceUrl ("/examples/specification" + (if workflow = "" then "" else "/" + workflow)) query.workspaceSelection
         + querySuffix pairs
 
     let applicationHref (query: Query) page =
@@ -317,7 +316,7 @@ module Model =
             let workflow, state, resource = specificationDestination page ""
             specificationHref workflow state { query with resource = resource }
         else
-            workspaceUrl (applicationUrl page) query.workspace
+            workspaceUrl (applicationUrl page) query.workspaceSelection
             + querySuffix (returnWorkspacePairs query)
             + (if query.embedded then "&embedded=1" else "")
 

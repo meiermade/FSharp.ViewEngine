@@ -20,7 +20,7 @@ let selectField (name:string) caption values (current:string) =
         fveSelect {
             _id id; _name name; _value current; _ariaLabel caption
             fveSelectContent {
-                for value, label in values do fveChoiceItem { _value value; text label }
+                for value, label in values do fveSelectItem { _value value; text label }
             }
         }
     }
@@ -73,12 +73,14 @@ let results (get:string -> string) =
 
 let bar (get:string -> string) =
     let sort = sortOrder get
+    let request = "el.searchPending = false; el.pending?.abort(); el.pending = new AbortController(); const headers = el.liveSearch ? {'X-FVE-Search':'1'} : {}; @get(el.action, {contentType:'form', headers, requestCancellation:el.pending, retry:'never'})"
     form {
-        _id "shop-filters"; _method "get"; _action (root + "/shop"); _class "my-6 flex min-w-0 items-center gap-2"
+        _id "shop-filters"; _action (root + "/shop"); _class "my-6 flex min-w-0 items-center gap-2"
         _dataOn("input", "if (evt.target.name === 'q') { el.pending?.abort(); el.searchPending = !evt.isComposing }")
         _dataOn("input", ["debounce.200ms"], "if (el.isConnected && el.searchPending && evt.target.name === 'q') { el.liveSearch = true; try { el.requestSubmit() } finally { el.liveSearch = false } }")
-        _dataOn("change", "if (evt.target.name === 'sort') el.requestSubmit()")
-        _dataOn("submit", "evt.preventDefault(); el.searchPending = false; el.pending?.abort(); el.pending = new AbortController(); const headers = el.liveSearch ? {'X-FVE-Search':'1'} : {}; @get(el.action, {contentType:'form', headers, requestCancellation:el.pending, retry:'never'})")
+        _dataOn("submit", request)
+        _dataOn("fve-filter-change", request)
+        _dataOn("fve-select-change", request)
         div {
             _class "min-w-0 flex-1 sm:max-w-80"
             fveInputGroup {
@@ -92,7 +94,7 @@ let bar (get:string -> string) =
             for f in filters get do
                 fveFilterField {
                     _name f.key; _label f.label; _multiple true; _values (chosen get f)
-                    for value in f.options do fveChoiceItem { _value value; Html.text value }
+                    for value in f.options do fveFilterItem { _value value; Html.text value }
                 }
         }
         div {

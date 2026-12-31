@@ -87,6 +87,10 @@ module internal Tree =
     let private rows owner current selected (hidden:HtmlAttribute list) (items:Node list) =
         let icons = hasIcons items
         let navigation = Option.isSome owner
+        let groupPrefix =
+            match owner with
+            | Some (_, index) when index > 0 -> $"tree-{index}:"
+            | _ -> ""
         let isCurrent (item:Node) =
             match current with
             | Some href -> item.Destination = Some href
@@ -98,7 +102,7 @@ module internal Tree =
             let parent = item.Branch.IsSome
             let id =
                 ComponentElement.value "id" (if parent then branchAttrs else item.Attributes)
-                |> Option.orElseWith (fun () -> owner |> Option.map (fun name -> name + "-item-" + path))
+                |> Option.orElseWith (fun () -> owner |> Option.map (fun (name, _) -> name + "-item-" + path))
             let contentId = ComponentElement.value "id" item.Content |> Option.orElseWith (fun () -> id |> Option.map (fun key -> key + "-children"))
             let customToggle = item.Parts.ContainsKey "collapsed"
             let expanded = attr "expanded" = Some "true" || containsCurrent item
@@ -203,7 +207,7 @@ module internal Tree =
                             for key in Option.toList id do _id (key + "-group")
                             for a in ComponentHtml.safeAttributes ["id";"expanded";"expanded-signal";"aria-label"] branchAttrs do a
                             if navigation then
-                                _data ("fve-side-nav-group", attr "id" |> Option.defaultValue (path + ":" + item.Label))
+                                _data ("fve-side-nav-group", attr "id" |> Option.defaultValue (groupPrefix + path + ":" + item.Label))
                                 _data ("fve-side-nav-default-open", if expanded then "true" else "false")
                             for signal in attr "expanded-signal" |> Option.toList do
                                 _data ("fve-side-nav-external", "")
@@ -236,7 +240,7 @@ module internal Tree =
         if items.IsEmpty then invalidArg "children" "A tree branch requires children."
         BranchContent(attrs,items,fun () -> ComponentElement.render "ul" [_class guide; _role "list"] attrs (rows None None None [] items)) :> HtmlElement
 
-    let render (owner:string option) current hidden (name:string) attrs items =
+    let render (owner:(string * int) option) current hidden (name:string) attrs items =
         let search = ComponentElement.value "searchable" attrs = Some "true"
         ComponentElement.render "fve-tree" [_class "block min-w-0"] (ComponentHtml.safeAttributes ["searchable";"aria-label"] attrs) [
             if search then
@@ -252,10 +256,17 @@ module internal Tree =
             if search then p { _hidden true; _role "status"; _class "p-2 text-sm text-[var(--fve-muted-text)]"; "No matching items" }
         ]
 
+    type Element(attrs, items) =
+        inherit HtmlElement()
+        member _.Attributes = attrs
+        member _.Items = items
+        override _.Render writer =
+            (render None None [] (ComponentElement.required "aria-label" attrs) attrs items).Render writer
+
 /// <category>tree</category>
 [<AutoOpen>]
 module TreeDsl =
-    let fveTree = ComponentElementBuilder(fun attrs children -> Tree.render None None [] (ComponentElement.required "aria-label" attrs) attrs (Tree.nodes children))
+    let fveTree = ComponentElementBuilder(fun attrs children -> Tree.Element(attrs, Tree.nodes children) :> HtmlElement)
     let fveTreeSection = ComponentElementBuilder(Tree.section)
     let fveTreeBranch = ComponentElementBuilder(Tree.branch)
     let fveTreeBranchContent = ComponentElementBuilder(Tree.content)

@@ -15,7 +15,7 @@ let submit services context (query: Query) page (form: IFormCollection) =
         let existing = match page with ApplicationPage.EditAccount id -> Some id | _ -> None
         let request: AccountDraft =
             { existingAccountId = existing; name = form["name"].ToString(); parentId = value "parentId" }
-        let result = Projection.validateAccount (Session.records services context query.workspace) request
+        let result = Projection.validateAccount (Session.records services context query.workspaceSelection) request
         let state =
             match result with
             | Ok _ -> "validated"

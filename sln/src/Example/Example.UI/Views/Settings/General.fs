@@ -25,7 +25,7 @@ module internal SettingsGeneral =
                 (fveDescriptionList {
                     fveDescriptionListItem {
                         _label "Name"
-                        query.workspace.organization.name
+                        query.workspaceSelection.organization.name
                     }
 
                     fveDescriptionListItem {
@@ -35,7 +35,7 @@ module internal SettingsGeneral =
 
                     fveDescriptionListItem {
                         _label "Your role"
-                        query.workspace.organization.role
+                        query.workspaceSelection.organization.role
                     }
 
                     _columns DescriptionListColumns.Three

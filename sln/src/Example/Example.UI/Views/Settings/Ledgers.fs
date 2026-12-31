@@ -21,10 +21,10 @@ module internal SettingsLedgers =
 
             let available =
                 query.catalog.ledgers
-                |> List.filter (fun ledger -> ledger.organizationId = query.workspace.organization.id)
+                |> List.filter (fun ledger -> ledger.organizationId = query.workspaceSelection.organization.id)
 
             table
-                "Organization ledgers"
+                "Workspace ledgers"
                 [ fveTableHead { "Name" }; fveTableHead { "Reporting currency" } ]
                 [ for ledger in available do
                       fveTableRow {
@@ -35,7 +35,7 @@ module internal SettingsLedgers =
                               Layout.inlineLink
                                   (applicationHref
                                       { query with
-                                          workspace = { query.workspace with ledger = ledger }
+                                          workspaceSelection = { query.workspaceSelection with ledger = ledger }
                                           returnWorkspace = None }
                                       ApplicationPage.Home)
                                   ledger.name

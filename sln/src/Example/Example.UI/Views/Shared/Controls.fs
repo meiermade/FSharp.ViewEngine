@@ -14,9 +14,9 @@ module internal Controls =
     let selectOptions (options: (string * string) list) selected =
         fveSelectContent {
             if not (options |> List.exists (fst >> (=) selected)) then
-                fveChoiceItem { _value selected; _label "Unavailable value" }
+                fveSelectItem { _value selected; _label "Unavailable value" }
             for value, label in options do
-                fveChoiceItem { _value value; _label label }
+                fveSelectItem { _value value; _label label }
         }
 
     let accountChoices (accounts: Account list) =
@@ -25,9 +25,9 @@ module internal Controls =
             [ for account in Map.tryFind parent byParent |> Option.defaultValue [] |> List.sortBy _.name do
                   let children = items (Some account.id)
                   if children.IsEmpty then
-                      fveChoiceItem { _value (string account.id); _label account.name }
+                      fveSelectItem { _value (string account.id); _label account.name }
                   else
-                      fveChoiceParentItem {
+                      fveSelectParentItem {
                           _value (string account.id)
                           _label account.name
                           _expanded (isRoot account)
@@ -38,7 +38,7 @@ module internal Controls =
     let accountOptions (accounts: Account list) selected =
         fveSelectContent {
             if not (accounts |> List.exists (fun row -> string row.id = selected)) then
-                fveChoiceItem { _value selected; _label "Unavailable value"; _disabled true }
+                fveSelectItem { _value selected; _label "Unavailable value"; _disabled true }
             yield! accountChoices accounts
         }
 
@@ -57,8 +57,8 @@ module internal Controls =
         | ApplicationPage.Settings -> "General"
         | ApplicationPage.SettingsSection key -> settingsSections |> List.find (fst >> (=) key) |> snd
         | ApplicationPage.EditOrganization -> "Edit organization"
-        | ApplicationPage.Environment id -> (findEnvironment query.catalog id).name
-        | ApplicationPage.EditEnvironment _ -> "Edit environment"
+        | ApplicationPage.Workspace id -> (findWorkspace query.catalog id).name
+        | ApplicationPage.EditWorkspace _ -> "Edit workspace"
         | ApplicationPage.Profile -> "Details"
         | ApplicationPage.EditProfile -> "Edit profile"
         | ApplicationPage.ProfileOrganizations -> "Organizations"
@@ -75,9 +75,9 @@ module internal Controls =
     let contextFields (query: Query) =
         div {
             _class "contents"
-            hidden "organization" query.workspace.organization.id
-            hidden "environment" query.workspace.environment.id
-            hidden "ledger" query.workspace.ledger.id
+            hidden "organization" query.workspaceSelection.organization.id
+            hidden "workspace" query.workspaceSelection.workspace.id
+            hidden "ledger" query.workspaceSelection.ledger.id
 
             for name, value in returnWorkspacePairs query do
                 hidden name value

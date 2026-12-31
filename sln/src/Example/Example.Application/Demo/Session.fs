@@ -107,14 +107,14 @@ module internal Session =
     let records services context workspace = read services context workspace |> fst
 
     let apply services context (query: Query) =
-        { query with records = records services context query.workspace |> Projection.records }
+        { query with records = records services context query.workspaceSelection |> Projection.records }
 
     // Consume only in the resulting product collection GET, not its surrounding Specification document.
     let takeNotification services context (query: Query) resource =
-        let records, pending = read services context query.workspace
+        let records, pending = read services context query.workspaceSelection
         match pending with
         | Some item when item.resource = resourceName resource ->
-            write services context query.workspace records None
+            write services context query.workspaceSelection records None
             { query with notification = Some item }
         | _ -> query
 
@@ -124,7 +124,7 @@ module internal Session =
         Projection.records records, Some item
 
     let notify services context (query: Query) resource state =
-        finish services context query.workspace resource state 0 (records services context query.workspace)
+        finish services context query.workspaceSelection resource state 0 (records services context query.workspaceSelection)
 
     let save services context workspace resource (result: DeleteSelectionResponse) =
         finish services context workspace resource "selection-deleted" result.count result.records

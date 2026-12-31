@@ -169,7 +169,7 @@ module SharedExamples =
 
     let galleryDestinationAttributes =
         let contain selector =
-            $"const link = evt.target.closest?.('{selector}'); if (link && !link.hash && !link.hasAttribute('download') && !link.hasAttribute('data-fve-app-mode-launch') && !link.hasAttribute('data-review-expand') && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey && !evt.altKey && evt.button === 0) evt.preventDefault()"
+            $"const link = evt.target.closest?.('{selector}'); if (link && (!link.hash || link.hash.startsWith('#demo-')) && !link.hasAttribute('download') && !link.hasAttribute('data-fve-app-mode-launch') && !link.hasAttribute('data-review-expand') && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey && !evt.altKey && evt.button === 0) evt.preventDefault()"
         [ _attr ("data-fve-gallery-contained", "true")
           _dataOn ("click", [ "capture" ], contain "a[data-fve-link-navigation]")
           _dataOn ("click", contain "a[href]") ]
@@ -197,15 +197,17 @@ module SharedExamples =
                     moreActionsIcon
                 }
             }
-            fveDropdownMenuItem { _href href; "Open account" }
-            fveDropdownMenuItem { _href (href + "/edit"); "Edit account" }
-            fveDropdownMenuSeparator { () }
-            fveDropdownMenuItem {
-                _href (href + "/delete")
-                _color Color.Error
-                _disabled (not account.canDelete)
-                if not account.canDelete then _description "Has a balance or recorded transactions"
-                "Delete account"
+            fveDropdownMenuContent {
+                fveDropdownMenuItem { _href href; "Open account" }
+                fveDropdownMenuItem { _href (href + "/edit"); "Edit account" }
+                fveDropdownMenuSeparator { () }
+                fveDropdownMenuItem {
+                    _href (href + "/delete")
+                    _color Color.Error
+                    _disabled (not account.canDelete)
+                    if not account.canDelete then _description "Has a balance or recorded transactions"
+                    "Delete account"
+                }
             }
         }
 

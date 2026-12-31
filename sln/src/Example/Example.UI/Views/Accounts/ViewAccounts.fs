@@ -58,21 +58,23 @@ module internal ViewAccounts =
                             fveIcon { _name IconName.EllipsisHorizontal; _variant IconVariant.Micro }
                         }
                 }
-                fveDropdownMenuItem {
-                    _href (collectionHref { editor with parent = string account.id } ApplicationPage.CreateAccount)
-                    "Create child"
+                fveDropdownMenuContent {
+                    fveDropdownMenuItem {
+                        _href (collectionHref { editor with parent = string account.id } ApplicationPage.CreateAccount)
+                        "Create child"
+                    }
+                    if not (isRoot account) then
+                        fveDropdownMenuItem {
+                            _href (collectionHref editor (ApplicationPage.EditAccount account.id))
+                            "Edit account"
+                        }
+                        fveDropdownMenuSeparator { () }
+                        fveDropdownMenuItem {
+                            _href (collectionHref editor (ApplicationPage.DeleteAccount account.id))
+                            _color Color.Error
+                            "Delete account"
+                        }
                 }
-                if not (isRoot account) then
-                    fveDropdownMenuItem {
-                        _href (collectionHref editor (ApplicationPage.EditAccount account.id))
-                        "Edit account"
-                    }
-                    fveDropdownMenuSeparator { () }
-                    fveDropdownMenuItem {
-                        _href (collectionHref editor (ApplicationPage.DeleteAccount account.id))
-                        _color Color.Error
-                        "Delete account"
-                    }
             }
 
         let headings =

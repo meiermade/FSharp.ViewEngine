@@ -42,7 +42,7 @@ module View =
 
     // Host-owned review links; installed frames supply slots and viewport presentation only.
 
-    let phoneReviewFrame navigation expanded =
+    let phoneReviewFrame expanded =
         fvePhone {
             _expanded expanded
 
@@ -72,7 +72,7 @@ module View =
             fvePhoneToolbar {
                 div {
                     _class "flex min-w-0 flex-wrap items-center gap-3"
-                    fixtureWindowControl navigation "/components/phone" "phone-review" expanded
+                    fixtureWindowControl "/components/phone" "phone-review" expanded
 
                     span {
                         _class "min-w-0 flex-1 text-sm font-medium"
@@ -84,9 +84,7 @@ module View =
             }
         }
 
-    let phoneWithControls = phoneReviewFrame [] false
-
-    let phoneReviewPreview = phoneReviewFrame []
+    let phoneWithControls = phoneReviewFrame false
 
     let defaultPhone =
         fvePhone {
@@ -106,7 +104,7 @@ module View =
                     "fixtureWindowControl"
                     "phoneReviewFrame"
                     "phoneWithControls" ]
-                  (themedSurface (phoneReviewPreview false))
+                  (themedSurface phoneWithControls)
               |> note (p { "Use "; Html.code { "withToolbar" }; " for review controls and "; Html.code { "withExpanded" }; " for a larger preview." }) ]
 
 

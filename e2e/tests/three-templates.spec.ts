@@ -212,7 +212,7 @@ for (const scenario of [
   { path: 'transactions/201', title: 'Client payment', blocked: false },
 ]) {
   test(`detail Delete action opens the existing confirmation for ${scenario.title}`, async ({ page }) => {
-    const workspace = 'organization=example-household&environment=production&ledger=alex'
+    const workspace = 'organization=meier-family&workspace=production&ledger=andrew'
     await page.goto(`/examples/application/${scenario.path}?${workspace}`)
     const header = page.locator('[data-fve-page-header="true"]')
     await expect(header.getByRole('button', { name: 'More actions', exact: true })).toHaveCount(0)
@@ -223,7 +223,7 @@ for (const scenario of [
     await remove.press('Enter')
     const dialog = page.getByRole('dialog', { name: `Delete ${scenario.title}?`, exact: true })
     await expect(dialog).toBeVisible()
-    await expect(page).toHaveURL(url => url.searchParams.get('organization') === 'example-household' && url.searchParams.get('environment') === 'production' && url.searchParams.get('ledger') === 'alex')
+    await expect(page).toHaveURL(url => url.searchParams.get('organization') === 'meier-family' && url.searchParams.get('workspace') === 'production' && url.searchParams.get('ledger') === 'andrew')
     if (scenario.blocked) {
       await expect(dialog.getByText('Account cannot be deleted', { exact: true })).toBeVisible()
       await expect(dialog.getByRole('button', { name: 'Delete', exact: true })).toHaveCount(0)
@@ -300,7 +300,7 @@ for (const scenario of [
   })
 }
 
-test('workspace menu and appearance preferences survive App mode document navigation', async ({ page }) => {
+test('workspace picker and appearance preferences survive App mode document navigation', async ({ page }) => {
   const product = specProduct(page)
   await page.goto('/examples/specification/home?appMode=1')
   await expect(page.locator('[data-fve-browser-toolbar]').getByRole('button', { name: /theme/i })).toHaveCount(0)
@@ -309,12 +309,12 @@ test('workspace menu and appearance preferences survive App mode document naviga
   await product.getByRole('radiogroup', { name: 'Appearance', exact: true }).getByText('Dark', { exact: true }).click()
   await product.getByRole('link', { name: 'Back to Geldos', exact: true }).click()
   await expect(page.locator('html')).toHaveClass(/dark/)
-  await product.getByRole('button', { name: 'Open workspace menu: Alex', exact: true }).click()
-  await product.getByRole('menuitem', { name: 'Jordan', exact: true }).click()
-  await expect(page).toHaveURL(/ledger=jordan.*appMode=1/)
+  await product.getByRole('button', { name: 'Switch workspace: Andrew', exact: true }).click()
+  await product.getByRole('dialog', { name: 'Switch workspace: Andrew' }).getByRole('link', { name: 'Kella', exact: true }).click()
+  await expect(page).toHaveURL(/ledger=kella.*appMode=1/)
   await expect(page.locator('html')).toHaveClass(/dark/)
   await product.getByRole('link', { name: 'Profile', exact: true }).click()
-  await expect(page).toHaveURL(/specification\/profile.*ledger=jordan.*appMode=1/)
+  await expect(page).toHaveURL(/specification\/profile.*ledger=kella.*appMode=1/)
   // The SSR radios are visible before the saved appearance and handlers initialize.
   await expect(product.getByRole('radio', { name: 'Dark', exact: true })).toBeChecked()
   const light = product.getByRole('radio', { name: 'Light', exact: true })
@@ -415,7 +415,7 @@ test('API examples inherit the selected theme and separate code from the page su
   const syntax: string[] = []
   for (const theme of ['Light', 'Dark']) {
     await page.getByRole('button', { name: 'Choose color theme', exact: true }).click()
-    await page.getByRole('menuitemradio', { name: theme, exact: true }).click()
+    await page.getByRole('option', { name: theme, exact: true }).click()
     await expect(examples).toHaveCSS('color-scheme', theme.toLowerCase())
     const pageBackground = await examples.evaluate(el => getComputedStyle(el).backgroundColor)
     await expect(code).not.toHaveCSS('background-color', pageBackground)

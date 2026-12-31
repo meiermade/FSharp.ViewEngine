@@ -44,16 +44,16 @@ let render docsUrl page (query: Query) =
             organizationValidation =
                 if page = ApplicationPage.EditOrganization && query.state = "invalid" then
                     Actions.Settings.organizationError (organizationRequest query) else None
-            environmentValidation =
+            workspaceValidation =
                 match page with
-                | ApplicationPage.EditEnvironment id when query.state = "invalid" ->
-                    Actions.Settings.environmentError (environmentRequest query id)
+                | ApplicationPage.EditWorkspace id when query.state = "invalid" ->
+                    Actions.Settings.workspaceError (workspaceRequest query id)
                 | _ -> None }
     Example.UI.Views.Product.render docsUrl page query
 
 let private isEditor = function
     | ApplicationPage.CreateAccount | ApplicationPage.EditAccount _ | ApplicationPage.EditProfile
-    | ApplicationPage.EditOrganization | ApplicationPage.EditEnvironment _ -> true
+    | ApplicationPage.EditOrganization | ApplicationPage.EditWorkspace _ -> true
     | _ -> false
 
 let private selectionResource = function
@@ -78,7 +78,7 @@ let submit services renderPage finish page (requested: Query) (form: IFormCollec
                         Actions.Accounts.submit services context submitted page form
                     | ApplicationPage.Transactions | ApplicationPage.Transaction _ | ApplicationPage.DeleteTransaction _ ->
                         Actions.Transactions.submit services context submitted page form
-                    | ApplicationPage.EditOrganization | ApplicationPage.EditEnvironment _ -> Actions.Settings.submit page form
+                    | ApplicationPage.EditOrganization | ApplicationPage.EditWorkspace _ -> Actions.Settings.submit page form
                     | ApplicationPage.EditProfile -> Actions.Profile.submit page form
                     | _ -> None
             match outcome with
@@ -132,7 +132,7 @@ let submit services renderPage finish page (requested: Query) (form: IFormCollec
                         + querySuffix [ "state", result.state ] + collectionContext
                     else
                         let path = result.destination |> Option.map applicationUrl |> Option.defaultValue (string context.Request.Path)
-                        workspaceUrl path submitted.workspace
+                        workspaceUrl path submitted.workspaceSelection
                         + querySuffix
                             [ yield "state", result.state
                               if submitted.embedded then yield "embedded", "1"

@@ -96,9 +96,9 @@
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/dropdown-menu.js" FveFile="Assets/dropdown-menu.js" FveOwner="dropdown-menu" FveModule="true" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/popover-panel.js" FveFile="Assets/popover-panel.js" FveOwner="popover-panel" />
     <FveComponent Include="$(MSBuildThisFileDirectory)PopoverPanel.fs" FveFile="PopoverPanel.fs" FveName="popover-panel" FveDependencies="foundation" FveInternal="true" />
-    <FveComponent Include="$(MSBuildThisFileDirectory)DropdownMenu.fs" FveFile="DropdownMenu.fs" FveName="dropdown-menu" FveDependencies="popover-panel" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)DropdownMenu.fs" FveFile="DropdownMenu.fs" FveName="dropdown-menu" FveDependencies="popover-panel;separator" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/side-nav.js" FveFile="Assets/side-nav.js" FveOwner="side-nav" FveModule="true" />
-    <FveComponent Include="$(MSBuildThisFileDirectory)SideNav.fs" FveFile="SideNav.fs" FveName="side-nav" FveDependencies="dropdown-menu;tree" />
+    <FveComponent Include="$(MSBuildThisFileDirectory)SideNav.fs" FveFile="SideNav.fs" FveName="side-nav" FveDependencies="tree" />
     <FveComponent Include="$(MSBuildThisFileDirectory)ColorMode.fs" FveFile="ColorMode.fs" FveName="color-mode" FveDependencies="" />
     <FveAsset Include="$(MSBuildThisFileDirectory)Assets/floating-panel.js" FveFile="Assets/floating-panel.js" FveOwner="floating-panel" FveModule="true" />
     <FveComponent Include="$(MSBuildThisFileDirectory)FloatingPanel.fs" FveFile="FloatingPanel.fs" FveName="floating-panel" FveDependencies="foundation;component-builder;field-foundation" />

@@ -14,7 +14,7 @@ open type Svg
 open type Datastar
 
 module FramesExamples =
-    let fixtureWindowControl (navigation: HtmlAttribute list) (path: string) (id: string) (expanded: bool) =
+    let fixtureWindowControl (path: string) (id: string) (expanded: bool) =
         let label =
             (if expanded then "Restore " else "Expand ")
             + (if id = "browser-review" then
@@ -26,7 +26,6 @@ module FramesExamples =
 
         fveLink {
             _id ("fve-fixture-" + id + (if expanded then "-restorer" else "-launcher"))
-            yield! navigation
             _variant LinkVariant.Outline
             _color Color.Neutral
             _size Size.Small
@@ -58,35 +57,24 @@ module FramesExamples =
         }
 
     let fixtureAppearance (id: string) =
-        let signal = "_" + id.Replace('-', '_') + "_mode"
-
-        div {
-            _dataSignals (signal, ["root"; "ifmissing"], "window.fveColorMode.current()")
-            _dataInit $"${signal} = window.fveColorMode.current()"
-            _dataOn ("fve-color-mode", ["window"], $"${signal} = window.fveColorMode.current()")
-
-            fveDropdownMenu {
-                _id id
-
-                fveDropdownMenuTrigger {
-                    _ariaLabel "Choose fixture theme"
-
-                    fveButton {
-                        _variant ButtonVariant.Outline
-                        _size Size.Small
-                        "Theme"
-                    }
+        let sync = "const input = el.querySelector('input'); const mode = window.fveColorMode.current(); if (input.value !== mode) { input.value = mode; input.dispatchEvent(new Event('input', {bubbles:true})) }"
+        fveSelect {
+            _id id
+            _ariaLabel "Choose fixture theme"
+            _value "system"
+            _position SelectPosition.TriggerEnd
+            _dataInit sync
+            _dataOn ("fve-color-mode", ["window"], sync)
+            _dataOn ("fve-select-change", "window.fveColorMode.set(evt.detail.value)")
+            fveSelectTrigger {
+                fveButton {
+                    _variant ButtonVariant.Outline
+                    _size Size.Small
+                    "Theme"
                 }
-
-                for value, caption in [ "system", "System"; "light", "Light"; "dark", "Dark" ] do
-                    let isChecked = value = "system"
-
-                    fveDropdownMenuItem {
-                        _role "menuitemradio"
-                        _ariaChecked isChecked
-                        _dataAttr ("aria-checked", $"${signal} == '{value}' ? 'true' : 'false'")
-                        _dataOn ("click", $"window.fveColorMode.set('{value}')")
-                        caption
-                    }
+            }
+            fveSelectContent {
+                for value, label in [ "system", "System"; "light", "Light"; "dark", "Dark" ] do
+                    fveSelectItem { _value value; _label label }
             }
         }

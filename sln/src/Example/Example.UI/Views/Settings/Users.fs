@@ -36,7 +36,7 @@ module internal SettingsUsers =
 
                       fveTableCell {
                           _label "Role"
-                          query.workspace.organization.role
+                          query.workspaceSelection.organization.role
                       }
                   } ]
         }

@@ -123,6 +123,8 @@ module ComponentInstallation =
         | "filter" -> "input"
         | "tooltip" -> "button toggle-group link"
         | "tree" -> "button dialog field input"
+        | "side-nav" -> "avatar badge button popover separator"
+        | "phone" -> "button select"
         | "button" -> "dropdown-menu input"
         | "link" -> "notice"
         | "table" -> "button dropdown-menu"

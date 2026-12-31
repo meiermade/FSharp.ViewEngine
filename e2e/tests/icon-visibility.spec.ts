@@ -50,7 +50,7 @@ test('Icon families retain their artwork and square native dimensions', async ({
   expect((await new AxeBuilder({ page }).include('main').analyze()).violations).toEqual([])
 })
 
-test('icon links retain uniform padding and native navigation @cross-browser', async ({ page }) => {
+test('icon links retain uniform padding and keep keyboard activation in the preview @cross-browser', async ({ page }) => {
   await page.goto('/components/link?fixtures=1')
   const variants = page.locator('#components-link-icon-variants-panel-preview')
   for (const name of ['Text', 'Solid', 'Soft', 'Outline', 'Ghost']) {
@@ -58,7 +58,7 @@ test('icon links retain uniform padding and native navigation @cross-browser', a
     await expect(link).toHaveCSS('width', name === 'Text' ? '20px' : '32px')
     await expect(link).toHaveCSS('height', name === 'Text' ? '20px' : '32px')
     await expect(link.locator('svg')).toHaveCSS('width', '20px')
-    await expect(link).toHaveAttribute('href', '/examples/application/settings')
+    await expect(link).toHaveAttribute('href', '#')
   }
   const sizes = page.locator('#components-link-icon-sizes-panel-preview')
   for (const [name, width, height] of [['Extra small', 32, 24], ['Small', 32, 28], ['Medium', 36, 32], ['Large', 40, 36], ['Extra large', 44, 40]] as const) {
@@ -69,8 +69,8 @@ test('icon links retain uniform padding and native navigation @cross-browser', a
   const destination = variants.getByRole('link', { name: 'Ghost settings', exact: true })
   await destination.focus()
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/\/examples\/application\/settings$/)
-  await expect(page.getByRole('heading', { name: 'General', level: 1, exact: true })).toBeVisible()
+  await expect(page).toHaveURL('/components/link?fixtures=1')
+  await expect(destination).toBeFocused()
 })
 
 test('Button data-show settles, toggles and survives a server morph on the native element @cross-browser', async ({ page }) => {

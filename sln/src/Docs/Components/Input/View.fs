@@ -197,7 +197,7 @@ module View =
 
                             fveSelectContent {
                                 for value, label, disabled in ([ ("all", "All types", false) ]) do
-                                    fveChoiceItem {
+                                    fveSelectItem {
                                         _value value
                                         _label label
                                         _disabled disabled
@@ -253,7 +253,7 @@ module View =
 
                         fveSelectContent {
                             for value, label, disabled in ([ ("all", "All types", false) ]) do
-                                fveChoiceItem {
+                                fveSelectItem {
                                     _value value
                                     _label label
                                     _disabled disabled

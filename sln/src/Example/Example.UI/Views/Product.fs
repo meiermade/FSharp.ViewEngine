@@ -29,10 +29,9 @@ module Product =
 
     let private settings query =
         function
-        | "environments" -> SettingsEnvironments.render query
+        | "workspaces" -> SettingsWorkspaces.render query
         | "users" -> SettingsUsers.render query
         | "api-clients" -> SettingsApiClients.render query
-        | "ledgers" -> SettingsLedgers.render query
         | "billing" -> SettingsBilling.render query
         | _ -> SettingsGeneral.render query
 
@@ -66,7 +65,11 @@ module Product =
             | ApplicationPage.Transaction id -> ViewTransaction.transactionDetail query id
             | ApplicationPage.Settings -> SettingsGeneral.render query
             | ApplicationPage.SettingsSection key -> settings query key
-            | ApplicationPage.Environment id -> ViewEnvironment.environmentDetail query id
+            | ApplicationPage.Workspace id ->
+                fveSectionStack {
+                    ViewWorkspace.workspaceDetail query id
+                    Layout.section "Ledgers" (SettingsLedgers.render { query with workspaceSelection = { query.workspaceSelection with workspace = findWorkspace query.catalog id } })
+                }
             | ApplicationPage.Profile -> ViewProfile.profile query
             | ApplicationPage.ProfileOrganizations -> ProfileOrganizations.profileOrganizations query
             | _ -> text ""
@@ -138,7 +141,7 @@ module Product =
             | ApplicationPage.EditAccount id -> UpdateAccount.render query id
             | ApplicationPage.EditProfile -> EditProfile.render query
             | ApplicationPage.EditOrganization -> EditOrganization.render query
-            | ApplicationPage.EditEnvironment id -> EditEnvironment.render query id
+            | ApplicationPage.EditWorkspace id -> EditWorkspace.render query id
             | ApplicationPage.EditTransaction id -> EditTransaction.render query id
             | ApplicationPage.DeleteAccount id -> DeleteAccount.render query id
             | ApplicationPage.DeleteTransaction id -> DeleteTransaction.render query id

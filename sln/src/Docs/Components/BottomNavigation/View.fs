@@ -31,26 +31,26 @@ module View =
             _ariaLabel "Primary navigation"
 
             fveBottomNavigationItem {
-                _href "/components"
+                _href "#demo-home"
                 "Home"
             }
 
             fveBottomNavigationItem {
-                _href "/components/table"
+                _href "#demo-items"
                 "Items"
             }
 
             fveBottomNavigationItem {
-                _href "/components/metric"
+                _href "#demo-activity"
                 "Activity"
             }
 
             fveBottomNavigationItem {
-                _href "/guides/theming"
+                _href "#demo-settings"
                 "Settings"
             }
 
-            _value "/components/table"
+            _value "#demo-items"
         }
 
     let defaultBottomNavigation =
@@ -59,12 +59,12 @@ module View =
             _ariaLabel "Default primary navigation"
 
             fveBottomNavigationItem {
-                _href "/components"
+                _href "#demo-home"
                 "Home"
             }
 
             fveBottomNavigationItem {
-                _href "/components/table"
+                _href "#demo-items"
                 "Items"
             }
         }

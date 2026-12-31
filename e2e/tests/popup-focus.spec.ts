@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test'
 
-test('anchored panels share a surface and only modal drawers dim the page @cross-browser', async ({ page }) => {
+test('anchored panels share a surface and stay non-modal on resize @cross-browser', async ({ page }) => {
   const desktop = { width: 1440, height: 880 }
   let reference: string[] | undefined
   const backdrop = (panel: Locator) => panel.evaluate(el => getComputedStyle(el, '::backdrop').backgroundColor)
@@ -33,10 +33,11 @@ test('anchored panels share a surface and only modal drawers dim the page @cross
     }).toBe(8)
     if (route === 'filter' || route === 'sort') {
       await page.setViewportSize({ width: 375, height: 800 })
-      const drawer = page.locator('dialog:modal')
-      await expect(drawer).toBeVisible()
-      expect(await backdrop(drawer)).not.toBe('rgba(0, 0, 0, 0)')
-      await expect.poll(() => drawer.evaluate(el => el.getBoundingClientRect().bottom)).toBe(800)
+      await expect(panel).toBeInViewport({ratio: 0.99})
+      const box = await panel.boundingBox()
+      expect(box!.x).toBeGreaterThanOrEqual(8)
+      expect(box!.x + box!.width).toBeLessThanOrEqual(367)
+      expect(await backdrop(panel)).toBe('rgba(0, 0, 0, 0)')
     }
   }
 })
@@ -119,24 +120,25 @@ for (const fixture of [
 
 test('focused Dropdown menu recipes keep menu semantics and working local state @cross-browser', async ({ page }) => {
   await page.goto('/components/dropdown-menu')
-  const choices = page.locator('#components-dropdown-menu-checkboxes')
-  await choices.getByRole('button', { name: 'Notification preferences', exact: true }).click()
-  const email = page.getByRole('menuitemcheckbox', { name: 'Email alerts', exact: true })
-  const push = page.getByRole('menuitemcheckbox', { name: 'Push alerts', exact: true })
-  await expect(email).toBeChecked()
-  await push.click()
-  await expect(push).toBeChecked()
-  await expect(choices.getByRole('status')).toHaveText('Email: on · Push: on')
-  await email.click()
-  await expect(email).not.toBeChecked()
-  await page.keyboard.press('Escape')
-  const radio = page.locator('#components-dropdown-menu-radio')
-  await radio.getByRole('button', { name: 'Sort preview', exact: true }).click()
-  await page.getByRole('menuitemradio', { name: 'Status', exact: true }).click()
-  await expect(radio.getByRole('status')).toHaveText('Sort by: Status')
-  await radio.getByRole('button', { name: 'Sort preview', exact: true }).click()
-  await expect(page.getByRole('menuitemradio', { checked: true })).toHaveText('Status')
-  await page.keyboard.press('Escape')
+  const view = page.locator('#components-dropdown-menu-stateful-panel-preview')
+  const trigger = view.getByRole('button', { name: 'View', exact: true })
+  const file = view.getByRole('listitem').filter({ hasText: 'Project brief' })
+  const comfortable = await file.evaluate(el => el.clientHeight)
+  await trigger.click()
+  const owners = view.getByRole('menuitemcheckbox', { name: 'Show owners' })
+  await expect(owners).toBeChecked()
+  await owners.press('Space')
+  await expect(owners).not.toBeChecked()
+  await expect(file.getByText('Alex')).toBeHidden()
+  await expect(file.getByText('Jun 12')).toBeVisible()
+  await view.getByRole('menuitemradio', { name: 'Compact' }).click()
+  await expect(view.getByRole('menu')).toBeHidden()
+  await expect.poll(() => file.evaluate(el => el.clientHeight)).toBeLessThan(comfortable)
+  await trigger.click()
+  await expect(view.getByRole('menuitemradio', { checked: true })).toHaveText('Compact')
+  await view.getByRole('menuitem', { name: 'Reset layout' }).click()
+  await expect(file.getByText('Alex')).toBeVisible()
+  await expect.poll(() => file.evaluate(el => el.clientHeight)).toBe(comfortable)
   const draft = page.locator('#components-dropdown-menu-destructive')
   const note = draft.getByRole('textbox', { name: 'Draft note', exact: true })
   await draft.getByRole('button', { name: 'Draft actions', exact: true }).click()

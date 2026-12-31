@@ -49,7 +49,16 @@ module View =
     let browserReviewHref expanded state =
         "/components/browser?state=" + state + (if expanded then "&expanded=1" else "")
 
-    let browserReviewDirection (filterNavigation: HtmlAttribute list) expanded state offset =
+    let reviewNavigation =
+        _dataOn ("click", """
+if (!evt.defaultPrevented && evt.button === 0 && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey && !evt.altKey) {
+    evt.preventDefault();
+    const url = new URL(el.href);
+    @get('/components/browser/patch' + url.search, {filterSignals:{exclude:/.*/}});
+}
+        """)
+
+    let browserReviewDirection expanded state offset =
         let index = browserReviewStates |> List.findIndex (fun (key, _, _) -> key = state)
         let label, icon = if offset < 0 then "Back", IconName.ChevronLeft else "Forward", IconName.ChevronRight
         let content = fveIcon { _name icon; _variant IconVariant.Mini }
@@ -57,7 +66,7 @@ module View =
         | Some (key, _, _) ->
             fveLink {
                 _href (browserReviewHref expanded key)
-                yield! filterNavigation
+                reviewNavigation
                 _variant LinkVariant.Outline
                 _color Color.Neutral
                 _size Size.Small
@@ -75,7 +84,7 @@ module View =
                 content
             }
 
-    let browserReviewFrame navigation (filterNavigation: HtmlAttribute list) expanded requested =
+    let browserReviewFrame expanded requested =
         let state, title, description =
             browserReviewStates
             |> List.tryFind (fun (key, _, _) -> key = requested)
@@ -88,7 +97,7 @@ module View =
 
             fveBrowserWindowControls {
                 _class "w-48 max-w-full gap-1"
-                browserReviewDirection filterNavigation expanded state -1
+                browserReviewDirection expanded state -1
                 fveDropdownMenu {
                     _id "browser-review-state"
                     _class "min-w-0 flex-1"
@@ -102,17 +111,19 @@ module View =
                             fveIcon { _name IconName.ChevronDown; _variant IconVariant.Mini }
                         }
                     }
-                    for key, label, _ in browserReviewStates do
-                        fveDropdownMenuItem {
-                            _href (browserReviewHref expanded key)
-                            yield! filterNavigation
-                            _ariaCurrent (if key = state then "true" else "false")
-                            label
-                            if key = state then
-                                fveDropdownMenuItemTrailing { fveIcon { _name IconName.Check; _variant IconVariant.Mini } }
-                        }
+                    fveDropdownMenuContent {
+                        for key, label, _ in browserReviewStates do
+                            fveDropdownMenuItem {
+                                _href (browserReviewHref expanded key)
+                                reviewNavigation
+                                _ariaCurrent (if key = state then "true" else "false")
+                                label
+                                if key = state then
+                                    fveDropdownMenuItemTrailing { fveIcon { _name IconName.Check; _variant IconVariant.Mini } }
+                            }
+                    }
                 }
-                browserReviewDirection filterNavigation expanded state 1
+                browserReviewDirection expanded state 1
             }
 
             div {
@@ -122,13 +133,11 @@ module View =
             }
 
             fveBrowserToolbarActions {
-                fixtureWindowControl navigation (browserReviewHref false state) "browser-review" expanded
+                fixtureWindowControl (browserReviewHref false state) "browser-review" expanded
             }
         }
 
-    let browserWithControls = browserReviewFrame [] [] false "summary"
-
-    let browserReviewPreview = browserReviewFrame [] [Docs.Web.PreviewUpdate.link "browser-review-frame" ""]
+    let browserWithControls = browserReviewFrame false "summary"
 
     let defaultBrowser =
         fveBrowser {
@@ -147,10 +156,11 @@ module View =
                   [ "fixtureWindowControl"
                     "browserReviewStates"
                     "browserReviewHref"
+                    "reviewNavigation"
                     "browserReviewDirection"
                     "browserReviewFrame"
                     "browserWithControls" ]
-                  (connectedGallerySurface (div { _class "p-3 sm:p-6"; browserReviewPreview false "summary" }))
+                  (connectedGallerySurface (div { _class "p-3 sm:p-6"; browserWithControls }))
               |> note (p { "Use "; Html.code { "_expanded" }; " to fill the viewport. Your app supplies the address and navigation history." }) ]
 
 
@@ -164,7 +174,7 @@ module View =
         examples ()
         |> List.map (fun example ->
             if example.id = "components-browser-review" then
-                { example with preview = connectedGallerySurface (div { _class "p-3 sm:p-6"; browserReviewPreview false state }) }
+                { example with preview = connectedGallerySurface (div { _class "p-3 sm:p-6"; browserReviewFrame false state }) }
             else example)
         |> gallery browserRegistration galleryContent
 

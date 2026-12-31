@@ -11,19 +11,19 @@ open Model
 open ViewData
 open Controls
 
-module internal ViewEnvironment =
-    let environmentDetail (query:Query) id =
-        let environment = findEnvironment query.catalog id
+module internal ViewWorkspace =
+    let workspaceDetail (query:Query) id =
+        let workspace = findWorkspace query.catalog id
 
-        Layout.sectionWithEdit "Details" (applicationHref query (ApplicationPage.EditEnvironment id)) (fveDescriptionList {
+        Layout.sectionWithEdit "Details" (applicationHref query (ApplicationPage.EditWorkspace id)) (fveDescriptionList {
             fveDescriptionListItem {
                 _label "Name"
-                environment.name
+                workspace.name
             }
 
             fveDescriptionListItem {
                 _label "Type"
-                if environment.sandbox then "Sandbox" else "Production"
+                if workspace.sandbox then "Sandbox" else "Production"
             }
 
             fveDescriptionListItem {

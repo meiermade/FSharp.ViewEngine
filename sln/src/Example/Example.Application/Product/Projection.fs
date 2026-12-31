@@ -7,19 +7,19 @@ open Example.UI.Views.ViewData
 let private organization (row: Domain.Organization) : Organization =
     { id = row.id; name = row.name; role = row.role }
 
-let private environment (row: Domain.Environment) : Environment =
+let private workspace (row: Domain.Workspace) : Workspace =
     { id = row.id; name = row.name; sandbox = row.sandbox }
 
 let private ledger (row: Domain.Ledger) : Ledger =
     { id = row.id; name = row.name; organizationId = row.organizationId }
 
 let catalog =
-    let workspace = Domain.defaultWorkspace
+    let selected = Domain.defaultWorkspace
     { organizations = List.map organization Domain.organizations
-      environments = List.map environment Domain.environments
+      workspaces = List.map workspace Domain.workspaces
       ledgers = List.map ledger Domain.ledgers
       defaultWorkspace =
-        { organization = organization workspace.organization; environment = environment workspace.environment; ledger = ledger workspace.ledger }
+        { organization = organization selected.organization; workspace = workspace selected.workspace; ledger = ledger selected.ledger }
       accountTypes = List.map string Domain.accountTypes }
 
 let private transaction (row: Domain.Transaction) : Transaction =
@@ -62,7 +62,7 @@ let organizationError (draft: OrganizationDraft) =
     | Error Operations.ValidateOrganizationError.InvalidName -> Some OrganizationError.InvalidName
     | Error Operations.ValidateOrganizationError.InvalidCurrency -> Some OrganizationError.InvalidCurrency
 
-let environmentError (draft: EnvironmentDraft) =
-    match Operations.validateEnvironment { environmentId = draft.environmentId; name = draft.name } with
+let workspaceError (draft: WorkspaceDraft) =
+    match Operations.validateWorkspace { workspaceId = draft.workspaceId; name = draft.name } with
     | Ok _ -> None
-    | Error _ -> Some EnvironmentError.InvalidName
+    | Error _ -> Some WorkspaceError.InvalidName

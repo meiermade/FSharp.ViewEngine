@@ -1466,7 +1466,7 @@ let tests =
               let items () =
                   fveSelectContent {
                       for status in [ Active; Paused ] do
-                          fveChoiceItem {
+                          fveSelectItem {
                               _value (encodeStatus status)
                               string status
                           }
@@ -1559,7 +1559,7 @@ let tests =
                   fveSelect {
                       _name "reviewer"; _searchable true
                       fveSelectTrigger { fveButton { _type "submit"; _variant ButtonVariant.Ghost; "Assign reviewer" } }
-                      fveSelectContent { _id "reviewer-results"; fveChoiceItem { _value "alex"; "Alex" } }
+                      fveSelectContent { _id "reviewer-results"; fveSelectItem { _value "alex"; "Alex" } }
                   } |> Render.toString
               let trigger = Regex.Match(markup, "<button[^>]*data-fve-select-trigger-control[^>]*>").Value
               Expect.stringContains trigger "type=\"button\"" "opening Select cannot submit its form"
@@ -1578,7 +1578,7 @@ let tests =
                       _filter false
                       _values [ "active" ]
 
-                      fveChoiceSelectedItem {
+                      fveSelectSelectedItem {
                           _value "active"
                           "Active account"
                       }
@@ -1586,7 +1586,7 @@ let tests =
                       fveSelectContent {
                           _query "Paused"
 
-                          fveChoiceItem {
+                          fveSelectItem {
                               _value "paused"
                               "Paused account"
                           }
@@ -1606,7 +1606,7 @@ let tests =
                       _id "fve-select-remote_statuses-popup"
                       _query "Paused"
 
-                      fveChoiceItem {
+                      fveSelectItem {
                           _value "paused"
                           "Paused account"
                       }
@@ -1625,16 +1625,16 @@ let tests =
                       _value "active"
 
                       fveSelectContent {
-                          fveChoiceGroup {
+                          fveSelectGroup {
                               _label "Statuses"
 
-                              fveChoiceItem {
+                              fveSelectItem {
                                   _value "active"
                                   _label "Active"
                                   strong { "Active" }
                               }
 
-                              fveChoiceItem {
+                              fveSelectItem {
                                   _value "paused"
                                   _disabled true
                                   "Paused"
@@ -1663,7 +1663,7 @@ let tests =
 
               Expect.throws
                   (fun () ->
-                      fveChoiceItem {
+                      fveSelectItem {
                           _value "rich"
                           strong { "Rich" }
                       }
@@ -1682,12 +1682,12 @@ let tests =
                       | None -> ()
 
                       fveSelectContent {
-                          fveChoiceItem {
+                          fveSelectItem {
                               _value "active"
                               "Active"
                           }
 
-                          fveChoiceItem {
+                          fveSelectItem {
                               _value "paused"
                               "Paused"
                           }
@@ -1715,12 +1715,12 @@ let tests =
                             _name "duplicate"
 
                             fveSelectContent {
-                                fveChoiceItem {
+                                fveSelectItem {
                                     _value "same"
                                     "One"
                                 }
 
-                                fveChoiceItem {
+                                fveSelectItem {
                                     _value "same"
                                     "Two"
                                 }
@@ -1908,9 +1908,11 @@ let tests =
                           control
                       }
 
-                      fveDropdownMenuItem {
-                          _href "/components/dropdown-menu"
-                          "Guidance"
+                      fveDropdownMenuContent {
+                          fveDropdownMenuItem {
+                              _href "/components/dropdown-menu"
+                              "Guidance"
+                          }
                       }
                   }
                   |> Render.toString
@@ -1946,9 +1948,11 @@ let tests =
                       _id "rocket-actions"
                       fveDropdownMenuTrigger { rocket }
 
-                      fveDropdownMenuItem {
-                          _href "/components/button"
-                          "Buttons"
+                      fveDropdownMenuContent {
+                          fveDropdownMenuItem {
+                              _href "/components/button"
+                              "Buttons"
+                          }
                       }
                   }
                   |> Render.toString
@@ -1971,7 +1975,9 @@ let tests =
                       fveDropdownMenu {
                           _id "invalid-trigger"
                           fveDropdownMenuTrigger { div { "Not a control" } }
-                          fveDropdownMenuItem { "Action" }
+                          fveDropdownMenuContent {
+                              fveDropdownMenuItem { "Action" }
+                          }
                       }
                       |> ignore)
                   "a noninteractive wrapper is not silently promoted to a button"
@@ -1987,14 +1993,16 @@ let tests =
                   fveDropdownMenu {
                       fveDropdownMenuTrigger { fveButton { "Explore" } }
 
-                      fveDropdownMenuItem {
-                          _href (destinationUrl ButtonPage)
-                          "Components"
-                      }
+                      fveDropdownMenuContent {
+                          fveDropdownMenuItem {
+                              _href (destinationUrl ButtonPage)
+                              "Components"
+                          }
 
-                      fveDropdownMenuItem {
-                          _href (destinationUrl ExamplesPage)
-                          "Examples"
+                          fveDropdownMenuItem {
+                              _href (destinationUrl ExamplesPage)
+                              "Examples"
+                          }
                       }
 
                       _id "explore"
@@ -2007,6 +2015,7 @@ let tests =
                   [ "id=\"explore\""
                     "id=\"explore-trigger\""
                     "id=\"explore-menu\""
+                    "id=\"explore-content\""
                     "shrink-0"
                     "data-test-menu=\"catalog\""
                     "role=\"menu\""
@@ -2019,6 +2028,40 @@ let tests =
               Expect.throws
                   (fun () -> fveDropdownMenu { _id "missing" } |> ignore)
                   "missing trigger/items remain validation errors"
+          }
+
+          test "DropdownMenu content is a standalone patch, not a second popup" {
+              let content =
+                  fveDropdownMenuContent {
+                      _id "record-actions"
+                      fveDropdownMenuItem { "Edit" }
+                      fveDropdownMenuSeparator { () }
+                      fveDropdownMenuItem { "Delete" }
+                  }
+              let patch = Render.toString content
+              let menu =
+                  fveDropdownMenu {
+                      _id "record"
+                      fveDropdownMenuTrigger { fveButton { "Actions" } }
+                      content
+                  }
+              Expect.stringContains (Render.toString menu) patch "initial and patched entries have the same IDs"
+              Expect.stringContains patch "role=\"separator\"" "the shared separator is semantic inside a menu"
+              Expect.isFalse (patch.Contains("popover=")) "the panel stays mounted"
+              Expect.throws (fun () -> fveDropdownMenuContent { fveDropdownMenuItem { "Edit" } } |> Render.toString |> ignore) "a patch needs an ID"
+              Expect.throws (fun () ->
+                  fveDropdownMenu {
+                      _id "direct"
+                      fveDropdownMenuTrigger { fveButton { "Actions" } }
+                      fveDropdownMenuItem { "Edit" }
+                  } |> ignore) "direct items require a content wrapper"
+              Expect.throws (fun () ->
+                  fveDropdownMenu {
+                      _id "mixed"
+                      fveDropdownMenuTrigger { fveButton { "Actions" } }
+                      content
+                      fveDropdownMenuItem { "More" }
+                  } |> ignore) "direct entries cannot sit outside a patchable list"
           }
 
           test "Command items take native destinations, actions and search metadata" {
@@ -2220,12 +2263,12 @@ let tests =
                       _required true
 
                       fveSelectContent {
-                          fveChoiceItem {
+                          fveSelectItem {
                               _value "csv"
                               "CSV"
                           }
 
-                          fveChoiceItem {
+                          fveSelectItem {
                               _value "json"
                               "JSON"
                           }

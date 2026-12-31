@@ -20,13 +20,14 @@ rocket('fve-filter', {
       }
       count(fields().filter(input => !input.disabled).length);
     };
+    const changed = name => commit({name, values: Object.fromEntries(fields().filter(input => !input.disabled).map(input => [input.name, input.value]))});
     const update = (name, value) => {
       const field = fields().find(input => input.name === name);
       if (field.value === value) return;
       field.value = value;
       field.disabled = !value;
       refresh();
-      commit();
+      changed(name);
     };
     panel.addEventListener('pointermove', event => {
       if (event.pointerType !== 'touch') event.target.closest('[data-category]')?.focus({preventScroll:true});
@@ -68,13 +69,17 @@ rocket('fve-filter', {
         if (button.matches('[data-remove]')) update(name, '');
       } else if (button.matches('[data-clear]')) {
         for (const input of fields()) { input.disabled = true; input.value = ''; }
-        refresh(); categories()[0]?.focus(); commit();
+        refresh(); categories()[0]?.focus(); changed(null);
       }
     }, options);
-    panel.addEventListener('fve-select-change', event => {
+    const select = event => {
       const editor = event.target.closest('[data-editor]');
-      if (editor) update(editor.dataset.editor, event.detail.values.join(','));
-    }, options);
+      if (!editor) return;
+      event.stopPropagation();
+      update(editor.dataset.editor, event.detail.values.join(','));
+    };
+    panel.addEventListener('fve-choice-list-change', select, options);
+    panel.addEventListener('fve-select-change', select, options);
     panel.addEventListener('change', event => {
       const editor = event.target.closest('[data-editor]');
       if (!editor || event.target.closest('fve-choice-list,fve-select')) return;

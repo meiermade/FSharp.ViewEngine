@@ -66,12 +66,11 @@ module View =
             }
         }
 
-    let serverTabsExampleFor (submit: HtmlAttribute list) selection =
+    let serverTabsExampleFor selection =
         let selected = if selection = "activity" then "activity" else "summary"
         form {
             _id "server-tabs-preview"
-            _method "get"; _action "/components/tabs"
-            for attribute in submit do attribute
+            _dataOn ("submit", "@get('/components/tabs/patch', {contentType:'form'})")
             fveTabs {
                 _id "components-server-tabs"; _ariaLabel "Server-selected view"
                 _selection TabsSelection.Server
@@ -85,9 +84,7 @@ module View =
             }
         }
 
-    let serverTabsExample = serverTabsExampleFor [] "summary"
-
-    let serverTabsPreview = serverTabsExampleFor [Docs.Web.PreviewUpdate.form "server-tabs-preview"]
+    let serverTabsExample = serverTabsExampleFor "summary"
 
     let verticalTabs =
         fveTabs {
@@ -230,7 +227,7 @@ module View =
                   "tabs-server"
                   "Server-owned selection"
                   [ "serverTabsExampleFor"; "serverTabsExample" ]
-                  (connectedCentered (serverTabsPreview "summary"))
+                  (connectedCentered serverTabsExample)
               |> note (p { "Use "; Html.code { "_selection TabsSelection.Server" }; " to keep the current panel visible until the server returns the next one." })
               sample
                   "tabs-underlined"
@@ -254,7 +251,7 @@ module View =
         examples ()
         |> List.map (fun example ->
             if example.id = "components-tabs-server" then
-                { example with preview = connectedCentered (serverTabsPreview selected) }
+                { example with preview = connectedCentered (serverTabsExampleFor selected) }
             else example)
         |> gallery tabsRegistration galleryContent
 

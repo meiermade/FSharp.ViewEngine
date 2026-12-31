@@ -511,11 +511,11 @@ test('Link variants retain native keyboard and new-tab navigation @cross-browser
   }
   await expect(plain).toHaveCSS('padding-left', '0px')
 
-  const newTab = page.locator('#components-link-navigation-panel-preview').getByRole('link', { name: 'Open examples in a new tab', exact: true })
+  const newTab = page.locator('#components-link-navigation-panel-preview').getByRole('link', { name: 'Open components in a new tab', exact: true })
   const opened = page.waitForEvent('popup')
   await newTab.click()
   const popup = await opened
-  await expect(popup).toHaveURL(/\/examples$/)
+  await expect(popup).toHaveURL(/\/components$/)
   await popup.close()
   await expect(page).toHaveURL(/\/components\/link$/)
 

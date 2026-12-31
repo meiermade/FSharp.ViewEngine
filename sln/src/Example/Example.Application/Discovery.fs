@@ -10,9 +10,9 @@ let paths =
           if not (Ledger.Domain.isRoot account) then
               yield applicationUrl (ApplicationPage.EditAccount account.id)
               yield applicationUrl (ApplicationPage.DeleteAccount account.id)
-      for environment in Ledger.Domain.environments do
-          yield applicationUrl (ApplicationPage.Environment environment.id)
-          yield applicationUrl (ApplicationPage.EditEnvironment environment.id)
+      for workspace in Ledger.Domain.workspaces do
+          yield applicationUrl (ApplicationPage.Workspace workspace.id)
+          yield applicationUrl (ApplicationPage.EditWorkspace workspace.id)
       yield applicationUrl ApplicationPage.CreateAccount
       for transaction in Ledger.Domain.transactions do
           yield applicationUrl (ApplicationPage.Transaction transaction.id) ]

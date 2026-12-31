@@ -218,48 +218,26 @@ module private ColorModeView =
         | DocsColorMode.Dark -> ColorMode.Dark
 
     let render defaultMode =
-        div {
-            _dataSignals ("_docs_color_mode_mode", ["ifmissing"], "window.fveColorMode.current()")
-            _dataInit "$_docs_color_mode_mode = window.fveColorMode.current()"
-            _dataOn ("fve-color-mode", ["window"], "$_docs_color_mode_mode = window.fveColorMode.current()")
-
-            fveDropdownMenu {
-                _id "docs-color-mode"
-
-                fveDropdownMenuTrigger {
-                    _ariaLabel "Choose color theme"
-
-                    fun (attributes: HtmlAttribute list) ->
-                        fveButton {
-                            for attribute in attributes do
-                                attribute
-
-                            _variant ButtonVariant.Ghost
-                            yield! ViewStyles.iconControl
-
-                            span {
-                                _class "inline-flex dark:hidden"
-                                Icons.sun
-                            }
-
-                            span {
-                                _class "hidden dark:inline-flex"
-                                Icons.moon
-                            }
-                        }
+        let sync = "const input = el.querySelector('input'); const mode = window.fveColorMode.current(); if (input.value !== mode) { input.value = mode; input.dispatchEvent(new Event('input', {bubbles:true})) }"
+        fveSelect {
+            _id "docs-color-mode-trigger"
+            _ariaLabel "Choose color theme"
+            _value (ColorMode.value (mode defaultMode))
+            _position SelectPosition.TriggerEnd
+            _dataInit sync
+            _dataOn ("fve-color-mode", ["window"], sync)
+            _dataOn ("fve-select-change", "window.fveColorMode.set(evt.detail.value)")
+            fveSelectTrigger {
+                fveButton {
+                    _variant ButtonVariant.Ghost
+                    yield! ViewStyles.iconControl
+                    span { _class "inline-flex dark:hidden"; Icons.sun }
+                    span { _class "hidden dark:inline-flex"; Icons.moon }
                 }
-
-                for choice, caption in [ ColorMode.System, "System"; ColorMode.Light, "Light"; ColorMode.Dark, "Dark" ] do
-                    let value = ColorMode.value choice
-                    let isChecked = choice = mode defaultMode
-
-                    fveDropdownMenuItem {
-                        _role "menuitemradio"
-                        _ariaChecked isChecked
-                        _dataAttr ("aria-checked", $"$_docs_color_mode_mode == '{value}' ? 'true' : 'false'")
-                        _dataOn ("click", $"window.fveColorMode.set('{value}')")
-                        caption
-                    }
+            }
+            fveSelectContent {
+                for value, label in [ "system", "System"; "light", "Light"; "dark", "Dark" ] do
+                    fveSelectItem { _value value; _label label }
             }
         }
 
@@ -347,7 +325,7 @@ module private NavigationView =
                 }
 
         let header =
-            fveSideNavHeader {
+            fveSideNavTopBar {
                 _label site.name
 
                 fveLink {
@@ -389,7 +367,7 @@ module private NavigationView =
                 | None -> ()
 
                 header
-                fveSideNavContent { yield! nodes }
+                fveSideNavBody { fveTree { yield! nodes } }
             }
             |> SideNavElements.configuration
 
@@ -603,7 +581,7 @@ module private PagerView =
 module DocsView =
     open ViewHelpers
 
-    /// Catalog-only theme menu shared by the documentation shell and example viewer chrome.
+    /// Catalog-only theme selector shared by the documentation shell and example viewer chrome.
     let colorModeControl defaultMode = ColorModeView.render defaultMode
 
     let private tocItems (page: DocumentationPageConfig) : TocItem list =
@@ -987,13 +965,15 @@ module DocsView =
                                 }
                             }
 
-                            yield!
-                                (states
-                                 |> List.map (fun state ->
-                                     fveDropdownMenuItem {
-                                         _href (Fixture.appModeHref frameId (FixtureState.href state))
-                                         FixtureState.label state
-                                     }))
+                            fveDropdownMenuContent {
+                                yield!
+                                    (states
+                                     |> List.map (fun state ->
+                                         fveDropdownMenuItem {
+                                             _href (Fixture.appModeHref frameId (FixtureState.href state))
+                                             FixtureState.label state
+                                         }))
+                            }
 
                             _alignment FSharp.ViewEngine.Components.DropdownMenuAlignment.End
                         }

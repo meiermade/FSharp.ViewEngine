@@ -33,9 +33,9 @@ test('bulk deletion confirms, cancels, persists per workspace and restores the d
   await expect(page.locator('[data-fve-notification]')).toHaveCount(0)
   await page.goto('/examples/application/accounts/101')
   await expect(page.getByRole('definition').filter({ hasText: '$20,555.00' })).toBeVisible()
-  await page.goto('/examples/application/transactions?ledger=jordan')
+  await page.goto('/examples/application/transactions?ledger=kella')
   await expect(payment).toBeVisible()
-  await page.goto('/examples/application/transactions?ledger=alex')
+  await page.goto('/examples/application/transactions?ledger=andrew')
   await expect(payment).toHaveCount(0)
   const other = await browser.newContext({ baseURL })
   try {
@@ -162,7 +162,7 @@ test('transaction edit preserves invalid drafts and saves only in the current wo
   }
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Printer supplies', level: 1 })).toBeVisible()
-  await page.goto(`${path}?ledger=jordan`)
+  await page.goto(`${path}?ledger=kella`)
   await expect(page.getByRole('heading', { name: 'Office supplies', level: 1 })).toBeVisible()
   await page.goto('/examples/application/transactions')
   await expect(page.getByRole('link', { name: 'Printer supplies', exact: true })).toBeVisible()

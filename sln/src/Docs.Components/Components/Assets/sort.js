@@ -17,7 +17,7 @@ rocket('fve-sort', {
       field().disabled = !values.length;
       focus = selector;
       count(values.length);
-      commit();
+      commit({value: field().value, rules: values});
     };
     const move = (values, from, to) => {
       if (from < 0 || to < 0 || to >= values.length || to === from) return;
@@ -25,6 +25,7 @@ rocket('fve-sort', {
       save(values, [to, '[data-move]']);
     };
     panel.addEventListener('fve-select-change', event => {
+      event.stopPropagation();
       const el = event.target, values = rules(), value = event.detail.value;
       if (el.matches('[data-add],[data-field]') && values.some(token => key(token) === value)) return;
       if (el.matches('[data-add]')) {

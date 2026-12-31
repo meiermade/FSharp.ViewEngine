@@ -40,22 +40,25 @@ module internal Sort =
             fveSelectContent {
                 for field in fields do
                     if current = Some field.Key || not (rules |> Array.exists (fun (f,_) -> f.Key = field.Key)) then
-                        fveChoiceItem { _value field.Key; _label field.Label }
+                        fveSelectItem { _value field.Key; _label field.Label }
             }
         let editor = div {
-            _class [Panel.body; "grid gap-2 py-2"]
+            _class [Panel.body; "@container/sort grid gap-2 py-2"]
             for field,order in rules do
                 let rowId = id + "-" + ComponentHtml.optionToken field.Key
                 div {
                     _id rowId; _data ("rule", field.Key)
-                    _class "mx-2 grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 rounded-md data-[over]:outline-2 data-[over]:outline-[var(--fve-brand-ring)] min-[400px]:flex [&>fve-select]:col-start-2 [&>fve-select]:flex-1"
+                    _class [
+                        "mx-2 grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 rounded-md data-[over]:outline-2 data-[over]:outline-[var(--fve-brand-ring)]"
+                        "@min-[23rem]/sort:flex [&>fve-select]:flex-1 @min-[16rem]/sort:[&>fve-select]:col-start-2"
+                        "@max-[16rem]/sort:[&>fve-select]:col-span-full @max-[16rem]/sort:[&_[data-fve-select-label]]:whitespace-normal @max-[16rem]/sort:[&_[data-fve-select-label]]:wrap-anywhere" ]
                     if rules.Length > 1 then
                         fveButton {
                             _variant ButtonVariant.Ghost; _padding Padding.Uniform
                             _type "button"; _draggable true; _data ("move", ""); _ariaLabel ("Move " + field.Label)
                             _ariaKeyshortcuts "ArrowUp ArrowDown"
                             _tooltip "Drag or use the up and down arrows"
-                            _class "col-start-1 row-span-2 row-start-1 shrink-0 cursor-grab touch-none"
+                            _class "col-start-1 row-start-1 @min-[16rem]/sort:row-end-3 shrink-0 cursor-grab touch-none"
                             fveIcon { _name IconName.Bars3; _variant IconVariant.Mini }
                         }
                     fveSelect {
@@ -67,12 +70,12 @@ module internal Sort =
                         _id (rowId + "-direction"); _ariaLabel ("Direction: " + field.Label); _data ("direction", "")
                         _value order; _position SelectPosition.TriggerEnd
                         fveSelectContent {
-                            fveChoiceItem { _value "asc"; _label (fst field.Directions) }
-                            fveChoiceItem { _value "desc"; _label (snd field.Directions) }
+                            fveSelectItem { _value "asc"; _label (fst field.Directions) }
+                            fveSelectItem { _value "desc"; _label (snd field.Directions) }
                         }
                     }
                     fveButton {
-                        _class "col-start-3 row-span-2 row-start-1"
+                        _class "col-start-3 row-start-1 @min-[16rem]/sort:row-end-3"
                         _type "button"; _ariaLabel ("Remove " + field.Label); _data ("remove", ""); _padding Padding.Uniform
                         fveIcon { _name IconName.XMark; _variant IconVariant.Mini }
                     }
@@ -104,7 +107,7 @@ module internal Sort =
 
     let render attrs (children:HtmlElement list) =
         match children with
-        | [ (:? CollectionPanel.Content as panel) ] -> CollectionPanel.render "fve-sort" attrs "Sort" IconName.ArrowsUpDown "sm:w-96" panel
+        | [ (:? CollectionPanel.Content as panel) ] -> CollectionPanel.render "fve-sort" attrs "Sort" IconName.ArrowsUpDown "24rem" panel
         | _ -> invalidArg "children" "Provide one fveSortContent."
 
 /// <category>sort</category>

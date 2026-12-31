@@ -55,7 +55,7 @@ for (const [width, scale] of [[1440, 1], [800, 1], [390, 1], [320, 2]]) {
     if (scale === 2) await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
     for (const theme of ['Light', 'Dark']) {
       await page.getByRole('button', { name: 'Choose color theme' }).click()
-      await page.getByRole('menuitemradio', { name: theme, exact: true }).click()
+      await page.getByRole('option', { name: theme, exact: true }).click()
       await expect.poll(() => page.evaluate(() => document.getAnimations().filter(animation => animation instanceof CSSTransition && animation.playState === 'running').length)).toBe(0)
       for (const [id, count, desktopColumns] of examples) {
         const list = page.locator(`#${id} .docs-components-preview dl`)

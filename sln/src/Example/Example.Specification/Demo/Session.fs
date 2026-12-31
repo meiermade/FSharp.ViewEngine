@@ -65,15 +65,15 @@ module internal Session =
             context.Response.Cookies.Append(cookieName services workspace, (protector services workspace).Protect(JsonSerializer.Serialize stored), options services context)
 
     let apply services context (query: Query) =
-        let records, _ = read services context query.workspace
+        let records, _ = read services context query.workspaceSelection
         { query with records = records }
 
     // Consume only in the resulting product collection GET, not its surrounding Specification document.
     let takeNotification services context (query: Query) resource =
-        let records, pending = read services context query.workspace
+        let records, pending = read services context query.workspaceSelection
         match pending with
         | Some item when item.resource = resourceName resource ->
-            write services context query.workspace records None
+            write services context query.workspaceSelection records None
             { query with notification = Some item }
         | _ -> query
 
@@ -83,7 +83,7 @@ module internal Session =
         Fixtures.withActivity records, item
 
     let notify services context (query: Query) resource state =
-        finish services context query.workspace resource state 0 query.records
+        finish services context query.workspaceSelection resource state 0 query.records
 
     let save services context workspace resource records count =
         finish services context workspace resource "selection-deleted" count records

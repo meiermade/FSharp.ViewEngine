@@ -12,14 +12,14 @@ open ViewData
 open Controls
 open Overlay
 
-module internal EditEnvironment =
+module internal EditWorkspace =
     let render (query: Query) id =
-        let page = ApplicationPage.EditEnvironment id
-        let environment = findEnvironment query.catalog id
-        let editorId = "template-environment-editor"
-        let focusId = "template-environment-name"
+        let page = ApplicationPage.EditWorkspace id
+        let workspace = findWorkspace query.catalog id
+        let editorId = "template-workspace-editor"
+        let focusId = "template-workspace-name"
         let formId = elementId query (editorId + "-form")
-        let requestSignal = "_example_environment_pending"
+        let requestSignal = "_example_workspace_pending"
 
         let body =
             div {
@@ -35,8 +35,8 @@ module internal EditEnvironment =
                     _class "grid gap-5"
                     contextFields query
 
-                    let request = environmentRequest query id
-                    let error = query.environmentValidation
+                    let request = workspaceRequest query id
+                    let error = query.workspaceValidation
 
                     fveField {
                         fveLabel {
@@ -54,7 +54,7 @@ module internal EditEnvironment =
 
                             _ariaInvalid (
                                 Option.isSome (
-                                    if error = Some(EnvironmentError.InvalidName) then
+                                    if error = Some(WorkspaceError.InvalidName) then
                                         Some "Enter a name between 1 and 80 characters."
                                     else
                                         None
@@ -68,7 +68,7 @@ module internal EditEnvironment =
                                           Option.isSome (
                                               (if
                                                    error = Some(
-                                                       EnvironmentError.InvalidName
+                                                       WorkspaceError.InvalidName
                                                    )
                                                then
                                                    Some("Enter a name between 1 and 80 characters.")
@@ -81,7 +81,7 @@ module internal EditEnvironment =
                         }
 
                         match
-                            (if error = Some(EnvironmentError.InvalidName) then
+                            (if error = Some(WorkspaceError.InvalidName) then
                                  Some "Enter a name between 1 and 80 characters."
                              else
                                  None)
