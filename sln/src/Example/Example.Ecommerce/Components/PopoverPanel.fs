@@ -19,6 +19,7 @@ module internal PopoverPanel =
         [ _popover "auto"
           _style (String.concat ";" placement)
           _class (ComponentHtml.classes [
-              "fve-popup fixed inset-auto z-30 rounded-[var(--fve-radius-control)] border border-[var(--fve-border)] bg-[var(--fve-surface)] in-[dialog]:bg-(--fve-surface-subtle) text-[var(--fve-text)] shadow-lg outline-none forced-colors:border-[CanvasText] [&:popover-open]:backdrop:bg-transparent"
+              Panel.surface
+              "fve-popup fixed inset-auto z-30 rounded-[var(--fve-radius-control)] border border-[var(--fve-border)] in-[dialog]:[--fve-internal-surface:var(--fve-surface-subtle)] text-[var(--fve-text)] shadow-lg outline-none forced-colors:border-[CanvasText] [&:popover-open]:backdrop:bg-transparent"
               gap
               classes ]) ]

@@ -212,7 +212,6 @@ module internal ComponentShowcase =
         card "Recent transactions" (fveTable {
             _ariaLabel "Recent transactions"
             _density Density.Comfortable
-            _surface Surface.Panel
             fveTableHeader {
                 fveTableRow {
                     fveTableHead { "Transaction" }

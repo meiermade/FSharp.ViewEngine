@@ -47,6 +47,36 @@ test('table examples render focused native semantics', async ({ page }) => {
   await expect(hierarchy.getByRole('rowheader', { name: 'Project notes', exact: true })).toBeHidden()
 })
 
+test('tables blend into cards and drawers but sticky content stays opaque @cross-browser', async ({ page }) => {
+  await page.goto('/components')
+  const recent = page.getByRole('region', { name: 'Recent transactions', exact: true })
+  await expect(recent).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(recent).toHaveCSS('box-shadow', 'none')
+  await expect(recent.locator('thead')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+
+  // Reuse the actual scrollable example inside a drawer, without a special table variant.
+  await page.goto('/components/table')
+  const markup = await page.locator('#components-table-scrollable-panel-preview fve-table').evaluate(el => el.outerHTML)
+  await page.goto('/components/drawer')
+  await page.locator('#default-drawer-trigger').click()
+  const drawer = page.locator('#default-drawer')
+  await drawer.locator('p').first().evaluate((el, html) => { el.outerHTML = html }, markup)
+  const row = drawer.locator('tbody tr').first()
+  const pinned = row.locator('td').last()
+  await pinned.evaluate(el => el.setAttribute('data-fve-sticky-cell', 'true'))
+  for (const scheme of ['light', 'dark']) {
+    const surface = await drawer.evaluate((el, scheme) => {
+      el.style.colorScheme = scheme
+      return getComputedStyle(el).backgroundColor
+    }, scheme)
+    expect(surface).not.toBe('rgba(0, 0, 0, 0)')
+    await expect(drawer.getByRole('region')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(row).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(drawer.locator('thead')).toHaveCSS('background-color', surface)
+    await expect(pinned).toHaveCSS('background-color', surface)
+  }
+})
+
 test('table row hover is opt-in, scoped and independent of selection @cross-browser', async ({ page }) => {
   await page.goto('/components/table')
   const plain = page.locator('#components-table-panel-preview fve-table')
@@ -95,7 +125,7 @@ test('table row hover is opt-in, scoped and independent of selection @cross-brow
   await expect(row).toHaveCSS('background-color', 'rgb(180, 90, 220)')
   await expect(sticky).toHaveCSS('background-color', 'rgb(180, 90, 220)')
   await table.evaluate(el => el.setAttribute('hover-rows', 'false'))
-  await expect(row).toHaveCSS('background-color', base)
+  await expect(row).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   await expect(sticky).toHaveCSS('background-color', base)
   await table.evaluate(el => el.setAttribute('hover-rows', 'true'))
   await row.evaluate(el => el.setAttribute('data-selected', 'true'))
@@ -111,7 +141,7 @@ test('table row hover is opt-in, scoped and independent of selection @cross-brow
   await inserted.hover()
   await expect(inserted).toHaveCSS('background-color', 'rgb(180, 90, 220)')
   await table.evaluate(el => el.setAttribute('hover-rows', 'false'))
-  await expect(inserted).toHaveCSS('background-color', base)
+  await expect(inserted).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
 })
 
 test('sortable table headers expose current state and leave ordering to the consumer route @cross-browser', async ({ page }) => {

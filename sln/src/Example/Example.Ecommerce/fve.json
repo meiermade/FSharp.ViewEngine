@@ -47,7 +47,7 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "f47edb391eb140db414bc5cb191955db30ae0346e086a2a15d2e0c416ecb87dc"
+      "registryChecksum": "c204cfc1345e42290d912f2d0b6aa21e0b4d66e8d06a31d7a01612b9058e0a56"
     },
     {
       "component": "field-foundation",
@@ -179,7 +179,7 @@
       "component": "popover-panel",
       "path": "Components/PopoverPanel.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "938346f9c11547baf254344dafb5946f2de007ac2c043ac861b5a8cde7ea93dd"
+      "registryChecksum": "d46829d03c16db51e1b2b9cdfd76174a45187345ae24c5bf24b9fb345eb78468"
     },
     {
       "component": "choice-selection",

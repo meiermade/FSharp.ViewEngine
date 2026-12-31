@@ -111,13 +111,13 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "59fbaa0d622e35b9141c6d8dddb8c1eb46774154304eda7fc756224b1161d5a7"
+      "registryChecksum": "7e4499b268526bc57a12498e3b916fe7c70d345743e8926c58347cf5954ef127"
     },
     {
       "component": "card",
       "path": "Components/Card.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "15737003523a3db4c006692c0c3e63f4c2c8d2406eb2aae11269804b9728b6b6"
+      "registryChecksum": "946588e15af3b1e9672d5a10f1d8c5c20f20dc6fe4fe509f4d174eeb28b549fa"
     },
     {
       "component": "progress",
@@ -141,13 +141,13 @@
       "component": "browser",
       "path": "Components/Browser.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "d2763bbe7d908cb8651ddabb1e0bbea71564f28878018224fc320057fe412e2e"
+      "registryChecksum": "a83025de210a36ff5ef7daa4b32098e493ac39333eb11db2ac374a105d020cdf"
     },
     {
       "component": "phone",
       "path": "Components/Phone.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "1a5a2d47c70475291ba0d43b085fa657e4ad6ec09c9b3d3ce08b5625c7ceb6fc"
+      "registryChecksum": "77d7a2c54bdee6357676633d3c0be7a4b9450adb9da9bbe53afe4813607398e9"
     },
     {
       "component": "code-block",
@@ -267,7 +267,7 @@
       "component": "table",
       "path": "Components/Table.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "bd52ed2e88dcf0ca8ca561235cc13d51db0644d39f615268832d5e7237640574"
+      "registryChecksum": "379ca2b63778921f16e372ea56b13a547daa7ee7dcdac2f3de5d4fa5ce8b52b3"
     },
     {
       "component": "chart",
@@ -537,7 +537,7 @@
       "component": "popover-panel",
       "path": "Components/PopoverPanel.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "91603795dcd5ce95e34543c4399946803db6b2d1bbe3ff284cfec4e885fafaf5"
+      "registryChecksum": "50385f5cfbde7c23a9c3fea490750e66c769f1e8fef7887a5bbe65be77fa1beb"
     },
     {
       "component": "dropdown-menu",
@@ -603,7 +603,7 @@
       "component": "floating-panel",
       "path": "Components/FloatingPanel.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "9a71cdb2267b2c5db42846199d7a3294ced81094d8fca132d538c5b718c093c7"
+      "registryChecksum": "d69177bf5b87d7739e41e5e0e50e138b8a57083158e2569a9fd73a66490e2514"
     },
     {
       "component": "popover",
@@ -777,7 +777,7 @@
       "component": "native-overlay",
       "path": "Components/NativeOverlay.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "f9e4bec545a3d3a21f30ab3eadbc71bef0ab9f486ffa52b27962a44b130fa56a"
+      "registryChecksum": "525e7a6325a81ff09984497fd76a52d8c123b93be77510962e411cda5c77a5e5"
     },
     {
       "component": "dialog",

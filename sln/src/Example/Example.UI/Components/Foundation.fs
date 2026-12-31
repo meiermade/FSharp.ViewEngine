@@ -417,6 +417,8 @@ module internal ControlGroup =
         + controls + " " + surfaces + " " + geometry orientation
 
 module internal Panel =
+    // Sticky descendants need the opaque color of the nearest surface.
+    let surface = "[--fve-internal-surface:var(--fve-surface)] bg-[var(--fve-internal-surface)]"
     // Keep the native element and role at each call site. Only the body scrolls.
     let stack = "flex min-h-0 min-w-0 flex-col"
     let header = "shrink-0 border-b border-[var(--fve-border)]"

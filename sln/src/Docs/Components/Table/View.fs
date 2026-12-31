@@ -464,7 +464,12 @@ module View =
 
     let private galleryContent : Content =
         { description = "Display records in rows and columns."
-          usage = []
+          usage =
+              [ p {
+                    "Tables are transparent. Place a table directly on a page or inside a drawer. For a separate background and border, wrap it in a "
+                    fveLink { _href "/components/card"; _underline LinkUnderline.Always; "Card" }
+                    "."
+                } ]
           sections = []
           apiCategory = Some "table" }
 

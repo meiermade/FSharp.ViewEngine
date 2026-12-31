@@ -25,7 +25,7 @@ module internal Card =
         let region name = Map.tryFind name parts |> Option.defaultValue empty
         ComponentElement.render "div"
             [ _attr("data-fve-card", "true")
-              _class "min-w-0 overflow-hidden [overflow-wrap:anywhere] rounded-[var(--fve-radius-panel)] border border-[var(--fve-border)] bg-[var(--fve-surface)] text-[var(--fve-text)]"
+              _class [Panel.surface; "min-w-0 overflow-hidden [overflow-wrap:anywhere] rounded-[var(--fve-radius-panel)] border border-[var(--fve-border)] text-[var(--fve-text)]"]
               _style ("--fve-card-inset:" + inset) ] (ComponentHtml.safeAttributes ["size"] attributes)
             [ region "media"
               region "header"

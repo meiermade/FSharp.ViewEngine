@@ -400,7 +400,6 @@ let tests =
                     "density",
                     [ _density Density.Compact, "compact"
                       _density Density.Comfortable, "comfortable" ]
-                    "surface", [ _surface Surface.Panel, "panel"; _surface Surface.Plain, "plain" ]
                     "mobile-layout",
                     [ _mobileLayout MobileLayout.Scroll, "scroll"
                       _mobileLayout MobileLayout.Records, "records" ]

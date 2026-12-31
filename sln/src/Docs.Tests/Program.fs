@@ -2458,7 +2458,6 @@ after"""
                         "_variant \"solid\"", "ButtonVariant"
                         "_size \"small\"", "Size"
                         "_color Density.Compact", "Density"
-                        "_surface \"panel\"", "Surface"
                         "_mobileLayout \"records\"", "MobileLayout"
                         "_mobile \"primary\"", "Mobile"
                         "fveSelectItem { _value 1; \"One\" }", "string"
@@ -6189,23 +6188,10 @@ after"""
           }
 
           test "Components data display preserves native semantics and consumer ownership" {
-              let panelTableHtml =
-                  fveTable {
-                      _ariaLabel "Panel balances"
-                      _surface Surface.Panel
-                  }
-                  |> Render.toString
-
-              Expect.stringContains
-                  panelTableHtml
-                  "surface=\"panel\""
-                  "panel presentation is an explicit host attribute"
-
               let tableHtml =
                   fveTable {
                       _ariaLabel "Account balances"
                       _density Density.Compact
-                      _surface Surface.Plain
 
                       fveTableCaption {
                           _class "px-3 py-2 text-left text-sm font-semibold"
@@ -6289,11 +6275,6 @@ after"""
                   tableHtml
                   "aria-label=\"More actions for Operating\""
                   "row actions remain labelled for their record"
-
-              Expect.stringContains
-                  tableHtml
-                  "surface=\"plain\""
-                  "plain presentation is explicit without server-generated layout chrome"
 
               Expect.throws (fun () -> fveTable { _ariaLabel " " } |> ignore) "Table requires an accessible name"
 
@@ -6600,6 +6581,7 @@ after"""
               for removedType in
                   [ "FSharp.ViewEngine.Components.ChartConfig"
                     "FSharp.ViewEngine.Components.ButtonConfig"
+                    "FSharp.ViewEngine.Components.Surface"
                     "FSharp.ViewEngine.Components.TableConfig`1"
                     "FSharp.ViewEngine.Components.TableColumn`1"
                     "FSharp.ViewEngine.Components.TableSelectionConfig`1"
@@ -6607,7 +6589,7 @@ after"""
                     "FSharp.ViewEngine.Components.RowActions"
                     "FSharp.ViewEngine.Components.RowActionsConfig" ] do
                   Expect.isNull
-                      (typeof<Surface>.Assembly.GetType removedType)
+                      (typeof<MobileLayout>.Assembly.GetType removedType)
                       "superseded configuration wrappers stay removed"
 
           }
