@@ -4,6 +4,8 @@ See [GitHub releases](https://github.com/meiermade/FSharp.ViewEngine/releases) f
 
 ## Unreleased
 
+- Table is transparent by default. Remove `_surface Surface.Plain` and `_surface Surface.Panel`; the `Surface` type and `_surface` helper have been removed. Wrap standalone tables in `fveCard` for a background and border. Tables already inside a card or drawer need no wrapper. Sticky headings and pinned cells keep an opaque fill.
+
 - Filter and Sort now emit bubbling `fve-filter-change` and `fve-sort-change` events instead of submitting the enclosing form. Handle the event to request fresh content. ChoiceList emits `fve-choice-list-change` instead of `fve-select-change`; Select keeps `fve-select-change`.
 
 - Select and Filter now have their own `Item`, `Group`, `ParentItem` and `SelectedItem` builders. Use `fveSelectItem` in Select, `fveFilterItem` in Filter and `fveChoiceItem` in ChoiceList. Selection attributes and behavior are unchanged.

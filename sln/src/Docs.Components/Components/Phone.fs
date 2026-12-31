@@ -22,7 +22,7 @@ module internal Phone =
         ComponentElement.render "div" [_class classes; _attr("data-fve-phone", "true"); _attr("data-fve-phone-frame", "iphone-inspired")] attributes [
             hardware
             div {
-                _class "flex h-full min-h-0 flex-col overflow-hidden rounded-[2.8rem] bg-[var(--fve-surface)]"
+                _class [Panel.surface; "flex h-full min-h-0 flex-col overflow-hidden rounded-[2.8rem]"]
                 _data("fve-phone-screen", "true")
                 div {
                     _class "grid h-12 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center bg-[var(--fve-surface)] px-5 pt-2 text-xs font-semibold text-[var(--fve-text)] [&>:last-child]:justify-self-end"

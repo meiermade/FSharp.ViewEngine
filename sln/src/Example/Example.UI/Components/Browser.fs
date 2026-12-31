@@ -21,7 +21,7 @@ module internal Browser =
         if address |> Option.exists String.IsNullOrWhiteSpace then invalidArg "attributes" "A browser address cannot be empty."
         let expanded = ComponentElement.value "expanded" attributes = Some "true"
         let defaults = [
-            _class ("flex w-full min-w-0 flex-col overflow-hidden bg-[var(--fve-surface)] " + if expanded then "h-dvh" else "rounded-xl border border-[var(--fve-border)] shadow-sm")
+            _class (Panel.surface + " flex w-full min-w-0 flex-col overflow-hidden " + if expanded then "h-dvh" else "rounded-xl border border-[var(--fve-border)] shadow-sm")
             _data("browser-frame", "true")
             _data("fve-browser-expanded", if expanded then "true" else "false")
             match address with Some address -> _data("browser-url", address) | None -> () ]

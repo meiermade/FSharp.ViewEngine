@@ -77,13 +77,13 @@
       "component": "foundation",
       "path": "Components/Foundation.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "2dc8fafab481fddacec764ca14dca4c60e9471442d926ca4d852d258b5763eb3"
+      "registryChecksum": "7c9b60ffc6aad8c642e99978a3acfa17bcbb364d6d7c62c6dd7b979a60b8bae8"
     },
     {
       "component": "card",
       "path": "Components/Card.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "1586af388cad62b0e876b89fb837eb976d99325ee62cb110aafbe0ade56bde3b"
+      "registryChecksum": "a328cb53c0af4143d6ee2383dff376022ad6315aa736c7b8eb04f9f21ff91331"
     },
     {
       "component": "tooltip",
@@ -101,7 +101,7 @@
       "component": "browser",
       "path": "Components/Browser.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "35eabc50b0db5b51ccc9905ab7b696cadd02a37fdfaf0697e3bf75cb707496c0"
+      "registryChecksum": "b7b504e902a80f36046db3619785c490b10114cd86ef5397d7af46b29a21ecf1"
     },
     {
       "component": "code-block",
@@ -179,7 +179,7 @@
       "component": "table",
       "path": "Components/Table.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "ccf3b42579821800230f1e1e6590cd1597fd2927c2f49fd9280d3bc06062e795"
+      "registryChecksum": "2e1668c9bd5c85ba31e5c68833fbe2fc008de54deb829ec208e1877d453cae23"
     },
     {
       "component": "chart",
@@ -335,7 +335,7 @@
       "component": "popover-panel",
       "path": "Components/PopoverPanel.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "1dd339595963ae0688d0539f253cbad79b5237ca32bba92a890098d963424c63"
+      "registryChecksum": "6acacda7bcb8fd9ec5779f38c65be50caef095db8ca20c646e58dbf90fbfd6b2"
     },
     {
       "component": "separator",
@@ -473,7 +473,7 @@
       "component": "native-overlay",
       "path": "Components/NativeOverlay.fs",
       "registryVersion": "0.0.0-local",
-      "registryChecksum": "61edbc820c122d3896530766a7da8d44afbb14dd76e82217bd7ba827649b49d5"
+      "registryChecksum": "17e8c4ec851b256d9cb690d0681713eff5ee31345f50283ac0f207b557ce9f55"
     },
     {
       "component": "dialog",

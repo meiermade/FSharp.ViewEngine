@@ -14,7 +14,7 @@ module OverlayAttributes =
 
 module internal NativeOverlay =
     let panelClasses =
-        "bg-[var(--fve-surface)] text-[var(--fve-text)] p-0 shadow-xl backdrop:bg-[var(--fve-overlay-backdrop)] \
+        Panel.surface + " text-[var(--fve-text)] p-0 shadow-xl backdrop:bg-[var(--fve-overlay-backdrop)] \
          border-[color:light-dark(var(--fve-border),color-mix(in_oklab,var(--fve-border),var(--fve-text)_20%))] forced-colors:border-[CanvasText]"
 
     let requireText argumentName message value =

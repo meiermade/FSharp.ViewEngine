@@ -127,7 +127,7 @@ module ThemeTokens =
           token "--fve-table-padding-inline" "Cell horizontal padding" "0.75rem" "0.75rem" "Table or surrounding region"
           token "--fve-table-padding-block-compact" "Compact cell vertical padding" "0.25rem" "0.25rem" "Table; used by compact/default density"
           token "--fve-table-padding-block-comfortable" "Comfortable cell vertical padding" "0.75rem" "0.75rem" "Table; used by comfortable density"
-          token "--fve-table-row-hover" "Opaque hover fill; sticky cells reuse it, selected rows keep their own fill" "Table background mixed with 5% black" "Table background mixed with 10% white" "Table or region; only applies when _hoverRows true"
+          token "--fve-table-row-hover" "Opaque hover fill; sticky cells reuse it, selected rows keep their own fill" "Container background mixed with 5% black" "Container background mixed with 10% white" "Table or region; only applies when _hoverRows true"
           token "--fve-chart-height" "Plot height" "18rem" "18rem" "Chart host; inherited into its shadow-DOM plot"
           token "--fve-calendar-viewport-height" "Maximum timed Day/Week viewport height" "38rem" "38rem" "Calendar region; an explicit _viewportHeight writes a local value"
           token "--fve-slide-cover-background" "Cover canvas background" "#101828" "#101828" "Cover Slide or its containing region"
