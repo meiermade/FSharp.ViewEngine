@@ -143,9 +143,10 @@ module Handler =
         [ for page in Registry.all do
               if List.contains page.id ids then yield route (page.path + "/patch") >=> renderPage true page ]
 
-    let private pageRoutes =
-        Registry.all
-        |> List.collect (fun page -> (page.path :: page.aliases) |> List.map (fun path -> route path >=> render page))
+    let documentRoutes =
+        [ for page in Registry.all do
+              for path in page.path :: page.aliases do
+                  yield path, render page ]
 
     let private retiredExamples =
         choose [ routeStartsWith "/components/page-examples/"; routeStartsWith "/docs/previews/" ]
@@ -200,6 +201,7 @@ module Handler =
             Docs.ComponentPages.TagInput.Handler.get
             Docs.ComponentPages.Button.Handler.get
             Docs.ComponentPages.InputGroup.Handler.get
-            choose (interactionRoutes @ pageRoutes)
+            choose interactionRoutes
+            choose (documentRoutes |> List.map (fun (path, handler) -> route path >=> handler))
             notFound
         ]

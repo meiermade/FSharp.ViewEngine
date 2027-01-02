@@ -1528,7 +1528,9 @@ let tests =
                   Expect.equal status 410 $"{path} is gone"
                   Expect.equal body "Gone" "retired routes do not render a documentation shell"
 
-              Expect.equal Registry.all.Length expectedPaths.Count "one page per route"
+              let allowed = Set.union expectedPaths (Registry.aliases |> List.map fst |> set)
+              let registered = Handler.documentRoutes |> List.map fst |> List.sort
+              Expect.sequenceEqual registered (Set.toList allowed) "Only catalog pages and aliases serve Docs documents"
               Expect.equal (routeStatus "/components/link") 200 "Link owns a real documentation route"
 
               Expect.isTrue
