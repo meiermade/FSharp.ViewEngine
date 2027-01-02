@@ -29,13 +29,6 @@ module SharedExamples =
         | Suspended
         | Scheduled
 
-    type Destination =
-        | Accounts
-        | AccountsPage of int
-        | Account of int
-        | Settings
-        | DropdownMenuGuide
-
     type ShellDestination =
         | LedgerHome
         | LedgerAccounts
@@ -57,34 +50,6 @@ module SharedExamples =
           commodity: string
           balance: decimal
           totalBalance: decimal }
-
-    type AccountWorkspace =
-        { workspaceName: string
-          currency: string
-          emailUpdates: bool
-          draftName: string
-          draftType: string
-          feedback: string
-          searchQuery: string
-          filterType: string
-          sortColumn: string
-          sortDirection: string
-          page: int
-          visibleColumns: Set<string> }
-
-    let defaultAccountWorkspace =
-        { workspaceName = "Meier Made"
-          currency = "USD"
-          emailUpdates = true
-          draftName = ""
-          draftType = "Asset"
-          feedback = ""
-          searchQuery = ""
-          filterType = "all"
-          sortColumn = "name"
-          sortDirection = "asc"
-          page = 1
-          visibleColumns = set [ "type"; "commodity"; "balance"; "total" ] }
 
     type HierarchyItem =
         { key: string
@@ -115,14 +80,6 @@ module SharedExamples =
         | Suspended -> "suspended"
         | Scheduled -> "scheduled"
 
-    let private destinationUrl =
-        function
-        | Accounts -> "/components/page-examples/account-management?destination=ledger-accounts"
-        | AccountsPage page -> $"/components/page-examples/account-management?destination=ledger-accounts&page={page}"
-        | Account id -> $"/components/page-examples/account-management?destination=ledger-account-{id}"
-        | Settings -> "/components/page-examples/account-management?destination=ledger-settings"
-        | DropdownMenuGuide -> "/components/dropdown-menu#usage"
-
     let private shellDestinationKey =
         function
         | LedgerHome -> "ledger-home"
@@ -138,34 +95,8 @@ module SharedExamples =
         | TreasuryPayees -> "treasury-payees"
         | TreasuryAccounts -> "treasury-accounts"
 
-    let tryShellDestination =
-        function
-        | "ledger-home" -> Some LedgerHome
-        | "ledger-accounts" -> Some LedgerAccounts
-        | value when value.StartsWith("ledger-account-", StringComparison.Ordinal) ->
-            match Int32.TryParse(value["ledger-account-".Length ..]) with
-            | true, id -> Some(LedgerAccount id)
-            | false, _ -> None
-        | value when value.StartsWith("ledger-transaction-", StringComparison.Ordinal) ->
-            match Int32.TryParse(value["ledger-transaction-".Length ..]) with
-            | true, id when List.contains id [ 201; 202; 203; 204 ] -> Some(LedgerTransaction id)
-            | _ -> None
-        | "ledger-create-account" -> Some LedgerCreateAccount
-        | "ledger-reports" -> Some LedgerReports
-        | "ledger-settings" -> Some LedgerSettings
-        | "treasury-home" -> Some TreasuryHome
-        | value when value.StartsWith("treasury-period-", StringComparison.Ordinal) ->
-            Some(TreasuryPeriod value["treasury-period-".Length ..])
-        | "treasury-transactions" -> Some TreasuryTransactions
-        | "treasury-payees" -> Some TreasuryPayees
-        | "treasury-accounts" -> Some TreasuryAccounts
-        | _ -> None
-
     let shellDestinationUrl destination =
-        $"/components/page-examples/account-management?destination={shellDestinationKey destination}"
-
-    let private shellDestinationLink =
-        "evt.target.closest('a[href^=\"/components/page-examples/account-management?destination=\"]')"
+        "#demo-" + shellDestinationKey destination
 
     let galleryDestinationAttributes =
         let contain selector =
@@ -255,14 +186,6 @@ module SharedExamples =
                     }
             }
         }
-
-    let shellFixtureNavigationAttributes =
-        let link = shellDestinationLink
-
-        [ _dataOn (
-              "click", [ "capture" ],
-              $"if ({link} && !{link}.hasAttribute('data-fve-app-mode-launch') && !evt.metaKey && !evt.ctrlKey && !evt.shiftKey && !evt.altKey && evt.button === 0) {{ evt.preventDefault(); @get({link}.getAttribute('href').replace('/components/page-examples/account-management?', '/components/page-examples/account-management/fixture?')) }}"
-          ) ]
 
     let sourceText =
         lazy (SourceRegion.readEmbeddedModules typeof<DocPage>.Assembly "Docs.ComponentSources.")

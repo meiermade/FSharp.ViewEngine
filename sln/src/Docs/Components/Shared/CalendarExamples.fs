@@ -17,7 +17,7 @@ module CalendarExamples =
     let calendarDemoDate = DateOnly(2026, 9, 17)
 
     let calendarEventDestination id =
-        "/components/page-examples/scheduling?item=" + id
+        "#demo-" + id
 
     let calendarDemoEvents =
         [ CalendarEvent.create
@@ -57,8 +57,7 @@ module CalendarExamples =
             (calendarEventDestination "lesson-201-default")
 
     let calendarDateDestination (date: DateOnly) =
-        "/components/page-examples/scheduling?view=day&range="
-        + string (date.DayNumber - calendarDemoDate.DayNumber)
+        "#demo-date-" + date.ToString("yyyy-MM-dd")
 
     type CalendarDemoSelection =
         { date:DateOnly; start:TimeOnly; minutes:int; submitted:bool }

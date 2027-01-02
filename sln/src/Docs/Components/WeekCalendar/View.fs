@@ -65,7 +65,7 @@ module View =
               "week-calendar-events"
               "Events and date navigation"
               (calendarExampleSource "calendarWeekExample")
-              (connectedCalendarSurface calendarWeekExample)
+              (calendarSurface calendarWeekExample)
           sample
               "week-calendar-controls"
               "Shared controls and event details"

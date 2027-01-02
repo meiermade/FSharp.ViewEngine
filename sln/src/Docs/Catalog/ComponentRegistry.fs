@@ -77,7 +77,6 @@ open Docs.ComponentPages.WeekCalendar.View
 open Docs.ComponentPages.MonthCalendar.View
 open Docs.ComponentPages.YearCalendar.View
 open Docs.ComponentPages.MediaLibrary.View
-open Docs.ComponentPages.AccountManagement.View
 open Docs.Guides.ComponentPages
 
 module ComponentRegistry =
@@ -163,8 +162,6 @@ module ComponentRegistry =
 
     let applicationResourceRegistrations: DocPage list = []
 
-    let pageExampleRegistrations: DocPage list = []
-
     let guideRegistrations = [ interactionRegistration; themingRegistration ]
 
     let allRegistrations =
@@ -180,7 +177,6 @@ module ComponentRegistry =
         @ applicationNavigationRegistrations
         @ applicationWorkflowRegistrations
         @ applicationResourceRegistrations
-        @ pageExampleRegistrations
         @ guideRegistrations
 
     let page = overviewRegistration

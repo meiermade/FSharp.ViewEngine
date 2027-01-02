@@ -455,7 +455,6 @@ module View =
             else
                 None)
         |> Option.orElseWith (fun () -> ComponentCatalog.tryPage page.path)
-        |> Option.orElseWith (fun () -> Showcase.tryPage page.path)
         |> Option.orElseWith (fun () -> directory page)
         |> Option.defaultWith (fun () -> legacyPage page)
 

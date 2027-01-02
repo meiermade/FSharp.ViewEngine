@@ -24,7 +24,7 @@ module Gallery =
             }
         )
 
-    // Calendar renders its own anchors, including the event preview's View event link.
+    // Enhance local calendar links that do not already use fveLink.
     let calendarNavigation =
         Datastar._dataOn ("click", """
 const link = evt.target.closest('a[href^="/components/"]:not([data-fve-link-navigation], [target], [download])');
@@ -135,7 +135,7 @@ if (link && !link.hash && !evt.defaultPrevented && evt.button === 0 && !evt.meta
 
     let private componentKey (registration: DocPage) = registration.path.Substring("/components/".Length)
 
-    let private componentGallery (registration: DocPage) (content: Content) examples =
+    let gallery (registration: DocPage) (content: Content) examples =
         match examples with
         | [] -> invalidOp $"Component page '{registration.path}' requires a canonical lead example."
         | lead :: variants ->
@@ -189,29 +189,3 @@ if (link && !link.hash && !evt.defaultPrevented && evt.button === 0 && !evt.meta
             |> DocumentationPage.withRightRail TableOfContents
             |> DocumentationPage.withLead leadContent
             |> DocumentationPage.withSections sections
-
-    let private pageExampleGallery (registration: DocPage) (content: Content) examples =
-        DocumentationPage.create registration.id registration.title
-        |> DocumentationPage.withLayout Gallery
-        |> DocumentationPage.withRightRail NoRail
-        |> DocumentationPage.withSections
-            [ for item in examples do
-                  DocumentationSection.create
-                      item.id
-                      item.title
-                      ([ fveExample {
-                             _name item.id
-                             _label item.title
-                             _variant ExampleVariant.Gallery
-                             _language "fsharp"
-                             fveExampleCode { item.source }
-                             item.preview
-                         } ]
-                       @ (item.note |> Option.toList))
-              yield! content.sections ]
-
-    let gallery (registration: DocPage) content examples =
-        if registration.path.StartsWith("/components/page-examples/", StringComparison.Ordinal) then
-            pageExampleGallery registration content examples
-        else
-            componentGallery registration content examples

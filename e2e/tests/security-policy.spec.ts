@@ -21,7 +21,7 @@ test('full documents issue fresh Datastar nonces and private validation keeps th
   const first = await request.get('/examples/application/accounts/new');
   const firstNonce = nonce(first.headers()['content-security-policy']);
   expect(await first.text()).toContain(`data-nonce="${firstNonce}"`);
-  const preview = await request.get('/docs/previews/sections--prose--and-lists');
+  const preview = await request.get('/guides/giraffe');
   expect(await preview.text()).toContain(`data-nonce="${nonce(preview.headers()['content-security-policy'])}"`);
   const second = await request.get('/examples/application/accounts/new');
   expect(nonce(second.headers()['content-security-policy'])).not.toBe(firstNonce);

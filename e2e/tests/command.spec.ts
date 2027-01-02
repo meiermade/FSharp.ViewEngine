@@ -190,7 +190,7 @@ test('Command supports grouped matching, keyboard actions, unavailable and empty
   await grouped.getByRole('combobox').fill('schedule')
   await expect(grouped.getByRole('option')).toHaveCount(1)
   await expect(grouped.getByRole('option')).toContainText('Month calendar')
-  await expect(grouped.getByRole('group', { name: 'Page examples' })).not.toBeVisible()
+  await expect(grouped.getByRole('group', { name: 'Guides' })).not.toBeVisible()
 
   const actions = page.locator('#components-command-actions-panel-preview')
   const input = actions.getByRole('combobox')
