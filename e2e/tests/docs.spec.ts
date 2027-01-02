@@ -2215,7 +2215,7 @@ test('sitemap, robots, and social metadata expose canonical public discovery', a
 
   const robots = await request.get('/robots.txt')
   expect(robots.status()).toBe(200)
-  expect(await robots.text()).toBe(`User-agent: *\nAllow: /\nSitemap: ${productionOrigin}/sitemap.xml\nSitemap: ${productionOrigin}/examples/sitemap.xml\nSitemap: ${productionOrigin}/examples/specification/sitemap.xml\nSitemap: ${productionOrigin}/examples/documentation/sitemap.xml\nSitemap: ${productionOrigin}/examples/presentation/sitemap.xml\n`)
+  expect(await robots.text()).toBe(`User-agent: *\nAllow: /\nDisallow: /components/page-examples/scheduling?\nSitemap: ${productionOrigin}/sitemap.xml\nSitemap: ${productionOrigin}/examples/sitemap.xml\nSitemap: ${productionOrigin}/examples/specification/sitemap.xml\nSitemap: ${productionOrigin}/examples/documentation/sitemap.xml\nSitemap: ${productionOrigin}/examples/presentation/sitemap.xml\n`)
 
   await page.goto('/getting-started/first-view', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', `${productionOrigin}/getting-started/first-view`)

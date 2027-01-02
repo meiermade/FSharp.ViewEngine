@@ -27,6 +27,9 @@ let configureLogger (config: Config) =
 let private configureServices (services: IServiceCollection) =
     services.Configure<ForwardedHeadersOptions>(fun (options: ForwardedHeadersOptions) ->
         options.ForwardedHeaders <- ForwardedHeaders.XForwardedProto) |> ignore
+    services.AddResponseCompression(fun options ->
+        options.EnableForHttps <- true
+        options.MimeTypes <- [ "text/html" ]) |> ignore
     services.AddSerilog().AddGiraffe().AddDatastar() |> ignore
 
 let create (args: string array) routes =
@@ -39,5 +42,6 @@ let create (args: string array) routes =
             options.GetLevel <- fun context _ _ ->
                 if context.Request.Path.Value = "/health" then LogEventLevel.Verbose else LogEventLevel.Information)
         .UseStaticFiles(StaticFileOptions(OnPrepareResponse = System.Action<_>(BrowserAssets.prepareResponse))) |> ignore
+    app.UseResponseCompression() |> ignore
     app.UseGiraffe(routes)
     app
