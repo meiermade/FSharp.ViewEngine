@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 
 for (const [path, text, marker] of [
   ['/custom', 'emit their values without encoding.', 'disc'],
-  ['/docs/previews/sections--prose--and-lists', 'Add the package', 'decimal'],
+  ['/guides/giraffe', 'Build your HTML using FSharp.ViewEngine elements', 'decimal'],
 ]) {
   test(`Docs ${marker} markers survive Preflight in light, dark, narrow and resized layouts`, async ({ page }) => {
     const errors: string[] = []

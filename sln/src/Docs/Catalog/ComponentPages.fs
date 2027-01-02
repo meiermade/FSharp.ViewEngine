@@ -15,7 +15,6 @@ open type Svg
 open type Datastar
 open Docs.Common.SamplesExamples
 open Docs.Catalog.ComponentRegistry
-open Docs.ComponentPages.Compositions.Page
 open Docs.ComponentPages.Installation.View
 open Docs.ComponentPages.Button.View
 open Docs.ComponentPages.Icon.View
@@ -84,7 +83,6 @@ open Docs.ComponentPages.Page.View
 open Docs.ComponentPages.Collection.View
 open Docs.ComponentPages.Detail.View
 open Docs.ComponentPages.AppShell.View
-open Docs.ComponentPages.AccountManagement.View
 open Docs.ComponentPages.BottomNavigation.View
 open Docs.ComponentPages.Message.View
 open Docs.ComponentPages.DayCalendar.View
@@ -93,7 +91,6 @@ open Docs.ComponentPages.MonthCalendar.View
 open Docs.ComponentPages.YearCalendar.View
 open Docs.ComponentPages.MediaLibrary.View
 open Docs.Guides.ComponentPages
-open Docs.ComponentPages.Compositions.Page
 
 /// Catalog composition and lookup only; variants, source and interactions belong to their component pages.
 module ComponentCatalog =
@@ -169,21 +166,11 @@ module ComponentCatalog =
         | "collection" -> Docs.ComponentPages.Collection.View.examples ()
         | "detail" -> Docs.ComponentPages.Detail.View.examples ()
         | "app-shell" -> Docs.ComponentPages.AppShell.View.examples ()
-        | "page-examples/account-management" -> Docs.ComponentPages.AccountManagement.View.examples ()
         | "bottom-navigation" -> Docs.ComponentPages.BottomNavigation.View.examples ()
         | "day-calendar" -> Docs.ComponentPages.DayCalendar.View.examples ()
         | "week-calendar" -> Docs.ComponentPages.WeekCalendar.View.examples ()
         | "year-calendar" -> Docs.ComponentPages.YearCalendar.View.examples ()
         | "media-library" -> Docs.ComponentPages.MediaLibrary.View.examples ()
-        | value when value.StartsWith("page-examples/", StringComparison.Ordinal) ->
-            let page =
-                Docs.ComponentPages.Compositions.View.pages
-                |> List.find (fun page -> value = "page-examples/" + Docs.ComponentPages.Compositions.View.slug page)
-            [ { id = "components-" + Docs.ComponentPages.Compositions.View.slug page
-                title = Docs.ComponentPages.Compositions.View.title page + " workspace"
-                source = Docs.ComponentPages.Compositions.View.source page
-                preview = connectedGallerySurface (Docs.ComponentPages.Compositions.View.preview page Docs.ComponentPages.Compositions.View.defaultQuery)
-                note = None } ]
         | id -> invalidArg (nameof id) $"No component examples registered for '{id}'."
 
     let allExamples () =
@@ -263,7 +250,6 @@ module ComponentCatalog =
           collectionRegistration.path, collectionPageDocumentation
           detailRegistration.path, detailPageDocumentation
           appShellRegistration.path, appShellPage
-          accountManagementRegistration.path, accountManagementPage
           bottomNavigationRegistration.path, bottomNavigationPage
           messageRegistration.path, messagePage
           dayCalendarRegistration.path, dayCalendarPage
@@ -273,7 +259,6 @@ module ComponentCatalog =
           mediaLibraryRegistration.path, mediaLibraryPage
           interactionRegistration.path, interactionPage
           themingRegistration.path, themingPage ]
-        @ [ for page in Docs.ComponentPages.Compositions.View.pages -> Docs.ComponentPages.Compositions.View.url page, pageExamplePageFor page Docs.ComponentPages.Compositions.View.defaultQuery ]
         |> Map.ofList
 
     let tryPage path = Map.tryFind path pages

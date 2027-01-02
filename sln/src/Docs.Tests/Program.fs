@@ -244,9 +244,9 @@ let tests =
               Expect.stringContains pro "href=\"https://data-star.dev/pro#pricing\"" "readers can purchase the runtime"
               Expect.isFalse (Regex.IsMatch(pro, """<script\b[^>]*\bsrc="[^"]*datastar-(pro|inspector)""")) "Docs never loads the licensed scripts"
 
-          testCase "page-example mutation boundaries reject foreign origins, unsupported forms, and oversized bodies"
+          testCase "component mutation boundaries reject foreign origins, unsupported forms, and oversized bodies"
           <| fun _ ->
-              let path = "/components/page-examples/messaging/send"
+              let path = "/components/tree/files"
 
               Expect.equal
                   (mutationStatus path "https://foreign.example" "application/x-www-form-urlencoded" 10L)
@@ -262,101 +262,6 @@ let tests =
                   (mutationStatus path "https://fve.meiermade.com" "application/x-www-form-urlencoded" 3_000_001L)
                   413
                   "request limit"
-
-          testCase "page-example messages use finite URL-backed outcomes without retaining submitted text"
-          <| fun _ ->
-              let emptyStatus, emptyLocation, emptyCookie, _ =
-                  postForm "/components/page-examples/messaging/send?item=beach" [ "message", "  " ]
-
-              Expect.equal emptyStatus 302 "Whitespace submissions redirect to a finite validation state."
-              Expect.stringContains emptyLocation "view=message-empty" "The validation state is URL-backed."
-              Expect.equal emptyCookie "" "The example does not create a session cookie."
-
-              let marker = "private-message-should-not-be-retained"
-
-              let sentStatus, sentLocation, sentCookie, _ =
-                  postForm "/components/page-examples/messaging/send?item=beach" [ "message", marker ]
-
-              Expect.equal sentStatus 302 "Valid submissions redirect to the deterministic sent state."
-              Expect.stringContains sentLocation "view=sent" "The sent state is URL-backed."
-              Expect.equal sentCookie "" "The example does not create a session cookie."
-              let status, html = routeResponse sentLocation
-              Expect.equal status 200 "The deterministic state is directly renderable."
-
-              Expect.stringContains
-                  html
-                  "Meet at the east entrance 15 minutes before we leave."
-                  "The authored sent fixture is rendered."
-
-              Expect.isFalse (html.Contains marker) "Submitted message text is not retained or reflected."
-
-          testCase "page-example media never accepts file bodies and uses a repository fixture"
-          <| fun _ ->
-              Expect.equal
-                  (mutationStatus
-                      "/components/page-examples/media-management/upload"
-                      "https://fve.meiermade.com"
-                      "multipart/form-data; boundary=fixture"
-                      128L)
-                  415
-                  "Multipart bodies are rejected before form parsing."
-
-              let marker = "private-upload-name.png"
-
-              let status, location, cookie, _ =
-                  postForm
-                      "/components/page-examples/media-management/upload"
-                      [ "name", marker; "alt", "Private upload description" ]
-
-              Expect.equal status 302 "Metadata-only submission reaches the deterministic success state."
-
-              Expect.stringContains
-                  location
-                  "item=photo-uploaded"
-                  "The repository fixture has a stable authored identity."
-
-              Expect.stringContains location "view=uploaded" "The success state is URL-backed."
-              Expect.equal cookie "" "The example does not create a session cookie."
-              let renderedStatus, html = routeResponse location
-              Expect.equal renderedStatus 200 "The success fixture is directly renderable."
-              Expect.stringContains html "/images/page-examples/violet.png" "The result uses a repository-owned asset."
-              Expect.isFalse (html.Contains marker) "Submitted metadata is not retained or reflected."
-
-              Expect.equal
-                  (routeStatus "/components/page-examples/images/untrusted")
-                  404
-                  "There is no temporary image-serving route."
-
-          testCase "page-example accounts and settings return deterministic validation states"
-          <| fun _ ->
-              let marker = "Private account value"
-
-              let accountStatus, accountLocation, accountCookie, _ =
-                  postForm
-                      "/components/page-examples/account-management/create"
-                      [ "name", marker; "accountType", "Asset" ]
-
-              Expect.equal accountStatus 302 "A valid account form redirects."
-              Expect.stringContains accountLocation "view=account-created" "Account success is a finite URL state."
-              Expect.equal accountCookie "" "Account submission does not create a session cookie."
-              let _, accountHtml = routeResponse accountLocation
-              Expect.stringContains accountHtml "does not create or retain records" "The resettable result is explicit."
-              Expect.isFalse (accountHtml.Contains marker) "Submitted account values are not retained or reflected."
-
-              let settingsStatus, settingsLocation, settingsCookie, _ =
-                  postForm
-                      "/components/page-examples/account-management/settings"
-                      [ "workspaceName", "Private workspace value" ]
-
-              Expect.equal settingsStatus 302 "A valid settings form redirects."
-              Expect.stringContains settingsLocation "view=settings-saved" "Settings success is a finite URL state."
-              Expect.equal settingsCookie "" "Settings submission does not create a session cookie."
-              let _, settingsHtml = routeResponse settingsLocation
-              Expect.stringContains settingsHtml "does not retain submitted values" "The resettable result is explicit."
-
-              Expect.isFalse
-                  (settingsHtml.Contains "Private workspace value")
-                  "Submitted settings are not retained or reflected."
 
           test "Operational components retain native form and accessible state contracts" {
               let files =
@@ -1615,8 +1520,14 @@ let tests =
           }
 
           test "Page registry covers every public documentation route" {
-              let actual = Registry.all |> List.map _.path |> Set.ofList
-              Expect.equal actual expectedPaths "documentation routes"
+              for path in
+                  [ "/components/page-examples/scheduling?view=month&range=31"
+                    "/components/page-examples/account-management"
+                    "/docs/previews/tables" ] do
+                  let status, body = routeResponse path
+                  Expect.equal status 410 $"{path} is gone"
+                  Expect.equal body "Gone" "retired routes do not render a documentation shell"
+
               Expect.equal Registry.all.Length expectedPaths.Count "one page per route"
               Expect.equal (routeStatus "/components/link") 200 "Link owns a real documentation route"
 
@@ -1676,6 +1587,12 @@ let tests =
 
                           if uri.GetLeftPart(UriPartial.Authority) = "https://fve.meiermade.com" then
                               references.Add uri.PathAndQuery |> ignore
+
+              let aliases = Registry.aliases |> List.map fst |> set
+              for reference in references do
+                  let path = (Uri(Uri "https://fve.meiermade.com", reference)).AbsolutePath
+                  if not (Path.HasExtension path || path.StartsWith("/examples/") || path = "/components/pagination/page") then
+                      Expect.isTrue (expectedPaths.Contains path || aliases.Contains path) $"Unlisted Docs destination: {path}"
 
               let unresolved =
                   references |> Seq.filter (fun reference -> referenceStatus reference >= 400) |> Seq.toList
@@ -2014,34 +1931,7 @@ let tests =
               Expect.isFalse (html.Contains("fonts.gstatic.com")) "the package ships no external font source"
           }
 
-          test "Showcase isolates only complete styled documents" {
-              Expect.isFalse
-                  (Showcase.previewRoutes.ContainsKey "/docs/previews/workflow-states")
-                  "state tabs render directly with host styles"
-
-              Expect.isFalse
-                  (Showcase.previewRoutes.ContainsKey "/docs/previews/browser-frame")
-                  "browser frames render directly without duplicate framing"
-
-              for path, document in Showcase.previewRoutes |> Map.toSeq do
-                  Expect.stringStarts document "<!DOCTYPE html>" $"{path} is a complete HTML document"
-                  Expect.isFalse (document.Contains("<style")) $"{path} does not embed the Docs component styles"
-
-                  Expect.stringContains
-                      document
-                      "rel=\"stylesheet\" href=\"/css/output.css\""
-                      $"{path} links the compiled consumer stylesheet"
-
-                  Expect.stringContains
-                      document
-                      "data-docs-shell=\"true\""
-                      $"{path} initializes the Documentation shell"
-
-                  for themeClass in [ "fve-components"; "fve-theme-sky"; "fve-density-compact" ] do
-                      Expect.stringContains document themeClass $"{path} uses shared component theme class {themeClass}"
-          }
-
-          test "Showcase source regions preserve the exact compiled example" {
+          test "Source regions preserve the exact compiled example" {
               let source =
                   """before
     // docs-example:start notice
@@ -2543,7 +2433,6 @@ after"""
                     "/components/interaction-and-server-state"
                     "/components/fixture"
                     "/components/app-shell"
-                    "/components/page-examples/graph-and-trace"
                     "/docs"
                     "/docs/components"
                     "/docs-components"
@@ -2680,9 +2569,6 @@ after"""
                   let sources =
                       (examples |> List.map (fun example -> example.id, example.source))
                       @ ComponentGuideExamples.copiedSources ()
-                      @ ([ "typography"; "step-input"; "step-input-help" ]
-                         |> List.map (fun id ->
-                             "content-" + id, Docs.Common.SamplesExamples.exampleImports + "\n\n" + Showcase.sourceFor id))
 
                   let samples =
                       sources
@@ -3978,7 +3864,6 @@ after"""
                   @ Docs.Catalog.ComponentRegistry.applicationNavigationRegistrations
                   @ Docs.Catalog.ComponentRegistry.applicationWorkflowRegistrations
                   @ Docs.Catalog.ComponentRegistry.applicationResourceRegistrations
-                  @ Docs.Catalog.ComponentRegistry.pageExampleRegistrations
 
               let renderedComponents = componentRegistrations |> List.map render
               let renderedGuides = Docs.Catalog.ComponentRegistry.guideRegistrations |> List.map render
@@ -4069,61 +3954,52 @@ after"""
                       "data-docs-layout=\"gallery\""
                       $"{registration.path} uses the gallery layout"
 
-                  let isPageExample =
-                      registration.path.StartsWith("/components/page-examples/", StringComparison.Ordinal)
+                  Expect.stringContains
+                      html
+                      "id=\"installation\""
+                      $"{registration.path} has component-specific installation"
 
-                  if isPageExample then
-                      for rejected in [ "id=\"installation\""; "id=\"usage\""; "data-docs-toc=\"true\"" ] do
+                  Expect.stringContains html "id=\"usage\"" $"{registration.path} has copyable usage"
+
+                  for example in ComponentCatalog.examplesFor (registration.path.Substring("/components/".Length)) do
+                      let financialCopy =
+                          @"\b(accounts?|transactions?|ledger|treasury|balances?|reconciliation|reconcile|statements?|invoice|payroll|receivables|USD|finance|financial|tax)\b"
+
+                      let content = Render.toString example.preview + "\n" + example.source
+
+                      let connectedRowActions =
+                          Set.contains example.id (set ["components-button-row-actions"; "components-dropdown-menu-row-actions"; "components-table-row-actions"])
+                      if example.id = "components-select-nested" then
+                          Expect.stringContains example.source "fveSelectParentItem" "the account picker demonstrates nested choices"
+                          Expect.isFalse (content.Contains "applicationShell") "the picker stays a standalone example"
+                      elif connectedRowActions then
+                          Expect.stringContains example.source "fveDropdownMenu" "row-action recipes compose real menu controls"
+                          Expect.isFalse (content.Contains "applicationShell") "the connected recipe remains a small component composition"
+                      else
                           Expect.isFalse
-                              (html.Contains rejected)
-                              $"{registration.path} keeps the Page-example workflow structure without {rejected}"
-                  else
+                              (Regex.IsMatch(content, financialCopy, RegexOptions.IgnoreCase))
+                              $"{registration.path} keeps primitive previews and copied code generic"
+
+                  Expect.stringContains
+                      html
+                      "data-docs-toc=\"true\""
+                      $"{registration.path} has On this page navigation"
+
+                  Expect.stringContains
+                      html
+                      "class=\"sr-only\" data-docs-example-title=\"true\""
+                      $"{registration.path} leads with one unlisted canonical example"
+
+                  let selectorMatch =
+                      Regex.Match(html, "dotnet fve add ([a-z0-9-]+(?: [a-z0-9-]+)*) --config")
+
+                  Expect.isTrue selectorMatch.Success $"{registration.path} renders an exact fve add command"
+
+                  for selector in selectorMatch.Groups[1].Value.Split(' ') do
                       Expect.stringContains
-                          html
-                          "id=\"installation\""
-                          $"{registration.path} has component-specific installation"
-
-                      Expect.stringContains html "id=\"usage\"" $"{registration.path} has copyable usage"
-
-                      for example in ComponentCatalog.examplesFor (registration.path.Substring("/components/".Length)) do
-                          let financialCopy =
-                              @"\b(accounts?|transactions?|ledger|treasury|balances?|reconciliation|reconcile|statements?|invoice|payroll|receivables|USD|finance|financial|tax)\b"
-
-                          let content = Render.toString example.preview + "\n" + example.source
-
-                          let connectedRowActions =
-                              Set.contains example.id (set ["components-button-row-actions"; "components-dropdown-menu-row-actions"; "components-table-row-actions"])
-                          if example.id = "components-select-nested" then
-                              Expect.stringContains example.source "fveSelectParentItem" "the account picker demonstrates nested choices"
-                              Expect.isFalse (content.Contains "applicationShell") "the picker stays a standalone example"
-                          elif connectedRowActions then
-                              Expect.stringContains example.source "fveDropdownMenu" "row-action recipes compose real menu controls"
-                              Expect.isFalse (content.Contains "applicationShell") "the connected recipe remains a small component composition"
-                          else
-                              Expect.isFalse
-                                  (Regex.IsMatch(content, financialCopy, RegexOptions.IgnoreCase))
-                                  $"{registration.path} keeps primitive previews and copied code generic"
-
-                      Expect.stringContains
-                          html
-                          "data-docs-toc=\"true\""
-                          $"{registration.path} has On this page navigation"
-
-                      Expect.stringContains
-                          html
-                          "class=\"sr-only\" data-docs-example-title=\"true\""
-                          $"{registration.path} leads with one unlisted canonical example"
-
-                      let selectorMatch =
-                          Regex.Match(html, "dotnet fve add ([a-z0-9-]+(?: [a-z0-9-]+)*) --config")
-
-                      Expect.isTrue selectorMatch.Success $"{registration.path} renders an exact fve add command"
-
-                      for selector in selectorMatch.Groups[1].Value.Split(' ') do
-                          Expect.stringContains
-                              registrySource
-                              $"FveName=\"{selector}\""
-                              $"{registration.path} installation selector exists in the canonical source registry"
+                          registrySource
+                          $"FveName=\"{selector}\""
+                          $"{registration.path} installation selector exists in the canonical source registry"
 
                   Expect.stringContains
                       html

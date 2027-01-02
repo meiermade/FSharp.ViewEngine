@@ -110,7 +110,7 @@ module View =
               "day-calendar-events"
               "Overlapping events"
               (calendarExampleSource "calendarDayExample")
-              (connectedCalendarSurface calendarDayExample)
+              (calendarSurface calendarDayExample)
           |> note (p { "Use "; Html.code { "CalendarEvent.withPreview" }; " to open event details in a popover." })
           sample
               "day-calendar-controls"

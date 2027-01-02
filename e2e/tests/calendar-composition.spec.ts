@@ -175,7 +175,7 @@ test('overlapping event cards raise without shifting and open reusable details @
   const panel = calendar.getByRole('dialog', { name: 'Coastal trail lesson', exact: true })
   await expect(panel).toBeVisible()
   await expect(panel).toContainText('Maya and Sam')
-  await expect(panel.getByRole('link', { name: 'View event', exact: true })).toHaveAttribute('href', /item=lesson-201/)
+  await expect(panel.getByRole('link', { name: 'View event', exact: true })).toHaveAttribute('href', '#demo-lesson-201')
   await expect(panel.getByRole('button', { name: 'Close event details' })).toBeFocused()
   expect(await geometry()).toEqual(before)
   expect((await new AxeBuilder({ page }).include('#calendar-day-events').analyze()).violations).toEqual([])

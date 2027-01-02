@@ -1348,7 +1348,7 @@ test('Docs typography uses semantic ancillary, UI, reading, and code roles', asy
   expect(copyInset.top).toBeGreaterThanOrEqual(11)
   expect(copyInset.right).toBeGreaterThanOrEqual(11)
 
-  await page.goto('/docs/previews/tables', { waitUntil: 'domcontentloaded' })
+  await page.goto('/benchmarks', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('[data-docs-section-content="true"] table th').first()).toHaveCSS('font-size', '12px')
   await expect(page.locator('[data-docs-section-content="true"] table td').first()).toHaveCSS('font-size', '14px')
 

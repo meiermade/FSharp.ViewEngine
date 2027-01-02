@@ -100,7 +100,7 @@ module View =
         let actions =
             div {
                 _class "flex flex-wrap items-center gap-2"
-                Docs.ComponentPages.Compositions.View.link (shellDestinationUrl (LedgerAccount operatingAccount.id)) "View account"
+                fveLink { _href (shellDestinationUrl (LedgerAccount operatingAccount.id)); "View account" }
 
                 fveDropdownMenu {
                     _id "components-detail-actions"

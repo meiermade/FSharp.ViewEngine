@@ -147,25 +147,9 @@ module Handler =
         Registry.all
         |> List.collect (fun page -> (page.path :: page.aliases) |> List.map (fun path -> route path >=> render page))
 
-    let private previewRoutes =
-        Showcase.previewRoutes
-        |> Map.toList
-        |> List.map (fun (path, html) ->
-            match Showcase.tryPreviewPage path with
-            | None -> route path >=> htmlString html
-            | Some(site, page) ->
-                route path
-                >=> fun next context ->
-                    let site =
-                        { site with
-                            assets =
-                                { site.assets with
-                                    productStylesheets = [ BrowserAssets.stylesheet ]
-                                    datastarScript = Some BrowserAssets.script
-                                    nonce = Docs.Web.Security.nonce context } }
-
-                    let document = Document.create site page |> Document.render
-                    respond document next context)
+    let private retiredExamples =
+        choose [ routeStartsWith "/components/page-examples/"; routeStartsWith "/docs/previews/" ]
+        >=> setStatusCode 410 >=> text "Gone"
 
     let notFound: HttpHandler =
         fun next context ->
@@ -179,8 +163,7 @@ module Handler =
     let postRoutes : HttpHandler =
         choose [
             Docs.ComponentPages.Progress.Handler.post
-            Docs.ComponentPages.AccountManagement.Handler.post Response.exampleResult
-            Docs.ComponentPages.Compositions.Handler.post Response.exampleResult Docs.ComponentPages.Compositions.Page.pageExamplePageFor
+            retiredExamples
             route "/components/tree/files" >=> Docs.Common.Handler.exampleMutation Docs.ComponentPages.Tree.View.createFile
             Docs.ComponentPages.Dialog.Handler.post
             Docs.ComponentPages.Drawer.Handler.post
@@ -203,8 +186,7 @@ module Handler =
                 >=> redirectTo true "/examples/application/profile"
             Docs.ComponentPages.Pagination.Handler.get
             Docs.ComponentPages.Table.Handler.get
-            Docs.ComponentPages.AccountManagement.Handler.get Response.respondWithPage
-            Docs.ComponentPages.Compositions.Handler.get Response.respondWithPage Docs.ComponentPages.Compositions.Page.pageExamplePageFor
+            retiredExamples
             Docs.ComponentPages.DropdownMenu.Handler.get
             Docs.ComponentPages.Drawer.Handler.get
             Docs.ComponentPages.Tabs.Handler.get
@@ -218,6 +200,6 @@ module Handler =
             Docs.ComponentPages.TagInput.Handler.get
             Docs.ComponentPages.Button.Handler.get
             Docs.ComponentPages.InputGroup.Handler.get
-            choose (interactionRoutes @ previewRoutes @ pageRoutes)
+            choose (interactionRoutes @ pageRoutes)
             notFound
         ]

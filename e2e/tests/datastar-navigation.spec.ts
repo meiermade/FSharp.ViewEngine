@@ -3,7 +3,7 @@ import { test, expect } from '../fixture'
 // A URL or content assertion alone also passes on a full document navigation.
 for (const [title, path, destination, selector] of [
   ['Button search', '/components/button', '/components/icon', '#components-button-form-panel-preview button[type=submit]'],
-  ['Calendar date', '/components/day-calendar', '/components/page-examples/scheduling', '#calendar-day-events a[href*="view=day"]'],
+  ['Calendar view', '/components/day-calendar', '/components/week-calendar', '#components-day-calendar-controls-panel-preview a[href^="/components/week-calendar"]'],
   ['Transaction deletion', '/examples/application/transactions/203/delete', '/examples/application/transactions', 'button[form="template-delete-record-form"]'],
 ] as const) {
   test(`${title} morphs the destination without replacing the document`, async ({ page }) => {

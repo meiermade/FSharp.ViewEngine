@@ -37,9 +37,6 @@
     <Compile Include="Components/Shared/LedgerExamples.fs" />
     <Compile Include="Components/Shared/Gallery.fs" />
     <Compile Include="Components/Shared/BlockExamples.fs" />
-    <Compile Include="Components/Compositions/View.fs" />
-    <Compile Include="Components/Compositions/Handler.fs" />
-    <Compile Include="Components/Compositions/Page.fs" />
     <Compile Include="Components/Icon/Browser.fs" />
     <Compile Include="Components/Icon/View.fs" />
     <Compile Include="Components/Button/View.fs" />
@@ -143,9 +140,6 @@
     <Compile Include="Components/Mermaid/View.fs" />
     <Compile Include="Components/Example/View.fs" />
     <Compile Include="Components/FSharpApiReference/View.fs" />
-    <Compile Include="Components/AccountManagement/Examples.fs" />
-    <Compile Include="Components/AccountManagement/View.fs" />
-    <Compile Include="Components/AccountManagement/Handler.fs" />
     <Compile Include="Guides/ThemeTokens.fs" />
     <Compile Include="Guides/ComponentExamples.fs" />
     <Compile Include="Guides/ComponentPages.fs" />
@@ -162,7 +156,6 @@
     <Compile Include="Guides/Svg.fs" />
     <Compile Include="Guides/TailwindElements.fs" />
     <Compile Include="Guides/Benchmarks.fs" />
-    <Compile Include="Examples/Showcase.fs" />
     <Compile Include="Examples/View.fs" />
     <Compile Include="Catalog/ComponentRegistry.fs" />
     <Compile Include="Catalog/ComponentPages.fs" />
@@ -195,7 +188,6 @@
     <EmbeddedResource Include="Components/Example/View.fs" LogicalName="Docs.BlockSources.006.fs" Visible="false" />
     <EmbeddedResource Include="Components/FSharpApiReference/View.fs" LogicalName="Docs.BlockSources.007.fs" Visible="false" />
     <EmbeddedResource Include="Catalog/Home.fs" LogicalName="Docs.Pages.Home.fs" Visible="false" />
-    <EmbeddedResource Include="Examples/Showcase.fs" LogicalName="Docs.Pages.Showcase.fs" Visible="false" />
     <EmbeddedResource Include="Guides/ComponentExamples.fs" LogicalName="Docs.Pages.ComponentGuideExamples.fs" Visible="false" />
     <EmbeddedResource Include="Common/SharedExamples.fs" LogicalName="Docs.ComponentSources.000.Shared.fs" Visible="false" />
     <EmbeddedResource Include="Common/SamplesExamples.fs" LogicalName="Docs.ComponentSources.001.Samples.fs" Visible="false" />
@@ -215,7 +207,6 @@
     <EmbeddedResource Include="Components/Shared/SourceListsExamples.fs" LogicalName="Docs.ComponentSources.012.SourceLists.fs" Visible="false" />
     <EmbeddedResource Include="Components/SideNav/View.fs" LogicalName="Docs.ComponentSources.013.SideNav.fs" Visible="false" />
     <EmbeddedResource Include="Components/PageTopBar/View.fs" LogicalName="Docs.ComponentSources.014.PageTopBar.fs" Visible="false" />
-    <EmbeddedResource Include="Components/AccountManagement/Examples.fs" LogicalName="Docs.ComponentSources.015.AccountManagementExamples.fs" Visible="false" />
     <EmbeddedResource Include="Components/Table/View.fs" LogicalName="Docs.ComponentSources.016.Table.fs" Visible="false" />
     <EmbeddedResource Include="Components/Table/Handler.fs" LogicalName="Docs.ComponentSources.017.TableHandler.fs" Visible="false" />
     <EmbeddedResource Include="Components/DescriptionList/View.fs" LogicalName="Docs.ComponentSources.018.DescriptionList.fs" Visible="false" />
@@ -250,7 +241,6 @@
     <EmbeddedResource Include="Components/Collection/View.fs" LogicalName="Docs.ComponentSources.046.Collection.fs" Visible="false" />
     <EmbeddedResource Include="Components/Detail/View.fs" LogicalName="Docs.ComponentSources.047.Detail.fs" Visible="false" />
     <EmbeddedResource Include="Components/Breadcrumbs/View.fs" LogicalName="Docs.ComponentSources.048.Breadcrumbs.fs" Visible="false" />
-    <EmbeddedResource Include="Components/AccountManagement/View.fs" LogicalName="Docs.ComponentSources.049.AccountManagement.fs" Visible="false" />
     <EmbeddedResource Include="Components/Icon/View.fs" LogicalName="Docs.ComponentSources.050.Icon.fs" Visible="false" />
     <EmbeddedResource Include="Components/Link/View.fs" LogicalName="Docs.ComponentSources.051.Link.fs" Visible="false" />
     <EmbeddedResource Include="Components/BottomNavigation/View.fs" LogicalName="Docs.ComponentSources.052.BottomNavigation.fs" Visible="false" />
@@ -288,11 +278,9 @@
     <EmbeddedResource Include="Components/YearCalendar/View.fs" LogicalName="Docs.ComponentSources.080.YearCalendar.fs" Visible="false" />
     <EmbeddedResource Include="Components/MediaLibrary/View.fs" LogicalName="Docs.ComponentSources.081.MediaLibrary.fs" Visible="false" />
     <EmbeddedResource Include="Components/AppShell/View.fs" LogicalName="Docs.ComponentSources.083.AppShell.fs" Visible="false" />
-    <EmbeddedResource Include="Components/Compositions/Page.fs" LogicalName="Docs.ComponentSources.084.PageExamples.fs" Visible="false" />
     <EmbeddedResource Include="Components/Installation/View.fs" LogicalName="Docs.ComponentSources.085.Installation.fs" Visible="false" />
     <EmbeddedResource Include="Guides/ComponentPages.fs" LogicalName="Docs.ComponentSources.086.Guides.fs" Visible="false" />
     <EmbeddedResource Include="..\FSharp.ViewEngine.Components\FSharp.ViewEngine.Components.Registry.props" LogicalName="Docs.ComponentRegistry.props" Visible="false" />
-    <EmbeddedResource Include="Components/Compositions/View.fs" LogicalName="Docs.Pages.PageExamples.fs" Visible="false" />
     </ItemGroup>
   </Target>
 

@@ -47,12 +47,6 @@ module Response =
 
     let respond document = document |> Render.toHtmlDocString |> htmlString
 
-    let exampleResult mode registration page destination =
-        let patch = View.pagePatch mode Registry.navigation registration (Some page) |> Render.toString
-        match destination with
-        | Some url -> History.patchPage patch >=> History.pushPageUrl url "window.initializeDocsToc?.()"
-        | None -> History.patchElements patch
-
     let private pageResponse (context: HttpContext) registration page =
         context.Response.Headers.Append("Vary", "Datastar-Request")
         let mode = appMode context

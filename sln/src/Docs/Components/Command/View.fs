@@ -61,24 +61,24 @@ module View =
               }
           }
           fveCommandGroup {
-              _label "Page examples"
+              _label "Guides"
 
               fveCommandItem {
-                  _href "/components/page-examples/scheduling"
+                  _href "/guides/scripts"
                   _shortcut "⌘S"
-                  "Scheduling"
+                  "Scripts"
               }
 
               fveCommandItem {
-                  _href "/components/page-examples/media-management"
-                  "Media management"
+                  _href "/guides/theming"
+                  "Theming"
               }
           } ]
 
     let groupedCommand =
         fveCommand {
             _id "command-groups"
-            _ariaLabel "Search components and examples"
+            _ariaLabel "Search components and guides"
             _placeholder "Find a component or page…"
 
             for group in commandGroups do
